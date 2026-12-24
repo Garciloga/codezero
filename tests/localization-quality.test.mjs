@@ -14,6 +14,16 @@ test('connector-only templates translate counts and never rewrite a name',()=>{
  assert.equal(t('3 de 12'),'3 of 12');assert.equal(t('Tarjeta de Ana de León'),'Card for Ana de León');
  for(const name of ['María de Jesús López','de la Cruz','Ciudad de México','Equipo de Ventas'])assert.equal(t(name),name);
 });
+test('a counter template matches numbers only, so whole labels keep their own translation',()=>{
+ const t=translator({'{0} pendientes':'{0} pending','{0} equipos':'{0} teams'});
+ assert.equal(t('3 pendientes'),'3 pending');assert.equal(t('1,204 equipos'),'1,204 teams');
+ assert.equal(t('Recordatorios pendientes'),'Recordatorios pendientes');
+});
+test('everyday buttons and headings keep their reviewed English',()=>{
+ const read=kind=>JSON.parse(fs.readFileSync(`lib/localization/en-${kind}.json`,'utf8'));
+ const en=Object.assign({},...['ui','server','extension','social','mixed','suggestions','complete','screens'].map(read));
+ for(const [source,text] of Object.entries({'Confirmar contraseña':'Confirm password','Cerrar sesión':'Sign out','Cancelar suscripción':'Cancel subscription','Facturación':'Billing','Puesto del caso':'Position in the case','Reembolsos':'Refunds','Lista':'List','Personas':'People','Marcar leído':'Mark as read'}))assert.equal(en[source],text,source);
+});
 test('languages outside the selector stay counted and every released one is audited',()=>{
  assert.deepEqual([...RELEASED_LOCALES],['es','en']);
  const result=audit(),blocking=new Set([...result.problems,...result.warnings].map(p=>p.locale));

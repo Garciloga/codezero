@@ -80,7 +80,7 @@ export default function BrowserCodePractice({ runtimeOrigin, appOrigin }: { runt
     </form>
     <p className="muted">Hasta 8,000 caracteres, 3 segundos de ejecución, 50 filas y 4,096 caracteres de salida. No introduzcas datos reales, contraseñas o tokens.</p>
     <p role="status" aria-live="polite">{phase || (result ? result.status === "complete" ? "Práctica ejecutada." : result.error : "El motor se carga cuando ejecutas el código.")}</p>
-    {result && <><h3>Salida</h3><pre tabIndex={0} aria-label="Salida del código" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 320, overflow: "auto" }}>{result.stdout || "Sin salida."}</pre>
+    {result && <><h3>Salida del código</h3><pre tabIndex={0} aria-label="Salida del código" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 320, overflow: "auto" }}>{result.stdout || "Sin salida."}</pre>
       {result.truncated && <p>Se alcanzó un límite de salida; reduce el resultado antes de volver a ejecutar.</p>}
       <details><summary>Comparar con la salida esperada</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{challenge.expected}</pre><p>Comparación formativa. Explica el proceso y los casos límite; la coincidencia de salida no acredita una competencia.</p></details></>}
     {session && <iframe ref={frame} key={session.channel} title="Motor aislado de práctica" hidden tabIndex={-1} aria-hidden="true" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
