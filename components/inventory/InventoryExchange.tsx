@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import { useInventoryLanguage } from "../../lib/inventory/language";
 import { useState } from "react";
 import type {
@@ -216,9 +217,9 @@ export function InventoryExchange({
     );
   }
   return (
-    <details className="rounded-xl border p-3 text-sm">
+    <LocalizedClient><details className="rounded-xl border p-3 text-sm">
       <summary className="cursor-pointer font-semibold">
-        {t("Importar y exportar")} · {loc.name}
+        {t("Importar y exportar")} · <span translate="no">{loc.name}</span>
       </summary>
       <fieldset
         disabled={busy}
@@ -443,7 +444,7 @@ export function InventoryExchange({
         </div>
         {history.map((h) => (
           <p className="break-words" key={h.id}>
-            {new Date(h.happened).toLocaleString()} · {h.actor} ·{" "}
+            {new Date(h.happened).toLocaleString()} · <span translate="no">{h.actor}</span> ·{" "}
             {h.action === "export"
               ? t("Exportación")
               : h.action === "import"
@@ -482,6 +483,6 @@ export function InventoryExchange({
         ))}
       </fieldset>
       <p role="status">{busy ? t("Procesando…") : message}</p>
-    </details>
+    </details></LocalizedClient>
   );
 }

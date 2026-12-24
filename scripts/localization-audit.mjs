@@ -79,6 +79,14 @@ export function translatedTableKeys(file,source){
  }
  return keys;
 }
+// "Pausar"/"Reactivar" carry no accent or article: a screen shows them as the branch of a condition inside its markup.
+function shownByState(node){
+ let p=node.parent,child=node;
+ while(p&&(ts.isParenthesizedExpression(p)||ts.isConditionalExpression(p)&&p.condition!==child)){
+  if(ts.isConditionalExpression(p)&&/\b(?:locale|lang|language)\b|^l\b/.test(p.condition.getText()))return false; // inline per-language copy
+  child=p;p=p.parent;}
+ return child!==node&&Boolean(p)&&ts.isJsxExpression(p)&&!ts.isJsxAttribute(p.parent);
+}
 export function authoredStringAnalysis(file,source){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  const bilingual=new Set(),pairs=bilingualHelpers(file,tree),positional=positionalLocaleHelpers(tree),localeSiblings=localeConstants(tree);
@@ -110,6 +118,7 @@ export function authoredStringAnalysis(file,source){
    if(ts.isLiteralTypeNode(p))return;
    if(ts.isJsxAttribute(p)&&attrs.has(p.name.getText(tree)))found.add(v);
    else if(!ts.isImportDeclaration(p)&&(/[À-ÿ¿¡]|\b(el|la|los|las|un|una|tu|tus|para|con|sin|del|de|por|No|Guardar|Enviar|Buscar|Cancelar|Volver|Continuar)\b/.test(v))&&!v.startsWith('/')&&!v.startsWith('http'))found.add(v);
+   else if(shownByState(node)&&/^\p{Lu}\p{Ll}{2,}(?: [\p{L}\p{N}]+)*[.…:]?$/u.test(v))found.add(v);
   }
   if(ts.isTemplateExpression(node)){const v=normalized(node.head.text+node.templateSpans.map((x,i)=>`{${i}}`+x.literal.text).join(''));if(/[À-ÿ¿¡]|\b(de|tu|para|con|por|en|el|la)\b/.test(v))found.add(v);}
   ts.forEachChild(node,visit);
@@ -122,7 +131,7 @@ export function audit(root='.'){
  const ignored=JSON.parse(fs.readFileSync(path.join(root,'scripts/localization-audit-exceptions.json')));
  const problems=[],files=[];let checked=0;
  function collect(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(isLocalizationSource(file))continue;if(entry.isDirectory())collect(file);else if(/\.(tsx|ts)$/.test(file))files.push(file);}}
- collect(path.join(root,'app'));collect(path.join(root,'lib'));
+ for(const dir of ['app','components','lib'])if(fs.existsSync(path.join(root,dir)))collect(path.join(root,dir));
  const relativeFiles=files.map(file=>normalizedAuditPath(path.relative(root,file))),reachable=runtimeReachable(root,relativeFiles);
  // A screen is covered by the tables it imports, directly or through another table module.
  const tables=new Map(),sources=new Map(files.map((file,i)=>[relativeFiles[i],fs.readFileSync(file,'utf8')]));

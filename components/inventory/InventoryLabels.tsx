@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useEffect,useState} from "react";
 import {encodeQr,qrSvgPath} from "../../lib/inventory/qr.mjs";
 import {createAssetLabel} from "../../lib/inventory/asset-label.mjs";
@@ -11,7 +12,7 @@ function svg(payload:string,px:number){const {d,size}=qrSvgPath(encodeQr(payload
 export function QrImage({payload,size=112,label}:{payload:string;size?:number;label:string}){
  const {d,size:s}=qrSvgPath(encodeQr(payload));
  const width=moduleAlignedSize(size,s);
- return <svg viewBox={`0 0 ${s} ${s}`} width={width} height={width} shapeRendering="crispEdges" role="img" aria-label={label} className="shrink-0 rounded bg-white"><rect width={s} height={s} fill="#fff"/><path d={d} fill="#000"/></svg>;
+ return <LocalizedClient><svg viewBox={`0 0 ${s} ${s}`} width={width} height={width} shapeRendering="crispEdges" role="img" aria-label={label} className="shrink-0 rounded bg-white"><rect width={s} height={s} fill="#fff"/><path d={d} fill="#000"/></svg></LocalizedClient>;
 }
 export function InventoryLabels({rpc,organizationId,locationId,scope}:{rpc:InventoryRpc;organizationId:string;locationId:string;scope:InventoryScopeId}){
  const kind=scope==="assets"?"assets":"stock";
@@ -28,13 +29,13 @@ export function InventoryLabels({rpc,organizationId,locationId,scope}:{rpc:Inven
   w.document.close();
  }
  const all=rows&&rows.length>0&&rows.every(r=>selected.has(r.id));
- return <section aria-label="Etiquetas" className="min-w-0 space-y-4">
+ return <LocalizedClient><section aria-label="Etiquetas" className="min-w-0 space-y-4">
   <header><h2 className="text-lg font-semibold">Etiquetas</h2><p className="text-sm opacity-80">{kind==="assets"?"El QR contiene solo un identificador de Garciloga: no incluye nombres ni datos personales y no da acceso sin iniciar sesión.":"El QR contiene el código de barras o el SKU del producto."} Se genera en tu dispositivo, sin servicios externos.</p></header>
   <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();setTerm(draft.trim())}}><input aria-label="Buscar para etiquetas" maxLength={100} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={kind==="assets"?"Código, nombre o serie":"SKU, nombre o código de barras"} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/><button type="submit" className="rounded-xl border px-3 py-2 text-sm">Buscar</button></form>
   {error?<p role="alert">No se pudieron cargar los registros. <button type="button" className="underline" onClick={()=>setRetry(v=>v+1)}>Reintentar</button></p>:rows===null?<p role="status">Consultando…</p>:rows.length===0?<p className="text-sm">No hay registros para etiquetar.</p>:<>
    <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!all} onChange={()=>setSelected(all?new Set():new Set(rows.map(r=>r.id)))}/>Seleccionar todos ({rows.length})</label>
     <button type="button" disabled={selected.size===0} onClick={print} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Imprimir etiquetas ({selected.size})</button></div>
-   <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(r=><li key={r.id}><label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-slate-300/60 p-3 dark:border-slate-700"><input type="checkbox" checked={selected.has(r.id)} onChange={()=>setSelected(s=>{const n=new Set(s);if(n.has(r.id))n.delete(r.id);else n.add(r.id);return n})}/><QrImage payload={r.payload} size={72} label={`QR de ${r.code}`}/><span className="min-w-0"><span className="block break-words text-sm font-semibold">{r.code}</span><span className="block break-words text-xs opacity-80">{r.name}</span></span></label></li>)}</ul>
+   <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(r=><li key={r.id}><label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-slate-300/60 p-3 dark:border-slate-700"><input type="checkbox" checked={selected.has(r.id)} onChange={()=>setSelected(s=>{const n=new Set(s);if(n.has(r.id))n.delete(r.id);else n.add(r.id);return n})}/><QrImage payload={r.payload} size={72} label={`QR de ${r.code}`}/><span className="min-w-0"><span translate="no" className="block break-words text-sm font-semibold">{r.code}</span><span translate="no" className="block break-words text-xs opacity-80">{r.name}</span></span></label></li>)}</ul>
    <p className="text-xs opacity-70">Se muestran hasta 50 registros; usa la búsqueda para elegir otros.</p></>}
- </section>;
+ </section></LocalizedClient>;
 }

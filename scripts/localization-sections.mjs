@@ -25,7 +25,7 @@ const publicOnly=new Set(['app/components/product-overview.tsx','app/components/
 // Public practice previews ship their case content with the focus catalog (see messageSection).
 const focusPreview=new Set(['app/(public)/experience-preview','app/(public)/practice-preview'].map(p=>path.resolve(p)));
 const adminExcluded=new Set(['app/components/public-header.tsx','app/components/public-footer.tsx','app/components/company-demo.tsx'].map(p=>path.resolve(p)));
-const inBrowser=browserFiles(['app','lib']);
+const inBrowser=browserFiles(['app','components','lib']);
 // Case and course bodies reach these areas only through server-rendered pages, which use the server catalogs.
 const serverBodies=/^lib\/(?:detroid\/scenarios\/chapter-\d+|role-training-content|professional-route-content|career-learning-content|customer-success-practical-case|customer-success-course|workplace-practice-content|grc-content|growth-content|weekly-cases)\.ts$/;
 const guideBodies=/^lib\/usage-guides\//;

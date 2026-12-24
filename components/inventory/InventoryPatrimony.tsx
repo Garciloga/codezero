@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import { useInventoryLanguage } from "../../lib/inventory/language";
 import { useState } from "react";
 import type {
@@ -83,7 +84,7 @@ export function InventoryPatrimony({
     }
   }
   return (
-    <details
+    <LocalizedClient><details
       className="rounded-xl border p-3 text-sm"
       onToggle={(e) => {
         if (e.currentTarget.open) void run();
@@ -111,7 +112,7 @@ export function InventoryPatrimony({
               {snapshot.products
                 .filter((p) => !p.tracksLots)
                 .map((p) => (
-                  <option key={p.value} value={p.value}>
+                  <option translate="no" key={p.value} value={p.value}>
                     {p.label}
                   </option>
                 ))}
@@ -138,7 +139,7 @@ export function InventoryPatrimony({
         </p>
         {plans.map((p) => (
           <p key={p.id}>
-            {p.due} · {p.sku} · {p.name} ·{" "}
+            {p.due} · <span translate="no">{p.sku}</span> · <span translate="no">{p.name}</span> ·{" "}
             {p.interval_days
               ? "Cada " + p.interval_days + " días"
               : t("Extraordinario")}{" "}
@@ -244,7 +245,7 @@ export function InventoryPatrimony({
             {values.map((v) => (
               <div key={v.tag}>
                 <p>
-                  {v.tag} · {v.name} · {t("Actual")} {v.current_minor} /{" "}
+                  <span translate="no">{v.tag}</span> · <span translate="no">{v.name}</span> · {t("Actual")} {v.current_minor} /{" "}
                   {v.original} · Residual {v.residual} · {v.currency} (mín.)
                 </p>
                 <progress
@@ -258,6 +259,6 @@ export function InventoryPatrimony({
           </>
         )}
       </fieldset>
-    </details>
+    </details></LocalizedClient>
   );
 }

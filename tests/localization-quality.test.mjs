@@ -14,6 +14,15 @@ test('connector-only templates translate counts and never rewrite a name',()=>{
  assert.equal(t('3 de 12'),'3 of 12');assert.equal(t('Tarjeta de Ana de León'),'Card for Ana de León');
  for(const name of ['María de Jesús López','de la Cruz','Ciudad de México','Equipo de Ventas'])assert.equal(t(name),name);
 });
+test('labels that change with the state are detected, and the shared components folder is audited',()=>{
+ const found=authoredStrings('fixture.tsx',"const x=<div><button>{paused?'Reactivar':'Pausar'}</button><b className={on?'Activo':'Otro'}>{locale==='en'?'Products':'Productos'}</b></div>");
+ for(const text of ['Reactivar','Pausar'])assert.ok(found.includes(text),text);
+ for(const text of ['Products','Productos','Activo','Otro'])assert.ok(!found.includes(text),text);
+ const files=fs.readdirSync('components/inventory').filter(name=>name.endsWith('.tsx'));
+ // Each component translates its own output: a wrapper outside it never reaches nested components.
+ for(const name of files)assert.match(fs.readFileSync('components/inventory/'+name,'utf8'),/<LocalizedClient>/,name);
+ assert.ok(audit().pendingLocales.some(p=>p.file.startsWith('components/inventory/')));
+});
 test('a counter template matches numbers only, so whole labels keep their own translation',()=>{
  const t=translator({'{0} pendientes':'{0} pending','{0} equipos':'{0} teams'});
  assert.equal(t('3 pendientes'),'3 pending');assert.equal(t('1,204 equipos'),'1,204 teams');

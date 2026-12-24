@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import { useEffect, useState } from "react";
 import { useInventoryRpc } from "../../lib/inventory/use-rpc";
 import {
@@ -27,11 +28,11 @@ export function InventoryRecovery() {
   }, []);
   if (!available) return null;
   return (
-    <section className="my-3 rounded-xl border p-3">
+    <LocalizedClient><section className="my-3 rounded-xl border p-3">
       <h2>Inventory 360°</h2>
       {catalog ? (
         <>
-          <p>{catalog.name}</p>
+          <p translate="no">{catalog.name}</p>
           <Recovered catalog={catalog} />
           <button onClick={() => setCatalog(null)}>{t("Bloquear")}</button>
         </>
@@ -62,7 +63,7 @@ export function InventoryRecovery() {
           {error && <p role="alert">{t("No se pudo abrir el catálogo")}</p>}
         </form>
       )}
-    </section>
+    </section></LocalizedClient>
   );
 }
 function Recovered({ catalog }: { catalog: CaptureCatalog }) {

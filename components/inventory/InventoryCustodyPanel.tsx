@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {buildCustodyCommand,type CustodyAsset,type CustodyMode} from "../../lib/inventory/custody-fields.mjs";
 import type {InventoryRpc} from "../../lib/inventory/workspace.mjs";
@@ -76,14 +77,14 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  request.current=null;onSaved();
  }catch{setError("No se pudo confirmar el movimiento. Reintenta con los mismos datos.")}finally{lock.current=false;setBusy(false);onBusy(false)}
  }
- return <section className="min-w-0 space-y-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-700" aria-label="Gestionar custodia">
+ return <LocalizedClient><section className="min-w-0 space-y-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-700" aria-label="Gestionar custodia">
  <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Gestionar custodia</h2><button type="button" disabled={busy} onClick={onClose} className="rounded-xl border px-3 py-2 text-sm">Cerrar</button></div>
  {loading?<p role="status">Consultando equipo…</p>:null}
- {asset?<><p className="break-words font-medium">{asset.name} · {asset.tag}</p><p className="text-sm">Responsable actual: {asset.custodian_name??"Sin asignación"}</p><p className="text-sm opacity-80">Verifica los accesorios físicamente antes de confirmar.</p>
+ {asset?<><p translate="no" className="break-words font-medium">{asset.name} · {asset.tag}</p><p className="text-sm">Responsable actual: {asset.custodian_name??"Sin asignación"}</p><p className="text-sm opacity-80">Verifica los accesorios físicamente antes de confirmar.</p>
  <div className="flex flex-wrap gap-2">{(asset.can_assign?["assign","loan"]:asset.can_return?["return"]:[]).map(m=><button key={m} type="button" disabled={busy} aria-pressed={mode===m} onClick={()=>{setMode(m as CustodyMode);setFields({});setError(null)}} className="rounded-xl border px-3 py-2 text-sm aria-pressed:border-emerald-600">{modes[m as CustodyMode]}</button>)}</div>
  {!mode?<p>El estado del equipo no permite asignarlo, prestarlo o devolverlo.</p>:<form onSubmit={submit} className="space-y-3"><fieldset disabled={busy} className="space-y-3">
  {mode!=="return"?<><div className="flex flex-wrap gap-2"><input aria-label="Buscar colaborador" maxLength={100} value={draft} onChange={e=>setDraft(e.target.value)} className={fieldClass} placeholder="Buscar colaborador"/><button type="button" onClick={()=>{setSearch(draft.trim());setMemberRetry(v=>v+1);change("member","")}} className="rounded-xl border px-3 py-2 text-sm">Buscar</button></div>
- <label className="block text-sm">Colaborador<select required disabled={memberLoading||memberError} className={fieldClass} value={fields.member??""} onChange={e=>change("member",e.target.value)}><option value="">Seleccionar</option>{members.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+ <label className="block text-sm">Colaborador<select required disabled={memberLoading||memberError} className={fieldClass} value={fields.member??""} onChange={e=>change("member",e.target.value)}><option value="">Seleccionar</option>{members.map(m=><option translate="no" key={m.id} value={m.id}>{m.label}</option>)}</select></label>
  {memberLoading?<p role="status">Buscando…</p>:memberError?<p role="alert">No se pudo cargar el directorio. Vuelve a buscar.</p>:limited?<p className="text-xs">Refina la búsqueda para encontrar más colaboradores.</p>:null}</>:null}
  {mode==="loan"?<label className="block text-sm">Fecha límite de devolución (hora local del dispositivo)<input required type="datetime-local" className={fieldClass} value={fields.due_at??""} onChange={e=>change("due_at",e.target.value)}/></label>:null}
  {mode==="return"?<label className="block text-sm">Condición de devolución<select required className={fieldClass} value={fields.condition??""} onChange={e=>change("condition",e.target.value)}><option value="">Seleccionar</option>{conditions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>:null}
@@ -91,7 +92,7 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  {includeAccessories&&groupError?<p role="alert">No se pudo consultar el grupo. Actualiza la custodia o gestiona el equipo por separado.</p>:null}
  {includeAccessories&&!group&&!groupError?<p role="status">Consultando accesorios…</p>:null}
  {includeAccessories&&group?<ul aria-label="Accesorios revisados" className="space-y-2 text-sm">
-  {group.filter(item=>item.id!==assetId).map(item=><li key={item.id} className="break-words">{item.name} · {item.tag}{item.serial?` · ${item.serial}`:""} · {groupStatuses[item.status]} · {conditions.find(([value])=>value===item.condition)?.[1]??item.condition}</li>)}
+  {group.filter(item=>item.id!==assetId).map(item=><li key={item.id} className="break-words"><span translate="no">{item.name}</span> · <span translate="no">{item.tag}</span>{item.serial?` · ${item.serial}`:""} · {groupStatuses[item.status]} · {conditions.find(([value])=>value===item.condition)?.[1]??item.condition}</li>)}
   {group.length===1?<li>Sin accesorios vinculados.</li>:null}
  </ul>:null}
  {needsReview?<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={groupReviewed} onChange={e=>setGroupReviewed(e.target.checked)}/>Confirmo que revisé los accesorios</label>:null}
@@ -100,5 +101,5 @@ export function InventoryCustodyPanel({rpc,organizationId,locationId,assetId,onB
  </fieldset><button type="submit" disabled={busy||(includeAccessories&&!group)||(needsReview&&!groupReviewed)||(mode!=="return"&&(memberLoading||memberError))} className="rounded-xl bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":modes[mode]}</button></form>}</>:null}
  {error?<p role="alert" className="text-sm">{error}</p>:null}
  {!loading?<button type="button" disabled={busy} onClick={()=>{setFields({});setRetry(v=>v+1)}} className="text-sm underline">Actualizar custodia</button>:null}
- </section>;
+ </section></LocalizedClient>;
 }

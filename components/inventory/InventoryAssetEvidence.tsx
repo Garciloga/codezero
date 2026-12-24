@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../app/components/localization/client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { InventoryRpc } from "../../lib/inventory/workspace.mjs";
 
@@ -85,13 +86,13 @@ export function InventoryAssetEvidence({ rpc, organizationId, assetId }: {
     }
   }
 
-  return <section className="min-w-0 space-y-3 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700" aria-label="Fotografías y evidencias">
+  return <LocalizedClient><section className="min-w-0 space-y-3 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700" aria-label="Fotografías y evidencias">
     <h3 className="font-semibold">Fotografías y evidencias</h3>
     {error ? <p role="alert">No se pudieron consultar las evidencias. <button type="button" className="underline" onClick={() => { setCursor(null); setRetry(n => n + 1); }}>Reintentar</button></p>
       : !files ? <p role="status">Consultando evidencias…</p>
       : files.length === 0 ? <p className="text-sm">Sin evidencias registradas.</p>
       : <ul className="space-y-2">{files.map(item => <li key={item.id} className="text-sm">
-        <a className="font-medium underline" href={`${endpoint}?${new URLSearchParams({ empresa: organizationId, assetId, fileId: item.id })}`} referrerPolicy="no-referrer">{item.filename}</a>
+        <a translate="no" className="font-medium underline" href={`${endpoint}?${new URLSearchParams({ empresa: organizationId, assetId, fileId: item.id })}`} referrerPolicy="no-referrer">{item.filename}</a>
         <span className="block text-xs opacity-80">{kinds[item.kind]} · {new Date(item.recorded_at).toLocaleDateString("es-MX")}</span>
       </li>)}</ul>}
     {files?.length && files.length % 50 === 0 && files.at(-1)?.id !== cursor ? <button type="button" className="rounded-xl border px-3 py-2 text-sm" onClick={() => setCursor(files.at(-1)?.id ?? null)}>Cargar más evidencias</button> : null}
@@ -105,5 +106,5 @@ export function InventoryAssetEvidence({ rpc, organizationId, assetId }: {
       <button type="submit" disabled={busy} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Subiendo…" : "Guardar evidencia"}</button>
       {notice ? <p className="text-sm" role={notice.ok ? "status" : "alert"}>{notice.text}</p> : null}
     </form> : null}
-  </section>;
+  </section></LocalizedClient>;
 }

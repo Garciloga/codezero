@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useRef,useState,type FormEvent,type ReactNode} from "react";
 import {specs,validateCommand,type InventoryCommandKind,type InventoryFieldType,type InventoryCommand} from "../../lib/inventory/commands.mjs";
 type Choice = {value:string;label:string};
@@ -38,7 +39,7 @@ function InventoryForm({kind,choices,submitCommand}:{kind:InventoryCommandKind;c
   }catch{setStatus({kind:"error",message:"No se pudo confirmar la operación. Reintenta sin cambiar los datos para conservar el identificador."});}
   finally{locked.current=false;setBusy(false);}
  }
- return <form onSubmit={handleSubmit} className="min-w-0 space-y-4 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700" aria-label={spec.label}>
+ return <LocalizedClient><form onSubmit={handleSubmit} className="min-w-0 space-y-4 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700" aria-label={spec.label}>
   <h3 className="text-lg font-semibold">{spec.label}</h3>
   <fieldset disabled={busy} className="grid min-w-0 gap-4 md:grid-cols-2">
    {spec.fields.map(([key,label,type,required])=>{
@@ -55,15 +56,15 @@ function InventoryForm({kind,choices,submitCommand}:{kind:InventoryCommandKind;c
   </fieldset>
   {status?<p role={status.kind==="error"?"alert":"status"} className="text-sm">{status.message}</p>:null}
   <button disabled={busy} type="submit" className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":"Guardar"}</button>
- </form>;
+ </form></LocalizedClient>;
 }
 export function InventoryOperationsForms({allowedCommands,choices,submitCommand,renderCommand}:Props){
  const [selected,setSelected]=useState<InventoryCommandKind|null>(null);
  const [submitting,setSubmitting]=useState(false);
  const current=selected&&allowedCommands.includes(selected)?selected:null;
- if(!allowedCommands.length)return <p className="text-sm">No tienes operaciones autorizadas.</p>;
- return <section className="min-w-0 space-y-4" aria-label="Operaciones de inventario">
+ if(!allowedCommands.length)return <LocalizedClient><p className="text-sm">No tienes operaciones autorizadas.</p></LocalizedClient>;
+ return <LocalizedClient><section className="min-w-0 space-y-4" aria-label="Operaciones de inventario">
   <div className="flex flex-wrap gap-2">{allowedCommands.map(kind=><button key={kind} type="button" disabled={submitting} aria-pressed={current===kind} onClick={()=>setSelected(kind)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm aria-pressed:border-emerald-600 aria-pressed:bg-emerald-600/10 dark:border-slate-700">{specs[kind].label}</button>)}</div>
   {current&&renderCommand?.(current)?renderCommand(current):current?<InventoryForm key={current} kind={current} choices={choices} submitCommand={async(command,requestId)=>{setSubmitting(true);try{return await submitCommand(command,requestId)}finally{setSubmitting(false)}}}/>:<p className="text-sm">Selecciona una operación.</p>}
- </section>;
+ </section></LocalizedClient>;
 }
