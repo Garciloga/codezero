@@ -29,7 +29,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["pdfkit", "fontkit"],
+  // exceljs: su lector (unzipper) carga @aws-sdk/client-s3 solo si se usa S3; aquí no se usa ni se instala.
+  serverExternalPackages: ["pdfkit", "fontkit", "exceljs"],
   outputFileTracingIncludes: {
     "/api/admin/crm/comunicaciones/template": ["./assets/harkat-commercial/**/*"],
     "/api/v1/timecards/history/export": ["./assets/attendance-fonts/**/*"],
