@@ -46,6 +46,15 @@ function shape(value,prefix='',result=new Map()){
  return result;
 }
 const placeholders=text=>JSON.stringify((text.match(/\{[\w]+\}/g)??[]).sort());
+/** Module-level `const es={…}; const en={…}` siblings: true only if every released language repeats the
+ * Spanish keys with non-empty text and the same placeholders. */
+export function completeLocaleConstants(constants,released){
+ const base=constants.es&&shape(constants.es);if(!base?.size)return false;
+ return released.filter(lang=>lang!=='es').every(lang=>{
+  const other=constants[lang]&&shape(constants[lang]);
+  return other?.size===base.size&&[...base].every(([key,text])=>typeof text!=='string'?other.has(key):typeof other.get(key)==='string'&&other.get(key).trim()&&placeholders(other.get(key))===placeholders(text));
+ });
+}
 /** Only complete, literal locale siblings are covered. Missing keys, empty text,
  * opaque expressions and placeholder changes remain errors, never exemptions. */
 export function inlineBundle(node){

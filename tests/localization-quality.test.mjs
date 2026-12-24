@@ -1,13 +1,19 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';
 test('new visible labels and placeholders are detected, while form values and opaque code stay literal',()=>{
 const found=authoredStrings('fixture.tsx','const x=<form><label>Una etiqueta nueva</label><input name="field" value="valor interno" placeholder="Describe tu caso"/><code>Texto de código</code><span translate="no">Nombre de persona</span></form>');assert.ok(found.includes('Una etiqueta nueva'));assert.ok(found.includes('Describe tu caso'));assert.ok(!found.includes('Texto de código'));assert.ok(!found.includes('Nombre de persona'));});
-test('all detected authored strings have three translations',()=>{
+test('all detected authored strings are translated into every released language',()=>{
  const result=audit();
  // Keep the same zero-missing gate without formatting thousands of complete
  // scenario strings into an assertion diff and exhausting a CI worker's memory.
  for(const key of ['problems','warnings'])assert.equal(result[key].length,0,JSON.stringify({
   kind:key,total:result[key].length,sample:result[key].slice(0,10).map(p=>({...p,source:p.source.slice(0,180)}))
  }));
+});
+test('languages outside the selector stay counted and every released one is audited',()=>{
+ assert.deepEqual([...RELEASED_LOCALES],['es','en']);
+ const result=audit(),blocking=new Set([...result.problems,...result.warnings].map(p=>p.locale));
+ for(const lang of ['pt','fr'])assert.ok(!blocking.has(lang)&&result.pendingLocales.some(p=>p.locale===lang),lang);
+ assert.ok(result.pendingLocales.every(p=>p.locale!=='en'));
 });
 test('every level has a complementary example, an error case, a variation and a primary resource',()=>{
  const examples=JSON.parse(fs.readFileSync('lib/learning-companions.json'));assert.equal(new Set(examples.flatMap(x=>x.levels)).size,15);

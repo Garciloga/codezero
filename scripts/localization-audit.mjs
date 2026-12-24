@@ -1,9 +1,10 @@
 import {translationGate} from './localization-flag-policy.mjs';
+import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';
 import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {inlineBundle,runtimeReachable,isUnreleasedNarrative,firstChapterCoverage,chapterPackCoverage} from './localization-coverage.mjs';
+import {unwrap,completeLocaleConstants,literalObject,inlineBundle,runtimeReachable,isUnreleasedNarrative,firstChapterCoverage,chapterPackCoverage} from './localization-coverage.mjs';
 const attrs=new Set(['aria-label','aria-description','aria-valuetext','title','alt','placeholder','label']);
 // Use repository-relative POSIX paths for exceptions and release gates on every OS.
 export const normalizedAuditPath=file=>file.replaceAll('\\','/');
@@ -36,18 +37,38 @@ function completeRow(p){
  }
  return values?.every(v=>v?.trim()&&slots(v)===slots(p.name.text))?p.name.text:null;
 }
-const tableDeclaration=node=>ts.isVariableDeclaration(node)&&node.initializer&&ts.isObjectLiteralExpression(node.initializer)
- &&/^(?:Readonly<)?Record<string,/.test(node.type?.getText().replace(/\s+/g,'')??'')?node.initializer:null;
+function tableDeclaration(node){
+ const table=ts.isVariableDeclaration(node)?unwrap(node.initializer):null;
+ return table&&ts.isObjectLiteralExpression(table)&&(node.type?/^(?:Readonly<)?Record<string,/.test(node.type.getText().replace(/\s+/g,'')):/COPY$/.test(node.name.getText()))?table:null;
+}
+/** The declaration a literal initializes, through `as const` and `satisfies`. */
+const declarationOf=node=>{let p=node.parent;while(p&&(ts.isAsExpression(p)||ts.isSatisfiesExpression(p)||ts.isParenthesizedExpression(p)))p=p.parent;return p;};
+// Rows typed as readonly [es,en,pt,fr] tuples, for texts matched by pattern.
+const tupleTable=node=>ts.isVariableDeclaration(node)&&node.initializer&&ts.isArrayLiteralExpression(node.initializer)&&node.type?.getText().replace(/\s+/g,'')==='readonlyRow[]'
+ &&/type Row=readonly \[es:string,en:string,pt:string,fr:string\]/.test(node.getSourceFile().text)?node.initializer:null;
+function completeTuple(node){
+ const values=ts.isArrayLiteralExpression(node)&&node.elements.length===4?node.elements.map(literalText):null;
+ return values?.every(v=>v?.trim()&&slots(v)===slots(values[0]))?values[0]:null;
+}
+/** Top-level es/en/pt/fr constants of a module, when the released languages are complete. */
+function localeConstants(tree){
+ const nodes=new Map(),values={};
+ for(const st of tree.statements)if(ts.isVariableStatement(st))for(const d of st.declarationList.declarations)
+  if(ts.isIdentifier(d.name)&&['es','en','pt','fr'].includes(d.name.text)&&d.initializer){nodes.set(d.name.text,d);values[d.name.text]=literalObject(d.initializer);}
+ return completeLocaleConstants(values,RELEASED_LOCALES)?new Set(nodes.values()):new Set();
+}
 /** Spanish texts of a module's own copy tables that carry the three translations. Incomplete rows are never included. */
 export function translatedTableKeys(file,source){
  const tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS),keys=new Set();
- for(const statement of tree.statements)if(ts.isVariableStatement(statement))for(const d of statement.declarationList.declarations)
+ for(const statement of tree.statements)if(ts.isVariableStatement(statement))for(const d of statement.declarationList.declarations){
   for(const p of tableDeclaration(d)?.properties??[]){const key=completeRow(p);if(key)keys.add(normalized(key));}
+  for(const row of tupleTable(d)?.elements??[]){const key=completeTuple(row);if(key)keys.add(normalized(key));}
+ }
  return keys;
 }
 export function authoredStringAnalysis(file,source){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
- const positional=positionalLocaleHelpers(tree);
+ const positional=positionalLocaleHelpers(tree),localeSiblings=localeConstants(tree);
  function visit(node){
   // T('es','en','pt','fr') through a local (es,en,pt,fr)=>({es,en,pt,fr}) helper is an inline bundle.
   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&positional.has(node.expression.text)){
@@ -56,7 +77,9 @@ export function authoredStringAnalysis(file,source){
    if(literal&&args.every(x=>normalized(x.text)))return;
    if(literal)inlineProblems.push('EMPTY_LOCALE_ARGUMENT:'+node.expression.text);
   }
-  if(node.parent&&ts.isObjectLiteralExpression(node.parent)&&node.parent.parent&&tableDeclaration(node.parent.parent)===node.parent&&completeRow(node))return;
+  if(localeSiblings.has(node))return;
+  if(node.parent&&ts.isArrayLiteralExpression(node.parent)&&node.parent.parent&&tupleTable(node.parent.parent)===node.parent&&completeTuple(node))return;
+  if(node.parent&&ts.isObjectLiteralExpression(node.parent)&&tableDeclaration(declarationOf(node.parent))===node.parent&&completeRow(node))return;
   const bundle=inlineBundle(node);
   if(bundle){
    if(!bundle.issues.length)return;
@@ -122,12 +145,17 @@ export function audit(root='.'){
  }
  const unreleased=problems.filter(p=>isUnreleasedNarrative(p.file,reachable));
  const active=problems.filter(p=>!isUnreleasedNarrative(p.file,reachable));
- const warnings=active.filter(p=>translationGate(p.file)==='warning');
- return {checked,problems:active.filter(p=>translationGate(p.file)==='error'),warnings,unreleased,draftPacks};
+ // Owner decision, 2026-12-24: only the languages in the production selector block a release. The others stay
+ // counted here and become blocking the moment RELEASED_LOCALES includes them. Malformed copies always block.
+ const hidden=p=>locales.some(lang=>!RELEASED_LOCALES.includes(lang)&&(p.locale===lang||p.locale==='structure'&&p.source==='MISSING_LOCALE:'+lang));
+ const pendingLocales=active.filter(hidden),released=active.filter(p=>!hidden(p));
+ const warnings=released.filter(p=>translationGate(p.file)==='warning');
+ return {checked,problems:released.filter(p=>translationGate(p.file)==='error'),warnings,unreleased,pendingLocales,draftPacks};
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1])){
  const result=audit();if(result.warnings.length)console.warn(`Inactive modules: ${result.warnings.length} pending translations`);for(const x of result.problems)console.error(`${x.locale} ${x.file}: ${x.source.slice(0,120)}`);
  if(result.unreleased.length)console.warn(`Unreleased narratives (not reachable from app runtime): ${result.unreleased.length} pending translations; not certified.`);
+ if(result.pendingLocales.length)console.warn(`Languages not in the selector: ${result.pendingLocales.length} pending translations; not certified.`);
  console.log(`Translation audit: ${result.checked} authored occurrences; ${result.problems.length} missing translations.`);if(result.problems.length)process.exitCode=1;
 }
 
