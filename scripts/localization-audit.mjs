@@ -23,6 +23,28 @@ function positionalLocaleHelpers(tree){
  };
  visit(tree);return names;
 }
+const literalText=n=>ts.isStringLiteral(n)||ts.isNoSubstitutionTemplateLiteral(n)?n.text:null;
+const slots=s=>JSON.stringify([...new Set(s.match(/\{\w+\}/g)??[])].sort());
+// A copy table row: 'texto en español': [en,pt,fr] or {en,pt,fr}. Every value must be a non-empty literal with the same placeholders.
+function completeRow(p){
+ if(!ts.isPropertyAssignment(p)||!(ts.isStringLiteral(p.name)||ts.isIdentifier(p.name)))return null;
+ let values=null;
+ if(ts.isArrayLiteralExpression(p.initializer)&&p.initializer.elements.length===3)values=p.initializer.elements.map(literalText);
+ else if(ts.isObjectLiteralExpression(p.initializer)&&p.initializer.properties.length===3){
+  const props=new Map(p.initializer.properties.filter(ts.isPropertyAssignment).map(x=>[x.name.text,literalText(x.initializer)]));
+  values=['en','pt','fr'].map(lang=>props.get(lang)??null);
+ }
+ return values?.every(v=>v?.trim()&&slots(v)===slots(p.name.text))?p.name.text:null;
+}
+const tableDeclaration=node=>ts.isVariableDeclaration(node)&&node.initializer&&ts.isObjectLiteralExpression(node.initializer)
+ &&/^(?:Readonly<)?Record<string,/.test(node.type?.getText().replace(/\s+/g,'')??'')?node.initializer:null;
+/** Spanish texts of a module's own copy tables that carry the three translations. Incomplete rows are never included. */
+export function translatedTableKeys(file,source){
+ const tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS),keys=new Set();
+ for(const statement of tree.statements)if(ts.isVariableStatement(statement))for(const d of statement.declarationList.declarations)
+  for(const p of tableDeclaration(d)?.properties??[]){const key=completeRow(p);if(key)keys.add(normalized(key));}
+ return keys;
+}
 export function authoredStringAnalysis(file,source){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
  const positional=positionalLocaleHelpers(tree);
@@ -34,6 +56,7 @@ export function authoredStringAnalysis(file,source){
    if(literal&&args.every(x=>normalized(x.text)))return;
    if(literal)inlineProblems.push('EMPTY_LOCALE_ARGUMENT:'+node.expression.text);
   }
+  if(node.parent&&ts.isObjectLiteralExpression(node.parent)&&node.parent.parent&&tableDeclaration(node.parent.parent)===node.parent&&completeRow(node))return;
   const bundle=inlineBundle(node);
   if(bundle){
    if(!bundle.issues.length)return;
@@ -59,6 +82,14 @@ export function audit(root='.'){
  function collect(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(isLocalizationSource(file))continue;if(entry.isDirectory())collect(file);else if(/\.(tsx|ts)$/.test(file))files.push(file);}}
  collect(path.join(root,'app'));collect(path.join(root,'lib'));
  const relativeFiles=files.map(file=>normalizedAuditPath(path.relative(root,file))),reachable=runtimeReachable(root,relativeFiles);
+ // A screen is covered by the tables it imports, directly or through another table module.
+ const tables=new Map(),sources=new Map(files.map((file,i)=>[relativeFiles[i],fs.readFileSync(file,'utf8')]));
+ for(const [file,source]of sources)if(file.endsWith('.ts')){const keys=translatedTableKeys(file,source);if(keys.size)tables.set(file,keys);}
+ const importedTables=file=>[...sources.get(file).matchAll(/(?:from|import)\s*\(?['"](\.{1,2}\/[^'"]+)['"]/g)]
+  .map(m=>path.posix.normalize(path.posix.join(path.posix.dirname(file),m[1])).replace(/\.(?:ts|js)$/,'')+'.ts').filter(x=>tables.has(x));
+ function tableCoverage(file){const seen=new Set(),queue=tables.has(file)?[file]:importedTables(file),covered=new Set();
+  while(queue.length){const next=queue.pop();if(seen.has(next))continue;seen.add(next);for(const key of tables.get(next))covered.add(key);queue.push(...importedTables(next));}
+  return covered;}
  const campaign='lib/detroid/campaign.ts',presenter='lib/detroid/presentation-server.ts';
  const narrative=relativeFiles.includes(campaign)&&relativeFiles.includes(presenter)
   ?firstChapterCoverage(fs.readFileSync(path.join(root,campaign),'utf8'),fs.readFileSync(path.join(root,presenter),'utf8'))
@@ -81,11 +112,11 @@ export function audit(root='.'){
   const visit=value=>{if(Array.isArray(value)){for(const item of value)visit(item);}else if(value&&typeof value==='object'){for(const [field,item]of Object.entries(value)){if(['title','description','content','instructions','prompt','question','answer','option_a','option_b','option_c','option_d'].includes(field)&&typeof item==='string'){checked++;for(const lang of locales)if(!catalogs[lang][item]&&!catalogs[lang][normalized(item)])problems.push({file,locale:lang,source:item});}else if(item&&typeof item==='object')visit(item);}}};visit(content);
  }
  for(const file of files){
-  const relative=normalizedAuditPath(path.relative(root,file)),analysis=authoredStringAnalysis(file,fs.readFileSync(file,'utf8'));
+  const relative=normalizedAuditPath(path.relative(root,file)),analysis=authoredStringAnalysis(file,sources.get(relative)),tabled=tableCoverage(relative);
   for(const source of analysis.inlineProblems)problems.push({file:relative,locale:'structure',source});
   for(const s of analysis.strings){
    checked++;
-   if(ignored[relative]?.includes(s)||(relative===campaign&&narrative.covered.has(s))||keyedCoverage.get(relative)?.has(s))continue;
+   if(ignored[relative]?.includes(s)||(relative===campaign&&narrative.covered.has(s))||keyedCoverage.get(relative)?.has(s)||tabled.has(s))continue;
    for(const lang of locales)if(!Object.hasOwn(catalogs[lang],s)||!catalogs[lang][s]?.trim())problems.push({file:relative,locale:lang,source:s});
   }
  }

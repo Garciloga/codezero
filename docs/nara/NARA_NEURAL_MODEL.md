@@ -217,3 +217,10 @@ Nueva guía `simulaciones-compartidas-prisma` (líderes) y compartir en `simulad
 Candidato reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 73/73 no vistas,
 145/145 de regresión, 0 regresiones y 0 fallas de seguridad. Pesos: `fa257cd7ddcd6a294659178539d2140c4da11730ad47519d17253049250a2ca1`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`.
+
+## Corpus de guías al 24 de diciembre de 2026
+
+Las guías cambiaron desde el último artefacto. Candidato reentrenado y evaluado antes de
+reemplazar `ranker-v1.json`: 122/122 no vistas, 333/333 de regresión, 0 regresiones y
+0 fallas de seguridad en 9 casos. Pesos: `115a42e999871e269da387856a88ff72523321a2382f21a8b277e3c9bdf67f70`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.

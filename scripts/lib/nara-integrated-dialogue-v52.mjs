@@ -12,6 +12,8 @@ export function createIntegratedDialogue({composer,scope,createClarificationFlow
  };
  // Adapter only for the historical V50 contract. V51 still decides every classification.
  const v50=createClarificationFlow({composer,filter:q=>({...validated(q),id:"nara-intent-filter-v49"}),assessInput,publicOnly});
+ // Administering "mi organización" may mean its own records: confirm the general orientation first.
+ const ownBilling=q=>{const n=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return /\b(?:procesa|procesar|gestiona|gestionar|administra|administrar|configura|configurar)\b.*\bfacturacion\b.*\b(?:mi|nuestra|nuestro)\s+(?:organizacion|empresa|negocio)\b/.test(n)&&!/\b(?:y|ademas|tambien)\b/.test(n);};
  let pending=null,revision=0,lastTime=-1;
  const now=()=>{const t=clock();if(!Number.isSafeInteger(t)||t<lastTime||t<0||t>Number.MAX_SAFE_INTEGER-300000)fail();lastTime=t;return t;};
  const issue=()=>{if(revision>=Number.MAX_SAFE_INTEGER-1)fail();return ++revision;};
@@ -22,8 +24,9 @@ export function createIntegratedDialogue({composer,scope,createClarificationFlow
   pending=null;issue();
   const r=validated(q);
   if(r.intent==="hold")return result("held");
-  if(r.intent==="documentary_review")return result("documentary_review_only",{review:r,selectedTopic:null});
-  if(r.reformulation===billing){
+  const confirmBilling=r.reformulation===billing||r.intent==="documentary_review"&&ownBilling(q);
+  if(r.intent==="documentary_review"&&!confirmBilling)return result("documentary_review_only",{review:r,selectedTopic:null});
+  if(confirmBilling){
    pending={stage:"billing",expiresAt:t+300000,revision};
    return result("billing_confirmation_required",{clarification:{prompt:"¿Te refieres a dónde se administra la facturación de una organización?",options:[{id:"confirm_billing",label:"Sí, orientación general"},{id:"cancel",label:"Cancelar"}]}});
   }
