@@ -6,6 +6,7 @@ import {IntroMobileMenu} from "./intro-guides";
 import PublicHeader from "./public-header";
 import { WorkspaceSurfaceProvider } from "./workspace-surface";
 import {useLanguage} from "./localization/provider";
+import {shellText} from "../../lib/horizonte/shell-text";
 import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
@@ -127,6 +128,7 @@ export default function VivoShell({
 }) {
   const path = usePathname();
   const {locale}=useLanguage();
+  const shell=shellText(locale);
   const operationalMobile=useOperationalMobile();
   const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
   // Hooks run before public-page early return; never conditionally read persisted workspace.
@@ -291,7 +293,7 @@ export default function VivoShell({
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
-          <div className="vivo-mobile-header-actions"><NotificationBell userId={userId}/><Link prefetch={false} className="gx-mobile-header-avatar" href="/profile" aria-label="Mi perfil"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/></Link></div>
+          <div className="vivo-mobile-header-actions"><NotificationBell userId={userId}/><Link prefetch={false} className="gx-mobile-header-avatar" href="/profile" aria-label={shell("Mi perfil")}><ProfileAvatar name={name} version={avatarVersion} userId={userId}/></Link></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}
@@ -428,7 +430,7 @@ export default function VivoShell({
         position={org?(org.job_title||ORGANIZATION_ROLES[org.role]):null} organizationName={org?.name} scope={org?scopes[org.role]:undefined}
         organizations={organizations} companyBrand={companyBrand} unreadNews={read!==LATEST_RELEASE}/>
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
-        <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
+        <div className="vivo-toolbar" aria-label={shell("Herramientas de escritorio")}>{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell userId={userId}/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label={shell("Abrir mi perfil y ajustes")}><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>{shell("Mi perfil")}</span></Link></div>
         {companyBrand && <div className="vivo-company-brand vivo-company-brand--mobile">{companyBrand}</div>}
         <div className="vivo-announcement-region">{announcements}</div>
         <WorkspaceSurfaceProvider><PageMotion><MobileOperationalBoundary path={path} home="/inicio?vista=alumno">{children}</MobileOperationalBoundary></PageMotion></WorkspaceSurfaceProvider>

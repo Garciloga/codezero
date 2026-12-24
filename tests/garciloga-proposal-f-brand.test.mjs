@@ -41,7 +41,7 @@ test("PWA and Android native launcher use current identity",()=>{
  assert.match(read("app/manifest.ts"),/\/brand-g\.svg/);
  assert.match(read("app/icon.svg"),/garciloga-f-forest/);
  for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_surface_day/);}
- const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 13/);assert.match(gradle,/versionName = "1\.3\.2"/);
+ const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 14/);assert.match(gradle,/versionName = "1\.3\.3"/);
 });
 
 
@@ -74,4 +74,19 @@ test("G Aurora watermark is visible in light/dark, masked away from content",()=
   assert.match(css,/@media \(prefers-contrast:more\)/);
   assert.match(css,/@media \(forced-colors:active\)/);
   assert.match(css,/--garciloga-g-aurora-glow:transparent/);
+});
+
+
+test("la pantalla de arranque usa la G aprobada en Android, iPhone y app instalada",()=>{
+  const res="mobile/android/app/src/main/res/";
+  const splash=read(res+"drawable/splash_icon.xml"),bar=read(res+"drawable/brand_wordmark.xml");
+  for(const p of paths){assert.ok(splash.includes(p));assert.ok(bar.includes(p));}
+  for(const colour of svg.match(/stop-color="(#[0-9a-f]{6})"/gi).map(m=>m.slice(12,19).toUpperCase()))assert.ok(splash.includes(colour),colour);
+  // La cinta verde se pierde sobre verde oscuro: el logo va siempre sobre marfil.
+  assert.match(read(res+"values/colors.xml"),/garciloga_brand_paper">#FFFEFB/);
+  assert.match(read(res+"values-v31/styles.xml"),/windowSplashScreenBackground">@color\/garciloga_brand_paper/);
+  for(const v of ["values-v31","values-night-v31"])assert.match(read(res+v+"/styles.xml"),/IconBackgroundColor">@color\/garciloga_brand_paper/);
+  assert.match(read("app/manifest.ts"),/BRAND_PAPER = "#FFFEFB"[\s\S]*background_color: BRAND_PAPER/);
+  const maker=read("scripts/pwa-startup-assets.mjs");
+  assert.match(maker,/public\/brand-g\.svg/);assert.doesNotMatch(maker,/#FF8A5B/);
 });

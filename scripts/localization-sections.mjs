@@ -29,7 +29,11 @@ const ANALYTICS_DTO_LABELS=[
  'Usuarios activos al corte','Usuarios registrados al corte',
  'Eventos de actividad','Personas activas en plantilla','personas','eventos',
 ];
-const common=keysFor(groups.common);const summaries={};
+const common=keysFor(groups.common);
+// Shared fields (app/ui) appear in every section; short labels like "Opcional" escape the authored-string heuristics.
+for(const file of fs.readdirSync('app/ui').filter(name=>name.endsWith('.tsx')))
+ for(const match of fs.readFileSync('app/ui/'+file,'utf8').matchAll(/\bt\(\s*(['"])([^'"]+)\1\s*\)/g))common.add(match[2]);
+const summaries={};
 for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));if(locale==='pt')Object.assign(full,JSON.parse(fs.readFileSync('lib/localization/pt-br-release-overrides.json')));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=group==='analytics'?new Set():keysFor(roots,group);
  if(group==='analytics'){
   for(const label of ANALYTICS_DTO_LABELS)keys.add(label);

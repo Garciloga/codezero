@@ -75,7 +75,7 @@
 .page>section:not(.banner),.page>div:not(.banner){min-width:0;max-width:100%}
 
 @media(max-width:1100px){.columns{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{grid-template-columns:minmax(0,1fr);padding:18px;min-height:145px}.art{display:none}.filters{grid-template-columns:minmax(0,1fr)}.filterActions>span{margin-inline-start:0}.card{padding:11px}.priority{grid-template-columns:20px minmax(0,1fr) auto}.activity :is(th,td){padding:8px 5px}.summaryMetric{flex-basis:42%}.summary{gap:12px}}
+@media(max-width:620px){.detailHeading h2{flex-basis:100%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{grid-template-columns:minmax(0,1fr);padding:18px;min-height:145px}.art{display:none}.filters{grid-template-columns:minmax(0,1fr)}.filterActions>span{margin-inline-start:0}.card{padding:11px}.priority{grid-template-columns:20px minmax(0,1fr) auto}.activity :is(th,td){padding:8px 5px}.summaryMetric{flex-basis:42%}.summary{gap:12px}}
 @media(forced-colors:active){.banner,.card,.kpi,.priority,.filters{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}.banner h2 span,.banner p{color:CanvasText}.banner:after,.art,.ring{display:none}}
 
 .cardHead a{display:inline-flex;align-items:center;gap:5px}.summaryIntro>svg{color:var(--ec-accent)}.page .shortcut:hover,.page .kpi:hover,.page .priority:hover{border-color:var(--ec-accent);transform:none}.page .filterActions :is(a,button){max-width:100%;min-width:0;white-space:normal}

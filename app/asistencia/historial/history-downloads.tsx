@@ -5,7 +5,9 @@ import { Button } from "../../ui";
 
 type Format = "xlsx" | "pdf";
 
-export function HistoryDownloads({ href, stem }: { href: string; stem: string }) {
+/** `copy` llega ya traducido del servidor para no enviar toda la tabla al navegador. */
+export function HistoryDownloads({ href, stem, copy }: { href: string; stem: string; copy: Readonly<Record<string, string>> }) {
+  const t = (key: string) => copy[key] ?? key;
   const [pending, setPending] = useState<Format | null>(null);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
@@ -19,23 +21,23 @@ export function HistoryDownloads({ href, stem }: { href: string; stem: string })
       if (!response.ok) {
         switch (response.status) {
           case 413:
-            throw new Error("El archivo supera el límite. Selecciona un periodo más corto.");
+            throw new Error(t("El archivo supera el límite. Selecciona un periodo más corto."));
           case 422:
-            throw new Error("El PDF contiene caracteres no compatibles. Usa «Exportar Excel».");
+            throw new Error(t("El PDF contiene caracteres no compatibles. Usa «Exportar Excel»."));
           case 429:
-            throw new Error("Se alcanzó el límite de solicitudes. Espera antes de volver a intentar.");
+            throw new Error(t("Se alcanzó el límite de solicitudes. Espera antes de volver a intentar."));
           case 401:
           case 403:
           case 404:
-            throw new Error("El historial ya no está disponible para tu cuenta. Actualiza la página.");
+            throw new Error(t("El historial ya no está disponible para tu cuenta. Actualiza la página."));
           default:
-            throw new Error("No se pudo generar el archivo. Vuelve a intentar.");
+            throw new Error(t("No se pudo generar el archivo. Vuelve a intentar."));
         }
       }
       const expected = format === "pdf" ? "application/pdf" :
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
       if (response.headers.get("content-type") !== expected) {
-        throw new Error("No se recibió el archivo esperado. Actualiza la página y vuelve a intentar.");
+        throw new Error(t("No se recibió el archivo esperado. Actualiza la página y vuelve a intentar."));
       }
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
@@ -45,11 +47,11 @@ export function HistoryDownloads({ href, stem }: { href: string; stem: string })
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("Se inició la descarga.");
+      setMessage(t("Se inició la descarga."));
     } catch (error) {
       setFailed(true);
       setMessage(error instanceof Error && !(error instanceof TypeError) ? error.message :
-        "No se pudo conectar. Vuelve a intentar cuando recuperes la conexión.");
+        t("No se pudo conectar. Vuelve a intentar cuando recuperes la conexión."));
     } finally {
       setPending(null);
     }
@@ -57,10 +59,10 @@ export function HistoryDownloads({ href, stem }: { href: string; stem: string })
 
   return <>
     <Button variant="secondary" disabled={pending !== null} onClick={() => void download("xlsx")}>
-      {pending === "xlsx" ? "Generando Excel…" : "Exportar Excel"}
+      {pending === "xlsx" ? t("Generando Excel…") : t("Exportar Excel")}
     </Button>
     <Button variant="secondary" disabled={pending !== null} onClick={() => void download("pdf")}>
-      {pending === "pdf" ? "Generando PDF…" : "Exportar PDF"}
+      {pending === "pdf" ? t("Generando PDF…") : t("Exportar PDF")}
     </Button>
     {message && <span className={s.muted} role={failed ? "alert" : "status"}>{message}</span>}
   </>;

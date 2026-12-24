@@ -7,7 +7,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},isMobile
 const page=await context.newPage();
 await page.goto(base+"/offline",{waitUntil:"networkidle"});
 const manifest=await (await page.request.get(base+"/manifest.webmanifest")).json();
-expect(manifest.background_color.toUpperCase()).toBe("#073A2D");
+expect(manifest.background_color.toUpperCase()).toBe("#FFFEFB");
 expect(manifest.icons.some(i=>i.purpose?.includes("maskable"))).toBe(true);
 for(const icon of manifest.icons)expect((await page.request.get(base+icon.src)).ok()).toBe(true);
 const startup=await page.locator('link[rel="apple-touch-startup-image"]').evaluateAll(els=>els.map(el=>el.getAttribute("href")));

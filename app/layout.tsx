@@ -244,11 +244,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <SiteVisit/>
         <Suspense fallback={null}><NavigationFeedback/></Suspense>
-        <AnalyticsConsentControls/>
         <ServiceWorkerRegister enabled={process.env.NODE_ENV==='production'&&process.env.GARCILOGA_PWA!=='0'}/>
         <PlatformUsage userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.role!=='owner'}/>
         <UserPresence userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.status==='active'}/>
         <LanguageProvider section={section} locale={locale} messages={messages}>
+        <AnalyticsConsentControls/>
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>

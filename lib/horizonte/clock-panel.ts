@@ -2,8 +2,8 @@
  * Textos del panel del reloj (inicio, asistencia y cámara de presencia). La clave es el texto en
  * español y {x}, {y} son datos que nunca se traducen. Sin traducción se muestra el español.
  */
-type Row=readonly [en:string,pt:string,fr:string];
-type Params={x?:string|number;y?:string|number};
+export type Row=readonly [en:string,pt:string,fr:string];
+export type Params={x?:string|number;y?:string|number};
 export type ClockText=(value:string,params?:Params)=>string;
 export const CLOCK_PANEL_COPY:Readonly<Record<string,Row>>={
  // Estados
@@ -224,8 +224,8 @@ export const CLOCK_PANEL_COPY:Readonly<Record<string,Row>>={
  'Podrás regresar de tu descanso en {x} minutos.':['You can return from your break in {x} min.','Você poderá voltar do descanso em {x} min.','Vous pourrez revenir de pause dans {x} min.'],
  'Tu descanso supera el máximo de {x} minutos.':['Your break is over the {x} min maximum.','Seu descanso passa do máximo de {x} min.','Votre pause dépasse le maximum de {x} min.'],
 };
-const COLUMN:Record<string,0|1|2|undefined>={en:0,pt:1,fr:2};
-const fill=(text:string,params?:Params)=>params?text.replace(/\{([xy])\}/g,(whole,key:'x'|'y')=>params[key]===undefined?whole:String(params[key])):text;
+export const COLUMN:Record<string,0|1|2|undefined>={en:0,pt:1,fr:2};
+export const fill=(text:string,params?:Params)=>params?text.replace(/\{([xy])\}/g,(whole,key:'x'|'y')=>params[key]===undefined?whole:String(params[key])):text;
 const translators=new Map<string,ClockText>();
 /** La misma función para el mismo idioma: puede usarse en dependencias de efectos. */
 export function clockPanelText(locale:string):ClockText{
