@@ -1,4 +1,4 @@
-const base = (process.env.BASE_URL || "https://codezero-nine.vercel.app").replace(/\/$/, "");
+const base = (process.env.BASE_URL || "https://garciloga.com").replace(/\/$/, "");
 
 const checks = [
   ["/", 200],
@@ -54,8 +54,9 @@ for (const [path, expected] of checks) {
   }
 }
 
+// /dashboard and /inicio are left out: /dashboard redirects to /inicio, which
+// streams its redirect to /login after a 200 (see app/inicio/loading.tsx).
 const protectedChecks = [
-  "/dashboard",
   "/profile",
   "/admin",
   "/learn/1",
@@ -143,9 +144,9 @@ for (const [path, options, expected] of [
   }
 }
 
+// Only released locales (lib/localization/release-policy) can be saved.
 for (const [locale, lang, signIn] of [
   ["es", "es-MX", "Iniciar sesión"], ["en", "en", "Sign in"],
-  ["pt", "pt-BR", "Entrar"], ["fr", "fr", "Se connecter"],
 ]) {
   try {
     const saved = await fetch(base + "/api/locale", {
@@ -158,7 +159,7 @@ for (const [locale, lang, signIn] of [
       headers: { cookie: `codezero_locale=${locale}` }, signal: AbortSignal.timeout(15000),
     });
     const html = await response.text();
-    const ok = persisted && response.ok && html.includes(`<html lang="${lang}"`) && html.includes(signIn);
+    const ok = persisted && response.ok && new RegExp(`<html\\b[^>]*\\slang="${lang}"`).test(html) && html.includes(signIn);
     console.log(`${ok ? "PASS" : "FAIL"} locale ${locale}: cookie and translated login`);
     if (!ok) failures += 1;
   } catch (error) {
