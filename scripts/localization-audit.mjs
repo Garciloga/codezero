@@ -24,6 +24,19 @@ function positionalLocaleHelpers(tree){
  };
  visit(tree);return names;
 }
+const bilingualHelper=/(?:^|\n)export const (\w+)\s*=\s*\(es: string, en: string\)(?:: \w+)?\s*=>\s*\(\{es, en\}\);/;
+/** Local names of the (es,en)=>({es,en}) helper, imported from the module that declares exactly that. */
+function bilingualHelpers(file,tree){
+ const names=new Set();
+ for(const st of tree.statements){
+  if(!ts.isImportDeclaration(st)||!st.moduleSpecifier.text.startsWith('.')||!st.importClause?.namedBindings||!ts.isNamedImports(st.importClause.namedBindings))continue;
+  const target=path.join(path.dirname(file),st.moduleSpecifier.text.replace(/\.ts$/,'')+'.ts');
+  const helper=fs.existsSync(target)?fs.readFileSync(target,'utf8').match(bilingualHelper)?.[1]:null;
+  for(const el of st.importClause.namedBindings.elements)if(helper&&(el.propertyName??el.name).text===helper)names.add(el.name.text);
+ }
+ const own=tree.text.match(bilingualHelper)?.[1];if(own)names.add(own);
+ return names;
+}
 const literalText=n=>ts.isStringLiteral(n)||ts.isNoSubstitutionTemplateLiteral(n)?n.text:null;
 const slots=s=>JSON.stringify([...new Set(s.match(/\{\w+\}/g)??[])].sort());
 // A copy table row: 'texto en español': [en,pt,fr] or {en,pt,fr}. Every value must be a non-empty literal with the same placeholders.
@@ -68,7 +81,7 @@ export function translatedTableKeys(file,source){
 }
 export function authoredStringAnalysis(file,source){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
- const positional=positionalLocaleHelpers(tree),localeSiblings=localeConstants(tree);
+ const bilingual=new Set(),pairs=bilingualHelpers(file,tree),positional=positionalLocaleHelpers(tree),localeSiblings=localeConstants(tree);
  function visit(node){
   // T('es','en','pt','fr') through a local (es,en,pt,fr)=>({es,en,pt,fr}) helper is an inline bundle.
   if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&positional.has(node.expression.text)){
@@ -76,6 +89,11 @@ export function authoredStringAnalysis(file,source){
    const literal=args.length===4&&args.every(x=>ts.isStringLiteral(x)||ts.isNoSubstitutionTemplateLiteral(x));
    if(literal&&args.every(x=>normalized(x.text)))return;
    if(literal)inlineProblems.push('EMPTY_LOCALE_ARGUMENT:'+node.expression.text);
+  }
+  // t('es','en') carries its own English. The Spanish text is kept so the languages it lacks stay counted.
+  if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&pairs.has(node.expression.text)&&node.arguments.length===2){
+   const [es,en]=node.arguments.map(literalText);
+   if(es?.trim()&&en?.trim()&&slots(es)===slots(en)){bilingual.add(normalized(es));return;}
   }
   if(localeSiblings.has(node))return;
   if(node.parent&&ts.isArrayLiteralExpression(node.parent)&&node.parent.parent&&tupleTable(node.parent.parent)===node.parent&&completeTuple(node))return;
@@ -95,7 +113,8 @@ export function authoredStringAnalysis(file,source){
   }
   if(ts.isTemplateExpression(node)){const v=normalized(node.head.text+node.templateSpans.map((x,i)=>`{${i}}`+x.literal.text).join(''));if(/[À-ÿ¿¡]|\b(de|tu|para|con|por|en|el|la)\b/.test(v))found.add(v);}
   ts.forEachChild(node,visit);
- }visit(tree);return {strings:[...found].filter(s=>s&&s!=='·'),inlineProblems};
+ }visit(tree);const paired=new Set([...bilingual].filter(s=>!found.has(s)));
+ return {strings:[...found,...paired].filter(s=>s&&s!=='·'),paired,inlineProblems};
 }
 export const authoredStrings=(file,source)=>authoredStringAnalysis(file,source).strings;
 export function audit(root='.'){
@@ -140,7 +159,7 @@ export function audit(root='.'){
   for(const s of analysis.strings){
    checked++;
    if(ignored[relative]?.includes(s)||(relative===campaign&&narrative.covered.has(s))||keyedCoverage.get(relative)?.has(s)||tabled.has(s))continue;
-   for(const lang of locales)if(!Object.hasOwn(catalogs[lang],s)||!catalogs[lang][s]?.trim())problems.push({file:relative,locale:lang,source:s});
+   for(const lang of locales)if(lang==='en'&&analysis.paired.has(s))continue;else if(!Object.hasOwn(catalogs[lang],s)||!catalogs[lang][s]?.trim())problems.push({file:relative,locale:lang,source:s});
   }
  }
  const unreleased=problems.filter(p=>isUnreleasedNarrative(p.file,reachable));

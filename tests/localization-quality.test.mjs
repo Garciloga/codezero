@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';import {translator} from '../lib/localization/shared.ts';import {messageSection} from '../lib/localization/section.ts';
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';import {authoredStrings,authoredStringAnalysis,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';import {translator} from '../lib/localization/shared.ts';import {messageSection} from '../lib/localization/section.ts';
 test('new visible labels and placeholders are detected, while form values and opaque code stay literal',()=>{
 const found=authoredStrings('fixture.tsx','const x=<form><label>Una etiqueta nueva</label><input name="field" value="valor interno" placeholder="Describe tu caso"/><code>Texto de código</code><span translate="no">Nombre de persona</span></form>');assert.ok(found.includes('Una etiqueta nueva'));assert.ok(found.includes('Describe tu caso'));assert.ok(!found.includes('Texto de código'));assert.ok(!found.includes('Nombre de persona'));});
 test('all detected authored strings are translated into every released language',()=>{
@@ -58,4 +58,12 @@ test('server-rendered markup stays out of the browser catalog, but its data and 
  const plain=page.split('\n').slice(1).join('\n');assert.equal(withoutServerMarkup('app/x.tsx',plain),plain);
  const browser=browserFiles(['app','lib']);
  assert.ok(browser.has('app/asistencia/configuracion/forms.tsx'));assert.ok(!browser.has('app/(public)/terms/page.tsx'));
+});
+test('a bilingual t(es,en) text counts as English only with both literals and the same placeholders',()=>{
+ const helper='export const t = (es: string, en: string): Text => ({es, en});\n';
+ const read=call=>authoredStringAnalysis('lib/x.ts',helper+`export const a=${call};`);
+ assert.deepEqual([...read("t('La cola del lunes','Monday queue')").paired],['La cola del lunes']);
+ assert.ok(read("t('La cola del lunes','Monday queue')").strings.includes('La cola del lunes'));
+ for(const call of ["t('La cola del lunes','')","t('La cola de {cliente}','The queue')","t('La cola del lunes',other)"])assert.equal(read(call).paired.size,0);
+ assert.equal(authoredStringAnalysis('lib/x.ts',"const a=t('La cola del lunes','Monday queue');").paired.size,0);
 });
