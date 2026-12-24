@@ -4,6 +4,8 @@ import {createAdminSupabase} from './admin';
 import {RELEASE_NOTES} from './release-notes';
 import {WEEKLY_CASES,WEEKLY_CASE_SEEDS,publishedWeeklyCases} from './weekly-cases';
 import type {Notice,NoticeType} from './notification-types';
+import {localeContext} from './localization/server';
+import {systemNoticeTitle} from './horizonte/notice-titles';
 /** Sources mix UTC, -06:00 offsets and milliseconds; compare instants, not strings. Unparseable dates sort last. */
 export function noticeInstant(at:string){const t=Date.parse(at);return Number.isFinite(t)?t:0;}
 /** Event content is read with the user's RLS client. Never copy message or submission bodies. */
@@ -41,7 +43,9 @@ export async function loadNotices(){
  // Read states and preferences must remain reliable: do not disclose disabled categories
  // or claim that a previously read notice is unread when these reads fail.
  if(results[6].error||results[7].error)throw Error('NOTIFICATIONS_UNAVAILABLE');
- const add=(id:string,type:NoticeType,title:string,href:string,at:string)=>events.push({id,type,title,href,at});
+ // Only system-written titles are translated; announcements keep the words of whoever wrote them.
+ const {locale}=await localeContext();
+ const add=(id:string,type:NoticeType,title:string,href:string,at:string)=>events.push({id,type,title:id.startsWith('announcement:')?title:systemNoticeTitle(title,locale),href,at});
  for(const a of results[0].data??[]){const due=a.due_at&&Date.parse(a.due_at)-Date.now()<7*86400000;add('assignment:'+a.organization_id+':'+a.activity_key+(due?':due':''),'assignment',due?'Asignación próxima a vencer':'Nueva asignación','/role-training?organization_id='+a.organization_id,a.created_at);}
  for(const r of results[1].data??[])add('review:'+r.id,'review','Tu entrega recibió revisión','/role-training'+(r.organization_id?'?organization_id='+r.organization_id:''),r.observed_at);
  for(const r of results[2].data??[])if(r.snapshot?.[r.current_stage]?.reviewers?.some((p:{id:string})=>p.id===s.user.id))add('review-pending:'+r.submission_id+':'+r.current_stage,'review','Entrega pendiente de tu revisión','/role-training/review'+(r.organization_id?'?organization_id='+r.organization_id:''),r.created_at);
