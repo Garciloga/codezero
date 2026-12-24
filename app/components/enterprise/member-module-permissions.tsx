@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../localization/client";
 import {useCallback,useEffect,useState} from "react";
 import { Button, Checkbox } from "../../ui";
 
@@ -68,7 +69,7 @@ export default function MemberModulePermissions({organizationId}:{organizationId
     }catch(e){setMessage((e as Error).message);}
     finally{setBusy(null);}
   }
-  return <section className="card" id="permisos-empleados" style={{scrollMarginTop:100}}>
+  return <LocalizedClient><section className="card" id="permisos-empleados" style={{scrollMarginTop:100}}>
     <h2>Permisos de empleados · ver y editar</h2>
     <p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>
     <p><strong>Protección permanente:</strong> editar no concede facultades de administración. Solo dueño/admin puede modificar políticas, asignar días, alterar saldos o gestionar estos permisos. El servidor verifica cada solicitud.</p>
@@ -104,5 +105,5 @@ export default function MemberModulePermissions({organizationId}:{organizationId
           {" · Ver: "}{h.new_view?"Sí":"No"}{" · Editar: "}{h.new_edit?"Sí":"No"}
         </li>)}</ul>}
     </details>}
-  </section>;
+  </section></LocalizedClient>;
 }

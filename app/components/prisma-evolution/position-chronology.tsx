@@ -4,6 +4,7 @@
  * Personal retrospective panel. Receives only an owner-authorised projection.
  * Not mounted in production until API, permissions and QA gates are complete.
  */
+import LocalizedClient from '../localization/client';
 import {useState} from 'react';
 import type {PositionChronology} from '../../../lib/prisma-evolution/position-content/chronology.ts';
 import styles from './position-chronology.module.css';
@@ -16,7 +17,7 @@ export default function PositionChronologyPanel({history}: {history: PositionChr
     Math.ceil(e.fromChapter / 3) === month || Math.ceil(e.toChapter / 3) === month);
   const recoveries = history.months.reduce((sum, m) => sum + m.recovered, 0);
   return (
-    <section className={styles.panel} aria-labelledby="position-chronology-heading">
+    <LocalizedClient><section className={styles.panel} aria-labelledby="position-chronology-heading">
       <div className={styles.heading}>
         <div>
           <p className={styles.kicker}>Prisma Evolution 2.0 · Mi recorrido</p>
@@ -83,6 +84,6 @@ export default function PositionChronologyPanel({history}: {history: PositionChr
         </aside>
       </div>
       <p className={styles.notice}>Los resultados describen únicamente decisiones dentro de una simulación. No son evaluaciones de desempeño ni certificaciones profesionales.</p>
-    </section>
+    </section></LocalizedClient>
   );
 }

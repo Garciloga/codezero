@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useRef,useState} from 'react';
 import styles from '../cotizador-modular/quote.module.css';
 import { Button, Checkbox } from "../../../ui";
@@ -34,7 +35,7 @@ export default function V2SeatRequestForm(props:{organizationId:string;quoteId:s
   }catch{setMessage('Resultado de red incierto. Vuelve a enviar: la misma solicitud no se duplica.');}
   finally{setBusy(false);}
  }
- return <form className={styles.requestArea} onSubmit={submit} noValidate>
+ return <LocalizedClient><form className={styles.requestArea} onSubmit={submit} noValidate>
   <label htmlFor="v2seats"><strong>Nuevo total de licencias</strong></label>
   <input id="v2seats" className={styles.number} type="number" inputMode="numeric" min={props.minimumSeats} max={100000}
    value={seats} onChange={e=>setSeats(e.target.value)} disabled={done} aria-describedby="v2seats-help"/>
@@ -49,5 +50,5 @@ export default function V2SeatRequestForm(props:{organizationId:string;quoteId:s
    <Button variant="secondary" type="submit" disabled={!valid||!consent||busy||done}>{busy?'Enviando…':done?'Enviada':'Enviar solicitud'}</Button>
   </div>
   {message&&<p className={styles.notice} role="status" aria-live="polite">{message}</p>}
- </form>;
+ </form></LocalizedClient>;
 }

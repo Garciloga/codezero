@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useState } from "react";
 import type {
   PerformanceReport,
@@ -121,7 +122,7 @@ export default function SimulationStudio({
     }
   }
   return (
-    <main className={styles.studio}>
+    <LocalizedClient><main className={styles.studio}>
       <header>
         <p>GARCILOGA TALENT · SIMULATION STUDIO</p>
         <h1>Decisiones que conservan contexto</h1>
@@ -491,6 +492,6 @@ export default function SimulationStudio({
       <p role="status" aria-live="polite">
         {busy ? "Procesando…" : message}
       </p>
-    </main>
+    </main></LocalizedClient>
   );
 }

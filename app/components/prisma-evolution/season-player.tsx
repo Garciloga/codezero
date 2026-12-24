@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect,useState} from 'react';
 import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
@@ -50,7 +51,7 @@ export default function SeasonPlayer(){
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
 
- if(!view)return <section className={styles.card} aria-labelledby="season-start">
+ if(!view)return <LocalizedClient><section className={styles.card} aria-labelledby="season-start">
   <h2 id="season-start" className={styles.title}>Comienza la temporada</h2>
   <p className={styles.meta}>El puesto elegido define la perspectiva de la historia; no cambia tus permisos ni tu puesto real.</p>
   <Select label="Perspectiva" className={styles.field} value={role} onChange={e=>setRole(e)} options={[...ROLES.map(([v,l]) => ({ id: String(v), label: String(l) }))]} />
@@ -58,10 +59,10 @@ export default function SeasonPlayer(){
   <Checkbox className={styles.meta} isSelected={consent} onChange={e=>setConsent(e)}>Autorizo comparar este intento con otros intentos míos.</Checkbox>
   <Button disabled={busy} onClick={start}>Iniciar</Button>
   {error&&<p role="alert" className={styles.error}>{error}</p>}
- </section>;
+ </section></LocalizedClient>;
 
  const ready=!!choice&&reason.trim().length>=10;
- return <>
+ return <LocalizedClient><>
   {year&&<section className={styles.card} aria-label="Revisión del año">
    <h2 className={styles.title}>Tu año: mes 1 frente a mes 12</h2>
    <ul className={styles.list}>{year.map(o=><li key={o}>{o}</li>)}</ul>
@@ -93,5 +94,5 @@ export default function SeasonPlayer(){
   <TeamShareControls key={view.attemptId} attemptId={view.attemptId}/>
   <CausalGraphView attemptId={view.attemptId} revision={view.revision}/>
   <ExplorationPanel key={view.attemptId+':'+view.finishedChapters.length} attemptId={view.attemptId} role={view.role} chapters={view.finishedChapters}/>
- </>;
+ </></LocalizedClient>;
 }

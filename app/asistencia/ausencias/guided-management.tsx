@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Layers,Settings2,Users,Clock3,GitBranch,FileCheck2,CalendarDays,BookOpen,UserRoundCog,ChevronRight,ArrowLeft,Info} from "lucide-react";
@@ -33,7 +34,7 @@ export function LeaveGuidedManagement({organizationId,area}:{organizationId:stri
  const current=tasks.find(t=>t.key===active)??tasks[0];
  const index=tasks.findIndex(t=>t.key===current.key);
  const policyVisible=active==="catalog"||active==="editor";
- return <div className={g.shell}>
+ return <LocalizedClient><div className={g.shell}>
   <aside className={g.navigation} aria-label={area==="policies"?"Pasos de configuración":"Tareas de operación"}>
    <div className={g.navIntro}><strong>{area==="policies"?"Configura paso a paso":"¿Qué necesitas hacer?"}</strong><small>{area==="policies"?"Puedes volver a cualquier paso.":"Selecciona una tarea para ver solo sus herramientas."}</small></div>
    {tasks.map((t,i)=><button type="button" key={t.key} aria-current={current.key===t.key?"step":undefined} aria-controls="leave-task-content" className={g.navButton} onClick={()=>choose(t.key)}><span className={g.navIcon}><t.icon size={21} aria-hidden="true"/></span><span><strong>{area==="policies"?`${i+1}. `:""}{t.title}</strong><small>{t.description}</small></span><ChevronRight size={16} aria-hidden="true"/></button>)}
@@ -48,5 +49,5 @@ export function LeaveGuidedManagement({organizationId,area}:{organizationId:stri
    </>:visited.map(t=><div key={t} hidden={t!==active} className={g.taskBody}><LeaveAdminPanel organizationId={organizationId} mode="operations" task={t as OperationTask}/></div>)}
    <footer className={g.footer}><span><Info size={16} aria-hidden="true"/> {area==="policies"?"Avanzar no guarda ni aplica cambios automáticamente.":"Las revisiones conservan el historial y no modifican fichajes automáticamente."}</span>{area==="policies"&&<div>{index>0&&<button type="button" onClick={()=>choose(tasks[index-1].key)}><ArrowLeft size={16}/> Anterior</button>}{index<tasks.length-1&&<button type="button" className={g.next} onClick={()=>choose(tasks[index+1].key)}>Siguiente paso <ChevronRight size={16}/></button>}</div>}</footer>
   </section>
- </div>
+ </div></LocalizedClient>
 }

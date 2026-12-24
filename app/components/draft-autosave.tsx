@@ -1,4 +1,6 @@
 'use client';
+import LocalizedClient from "./localization/client";
+import {useLanguage} from "./localization/provider";
 import {useEffect,useRef,useState} from 'react';
 import { Button } from "../ui";
 /**
@@ -11,6 +13,7 @@ const TTL=24*60*60*1000;
 export default function DraftAutosave({userId,draftId,field='draft',submitted=false}:{
  userId:string;draftId:string;field?:'draft'|'answer';submitted?:boolean
 }){
+  const {t: translated} = useLanguage();
  const element=useRef<HTMLSpanElement>(null);
  const [available,setAvailable]=useState(false);
  const [status,setStatus]=useState('Borrador local activo');
@@ -62,7 +65,7 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
    try{
      const parsed=JSON.parse(localStorage.getItem(key)??'null') as Snapshot|null;
      if(!parsed||typeof parsed.value!=='string'||Date.now()-parsed.at>TTL)return;
-     if(textarea.value.trim()&&!window.confirm('¿Reemplazar el texto actual por el borrador guardado?'))return;
+     if(textarea.value.trim()&&!window.confirm(translated('¿Reemplazar el texto actual por el borrador guardado?')))return;
      const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')?.set;
      setter?.call(textarea,parsed.value);
      textarea.dispatchEvent(new Event('input',{bubbles:true}));
@@ -70,8 +73,8 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
    }catch{setStatus('No se pudo recuperar el borrador');}
  };
  const discard=()=>{try{localStorage.removeItem(key);}catch{}setAvailable(false);setStatus('Borrador local descartado');};
- return <span ref={element} className="ox21-draft-recovery" data-draft-scope="local">
+ return <LocalizedClient><span ref={element} className="ox21-draft-recovery" data-draft-scope="local">
   <small role="status">{status}. No se sincroniza con la nube. Expira tras 24 horas; evita datos confidenciales en equipos compartidos.</small>
   {available&&<span className="ox21-draft-actions"><Button variant="secondary" onClick={recover}>Recuperar borrador</Button><Button variant="secondary" onClick={discard}>Descartar</Button></span>}
- </span>;
+ </span></LocalizedClient>;
 }

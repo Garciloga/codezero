@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Compass, GitBranch, Layers3, Maximize2, RotateCcw, SearchCheck, ShieldCheck, Target, ZoomIn, ZoomOut } from "lucide-react";
 import {
@@ -76,7 +77,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
   }
   const connected =new Set([...incoming.map(edge=>edge.from),...outgoing.map(edge=>edge.to)]);
   const causalDeferred=history.filter(step=>step.phase<=history.length-4);
-  return <section className={styles.root} aria-label="Red causal interactiva de PRISMA">
+  return <LocalizedClient><section className={styles.root} aria-label="Red causal interactiva de PRISMA">
     <div className={styles.head}>
       <div><span className={styles.kicker}><GitBranch size={15}/> RED CAUSAL · DEMOSTRACIÓN PRIVADA</span>
         <h3>84 situaciones y decisiones entrelazadas durante 12 meses</h3>
@@ -195,5 +196,5 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
         <small>{DEMO_CAUSAL_CHOICES.find(choice=>choice.id===item.choice)?.label}</small><ArrowRight size={14}/></Button>)}</div>}
     </div>
     <p className={styles.disclaimer}><ShieldCheck size={15}/> Modelo conceptual con datos sintéticos: esta red no reemplaza las rutas reales del motor PRISMA ni acredita competencias, desempeño, resultados financieros o decisiones de personal.</p>
-  </section>;
+  </section></LocalizedClient>;
 }

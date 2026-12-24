@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useState, type FormEvent} from 'react';
 import {CONSENT_VERSION, SERVICES, type Locale, type Service} from '../../../lib/talent/commercial/policy';
 import {SERVICE_NAMES, type CommercialCopy} from '../../../lib/talent/commercial/copy';
@@ -21,7 +22,7 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
     }catch{setCode('unavailable');}finally{setPending(false);}
   }
   const status=code==='saved'?c.saved:code==='expired'?c.expired:code==='rate'?c.rate:code==='invalid'?c.invalid:code?c.unavailable:'';
-  return <section id="request" className={styles.panel} aria-labelledby="talent-intake">
+  return <LocalizedClient><section id="request" className={styles.panel} aria-labelledby="talent-intake">
     <h2 id="talent-intake">{c.contact}</h2><p>{c.invalid}</p>
     {!token ? <p role="status">{c.configured}</p> : <form onSubmit={submit} action="/api/talent/commercial/leads" method="post" aria-busy={pending}>
       <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/><input type="hidden" name="consentVersion" value={CONSENT_VERSION}/>
@@ -40,5 +41,5 @@ export default function LeadForm({copy:c,locale,token,service='search',role='',i
       <Button variant="secondary" type="submit" disabled={pending||code==='saved'}>{pending?c.sending:c.submit}</Button>
       <p role="status" aria-live="polite">{status}</p>
     </form>}
-  </section>;
+  </section></LocalizedClient>;
 }

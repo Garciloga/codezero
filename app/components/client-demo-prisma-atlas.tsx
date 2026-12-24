@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import {useMemo, useState} from "react";
 import {ArrowLeft, GitBranch, RotateCcw, ScanSearch, Sparkles, TimerReset} from "lucide-react";
 import {choiceEligible, replay, type Choice, type Command} from "../../lib/detroid/engine";
@@ -52,7 +53,7 @@ export default function ClientDemoPrismaAtlas({commands,onCommands,month,personN
   }
   const decisions=SCENARIO.nodes.reduce((total,n)=>total+n.choices.length,0);
   const deferred=SCENARIO.nodes.reduce((total,n)=>total+n.choices.reduce((sum,c)=>sum+(c.later?.length??0),0),0);
-  return <div className={styles.atlas}>
+  return <LocalizedClient><div className={styles.atlas}>
     <div className={styles.heading}>
       <div><span className={styles.eyebrow}>DETROID · PRISMA · MOTOR CAUSAL REAL</span>
         <h3>Árbol avanzado de decisiones</h3>
@@ -150,5 +151,5 @@ export default function ClientDemoPrismaAtlas({commands,onCommands,month,personN
       <span>Competencias: {(PUBLIC_NODE_COMPETENCIES[inspected.id]??[]).join(", ")||"Sin asignación"} · {inspected.choices.length} alternativas</span>
       <Button variant="secondary" onClick={()=>setInspect(null)}>Cerrar detalle</Button></div>}
     <p className={styles.small}>24 situaciones provenientes del escenario público existente. Ni el árbol ni sus puntajes son una evaluación real de personas; los indicadores son exclusivamente del caso.</p>
-  </div>;
+  </div></LocalizedClient>;
 }

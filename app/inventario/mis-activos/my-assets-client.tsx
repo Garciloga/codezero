@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useEffect, useMemo, useState } from "react";
 import { createAssetReader } from "../../../lib/inventory/asset-reader.mjs";
 import { MyInventoryAssets } from "../../../components/inventory/MyInventoryAssets";
@@ -30,7 +31,7 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
     return () => { active = false; };
   }, [reader, after, retry]);
   return (
-    <div className={`min-w-0 space-y-4 ${styles.surface}`} aria-busy={state === "loading"}>
+    <LocalizedClient><div className={`min-w-0 space-y-4 ${styles.surface}`} aria-busy={state === "loading"}>
       {state === "error" ? <p role="alert" className="rounded-xl border border-slate-300 p-4 text-sm dark:border-slate-700">No se pudieron consultar tus activos. <button type="button" className="underline" onClick={() => setRetry(v => v + 1)}>Reintentar</button></p> : null}
       {pages.length > 0 || state === "ready" ? <MyInventoryAssets items={pages} /> : null}
       {state === "loading" ? <p role="status">Consultando tus activos…</p> : null}
@@ -38,6 +39,6 @@ export function MyAssetsClient({ organizationId }: { organizationId: string }) {
       <MyInventoryDocuments rpc={rpc} organizationId={organizationId} />
       <MyInventoryIncidents rpc={rpc} organizationId={organizationId} assets={pages.map(a => ({ id: a.id, name: a.name, tag: a.tag }))} />
       <p className="text-xs opacity-70">Solo puedes consultar tu custodia. Las asignaciones y devoluciones las registra el responsable de inventario de tu empresa.</p>
-    </div>
+    </div></LocalizedClient>
   );
 }

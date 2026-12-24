@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -104,7 +105,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
  const go=(next:Section)=>{setSection(next);};
  const heroLabel='GARCILOGA · SUITE EMPRESARIAL EN PRODUCCIÓN';
  const sectionTitle=section;
- return <div className={styles.shell} aria-label="Suite empresarial 360 real">
+ return <LocalizedClient><div className={styles.shell} aria-label="Suite empresarial 360 real">
    <header className={styles.hero}>
      <div className={styles.identity}><span className={styles.brand}><Building2 size={20}/></span><div>
        <span className={styles.eyebrow}>{heroLabel}</span><h1>Suite empresarial 360</h1>
@@ -336,5 +337,5 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      </div>
    </div>}
    <footer className={styles.footer}><CheckCircle2 size={16}/><span>Las asignaciones, reuniones, mentorías y planes utilizan los módulos reales que vuelven a validar sesión, organización, destinatarios, consentimiento y permisos en el servidor.</span></footer>
- </div>;
+ </div></LocalizedClient>;
 }

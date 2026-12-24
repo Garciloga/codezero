@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../../../components/localization/client";
 import {useState,type FormEvent} from 'react';
 import {monthlyAmount,type BillingCurrency} from '../../../../../lib/billing-currency';
 import { Button, Checkbox, Select, TextField } from "../../../../ui";
@@ -48,7 +49,7 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
    setMessage('No pudimos confirmar el checkout. Revisa el estado antes de intentar de nuevo.');
   }finally{setBusy(false);}
  }
- return <section className="card">
+ return <LocalizedClient><section className="card">
   <h2>Personaliza tu plan empresarial</h2>
   <form onSubmit={submit} className="gds-stack-form">
    <input type="hidden" name="organization_id" value={organizationId}/>
@@ -68,5 +69,5 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
    </Button>
   </form>
   <p role="status">{message}</p>
- </section>;
+ </section></LocalizedClient>;
 }

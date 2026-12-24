@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useMemo, useState} from 'react';
 import Link from 'next/link';
 import {
@@ -37,7 +38,7 @@ export default function PrismaHomeTeaser({locale}: {locale: Locale}) {
   const cols = map.width, rows = map.height, W = 34, H = 22;
   const pos = (id: string) => { const n = map.nodes.find(x => x.id === id)!; return {x: n.x * W + 12, y: n.y * H + 34}; };
 
-  return <section className={`gds-block public-section ${styles.teaser}`} aria-labelledby="prisma-teaser-title">
+  return <LocalizedClient><section className={`gds-block public-section ${styles.teaser}`} aria-labelledby="prisma-teaser-title">
     <span className="pill">{c.pill}</span>
     <h2 id="prisma-teaser-title">{c.title}</h2>
     <p className={styles.intro}>{c.intro}</p>
@@ -70,5 +71,5 @@ export default function PrismaHomeTeaser({locale}: {locale: Locale}) {
         <figcaption>{c.map} {c.note}</figcaption>
       </figure>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

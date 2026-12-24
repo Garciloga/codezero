@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../../localization/client";
 import {comparisonRows,comparisonMetricBars,type ComparisonFilter} from './comparison-view-model';
 import {useEffect,useId,useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
@@ -12,7 +13,7 @@ import styles from './saved-attempt-comparison.module.css';
 import { Button } from "../../../ui";
 
 function AttemptDecision({side,heading,t}:{side:PresentedDecision|null;heading:string;t:ComparisonCopy}){
- return <section className={styles.attemptSide} aria-label={heading}>
+ return <LocalizedClient><section className={styles.attemptSide} aria-label={heading}>
   <h4>{heading}</h4>
   {side===null?<p className={styles.unknown}>{t.notVisited}</p>:<>
    <p><strong>{t.selected}:</strong> {side.label}</p>
@@ -21,28 +22,28 @@ function AttemptDecision({side,heading,t}:{side:PresentedDecision|null;heading:s
     <div><dt>{t.assistance}</dt><dd>{side.assistance==='guided'?t.guided:t.independent}</dd></div>
    </dl>
   </>}
- </section>;
+ </section></LocalizedClient>;
 }
 function ObservedConsequences({outcome,t,heading,number}:{
  outcome:PresentedConsequences|null;t:ComparisonCopy;heading:string;number:Intl.NumberFormat
 }){
  if(!outcome||!outcome.observedDeferred.length)return null;
- return <section className={styles.attemptSide} aria-label={heading}>
+ return <LocalizedClient><section className={styles.attemptSide} aria-label={heading}>
   <h4>{heading} · {t.observedConsequences}</h4>
   <ol>{outcome.observedDeferred.map((effect,index)=><li key={effect.observedSequence+':'+effect.node+':'+index}>
    {t.observedAt} {effect.observedSequence} · {effect.node}
    <ul>{Object.entries(effect.delta).map(([key,value])=><li key={key}>{key}: {value>0?'+':''}{number.format(value)}</li>)}</ul>
   </li>)}</ol>
- </section>;
+ </section></LocalizedClient>;
 }
 
 function MetricComparison({row,label,t,number}:{row:SavedComparison['metrics'][number];label:string;t:ComparisonCopy;number:Intl.NumberFormat}){
  const bars=comparisonMetricBars(row.left,row.right);
  const sides=bars?[{key:'left',label:t.left,value:row.left,bar:bars.left},{key:'right',label:t.right,value:row.right,bar:bars.right}]:[];
- return <article className={styles.metricCard}><h4>{label}</h4><p className={styles.metricDelta}>{t.difference}: <strong>{row.difference>0?'+':''}{number.format(row.difference)}</strong></p>
+ return <LocalizedClient><article className={styles.metricCard}><h4>{label}</h4><p className={styles.metricDelta}>{t.difference}: <strong>{row.difference>0?'+':''}{number.format(row.difference)}</strong></p>
   {bars&&<div className={styles.metricBars} role="img" aria-label={label+': '+t.left+' '+number.format(row.left)+'; '+t.right+' '+number.format(row.right)}>{sides.map(side=><div className={styles.metricBarRow} key={side.key}><span>{side.label}</span><div className={styles.metricPlot}><span className={styles.metricZero}/><i data-side={side.key} style={{left:side.bar.left+'%',width:side.bar.width+'%'}}/></div><strong>{number.format(side.value)}</strong></div>)}</div>}
   <small>{t.metricScale}</small>
- </article>;
+ </article></LocalizedClient>;
 }
 
 /** Consumes ONLY redacted presentSavedComparison DTO (Front 1).
@@ -68,7 +69,7 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
  const number=new Intl.NumberFormat(locale,{maximumFractionDigits:4});
  const metric=(key:string)=>metricNames?.[key]??key;
  const signed=(n:number)=>(n>0?'+':'')+number.format(n);
- return <section className={styles.root} lang={locale} aria-labelledby={headingId}
+ return <LocalizedClient><section className={styles.root} lang={locale} aria-labelledby={headingId}
   aria-busy={view.kind==='loading'}>
   <header className={styles.header}><p className={styles.kicker}>GARCILOGA · PRISMA</p>
    <h2 id={headingId}>{t.title}</h2><p>{t.subtitle}</p></header>
@@ -134,5 +135,5 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
    <footer className={styles.footer}><p>{t.noCertification}</p><p>{t.noRanking}</p>
     <p>{t.restricted}</p><p>{t.reasonsRedacted}</p></footer>
   </>:<p className={styles.empty} role={view.kind==='error'||view.kind==='denied'||view.kind==='ready'?'alert':'status'}>{state}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

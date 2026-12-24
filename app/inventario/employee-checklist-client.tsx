@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../components/localization/client";
 import { useState } from "react";
 import styles from "../../components/inventory/inventory.module.css";
 import { InventoryEmployeeChecklist } from "../../components/inventory/InventoryEmployeeChecklist";
@@ -15,10 +16,10 @@ export function EmployeeChecklistClient({ organizationId, employeeId, mode, coll
   const [open, setOpen] = useState(false);
   const checklist = <InventoryEmployeeChecklist rpc={rpc} organizationId={organizationId} employeeId={employeeId} mode={mode} />;
   if (collapsed) {
-    return <details className={styles.surface} onToggle={e => setOpen(e.currentTarget.open)}>
+    return <LocalizedClient><details className={styles.surface} onToggle={e => setOpen(e.currentTarget.open)}>
       <summary>Equipo de incorporación</summary>
       {open ? checklist : null}
-    </details>;
+    </details></LocalizedClient>;
   }
-  return <div className={styles.surface}>{checklist}</div>;
+  return <LocalizedClient><div className={styles.surface}>{checklist}</div></LocalizedClient>;
 }

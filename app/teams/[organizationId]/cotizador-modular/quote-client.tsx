@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useMemo,useState} from 'react';
 import {
  ENTERPRISE_BASE_PLANS,ENTERPRISE_MODULES,ENTERPRISE_BUNDLES,
@@ -44,7 +45,7 @@ export default function ModularQuoteClient({organizationId,productionReadOnly=fa
   setBase(key);
   if(key!=='enterprise'){setBundle(null);setModules([]);}
  };
- return <div className={styles.layout}>
+ return <LocalizedClient><div className={styles.layout}>
    <div className={styles.options}>
      <section className={styles.panel} aria-labelledby="base-title">
        <h2 id="base-title">1. Elige tu plan</h2>
@@ -119,5 +120,5 @@ export default function ModularQuoteClient({organizationId,productionReadOnly=fa
        }}/>}
      <a href="#base-title" className={styles.back}>Editar mi selección</a>
    </aside>
- </div>;
+ </div></LocalizedClient>;
 }

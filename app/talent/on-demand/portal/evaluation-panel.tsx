@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
 import { Button, TextArea, TextField } from "../../../ui";
@@ -56,11 +57,11 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
    score:Number(f.get('score-'+i)),evidence:String(f.get('evidence-'+i)||'')}));
   void mutate('review',{responseId,ratings},'Evaluación humana registrada y promedio ponderado calculado.');
  }
- if(!paid)return <section className={styles.profile}>
+ if(!paid)return <LocalizedClient><section className={styles.profile}>
   <h3>Evaluaciones de Talent por uso</h3>
   <p className={styles.muted}>Las evaluaciones, invitaciones y rúbricas solo se activan después de verificar el pago del servicio. No hay datos simulados.</p>
- </section>;
- return <section className={styles.section}>
+ </section></LocalizedClient>;
+ return <LocalizedClient><section className={styles.section}>
   <h3>Laboratorio privado de evaluación · {data?.request.position_title??'Talent On Demand'}</h3>
   <p className={styles.muted}>Servicio por uso habilitado por pago verificado. La empresa redacta un ejercicio auténtico, invita directamente a sus candidatos y realiza una evaluación humana con criterios y evidencias ponderados. No hay bolsa de empleo.</p>
   {loading&&<p>Cargando herramientas…</p>}
@@ -121,5 +122,5 @@ export default function EvaluationPanel({requestId,paid}:{requestId:string;paid:
     })}
    </section>}
   </>}
- </section>;
+ </section></LocalizedClient>;
 }

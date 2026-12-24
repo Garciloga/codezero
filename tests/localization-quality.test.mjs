@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {RELEASED_LOCALES} from '../lib/localization/release-policy.ts';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';import {translator} from '../lib/localization/shared.ts';import {messageSection} from '../lib/localization/section.ts';
 test('new visible labels and placeholders are detected, while form values and opaque code stay literal',()=>{
 const found=authoredStrings('fixture.tsx','const x=<form><label>Una etiqueta nueva</label><input name="field" value="valor interno" placeholder="Describe tu caso"/><code>Texto de código</code><span translate="no">Nombre de persona</span></form>');assert.ok(found.includes('Una etiqueta nueva'));assert.ok(found.includes('Describe tu caso'));assert.ok(!found.includes('Texto de código'));assert.ok(!found.includes('Nombre de persona'));});
 test('all detected authored strings are translated into every released language',()=>{
@@ -8,6 +8,11 @@ test('all detected authored strings are translated into every released language'
  for(const key of ['problems','warnings'])assert.equal(result[key].length,0,JSON.stringify({
   kind:key,total:result[key].length,sample:result[key].slice(0,10).map(p=>({...p,source:p.source.slice(0,180)}))
  }));
+});
+test('connector-only templates translate counts and never rewrite a name',()=>{
+ const t=translator({'{0} de {1}':'{0} of {1}','de {0}':'from {0}','Tarjeta de {0}':'Card for {0}'});
+ assert.equal(t('3 de 12'),'3 of 12');assert.equal(t('Tarjeta de Ana de León'),'Card for Ana de León');
+ for(const name of ['María de Jesús López','de la Cruz','Ciudad de México','Equipo de Ventas'])assert.equal(t(name),name);
 });
 test('languages outside the selector stay counted and every released one is audited',()=>{
  assert.deepEqual([...RELEASED_LOCALES],['es','en']);
@@ -32,4 +37,16 @@ test('localization audit handles Windows and POSIX separators consistently',()=>
  for(const file of ['app/components/localization/language-selector.tsx',windows('app','components','localization','language-selector.tsx'),'lib/localization/shared.ts',windows('lib','localization','shared.ts')])assert.equal(isLocalizationSource(file),true,file);
  for(const file of ['app/admin/page.tsx',windows('app','admin','page.tsx')])assert.equal(isLocalizationSource(file),false,file);
  assert.equal(normalizedAuditPath(windows('app','admin','page.tsx')),'app/admin/page.tsx');
+});
+test('screen catalog keeps every placeholder and leaves no empty translation',()=>{
+ const slots=text=>(text.match(/\{\d+\}/g)??[]).sort().join();
+ for(const locale of ['en','pt','fr'])for(const [source,text] of Object.entries(JSON.parse(fs.readFileSync(`lib/localization/${locale}-screens.json`,'utf8')))){
+  assert.ok(text.trim(),source);assert.equal(slots(text),slots(source),source);
+ }
+});
+test('client controls of people and Talent areas load their own section and translate themselves',()=>{
+ for(const [route,section] of [['/asistencia/ausencias','people'],['/desempeno','people'],['/bi','people'],['/talent/planes','talent'],['/checkout','talent'],['/planes-empresa','talent'],['/bitacora','public'],['/tutor','help']])assert.equal(messageSection(route),section,route);
+ const api=fs.readFileSync('app/api/localization/section/route.ts','utf8');for(const section of ['people','talent'])assert.ok(api.includes(`'${section}'`),section);
+ const en=JSON.parse(fs.readFileSync('lib/localization/sections/en-people.json','utf8'));assert.equal(en['¿Cancelar este turno?']!==undefined,true);
+ assert.match(fs.readFileSync('app/asistencia/configuracion/forms.tsx','utf8'),/confirm\(translated\("¿Cancelar este turno\?"\)\)/);
 });

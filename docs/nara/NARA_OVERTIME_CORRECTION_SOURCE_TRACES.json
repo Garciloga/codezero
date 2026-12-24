@@ -160,15 +160,15 @@
         },
         {
           "path": "app/asistencia/configuracion/overtime-approval-settings.tsx",
-          "blobSha": "99effa2276cd8e2a114c1e741845a5c90820ab3a",
-          "matchedLine": 24,
+          "blobSha": "68bb22115bb3325e492c90d9a79544766cdd8e8e",
+          "matchedLine": 25,
           "needle": "<p className={s.muted}>La aprobación es secuencial. Solo pasa al nivel siguiente cuando el anterior ",
           "sourceExcerpt": "<p className={s.muted}>La aprobación es secuencial. Solo pasa al nivel siguiente cuando el anterior la aprueba. Un rechazo termina el flujo.</p>"
         },
         {
           "path": "app/asistencia/configuracion/overtime-approval-settings.tsx",
-          "blobSha": "99effa2276cd8e2a114c1e741845a5c90820ab3a",
-          "matchedLine": 79,
+          "blobSha": "68bb22115bb3325e492c90d9a79544766cdd8e8e",
+          "matchedLine": 80,
           "needle": "<StageRow label=\"Solicitudes de tiempo extra\" stages={ot} setStages={setOt} members={members} />",
           "sourceExcerpt": "<StageRow label=\"Solicitudes de tiempo extra\" stages={ot} setStages={setOt} members={members} />"
         }

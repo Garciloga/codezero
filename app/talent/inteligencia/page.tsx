@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../components/localization/client";
 import { useRef, useState } from "react";
 import published from "../../../lib/position-curricula/published.json";
 import type {
@@ -210,7 +211,7 @@ export default function IntelligencePage() {
     setReport(null);
   }
   return (
-    <main className={styles.page}>
+    <LocalizedClient><main className={styles.page}>
       <header className={styles.hero}>
         <p className={styles.eyebrow}>GARCILOGA TALENT · INTELLIGENCE</p>
         <header className="gx-heading"><h1>
@@ -711,6 +712,6 @@ export default function IntelligencePage() {
           ))
         )}
       </section>
-    </main>
+    </main></LocalizedClient>
   );
 }

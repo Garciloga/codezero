@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useState } from "react";
 import s from "../asistencia.module.css";
 import { Button } from "../../ui";
@@ -57,7 +58,7 @@ export function HistoryDownloads({ href, stem, copy }: { href: string; stem: str
     }
   }
 
-  return <>
+  return <LocalizedClient><>
     <Button variant="secondary" disabled={pending !== null} onClick={() => void download("xlsx")}>
       {pending === "xlsx" ? t("Generando Excel…") : t("Exportar Excel")}
     </Button>
@@ -65,5 +66,5 @@ export function HistoryDownloads({ href, stem, copy }: { href: string; stem: str
       {pending === "pdf" ? t("Generando PDF…") : t("Exportar PDF")}
     </Button>
     {message && <span className={s.muted} role={failed ? "alert" : "status"}>{message}</span>}
-  </>;
+  </></LocalizedClient>;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../../localization/client";
 import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type FormEvent,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
@@ -239,7 +240,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  }
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.active:value==='completed'?t.done:t.visited;
 
- return <section className={styles.root} lang={locale} aria-labelledby={heading}>
+ return <LocalizedClient><section className={styles.root} lang={locale} aria-labelledby={heading}>
   <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · PRISMA</p>
    <h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
   {!journey||total===0||!window?<p role="status" className={styles.empty}>{t.noNodes}</p>:<>
@@ -386,6 +387,6 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </details>
    <p className={styles.disclaimer}>{t.review}</p>
   </>}
- </section>;
+ </section></LocalizedClient>;
 }
 

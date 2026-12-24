@@ -39,22 +39,22 @@
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 24,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 27,
           "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
           "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 52,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 55,
           "needle": "const upload = (list: FileList | null) => run(async () => {",
           "sourceExcerpt": "const upload = (list: FileList | null) => run(async () => {"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 190,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 193,
           "needle": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ?",
           "sourceExcerpt": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? \"Subiendo…\" : \"Subir documentos\"}</label>"
         }
@@ -124,22 +124,22 @@
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 24,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 27,
           "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
           "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 26,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 29,
           "needle": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";",
           "sourceExcerpt": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";"
         },
         {
           "path": "app/documentos/archive-client.tsx",
-          "blobSha": "2128f2819c409acee4c2af4bf99e920c4e99d3bb",
-          "matchedLine": 179,
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 182,
           "needle": "aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar par",
           "sourceExcerpt": "{can.setVisibility && <Button onClick={() => patch(f.id, {visibility: f.visibility === \"EMPLOYEE_VISIBLE\" ? \"MANAGEMENT_ONLY\" : \"EMPLOYEE_VISIBLE\"})} disabled={busy} aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar para la persona \" + f.filename}>{f.visibility === \"EMPLOYEE_VISIBLE\" ? <EyeOff size={16"
         }

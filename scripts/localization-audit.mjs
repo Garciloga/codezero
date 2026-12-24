@@ -99,7 +99,7 @@ export function authoredStringAnalysis(file,source){
 }
 export const authoredStrings=(file,source)=>authoredStringAnalysis(file,source).strings;
 export function audit(root='.'){
- const locales=['en','pt','fr'];const catalogs=Object.fromEntries(locales.map(lang=>[lang,Object.assign({},...['ui','home','server','curriculum','extension','social','mixed','suggestions','technical','client-extension','complete','public-development'].map(kind=>JSON.parse(fs.readFileSync(path.join(root,`lib/localization/${lang}-${kind}.json`)))))]));
+ const locales=['en','pt','fr'];const catalogs=Object.fromEntries(locales.map(lang=>[lang,Object.assign({},...['ui','home','server','curriculum','extension','social','mixed','suggestions','technical','client-extension','complete','screens','public-development'].map(kind=>JSON.parse(fs.readFileSync(path.join(root,`lib/localization/${lang}-${kind}.json`)))))]));
  const ignored=JSON.parse(fs.readFileSync(path.join(root,'scripts/localization-audit-exceptions.json')));
  const problems=[],files=[];let checked=0;
  function collect(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(isLocalizationSource(file))continue;if(entry.isDirectory())collect(file);else if(/\.(tsx|ts)$/.test(file))files.push(file);}}

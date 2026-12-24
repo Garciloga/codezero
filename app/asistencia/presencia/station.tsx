@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import {useCallback,useEffect,useState} from "react";
 import {OfficeQr} from "./qr-code";
 import s from "../asistencia.module.css";
@@ -40,7 +41,7 @@ export function PresenceStation({organizationId,branchId,branchName}:{organizati
   document.addEventListener("visibilitychange",visible);
   return()=>{clearInterval(id);document.removeEventListener("visibilitychange",visible);};
  },[refresh]);
- return <section className={s.panel} style={{maxWidth:670,margin:"0 auto",textAlign:"center"}}>
+ return <LocalizedClient><section className={s.panel} style={{maxWidth:670,margin:"0 auto",textAlign:"center"}}>
   <p className={s.eyebrow}>GARCILOGA · PRESENCE SHIELD</p>
   <h1>Acceso presencial · {branchName}</h1>
   <p className={s.muted}>Escanea este QR con la cámara de tu teléfono y registra tu entrada desde Garciloga. También debes estar dentro del radio autorizado.</p>
@@ -67,5 +68,5 @@ export function PresenceStation({organizationId,branchId,branchName}:{organizati
    </div>}
   </div>
   <p className={s.muted}>Esta pantalla debe permanecer bajo control de la empresa. No muestra datos personales de empleados.</p>
- </section>;
+ </section></LocalizedClient>;
 }

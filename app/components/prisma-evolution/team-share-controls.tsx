@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect,useState} from 'react';
 import styles from './season-player.module.css';
 import { Button } from "../../ui";
@@ -43,7 +44,7 @@ export default function TeamShareControls({attemptId}:{attemptId:string}){
   finally{setBusy(null);}
  }
  if(!available&&!error)return null;
- return <section className={styles.card} aria-label="Compartir recorrido individual">
+ return <LocalizedClient><section className={styles.card} aria-label="Compartir recorrido individual">
   <h2 className={styles.title}>Privacidad de mi recorrido</h2>
   <p className={styles.meta}>Tu historial de decisiones es privado. Puedes autorizar a los responsables de una empresa a ver únicamente las decisiones que realmente tomaste y las alternativas sin contenido. No se comparte tu justificación, confianza ni respuestas de otros caminos. Puedes revocarlo cuando quieras.</p>
   {organizations.map(org=><div key={org.id} style={{display:'flex',gap:12,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',padding:'10px 0'}}>
@@ -54,5 +55,5 @@ export default function TeamShareControls({attemptId}:{attemptId:string}){
    </div>)}
   {available&&!organizations.length&&<p className={styles.meta}>No hay empresas activas vinculadas a tu perfil.</p>}
   {error&&<p role="alert" className={styles.error}>{error}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

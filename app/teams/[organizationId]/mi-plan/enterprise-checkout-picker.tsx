@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../../../components/localization/client";
 import {useState,type FormEvent} from 'react';
 import { Button, Checkbox } from "../../../ui";
 
@@ -48,7 +49,7 @@ export default function EnterpriseCheckoutPicker({
    setLoading(false);
   }
  }
- return <section className="card" aria-label="Contratar Enterprise Modular">
+ return <LocalizedClient><section className="card" aria-label="Contratar Enterprise Modular">
   <h2>Contratar Enterprise Modular</h2>
   <p>Estas tarifas solo se muestran cuando sus módulos están habilitados para contratarse. El acceso se asigna después de confirmar el pago.</p>
   <form onSubmit={handleSubmit} style={{display:'grid',gap:16,maxWidth:600}}>
@@ -74,5 +75,5 @@ export default function EnterpriseCheckoutPicker({
    </Button>
    {error&&<p role="alert">{error}</p>}
   </form>
- </section>;
+ </section></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../components/localization/client";
 import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {OFFBOARDING_ERRORS} from "../../lib/offboarding/policy";
@@ -28,7 +29,7 @@ export function StartForm({org, people}: {org: string; people: Person[]}) {
     } catch { setError(say(null)); } finally { setBusy(false); }
   }
 
-  return <form className={s.sigForm} onSubmit={e => { e.preventDefault(); submit(); }} aria-label="Iniciar checklist de salida">
+  return <LocalizedClient><form className={s.sigForm} onSubmit={e => { e.preventDefault(); submit(); }} aria-label="Iniciar checklist de salida">
     <b>Iniciar una salida</b>
     {!people.length ? <p className={s.muted}>No hay personas activas que puedas gestionar.</p> : <>
       <div className={s.formGrid}>
@@ -40,5 +41,5 @@ export function StartForm({org, people}: {org: string; people: Person[]}) {
       {error && <p role="alert" className={s.bad}>{error}</p>}
       <div><Button type="submit" disabled={busy || !userId || !lastDay}>{busy ? "Creando…" : "Crear checklist con tareas sugeridas"}</Button></div>
     </>}
-  </form>;
+  </form></LocalizedClient>;
 }

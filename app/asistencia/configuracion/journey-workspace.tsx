@@ -1,17 +1,18 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import styles from "./journey-workspace.module.css";
 import LineIcon from "../../components/line-icon";
 const icons: Record<string,string> = {resumen:"home",ajustes:"settings",sucursales:"company",empleados:"people",proyectos:"opportunities",geocercas:"map","presence-shield":"administration",festivos:"attendance-overview",politicas:"clock",aprobaciones:"approval",turnos:"task"};
 type JourneyMetric = {id:string;title:string;value:string;detail:string};
-export function EmployeeAddButton(){return <button type="button" className={styles.addEmployee} onClick={()=>{const form=document.getElementById("journey-employee-form");form?.scrollIntoView({block:"start"});form?.focus({preventScroll:true});}}>+ Agregar empleado</button>;}
+export function EmployeeAddButton(){return <LocalizedClient><button type="button" className={styles.addEmployee} onClick={()=>{const form=document.getElementById("journey-employee-form");form?.scrollIntoView({block:"start"});form?.focus({preventScroll:true});}}>+ Agregar empleado</button></LocalizedClient>;}
 
 export type JourneyItem = { id: string; title: string; description: string; group: string; detail?: string };
 const ActiveSection = createContext("resumen");
 
 export function JourneyPanel({ id, children }: { id: string; children: ReactNode }) {
   const active = useContext(ActiveSection);
-  return <div className={styles.section} hidden={active !== id}>{children}</div>;
+  return <LocalizedClient><div className={styles.section} hidden={active !== id}>{children}</div></LocalizedClient>;
 }
 
 export function JourneyWorkspace({ items, initial, children, metrics = [] }: { items: JourneyItem[]; initial: string; children: ReactNode; metrics?: JourneyMetric[] }) {
@@ -43,7 +44,7 @@ export function JourneyWorkspace({ items, initial, children, metrics = [] }: { i
   const current = items.find(item => item.id === active);
   const position = items.findIndex(item => item.id === active);
   const menuItem = (id: string, title: string) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => choose(id)}><span className={styles.menuIcon}><LineIcon kind={icons[id]} size={20}/></span><span className={styles.menuLabel}>{title}</span><LineIcon kind="navigate" size={16}/></button>;
-  return <ActiveSection.Provider value={active}>
+  return <LocalizedClient><ActiveSection.Provider value={active}>
     {metrics.length>0&&<div className={styles.metricGrid} aria-label="Resumen de asistencia">{metrics.filter(metric=>valid(metric.id)).map(metric=><button type="button" key={metric.id} className={styles.metric} onClick={()=>choose(metric.id)}><span className={styles.iconTile}><LineIcon kind={icons[metric.id]} size={24}/></span><span className={styles.metricText}><small>{metric.title}</small><strong>{metric.value}</strong><span>{metric.detail}</span></span></button>)}</div>}
     <div className={styles.workspace}>
       <div className={styles.mobileMenu}><label htmlFor="journey-section">Ir a una sección</label><select id="journey-section" value={active} onChange={event => choose(event.target.value)}><option value="resumen">Vista general</option>{groups.map(group => <optgroup key={group} label={group}>{items.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</optgroup>)}</select></div>
@@ -76,7 +77,7 @@ export function JourneyWorkspace({ items, initial, children, metrics = [] }: { i
         </div>}
       </div>
     </div>
-  </ActiveSection.Provider>;
+  </ActiveSection.Provider></LocalizedClient>;
 }
 
 const DAYS = [[1,"Lun","Lunes"],[2,"Mar","Martes"],[3,"Mié","Miércoles"],[4,"Jue","Jueves"],[5,"Vie","Viernes"],[6,"Sáb","Sábado"],[0,"Dom","Domingo"]] as const;
@@ -91,7 +92,7 @@ export function JourneyDays({ name, label, defaultValue = "", emptyMeansAll = fa
     form.addEventListener("reset", reset);
     return () => form.removeEventListener("reset", reset);
   }, [field, defaultValue]);
-  return <fieldset className={styles.days}>
+  return <LocalizedClient><fieldset className={styles.days}>
     <legend>{label}</legend>
     <input ref={setField} type="hidden" name={name} value={days.join(",")} />
     <div className={styles.dayButtons}>{DAYS.map(([day, short, full]) => <button type="button" key={day} aria-label={full} aria-pressed={days.includes(day) || (emptyMeansAll && days.length === 0)} onClick={() => setDays(previous => {
@@ -104,5 +105,5 @@ export function JourneyDays({ name, label, defaultValue = "", emptyMeansAll = fa
       <button type="button" onClick={() => setDays(emptyMeansAll ? [] : [1,2,3,4,5,6,0])}>Todos los días</button>
     </div>
     <small>{days.length ? days.length + " días seleccionados" : emptyMeansAll ? "Todos los días" : "Usa los días de la plantilla si no seleccionas ninguno."}</small>
-  </fieldset>;
+  </fieldset></LocalizedClient>;
 }

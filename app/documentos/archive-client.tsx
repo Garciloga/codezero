@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../components/localization/client";
+import {useLanguage} from "../components/localization/provider";
 import {useMemo, useRef, useState} from "react";
 import {useRouter} from "next/navigation";
 import {ChevronRight, Download, Eye, EyeOff, FileText, FolderOpen, FolderPlus, Lock, LockOpen, Trash2, Upload} from "lucide-react";
@@ -20,6 +22,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("es-MX", {day:
 const ACCEPT = ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif";
 
 export function ArchiveClient({org, archive}: Props) {
+  const {t: translated} = useLanguage();
   const router = useRouter();
   const {owner, scope, folders, files, contracts, can} = archive;
   const CONTRACTS = "__contracts";
@@ -73,12 +76,12 @@ export function ArchiveClient({org, archive}: Props) {
     setFolderName(""); setStatus({kind: "ok", text: "Carpeta creada."}); router.refresh();
   });
   const renameFolder = (id: string, old: string) => {
-    const name = window.prompt("Nuevo nombre de la carpeta", old);
+    const name = window.prompt(translated("Nuevo nombre de la carpeta"), old);
     if (!name || name === old) return;
     return run(async () => { const r = await call("/api/v1/documents/folders/" + id, "PATCH", {name}); if (!r.ok) setStatus({kind: "error", text: say(r.data.error)}); else router.refresh(); });
   };
   const archiveFolder = (id: string) => {
-    if (!window.confirm("¿Archivar esta carpeta vacía?")) return;
+    if (!window.confirm(translated("¿Archivar esta carpeta vacía?"))) return;
     return run(async () => { const r = await call("/api/v1/documents/folders/" + id, "DELETE", {}); if (!r.ok) setStatus({kind: "error", text: say(r.data.error)}); else { if (current === id) setCurrent(null); router.refresh(); } });
   };
   const patch = (id: string, body: Record<string, unknown>) => run(async () => {
@@ -86,7 +89,7 @@ export function ArchiveClient({org, archive}: Props) {
     if (!r.ok) setStatus({kind: "error", text: say(r.data.error)}); else router.refresh();
   });
   const remove = (id: string, name: string) => {
-    if (!window.confirm("¿Eliminar «" + name + "»?")) return;
+    if (!window.confirm(translated("¿Eliminar «" + name + "»?"))) return;
     return run(async () => { const r = await call("/api/v1/documents/" + id, "DELETE", {}); if (!r.ok) setStatus({kind: "error", text: say(r.data.error)}); else router.refresh(); });
   };
   const batch = (visibility: "EMPLOYEE_VISIBLE" | "MANAGEMENT_ONLY") => run(async () => {
@@ -99,7 +102,7 @@ export function ArchiveClient({org, archive}: Props) {
     ? <span className={s.pillVisible}><Eye size={13}/> {scope === "SELF" ? "Visible para ti" : "Visible para la persona"}</span>
     : <span className={s.pillHidden}><EyeOff size={13}/> Solo gestión</span>;
 
-  return <>
+  return <LocalizedClient><>
     <section className={s.panel} aria-label="Carpetas y documentos">
       <nav className={s.crumbs} aria-label="Ruta de carpetas">
         <button type="button" onClick={() => setCurrent(null)} className={current === null ? s.crumbNow : s.crumb}>Archivero</button>
@@ -192,5 +195,5 @@ export function ArchiveClient({org, archive}: Props) {
         {management && <Checkbox className={s.switch} isSelected={publishOnUpload} onChange={e => setPublishOnUpload(e)}>Publicar para la persona al subir</Checkbox>}
       </div>
     </div>}
-  </>;
+  </></LocalizedClient>;
 }

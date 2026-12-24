@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../../../../components/localization/client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
 import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../../ui";
@@ -62,7 +63,7 @@ export function ContractBoundaryImpact({
      setError("No fue posible cargar el inventario. El contrato y los movimientos permanecen intactos.");
    }finally{setLoading(false);}
  }
- return <div className={ui.impactPanel}>
+ return <LocalizedClient><div className={ui.impactPanel}>
    <Button variant="secondary" disabled={loading} onClick={inspect}>
      {loading?"Analizando fechas…":"Consultar movimientos en el tramo afectado"}
    </Button>
@@ -236,5 +237,5 @@ export function ContractBoundaryImpact({
        </section>}
 
    </section>}
- </div>;
+ </div></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../../components/localization/client";
 import {useState} from "react";
 import {report,preliminary,type Rubric,type Review,type Observation} from "../../../../lib/talent/assessment/domain.ts";
 import type {dossier} from "../../../../lib/talent/assessment/server";
@@ -80,7 +81,7 @@ export default function Workbench({org,role,templates,applications,runs:initialR
   }
   const displayed=room && (history===null?room.revisions[0]:room.revisions.find(r=>r.version===history));
   const result=room&&displayed?report(room.rubric,displayed.review as Review):null;
-  return <main className="t05">
+  return <LocalizedClient><main className="t05">
     <header><p className="t05-eyebrow">GARCILOGA TALENT</p><h1>Interview OS</h1>
       <p>Entrevistas estructuradas y Talent Evidence Room</p>
       <p>Las propuestas automáticas son preliminares. Una persona valida la evidencia y las recomendaciones siempre se pueden revisar.</p></header>
@@ -198,5 +199,5 @@ export default function Workbench({org,role,templates,applications,runs:initialR
           <Button variant="secondary" disabled={!editableRubric.version.trim()} onClick={()=>task(async()=>{await request("",{action:"rubric",definition:editableRubric});setMessage("Nueva versión publicada. Recarga la página para seleccionarla.");})}>Publicar nueva versión</Button></>:null}
       </fieldset>
     </section>:null}
-  </main>;
+  </main></LocalizedClient>;
 }

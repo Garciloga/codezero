@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import { useMemo, useState, type FormEvent } from "react";
 import type { Target } from "../../lib/nara/publication-authoring";
 import { Button, DatePicker, Select } from "../ui";
@@ -64,7 +65,7 @@ export default function NaraPublicationEditor({
     }catch(err){setError(err instanceof Error?err.message:"No fue posible guardar");}
     finally{setBusy(false);}
   };
-  return <form className="card" onSubmit={e=>void send(e)} style={{marginBottom:18}}>
+  return <LocalizedClient><form className="card" onSubmit={e=>void send(e)} style={{marginBottom:18}}>
     <h2>{initial?"Editar y retirar aprobación anterior":"Crear borrador"}</h2>
     <p className="muted">Solo contenido de texto en esta fase. Cada idioma se guarda como una publicación independiente. Ningún borrador se envía a redes sociales.</p>
     {targets.length===0 && <p role="status" className="muted">
@@ -96,5 +97,5 @@ export default function NaraPublicationEditor({
       </Button>
       {initial&&<Button variant="secondary" disabled={busy} onClick={onCancel}>Cancelar edición</Button>}
     </div>
-  </form>;
+  </form></LocalizedClient>;
 }

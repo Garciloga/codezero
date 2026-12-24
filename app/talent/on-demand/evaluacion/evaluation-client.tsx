@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useCallback,useEffect,useState} from 'react';
 import { Button, Checkbox, TextArea } from "../../../ui";
 type Criterion={name:string;weight:number};
@@ -26,7 +27,7 @@ export default function CandidateEvaluation({token}:{token:string}){
   }catch(e){setError('No se pudo registrar el cambio: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
   finally{setBusy(false);}
  };
- return <main className="wrap" style={{maxWidth:850,paddingBlock:32}}>
+ return <LocalizedClient><main className="wrap" style={{maxWidth:850,paddingBlock:32}}>
   <section className="card" style={{display:'grid',gap:16}}>
    <p className="muted">GARCILOGA TALENT · EVALUACIÓN PRIVADA</p>
    <h1>Ejercicio profesional por invitación</h1>
@@ -70,5 +71,5 @@ export default function CandidateEvaluation({token}:{token:string}){
     {!data.canAccept&&!data.canSubmit&&!data.canRevoke&&!data.submitted&&<p>Esta invitación no permite nuevas acciones.</p>}
    </>}
   </section>
- </main>;
+ </main></LocalizedClient>;
 }

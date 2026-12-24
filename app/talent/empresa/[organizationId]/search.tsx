@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
@@ -62,7 +63,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
   }catch{setError('No se confirmó la aceptación. Revisa la solicitud y vuelve a intentarlo.');}
   finally{setBusy(false);}
  }
- return <main className={styles.page} aria-busy={busy||loading}>
+ return <LocalizedClient><main className={styles.page} aria-busy={busy||loading}>
   <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA TALENT · EMPRESAS</p><h1>Solicita talento especializado.</h1>
    <p>Empresa: <strong>{organizationName}</strong>. Selecciona una de las posiciones que cubre Garciloga y contrata nuestro servicio. El headhunting, filtros, entrevistas y presentación los realiza personalmente Garciloga. No existe directorio de personas ni registro espontáneo.</p>
    <div className={styles.steps}><span>01 · Posición</span><span>02 · Solicitud</span><span>03 · Cotización y acuerdo</span><span>04 · Búsqueda privada</span><span>05 · Presentación autorizada</span></div>
@@ -131,5 +132,5 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
    <p className={styles.muted}>El seguimiento del servicio y las shortlists autorizadas se coordinan directamente con Garciloga. Los candidatos invitados conservan control sobre sus datos y consentimiento.</p>
    <div className={styles.links}><Link href="/talent">Conocer el servicio Talent</Link></div>
   </section>
- </main>;
+ </main></LocalizedClient>;
 }

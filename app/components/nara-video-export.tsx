@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import {useEffect,useRef,useState} from "react";
 import { Button } from "../ui";
 
@@ -114,7 +115,7 @@ export default function NaraVideoExport({scenes,topic,locale}:Props){
       busy.current=false;
     }
   };
-  return <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:12}}>
+  return <LocalizedClient><div style={{display:"flex",flexDirection:"column",gap:8,marginTop:12}}>
     <Button variant="secondary" disabled={status==="loading"||status==="recording"} onClick={()=>void makeVideo()}>
       {status==="loading"?"Preparando escenas…":
         status==="recording"?`Generando video… ${progress}%`:"Crear video vertical sin música"}
@@ -126,5 +127,5 @@ export default function NaraVideoExport({scenes,topic,locale}:Props){
       </a>}
     {status==="error"&&<p role="alert" className="muted">{error}</p>}
     <small className="muted">Tres escenas animadas, sin narración ni música. El video se produce localmente, no se publica automáticamente.</small>
-  </div>;
+  </div></LocalizedClient>;
 }

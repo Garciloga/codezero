@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import {useState} from "react";
 import {ArrowRight, BriefcaseBusiness, CheckCircle2, Compass, Layers, Link2, Sparkles, Target} from "lucide-react";
 import {DEMO_GROUPS, DEMO_MISSIONS, DEMO_PEOPLE, DEMO_SUITE,
@@ -30,7 +31,7 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
  const training=demoMean(members.map(p=>demoProgressAt(p,month,assignments)));
  const shown=DEMO_MISSIONS.map((m,index)=>({...m,index})).filter(m=>(m.title+" "+m.module+" "+m.department).toLocaleLowerCase("es").includes(filter.toLocaleLowerCase("es")));
  function choose(index:number){setMissionIndex(index);setMissionStep(0);}
- return <section className={styles.root} aria-label="Misiones empresariales interactivas">
+ return <LocalizedClient><section className={styles.root} aria-label="Misiones empresariales interactivas">
   <div className={styles.header}><div><span className={styles.eyebrow}>CENTRO DE MISIONES · 15 RETOS EMPRESARIALES</span><h3>Una empresa, muchas decisiones relacionadas</h3>
     <p>Elige una misión, investiga a las personas involucradas y observa los mismos datos sintéticos en cinco módulos de la suite.</p></div>
     <span className={styles.count}>{DEMO_MISSIONS.length} misiones ficticias</span></div>
@@ -66,13 +67,13 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
     </div><div className={styles.timeline}>{journey.map((s,index)=><span key={s.name} className={index<=missionStep?styles.completed:""}><CheckCircle2 size={14}/>{s.module}</span>)}</div>
    </div>
   </div>
- </section>;
+ </section></LocalizedClient>;
 }
 
 type SuiteProps={month:number;commands:Command[];assignments:DemoAssignment[];role:"leader"|"employee"|"admin";jump:(section:string)=>void;};
 export function ClientDemoSuite({month,commands,assignments,role,jump}:SuiteProps){
  const progress=demoMean(DEMO_PEOPLE.map(p=>demoProgressAt(p,month,assignments)));
- return <section className={styles.root} aria-label="Ecosistema de módulos de Garciloga">
+ return <LocalizedClient><section className={styles.root} aria-label="Ecosistema de módulos de Garciloga">
   <div className={styles.header}><div><span className={styles.eyebrow}>LA SUITE EN UNA SOLA HISTORIA</span>
     <h3>Diez capacidades, un escenario compartido</h3>
     <p>Los ejemplos enlazan navegación y estados ficticios. Las herramientas operativas reales requieren autenticación y autorización independiente.</p></div><Layers size={30}/></div>
@@ -84,5 +85,5 @@ export function ClientDemoSuite({month,commands,assignments,role,jump}:SuiteProp
     <small>Ejemplo integrado · Ruta real: {module.href}</small>
   </article>)}</div>
   <p className={styles.fine}>No se intercambian registros empresariales con los módulos reales. Talent se muestra como búsqueda privada dirigida por Garciloga, nunca como bolsa de empleo ni registro de candidatos.</p>
- </section>;
+ </section></LocalizedClient>;
 }

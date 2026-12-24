@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {Activity,BookOpenCheck,Info,ShieldCheck,Target} from 'lucide-react';
 import type {WeightedLearning,WeightedMonth} from '../../../lib/enterprise-weighted-learning';
 import styles from './enterprise-weighted-scorecard.module.css';
@@ -18,14 +19,14 @@ const reason:Record<WeightedMonth['status'],string>={
   insufficient_coverage:'La cobertura ponderada de competencias todavía es insuficiente',
 };
 export default function EnterpriseWeightedScorecard({value,group,month,onMonthChange}:Props){
-  if(!value||value.status==='unavailable')return <section className={styles.panel} role="status">
+  if(!value||value.status==='unavailable')return <LocalizedClient><section className={styles.panel} role="status">
     <h3>Ponderación formativa por puesto</h3>
     <p>No fue posible comprobar perfiles y evidencias con los permisos actuales. No se generan números estimados.</p>
-  </section>;
+  </section></LocalizedClient>;
   const series=value.byGroup[group||'all']??null;
   const selected=series?.find(x=>x.month===month)??null;
   const valid=series?.filter(x=>x.status==='ready')??[];
-  return <section className={styles.panel} aria-label="Cálculo educativo ponderado con evidencia real">
+  return <LocalizedClient><section className={styles.panel} aria-label="Cálculo educativo ponderado con evidencia real">
     <header className={styles.header}><div><span className={styles.eyebrow}><Target size={14}/> SCORECARD REAL · METODOLOGÍA V1</span>
       <h3>Índice formativo ponderado por puesto</h3>
       <p>Se calcula con revisiones humanas, casos independientes y el perfil formativo asignado. Nunca es una evaluación de rendimiento, aptitud para empleo o probabilidad de promoción.</p></div>
@@ -57,5 +58,5 @@ export default function EnterpriseWeightedScorecard({value,group,month,onMonthCh
       <p><Info size={13}/> Las ponderaciones son transparentes y versionadas, pero deben calibrarse con evidencia y responsables académicos antes de utilizarlas como referencia comercial. Nunca sustituyen una evaluación humana.</p>
       <span className={styles.version}><Activity size={13}/> Fuente: learning_evidence_history + learning_job_profiles · {value.version}</span>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

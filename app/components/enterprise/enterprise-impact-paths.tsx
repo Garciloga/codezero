@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {useMemo,useState} from 'react';
 import {ArrowRight,GitBranch,Info,Link2,Route,ShieldCheck} from 'lucide-react';
 import type {ProvenanceAtlas} from '../../../lib/enterprise-provenance-atlas';
@@ -24,7 +25,7 @@ export default function EnterpriseImpactPaths({atlas,selectedId,onSelectNode}:Pr
   const focalId=selectedId&&anchorIds.includes(selectedId)?selectedId:anchorIds[0]??null;
   const result=useMemo(()=>buildEnterpriseImpactPaths(atlas,focalId),[atlas,focalId]);
   const visible=result.traces.filter(t=>kind==='all'||t.traceClass===kind).slice(0,14);
-  return <section className={styles.section} aria-label="Explorador de rutas de evidencia verificadas">
+  return <LocalizedClient><section className={styles.section} aria-label="Explorador de rutas de evidencia verificadas">
     <header className={styles.header}>
       <div><span className={styles.eyebrow}><Route size={14}/> GARCILOGA · RUTAS DE PROCEDENCIA</span>
         <h2>¿Qué conexión está documentada?</h2>
@@ -79,5 +80,5 @@ export default function EnterpriseImpactPaths({atlas,selectedId,onSelectNode}:Pr
       {result.incomplete&&<div><GitBranch size={17}/><p>La información puede estar incompleta: fuentes restringidas o no disponibles, o vista limitada por paginación. No se extrapolan enlaces o resultados.</p></div>}
       {result.missingSources.length>0&&<p className={styles.missing}>Fuentes sin cobertura completa: {result.missingSources.join(', ')}.</p>}
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

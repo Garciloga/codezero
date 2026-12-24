@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {useEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react';
 import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-map';
 import {traceRecordedInfluence,recordedInfluenceKey} from '../../../lib/enterprise-recorded-influence';
@@ -64,7 +65,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
   function selectKeyboard(event:KeyboardEvent<SVGGElement>,next:number){
     if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIndex(next);}
   }
-  if(!real.length)return <section className={styles.empty}>Todavía no hay decisiones autorizadas.</section>;
+  if(!real.length)return <LocalizedClient><section className={styles.empty}>Todavía no hay decisiones autorizadas.</section></LocalizedClient>;
 
   const monthCards=snapshot.months.map((month,i)=>{
     const choices=snapshot.realNodes.filter(node=>node.month===month);
@@ -81,7 +82,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
     </button>;
   });
 
-  return <section className={styles.root} aria-label="Mapa de decisiones del equipo">
+  return <LocalizedClient><section className={styles.root} aria-label="Mapa de decisiones del equipo">
     <header className={styles.head}>
       <div>
         <p className={styles.eyebrow}>GARCILOGA · PRISMA</p>
@@ -230,5 +231,5 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
           <p className={styles.disclaimer}>Las rutas grises no revelan respuestas, condiciones, métricas ni desenlaces. El recorrido de PRISMA no equivale a una evaluación de desempeño laboral.</p>
         </aside>
       </div>}
-  </section>;
+  </section></LocalizedClient>;
 }

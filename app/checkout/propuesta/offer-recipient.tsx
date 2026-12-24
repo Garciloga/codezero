@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from '../../components/localization/client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {PUBLIC_TERMS_VERSION} from '../../../lib/legal-document-version';
@@ -49,18 +50,18 @@ export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:
   }catch{setError('No se pudo iniciar el pago. Consulta a Garciloga; no repitas una contratación ya pagada.');}
   finally{setBusy(false);}
  }
- if(statusId)return <section className="card"><h2>Estado de tu contratación</h2>
+ if(statusId)return <LocalizedClient><section className="card"><h2>Estado de tu contratación</h2>
  <p>La confirmación de Stripe no activa por sí sola tu empresa. Consulta el estado registrado por Garciloga.</p>
  {status&&<p role="status">{status.status==='active'?'Tu empresa está activada.':status.status==='financial_review'?'Tu contratación requiere una revisión financiera. Contacta a Garciloga.':status.status==='paid_awaiting_invoice'?'Stripe confirmó el pago de la sesión. Garciloga está verificando la factura.':status.status==='pending'?'El pago todavía está pendiente de confirmación.':status.status==='failed'?'El pago no se completó. Consulta a Garciloga antes de intentar otra contratación.':status.status==='expired_unpaid'?'La sesión venció sin pago. Solicita una nueva propuesta a Garciloga.':status.status==='canceled'?'Contratación cancelada.':status.status==='past_due'?'Pago pendiente o vencido.':'La contratación aún no está activada.'}</p>}
  {status?.status==='active'&&status.organizationId&&<p><Link className="btn" href={'/teams/'+status.organizationId+'/mi-plan'}>Acceder a mi empresa</Link></p>}
  <button className="btn secondary" disabled={busy} onClick={refreshStatus}>{busy?'Consultando…':'Consultar estado'}</button>
- {authRequired&&<p><Link href="/login">Iniciar sesión</Link></p>}{error&&<p role="alert">{error}</p>}</section>;
- if(!offer)return <section className="card"><h2>Acceso a tu propuesta</h2>
+ {authRequired&&<p><Link href="/login">Iniciar sesión</Link></p>}{error&&<p role="alert">{error}</p>}</section></LocalizedClient>;
+ if(!offer)return <LocalizedClient><section className="card"><h2>Acceso a tu propuesta</h2>
  <p>Usa tu cuenta con el correo al que se dirigió la propuesta. La liga no autoriza el acceso a otros usuarios.</p>
  {token&&!authRequired&&<button className="btn" disabled={busy} onClick={open}>{busy?'Verificando…':'Abrir propuesta'}</button>}
  {authRequired&&<Link href="/login" className="btn">Iniciar sesión</Link>}
- {error&&<p role="alert">{error}</p>}</section>;
- return <div style={{display:'grid',gap:16,maxWidth:800,margin:'auto'}}>
+ {error&&<p role="alert">{error}</p>}</section></LocalizedClient>;
+ return <LocalizedClient><div style={{display:'grid',gap:16,maxWidth:800,margin:'auto'}}>
  <section className="card"><span className="pill">CONTRATACIÓN PERSONALIZADA</span><h2>{offer.companyName}</h2>
  <p>{offer.seats} licencias · {money(offer.monthlySeatCents)} MXN por colaborador al mes, más IVA.</p>
  <p className="muted">Vigencia: {new Date(offer.expiresAt).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}</p>
@@ -79,5 +80,5 @@ export default function OfferRecipient({modules,paymentsReleased}:{modules:{key:
  <label style={{display:'block',margin:'12px 0'}}><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)}/> Acepto los términos versión {PUBLIC_TERMS_VERSION} y la renovación automática {interval==='month'?'mensual':'anual'} hasta cancelar.</label>
  <button className="btn" disabled={!paymentsReleased||!terms||!authorized||busy} onClick={pay}>{busy?'Preparando…':'Continuar al pago seguro'}</button>
  {!paymentsReleased&&<p role="status">La contratación en línea todavía no está habilitada. Esta propuesta no genera cobros.</p>}
- {error&&<p role="alert">{error}</p>}</section></div>;
+ {error&&<p role="alert">{error}</p>}</section></div></LocalizedClient>;
 }

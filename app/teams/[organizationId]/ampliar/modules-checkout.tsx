@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from '../../../components/localization/client';
 import { Button, buttonClass, Checkbox } from '../../../ui';
 import styles from '../licensing.module.css';
 import {useState,type FormEvent} from 'react';
@@ -50,7 +51,7 @@ export default function CompanyModulesCheckout({organizationId,offers,current=[]
   }catch{setMessage('No pudimos confirmar la solicitud. Consulta tu facturación antes de reintentar.');}
   finally{setBusy(false);}
  }
- return <section className={styles.panel}>
+ return <LocalizedClient><section className={styles.panel}>
   <h2>Módulos adicionales disponibles</h2>
   <p>Elige los módulos que necesitas. Su precio se agrega a tu plan empresarial y Stripe confirmará el total con impuestos antes de pagar. Las licencias solo se activan tras el cobro verificado.</p>
   <form onSubmit={checkout} className={styles.checkoutForm}>
@@ -75,5 +76,5 @@ export default function CompanyModulesCheckout({organizationId,offers,current=[]
    </Button>
   </form>
   <p role="status">{message}</p>
- </section>;
+ </section></LocalizedClient>;
 }

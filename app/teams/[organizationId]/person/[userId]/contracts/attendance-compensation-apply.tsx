@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../../../../components/localization/client";
 import {useState} from "react";
 import ui from "./contracts.module.css";
 import { Button, Checkbox, Select } from "../../../../../ui";
@@ -34,7 +35,7 @@ export function AttendanceCompensationApply({
      setError("No fue posible consultar las categorías o periodos. No se realizó ningún ajuste.");
    }finally{setLoading(false);}
  }
- return <details className={ui.details}>
+ return <LocalizedClient><details className={ui.details}>
    <summary>Aplicar minutos al siguiente periodo abierto</summary>
    <p className={ui.muted}>Este ajuste no cambia la tarjeta, los fichajes ni la
      aprobación del periodo original; crea un movimiento retroactivo con
@@ -70,5 +71,5 @@ export function AttendanceCompensationApply({
          de destino, y autorizo registrar el ajuste retroactivo sin nómina.</Checkbox>
        <Button type="submit">Aplicar ajuste retroactivo autorizado</Button>
      </form>}
- </details>;
+ </details></LocalizedClient>;
 }

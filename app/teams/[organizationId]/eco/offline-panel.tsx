@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useCallback,useEffect,useState} from 'react';
 import {openVault,sealVault,vaultKey} from '../../../../lib/eco/offline-vault';
 import { Button } from "../../../ui";
@@ -37,12 +38,12 @@ export default function OfflinePanel({org}:{org:string}){
  const complete=async(id:string)=>{const cur=await read(org);if(cur.queue.some(q=>q.item_id===id))return;
   cur.queue.push({op_id:crypto.randomUUID(),item_id:id,status:'completed',score:null,answers:{},recorded_at:new Date().toISOString()});await save(cur);setMsg('Avance guardado en cola. Se enviará al sincronizar.');};
  const now=Date.now(),valid=state.packages.filter(p=>Date.parse(p.expires_at)>now);
- return <div className="eco-offline-panel">
+ return <LocalizedClient><div className="eco-offline-panel">
   <p role="status" aria-live="polite"><span className="pill" data-online={online}>{online?'En línea':'Sin conexión'}</span> {valid.length} en este dispositivo · {state.queue.length} avances en cola{state.synced_at?` · última sincronización ${new Date(state.synced_at).toLocaleString()}`:''}</p>
   <Button onClick={sync} disabled={!online}>Sincronizar y descargar</Button>
   {msg&&<p className="muted">{msg}</p>}
   {valid.length>0&&<ul className="eco-list">{valid.map(p=><li key={p.id}><button type="button" className="linkish" aria-expanded={open===p.id} onClick={()=>setOpen(open===p.id?null:p.id)}>{p.title}</button>
    {open===p.id&&<div className="eco-body"><p>{p.summary}</p><p className="eco-pre">{p.content?.body}</p>
     {p.content?.high_integrity?<p role="note">Contenido de alta integridad: se acredita solo en línea.</p>:<Button variant="secondary" onClick={()=>complete(p.id)} disabled={state.queue.some(q=>q.item_id===p.id)}>Marcar como completado</Button>}</div>}</li>)}</ul>}
- </div>;
+ </div></LocalizedClient>;
 }

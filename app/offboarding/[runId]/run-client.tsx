@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
+import {useLanguage} from "../../components/localization/provider";
 import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {CheckCircle2, CircleDashed, RotateCcw, SkipForward} from "lucide-react";
@@ -13,6 +15,7 @@ const fmtDay = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString(
 
 /** Tareas de una salida agrupadas por área. La persona solo marca como hechas las suyas; gestión resuelve, agrega, comparte y cierra. */
 export function RunClient({org, run}: {org: string; run: RunView}) {
+  const {t: translated} = useLanguage();
   const router = useRouter();
   const manage = run.mode === "MANAGE";
   const open = run.status === "OPEN";
@@ -42,7 +45,7 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
   }
 
   const groups = AREAS.map(a => ({area: a, tasks: run.tasks.filter(t => t.area === a)})).filter(g => g.tasks.length);
-  return <>
+  return <LocalizedClient><>
     <section className={s.panel} aria-label="Avance">
       <h2>Avance</h2>
       <div className={o.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={run.progress.percent} aria-label="Avance del checklist"><span style={{width: run.progress.percent + "%"}}/></div>
@@ -51,9 +54,9 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
       {run.status === "CANCELLED" && <p className={s.muted}>Esta salida se canceló. Las tareas quedan como historial.</p>}
       {status && <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? s.bad : s.ok}>{status.text}</p>}
       {manage && open && <div className={s.heroActions} style={{marginTop: 0}}>
-        {!run.subjectVisible && <Button variant="secondary" onClick={() => { if (window.confirm("¿Compartir este checklist con " + run.subjectName + "? Verá solo las tareas que le tocan a ella y no podrás deshacerlo.")) post({action: "share"}, "Checklist compartido con la persona."); }} disabled={busy}>Compartir con la persona</Button>}
-        <Button onClick={() => { if (window.confirm("¿Cerrar esta salida? Ya no podrá editarse.")) post({action: "complete"}, "Salida cerrada."); }} disabled={busy || !run.canClose}>Cerrar salida</Button>
-        <Button variant="secondary" className={s.linkBtn} onClick={() => { if (window.confirm("¿Cancelar esta salida? Ya no podrá editarse.")) post({action: "cancel"}, "Salida cancelada."); }} disabled={busy}>Cancelar salida</Button>
+        {!run.subjectVisible && <Button variant="secondary" onClick={() => { if (window.confirm(translated("¿Compartir este checklist con " + run.subjectName + "? Verá solo las tareas que le tocan a ella y no podrás deshacerlo."))) post({action: "share"}, "Checklist compartido con la persona."); }} disabled={busy}>Compartir con la persona</Button>}
+        <Button onClick={() => { if (window.confirm(translated("¿Cerrar esta salida? Ya no podrá editarse."))) post({action: "complete"}, "Salida cerrada."); }} disabled={busy || !run.canClose}>Cerrar salida</Button>
+        <Button variant="secondary" className={s.linkBtn} onClick={() => { if (window.confirm(translated("¿Cancelar esta salida? Ya no podrá editarse."))) post({action: "cancel"}, "Salida cancelada."); }} disabled={busy}>Cancelar salida</Button>
       </div>}
       {manage && open && !run.canClose && <p className={s.muted}>Para cerrar la salida resuelve o justifica las tareas obligatorias pendientes.</p>}
     </section>
@@ -93,5 +96,5 @@ export function RunClient({org, run}: {org: string; run: RunView}) {
         <div><Button type="submit" disabled={busy || form.title.trim().length < 2}>Agregar tarea</Button></div>
       </form>
     </section>}
-  </>;
+  </></LocalizedClient>;
 }

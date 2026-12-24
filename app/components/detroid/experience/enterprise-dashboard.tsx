@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../localization/client";
 import type {CorporateAnalyticsReport,CorporateMetricKey} from '../../../../lib/detroid/enterprise/analytics';
 
 import {validSealedCorporateReport} from './sealed-report-presentation';
@@ -13,20 +14,20 @@ import { Button } from "../../../ui";
 type Copy=ReturnType<typeof copyForEnterprise>;
 function Metric({cell,label,t,locale}:{cell:SafeEnterpriseMetric;label:string;t:Copy;locale:Locale}){
  const rate=enterpriseMetricRate(cell);
- if(cell.kind==='withheld'||rate===null)return <div className={styles.metric}><span>{label}</span>
+ if(cell.kind==='withheld'||rate===null)return <LocalizedClient><div className={styles.metric}><span>{label}</span>
   <strong>{cell.kind==='withheld'?(cell.reason==='small_group'?t.small_group:
-    cell.reason==='complementary'?t.complementary:t.unavailableMetric):t.unavailableMetric}</strong></div>;
- return <div className={styles.metric}><span>{label}</span><strong>{new Intl.NumberFormat(locale,{
+    cell.reason==='complementary'?t.complementary:t.unavailableMetric):t.unavailableMetric}</strong></div></LocalizedClient>;
+ return <LocalizedClient><div className={styles.metric}><span>{label}</span><strong>{new Intl.NumberFormat(locale,{
   maximumFractionDigits:1}).format(rate)}%</strong>
-  <progress max={100} value={rate} aria-label={label+": "+rate+"%"}/><small>{t.metricDetail}: {cell.numerator} / {cell.denominator}</small></div>;
+  <progress max={100} value={rate} aria-label={label+": "+rate+"%"}/><small>{t.metricDetail}: {cell.numerator} / {cell.denominator}</small></div></LocalizedClient>;
 }
 function Pager({index,pages,onChange,t}:{index:number;pages:number;onChange:(next:number)=>void;t:Copy}){
  if(pages<=1)return null;
- return <div className={styles.pager} role="group" aria-label={t.page}>
+ return <LocalizedClient><div className={styles.pager} role="group" aria-label={t.page}>
   <Button variant="secondary" disabled={index===0} onClick={()=>onChange(index-1)}>{t.previous}</Button>
   <span aria-live="polite">{t.page} {index+1} {t.of} {pages}</span>
   <Button variant="secondary" disabled={index>=pages-1} onClick={()=>onChange(index+1)}>{t.next}</Button>
- </div>;
+ </div></LocalizedClient>;
 }
 
 /** Never accept raw employees, member IDs or client-supplied aggregate calculations.
@@ -43,7 +44,7 @@ export default function DetroidEnterpriseDashboard({view,locale}:{view:Enterpris
    view.kind==='denied'?t.denied:view.kind==='error'?t.error:
    view.kind==='unavailable'?t.unavailable:view.kind==='insufficient'?t.insufficient:t.invalid;
  const time=data?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(data.readAt)):null;
- return <section className={styles.root} lang={locale} aria-labelledby={titleId} aria-busy={view.kind==='loading'}>
+ return <LocalizedClient><section className={styles.root} lang={locale} aria-labelledby={titleId} aria-busy={view.kind==='loading'}>
   <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · PRISMA</p>
    <h2 id={titleId}>{t.title}</h2><p>{t.subtitle}</p></header>
   {data&&campaigns&&scenarios?<>
@@ -80,7 +81,7 @@ export default function DetroidEnterpriseDashboard({view,locale}:{view:Enterpris
    </div>
    <footer className={styles.footer}><p>{t.privacy}</p><p>{t.collectionHint}</p></footer>
   </>:<p className={styles.empty} role={view.kind==='denied'||view.kind==='error'||view.kind==='ready'?'alert':'status'}>{message}</p>}
- </section>;
+ </section></LocalizedClient>;
 }
 
 /** Sealed corporate v1 uses coarse percentages, never the legacy exact-count
@@ -90,8 +91,8 @@ export function SealedCorporateDashboard({report,locale}:{report:CorporateAnalyt
  const labels:Record<CorporateMetricKey,string>={decisionParticipation:t.participation,trainingCoverage:t.coverage,
   ...({es:{scenarioCompletion:'Escenarios completados',humanReview:'Revisión humana',trainingCompletion:'Formación completada'},en:{scenarioCompletion:'Scenario completion',humanReview:'Human review',trainingCompletion:'Training completion'},pt:{scenarioCompletion:'Cenários concluídos',humanReview:'Revisão humana',trainingCompletion:'Formação concluída'},fr:{scenarioCompletion:'Scénarios terminés',humanReview:'Révision humaine',trainingCompletion:'Formation terminée'}})[locale]};
  const keys=Object.keys(labels) as CorporateMetricKey[];
- if(!validSealedCorporateReport(report))return <section className={styles.root} lang={locale}><p role="alert">{t.invalid}</p></section>;
- return <section className={styles.root} lang={locale} aria-labelledby={title}>
+ if(!validSealedCorporateReport(report))return <LocalizedClient><section className={styles.root} lang={locale}><p role="alert">{t.invalid}</p></section></LocalizedClient>;
+ return <LocalizedClient><section className={styles.root} lang={locale} aria-labelledby={title}>
   <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · PRISMA</p><h2 id={title}>{t.title}</h2>
    <p>{t.subtitle}</p><div className={styles.cohortHead}><span>{t.sealedCohort}</span><strong>{report.cohortMonth}</strong></div></header>
   <p className={styles.note}>{t.sealedPrivacy}</p>
@@ -103,5 +104,5 @@ export function SealedCorporateDashboard({report,locale}:{report:CorporateAnalyt
    </article>;
   })}</div>
   <footer className={styles.footer}><p>{t.simulationScope}</p><p>{t.reviewScope}</p><p>{t.sealedPrivacy}</p></footer>
- </section>;
+ </section></LocalizedClient>;
 }

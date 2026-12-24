@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "./localization/client";
+import {useLanguage} from "./localization/provider";
 import { useCallback, useEffect, useState } from "react";
 import NaraPublicationEditor from "./nara-publication-editor";
 import NaraBufferMonitor from "./nara-buffer-monitor";
@@ -60,6 +62,7 @@ function availableActions(job: Job, autonomous: boolean): Array<{action:string;l
   return actions;
 }
 export default function NaraPublicationsDesk() {
+  const {t: translated} = useLanguage();
   const [jobs,setJobs]=useState<Job[]>([]);
   const [receipts,setReceipts]=useState<Receipt[]>([]);
   const [targets,setTargets]=useState<Target[]>([]);
@@ -98,13 +101,13 @@ export default function NaraPublicationsDesk() {
       setError("No es posible aprobar: falta vista previa, huella del contenido o hay archivos multimedia aún sin vista previa completa.");return;
     }
     if(action==="approve" && !window.confirm(
-      "Autorizar exclusivamente esta versión ("+job.revision+") en "+job.channel+
+      translated("Autorizar exclusivamente esta versión ("+job.revision+") en "+job.channel+
       " / "+job.account_id+" (cuenta social "+job.account_identity+") mediante "+job.provider+" para "+job.due_at+
-      "? Esta aprobación NO realiza un envío inmediato."
+      "? Esta aprobación NO realiza un envío inmediato.")
     ))return;
     if(action==="cancel" && !window.confirm(
-      "¿Cancelar esta publicación solo en la cola interna de Nara? "+
-      "Esta acción NO cancela publicaciones previamente programadas en Buffer o Metricool."
+      translated("¿Cancelar esta publicación solo en la cola interna de Nara? "+
+      "Esta acción NO cancela publicaciones previamente programadas en Buffer o Metricool.")
     ))return;
     setWorking(job.id);setError("");setNotice("");
     try {
@@ -123,7 +126,7 @@ export default function NaraPublicationsDesk() {
     }catch(err){setError(err instanceof Error?err.message:"Error al actualizar");}
     finally{setWorking(null);}
   };
-  return <section aria-label="Cola de Nara Copilot">
+  return <LocalizedClient><section aria-label="Cola de Nara Copilot">
     <div className="card" style={{marginBottom:16}}>
       <h2>Cola editorial · Nara Copilot</h2>
       <p className="muted">Nara puede organizar y programar contenido mediante una política permanente. El envío externo sigue inactivo hasta habilitar y verificar los conectores.</p>
@@ -192,5 +195,5 @@ export default function NaraPublicationsDesk() {
           </li>;
         })}</ul>}
     </section>}
-  </section>;
+  </section></LocalizedClient>;
 }

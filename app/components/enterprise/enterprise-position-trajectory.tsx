@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from '../localization/client';
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -34,7 +35,7 @@ export default function EnterprisePositionTrajectory({organizationId,member,port
  const root='/teams/'+encodeURIComponent(organizationId)+'/suite-360';
  const atlas=root+'/atlas?'+new URLSearchParams({integrante:member.id});
  const decision=attempt?root+'?'+new URLSearchParams({vista:'decisiones',integrante:member.id,intento:attempt.attemptId}):null;
- return <div className={styles.root} aria-label="Trayectoria PRISMA real vinculada al perfil de puesto">
+ return <LocalizedClient><div className={styles.root} aria-label="Trayectoria PRISMA real vinculada al perfil de puesto">
   <header className={styles.hero}><div><span className={styles.eyebrow}>GARCILOGA · PRISMA · HISTORIAL AUTORIZADO</span>
     <h1>Trayectoria de decisiones por perfil de puesto</h1>
     <p>Solo elecciones jugadas y compartidas expresamente, contextualizadas con la posición y competencias actuales. No se crean resultados ficticios.</p>
@@ -94,5 +95,5 @@ export default function EnterprisePositionTrajectory({organizationId,member,port
     <p className={styles.foot}>Los enlaces de causa corresponden a eventos explícitos del motor, dentro del mismo intento. Las alternativas no elegidas se muestran anónimas, sin atribuirles resultados.</p>
   </section>}
   <div className={styles.warning}><ShieldCheck size={18}/><p>La posición actual da contexto al historial, pero <strong>no certifica que cada capítulo sea específico de esa profesión</strong>. El contenido profesional que permanece en borrador no se publica ni se considera completado. Las métricas formativas no constituyen puntuaciones de desempeño ni evaluación para despido o ascenso.</p></div>
- </div>;
+ </div></LocalizedClient>;
 }

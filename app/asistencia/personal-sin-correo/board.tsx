@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { isAcceptablePin, parseStaffCsv, staffMessage, type StaffImportRow } from "../../../lib/workforce/staff-without-email.mjs";
@@ -36,7 +37,7 @@ export function StaffWithoutEmailBoard({ organizationId, staff, members }: { org
   }
   const download = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" })); a.download = "personal-sin-correo.csv"; a.click(); URL.revokeObjectURL(a.href); };
 
-  return <>
+  return <LocalizedClient><>
     {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="alta-masiva">
       <h2 id="alta-masiva">Alta masiva</h2>
@@ -63,5 +64,5 @@ export function StaffWithoutEmailBoard({ organizationId, staff, members }: { org
       </li>)}</ul>}
       <p className={s.muted}>Para vincular, la persona primero debe aceptar una invitación a la empresa. Solo aparecen cuentas activas que todavía no tienen ficha.</p>
     </section>
-  </>;
+  </></LocalizedClient>;
 }

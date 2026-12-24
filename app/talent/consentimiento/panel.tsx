@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../components/localization/client";
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import { Button, Checkbox } from "../../ui";
@@ -26,7 +27,7 @@ export default function ConsentPanel({token}:{token:string}){
   }catch{setError('No fue posible registrar tu decisión. Revisa si la invitación sigue vigente.');}
   finally{setBusy(false);}
  }
- return <main className="wrap" style={{maxWidth:700,display:'grid',gap:18}}>
+ return <LocalizedClient><main className="wrap" style={{maxWidth:700,display:'grid',gap:18}}>
   <header className="card"><small>GARCILOGA TALENT · INVITACIÓN PRIVADA</small><h1>Tú decides si se presenta tu perfil.</h1>
    <p>Esta no es una bolsa de empleo. Garciloga te contactó personalmente para solicitar autorización de compartir un resumen de habilidades con una empresa específica.</p></header>
   {error&&<p role="alert">{error}</p>}
@@ -71,5 +72,5 @@ export default function ConsentPanel({token}:{token:string}){
     </section>}
    {data.status==='invited'&&!data.canAccept&&<p>La invitación está vencida o requiere permisos vigentes. Contacta a Garciloga si deseas resolverlo.</p>}
   </section>}
- </main>;
+ </main></LocalizedClient>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../components/localization/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
@@ -54,26 +55,26 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
   }
 
   if (mode === "accept") return (
-    <div className={s.form} style={{marginTop:14}}>
+    <LocalizedClient><div className={s.form} style={{marginTop:14}}>
       {accepted ? <p className={s.badge}>Aceptación individual registrada para este aviso</p> : <>
         <Checkbox isSelected={affirmed} onChange={setAffirmed}>Leí el aviso y acepto expresamente el uso de este mecanismo de registro electrónico de jornada.</Checkbox>
         <Button onClick={submit} disabled={!affirmed || !noticeId || busy}>{busy ? "Registrando…" : "Registrar mi aceptación"}</Button>
       </>}
       {status && <p className={s.muted} role="status">{status}</p>}
-    </div>
+    </div></LocalizedClient>
   );
   if (mode === "publish") return (
-    <div className={s.form} style={{marginTop:14}}>
+    <LocalizedClient><div className={s.form} style={{marginTop:14}}>
       <h3>Publicar nueva versión del aviso</h3>
       <p className={s.muted}>El texto debe revisarse con el área laboral de la empresa. Una versión nueva no hereda aceptaciones anteriores.</p>
       <TextArea label="Texto del aviso" rows={6} maxLength={8000} value={noticeText} onChange={setNoticeText} placeholder="Escribe el acuerdo sobre el mecanismo, alcance, derechos, revisión de registros y medio de aclaración de jornada…" hint="Mínimo 50 caracteres." />
       <Button onClick={submit} disabled={busy || noticeText.trim().length < 50}>{busy ? "Publicando…" : "Publicar aviso versionado"}</Button>
       {status && <p className={s.muted} role="status">{status}</p>}
-    </div>
+    </div></LocalizedClient>
   );
 
   return (
-    <div className={s.form} style={{marginTop:12}}>
+    <LocalizedClient><div className={s.form} style={{marginTop:12}}>
       {mode === "export" && <div className={s.row}>
         <DatePicker label="Desde" className={s.muted} valueText={from} onTextChange={e=>setFrom(e)} mark="required" />
         <DatePicker label="Hasta" className={s.muted} valueText={to} onTextChange={e=>setTo(e)} mark="required" />
@@ -90,6 +91,6 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
         }}>Descargar PDF resumen</Button>}
       </div>
       {status && <p className={s.muted} role="status">{status}</p>}
-    </div>
+    </div></LocalizedClient>
   );
 }

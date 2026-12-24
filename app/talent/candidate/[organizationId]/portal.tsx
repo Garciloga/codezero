@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../../components/localization/client";
+import {useLanguage} from "../../../components/localization/provider";
 import { useState, useRef, type FormEvent } from "react";
 import {
   CONNECTIONS,
@@ -51,6 +53,7 @@ export default function CandidatePortal({
   organizationId: string;
   initial: PortalData;
 }) {
+  const {t: translated} = useLanguage();
   const [data, setData] = useState(initial),
     [tab, setTab] = useState<Tab>("Mi perfil"),
     [busy, setBusy] = useState(false),
@@ -115,7 +118,7 @@ export default function CandidatePortal({
   }
   const profile = data.profile;
   return (
-    <main className={styles.portal} aria-busy={busy}>
+    <LocalizedClient><main className={styles.portal} aria-busy={busy}>
       <a href="#candidate-content" className={styles.skip}>
         Saltar al contenido
       </a>
@@ -198,7 +201,7 @@ export default function CandidatePortal({
                         <Button variant="secondary" disabled={busy} onClick={() => {
                             if (
                               window.confirm(
-                                "¿Quieres retirarte de este proceso? Se conservará el historial exigible.",
+                                translated("¿Quieres retirarte de este proceso? Se conservará el historial exigible."),
                               )
                             )
                               void run("withdraw", { id: a.id,expectedVersion:a.version,requestId:crypto.randomUUID() });
@@ -332,7 +335,7 @@ export default function CandidatePortal({
                       </p>
                       <a href={`${endpoint}?document=${d.id}`}>Descargar</a>
                       <Button variant="secondary" disabled={busy} onClick={() => {
-                          if (window.confirm(`¿Eliminar ${d.name}?`))
+                          if (window.confirm(translated(`¿Eliminar ${d.name}?`)))
                             void run("deleteDocument", { id: d.id });
                         }}>
                         Eliminar
@@ -535,11 +538,11 @@ export default function CandidatePortal({
           </div>
         </>
       )}
-    </main>
+    </main></LocalizedClient>
   );
 }
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className={styles.card}>{children}</p>;
+  return <LocalizedClient><p className={styles.card}>{children}</p></LocalizedClient>;
 }
 function ProfileForm({
   profile,
@@ -554,7 +557,7 @@ function ProfileForm({
     profile.experience,
   );
   return (
-    <form
+    <LocalizedClient><form
       className={styles.card}
       onSubmit={(e) => {
         e.preventDefault();
@@ -615,6 +618,6 @@ function ProfileForm({
         Las habilidades son autodeclaradas. Tus evidencias permanecen en
         Documentos.
       </p>
-    </form>
+    </form></LocalizedClient>
   );
 }

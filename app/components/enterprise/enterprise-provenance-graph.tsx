@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CheckCheck,Clock3,GitBranch,Minus,Network,Plus,RotateCcw,ShieldCheck,Sparkles,Target} from 'lucide-react';
@@ -69,10 +70,10 @@ function connector(from:{x:number;y:number},to:{x:number;y:number}){
   return 'M'+start+' '+a.y+' C'+mid+' '+a.y+' '+mid+' '+b.y+' '+end+' '+b.y;
 }
 const SourceStatus=({value,enabled}:{value:'ready'|'unavailable'|'available'|'disabled'|'not_shared'|'restricted';enabled?:boolean})=>
-  <span className={value==='ready'||value==='available'?styles.ready:styles.muted}>
+  <LocalizedClient><span className={value==='ready'||value==='available'?styles.ready:styles.muted}>
     {value==='ready'?'Consultada':value==='available'?enabled?'Intento autorizado':'Compartición habilitada':
      value==='disabled'?'Función deshabilitada':value==='restricted'?'No autorizado':value==='not_shared'?'Sin intentos compartidos':'No disponible'}
-  </span>;
+  </span></LocalizedClient>;
 export default function EnterpriseProvenanceGraph({organizationId,member,atlas,attempts,selectedAttempt}:Props){
   const [filter,setFilter]=useState<'all'|'learning'|'prisma'|'operation'|'outcome'>('all');
   const [scale,setScale]=useState(0.85);
@@ -106,7 +107,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
     operation:atlas.nodes.filter(n=>n.kind==='operation').length,
     outcome:atlas.nodes.filter(n=>n.kind==='outcome').length,
   };
-  return <div className={styles.shell}>
+  return <LocalizedClient><div className={styles.shell}>
     <div className={styles.back}><Link href={'/teams/'+org+'/suite-360'} prefetch={false}><ArrowLeft size={16}/> Suite empresarial 360</Link></div>
     <header className={styles.hero}>
       <div><span className={styles.eyebrow}>GARCILOGA / PRISMA / TRAZABILIDAD REAL</span>
@@ -261,5 +262,5 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
       </div>
     </section>
     <footer className={styles.footer}><ShieldCheck size={16}/> Consulta de solo lectura · datos filtrados por organización, permiso y consentimiento · sin recomendaciones automatizadas de empleo.</footer>
-  </div>;
+  </div></LocalizedClient>;
 }

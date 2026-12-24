@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import OpportunityDiscovery from "./opportunity-discovery";
 import { useEffect, useMemo, useState } from "react";
 import { DATA_SOURCES, MODALITIES, SOURCES, appliedPace, followupMessage, funnel, isNewVacancy, needsMove, stagesOf, type RecordKind } from "../../lib/opportunities";
@@ -53,10 +54,10 @@ export default function OpportunitiesBoard({ taxYear, taxNotes }: { taxYear: num
   }
   const act = (fn: () => Promise<unknown>) => () => { setNotice(""); fn().catch(e => setNotice(e.message)); };
 
-  if (state === "loading") return <p role="status">Cargando tu búsqueda…</p>;
-  if (state === "error") return <section className="card"><p role="alert">La consulta tardó demasiado o no pudimos cargar tu información.</p><Button onClick={()=>{setState("loading");api().then(j=>{setProfile(j.profile);setRecords(j.records);setState("ready");}).catch(()=>setState("error"));}}>Reintentar</Button></section>;
+  if (state === "loading") return <LocalizedClient><p role="status">Cargando tu búsqueda…</p></LocalizedClient>;
+  if (state === "error") return <LocalizedClient><section className="card"><p role="alert">La consulta tardó demasiado o no pudimos cargar tu información.</p><Button onClick={()=>{setState("loading");api().then(j=>{setProfile(j.profile);setRecords(j.records);setState("ready");}).catch(()=>setState("error"));}}>Reintentar</Button></section></LocalizedClient>;
 
-  return <div className="opp-board">
+  return <LocalizedClient><div className="opp-board">
     <nav className="opp-tabs" role="tablist" aria-label="Secciones de Mis oportunidades">
       {TABS.map(([k, label]) => <Button variant="secondary" key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{label}</Button>)}
       <a className="opp-csv" href="/api/opportunities?format=csv">Descargar respaldo CSV</a>
@@ -72,7 +73,7 @@ export default function OpportunitiesBoard({ taxYear, taxNotes }: { taxYear: num
     {tab === "procesos" && <Processes records={byKind("vacancy").filter(v => v.data.status === "applied")} stages={stages} update={update} act={act} />}
     {tab === "ofertas" && <Offers records={byKind("offer")} create={create} update={update} remove={remove} act={act} />}
     {tab === "impuestos" && <Taxes profile={profile} year={taxYear} notes={taxNotes} />}
-  </div>;
+  </div></LocalizedClient>;
 }
 
 type Ops = { create: (k: RecordKind, d: Record<string, unknown>) => Promise<Rec>; update: (r: Rec, p: Record<string, unknown>, l?: string) => Promise<void>; remove: (r: Rec) => Promise<void>; act: (fn: () => Promise<unknown>) => () => void };
@@ -90,7 +91,7 @@ const list = (s: FormDataEntryValue | null) => String(s ?? "").split(",").map(x 
 
 function ProfileView({ profile, save }: { profile: Profile | null; save: (p: Profile) => Promise<void> }) {
   const [busy, setBusy] = useState(false);
-  return <form className="card opp-form" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
+  return <LocalizedClient><form className="card opp-form" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
     save({ targets: list(f.get("targets")).slice(0, 10), categories: list(f.get("categories")), stages: list(f.get("stages")), city: String(f.get("city") ?? ""), modality: String(f.get("modality") || "") || undefined,
       floor: Number(f.get("floor")) || undefined, goal: Number(f.get("goal")) || undefined, language: f.get("language") === "en" ? "en" : "es", dailyGoal: Number(f.get("dailyGoal")) || 5, weeklyGoal: Number(f.get("weeklyGoal")) || 25, remindDays: Number(f.get("remindDays")) || 5 } as Profile)
       .finally(() => setBusy(false)); }}>
@@ -110,7 +111,7 @@ function ProfileView({ profile, save }: { profile: Profile | null; save: (p: Pro
       <TextField label="Recordar seguimiento después de (días)" name="remindDays" defaultValue={String(profile?.remindDays ?? 5)} inputMode="numeric" />
     </div>
     <Button type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar perfil"}</Button>
-  </form>;
+  </form></LocalizedClient>;
 }
 
 function Vacancies({ records, profile, stages, create, update, remove, act }: { records: Rec[]; profile: Profile | null; stages: string[] } & Ops) {
@@ -121,7 +122,7 @@ function Vacancies({ records, profile, stages, create, update, remove, act }: { 
   const q = encodeURIComponent((profile?.targets ?? []).slice(0, 3).join(" OR ") || "empleo"); const loc = encodeURIComponent(profile?.city ?? "");
   const boards = [["Indeed", `https://mx.indeed.com/jobs?q=${q}&l=${loc}&fromage=15`], ["LinkedIn", `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${loc}&f_TPR=r1296000`], ["OCC", `https://www.occ.com.mx/empleos/de-${q}/`], ["Glassdoor", `https://www.glassdoor.com.mx/Empleo/empleos.htm?sc.keyword=${q}`]];
   const count = (s: string) => records.filter(r => (r.data.status ?? "pending") === s).length;
-  return <section className="opp-section">
+  return <LocalizedClient><section className="opp-section">
     <div className="opp-toolbar">
       <div className="opp-segment" role="group" aria-label="Filtrar vacantes">
         {([["pending", "Por postular"], ["applied", "Postuladas"], ["discarded", "Descartadas"]] as const).map(([k, l]) => <Button variant="secondary" key={k} aria-pressed={view === k} onClick={() => setView(k)}>{l} ({count(k)})</Button>)}
@@ -158,7 +159,7 @@ function Vacancies({ records, profile, stages, create, update, remove, act }: { 
         </div>
       </article>)}
     </div></div>)}
-  </section>;
+  </section></LocalizedClient>;
 }
 
 function Followups({ records, vacancies, stages, remindDays, language, create, update, remove, act }: { records: Rec[]; vacancies: Rec[]; stages: string[]; remindDays: number; language: "es" | "en" } & Ops) {
@@ -166,7 +167,7 @@ function Followups({ records, vacancies, stages, remindDays, language, create, u
   const open = records.filter(r => !r.data.closed);
   const pending = open.filter(r => needsMove(r.data, remindDays)).length;
   const applied = vacancies.filter(v => v.data.status === "applied");
-  return <section className="opp-section">
+  return <LocalizedClient><section className="opp-section">
     <div className="opp-toolbar"><p className="opp-lead">{pending === 0 ? "Ningún proceso espera que te muevas hoy." : `${pending} ${pending === 1 ? "proceso necesita" : "procesos necesitan"} que te muevas.`}</p><Button onClick={() => setAdding(a => !a)}>{adding ? "Cerrar" : "Agregar proceso"}</Button></div>
     {adding && <form className="card opp-form" onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const d = formData(form); const v = applied.find(x => x.id === d.vacancyId);
       act(async () => { await create("followup", { ...d, company: d.company || v?.data.company, title: d.title || v?.data.title, lastContact: d.lastContact || today() }); form.reset(); setAdding(false); })(); }}>
@@ -194,13 +195,13 @@ function Followups({ records, vacancies, stages, remindDays, language, create, u
         <Button variant="danger" size="sm" onClick={act(() => remove(r))}>Eliminar</Button>
       </div>
     </article>; })}</div>
-  </section>;
+  </section></LocalizedClient>;
 }
 
 function Results({ records, stages, profile }: { records: Rec[]; stages: string[]; profile: Profile | null }) {
   const f = funnel(records, stages); const pace = appliedPace(records);
   const daily = profile?.dailyGoal ?? 5, weekly = profile?.weeklyGoal ?? daily * 5; const top = f.steps[0]?.count || 0;
-  return <section className="opp-section opp-results">
+  return <LocalizedClient><section className="opp-section opp-results">
     <div className="gx-kpis">
       <article className="gx-kpi"><div><h2>Hoy</h2><strong>{pace.today}/{daily}</strong><progress max={daily || 1} value={Math.min(pace.today, daily)} aria-label="Meta diaria" /><p>postulaciones de tu meta diaria</p></div></article>
       <article className="gx-kpi"><div><h2>Últimos 7 días</h2><strong>{pace.week}/{weekly}</strong><progress max={weekly || 1} value={Math.min(pace.week, weekly)} aria-label="Meta semanal" /><p>de tu meta semanal</p></div></article>
@@ -211,16 +212,16 @@ function Results({ records, stages, profile }: { records: Rec[]; stages: string[
       <p className="muted">Se cuenta cada vacante postulada según la etapa a la que llegó. Cambia la etapa en «Procesos».</p></div>
     <div className="card"><h2>¿Qué versión de CV responde mejor?</h2>{f.cv.length === 0 ? <p className="muted">Anota la versión de CV al postular para comparar.</p> :
       <table className="opp-table"><thead><tr><th>Versión</th><th>Enviadas</th><th>Con respuesta</th><th>Tasa</th></tr></thead><tbody>{f.cv.map(c => <tr key={c.version}><td>{c.version}</td><td>{c.sent}</td><td>{c.answered}</td><td>{c.rate}%</td></tr>)}</tbody></table>}</div>
-  </section>;
+  </section></LocalizedClient>;
 }
 
 function Processes({ records, stages, update, act }: { records: Rec[]; stages: string[] } & Pick<Ops, "update" | "act">) {
-  if (records.length === 0) return <p className="opp-empty">Cuando marques una vacante como «Ya apliqué», aparecerá aquí.</p>;
-  return <section className="opp-section"><div className="opp-pipeline">{stages.map(stage => { const items = records.filter(r => (r.data.stage ?? stages[0]) === stage); return <div key={stage} className="opp-column"><h2>{stage} <span>{items.length}</span></h2>
+  if (records.length === 0) return <LocalizedClient><p className="opp-empty">Cuando marques una vacante como «Ya apliqué», aparecerá aquí.</p></LocalizedClient>;
+  return <LocalizedClient><section className="opp-section"><div className="opp-pipeline">{stages.map(stage => { const items = records.filter(r => (r.data.stage ?? stages[0]) === stage); return <div key={stage} className="opp-column"><h2>{stage} <span>{items.length}</span></h2>
     {items.map(r => { const at = stages.indexOf(stage); return <article key={r.id} className="opp-chip"><strong>{r.data.company}</strong><span>{r.data.title}</span>
       <div className="opp-actions">{at > 0 && <Button variant="ghost" size="sm" onClick={act(() => update(r, { stage: stages[at - 1] }, "Etapa actualizada"))}>← Atrás</Button>}
         {at < stages.length - 1 && <Button variant="ghost" size="sm" onClick={act(() => update(r, { stage: stages[at + 1], respondedOn: r.data.respondedOn ?? (at === 0 ? today() : undefined) }, "Etapa actualizada"))}>Avanzar →</Button>}</div></article>; })}
-  </div>; })}</div></section>;
+  </div>; })}</div></section></LocalizedClient>;
 }
 
 const OFFER_FIELDS: [string, string, "number" | "text"][] = [["officeDays", "Días de oficina por semana", "number"], ["commuteCost", "Costo de traslado por día", "number"], ["commuteMinutes", "Minutos de traslado por día", "number"], ["vouchers", "Vales al mes", "number"], ["savingsFund", "Fondo de ahorro al mes (tu parte que recibes)", "number"], ["aguinaldoDays", "Días de aguinaldo", "number"], ["vacationDays", "Días de vacaciones", "number"], ["vacationPremium", "Prima vacacional %", "number"], ["variable", "Variable o bono mensual promedio", "number"], ["other", "Otras prestaciones", "text"]];
@@ -228,7 +229,7 @@ const OFFER_FIELDS: [string, string, "number" | "text"][] = [["officeDays", "Dí
 function Offers({ records, create, update, remove, act }: { records: Rec[] } & Ops) {
   const [editing, setEditing] = useState<Rec | "new" | null>(null);
   const best = Math.max(0, ...records.map(r => monthlyTakeHome(r.data).total));
-  return <section className="opp-section">
+  return <LocalizedClient><section className="opp-section">
     <div className="opp-toolbar"><p className="opp-lead">Compara ofertas por lo que te queda al mes, no solo por el sueldo.</p><Button onClick={() => setEditing(editing ? null : "new")}>{editing ? "Cerrar" : "Agregar oferta"}</Button></div>
     {editing && <form key={editing === "new" ? "new" : editing.id} className="card opp-form" onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const d = formData(form);
       act(async () => { if (editing === "new") await create("offer", d); else await update(editing, d, "Oferta actualizada"); setEditing(null); })(); }}>
@@ -261,13 +262,13 @@ function Offers({ records, create, update, remove, act }: { records: Rec[] } & O
       {t.assumptions.length > 0 && <ul className="opp-assume">{t.assumptions.map(a => <li key={a}>{a}</li>)}</ul>}
       <div className="opp-actions"><Button variant="secondary" onClick={() => setEditing(r)}>Editar</Button><Button variant="danger" size="sm" onClick={act(() => remove(r))}>Eliminar</Button></div>
     </article>; })}</div>
-  </section>;
+  </section></LocalizedClient>;
 }
 
 function Taxes({ profile, year, notes }: { profile: Profile | null; year: number; notes: string[] }) {
   const [amount, setAmount] = useState(profile?.goal ?? 30000); const [mode, setMode] = useState<"gross" | "net">("gross"); const [deductions, setDeductions] = useState(0);
   const rows = (["nomina", "honorarios", "resico"] as PayScheme[]).map(s => { const gross = mode === "gross" ? amount : netToGross(amount, s, { deductions }); return grossToNet(gross, s, { deductions }); });
-  return <section className="opp-section">
+  return <LocalizedClient><section className="opp-section">
     <div className="card opp-form">
       <h2>Simulador de bruto a neto · {year}</h2>
       <p className="opp-warning" role="note">Es una estimación para comparar opciones, no un cálculo fiscal. Confírmalo con tu contador o en el portal del SAT.</p>
@@ -288,5 +289,5 @@ function Taxes({ profile, year, notes }: { profile: Profile | null; year: number
       {r.scheme !== "nomina" && <p className="opp-meta">Como independiente pagas tu seguridad social por tu cuenta (por ejemplo, incorporación voluntaria al IMSS) y presentas declaraciones mensuales.</p>}
     </article>)}</div>
     <details className="card"><summary>Qué parámetros usa esta estimación</summary><ul>{notes.map(n => <li key={n}>{n}</li>)}</ul></details>
-  </section>;
+  </section></LocalizedClient>;
 }

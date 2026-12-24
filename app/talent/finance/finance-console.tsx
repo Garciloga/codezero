@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../components/localization/client";
 import { useState, type FormEvent } from 'react';
 import { HEADHUNTING, PLANS, SERVICES, MODULES, type Tier, type Service, type Plan, type Channel } from '../../../lib/talent/finance/catalog';
 import { quote, schedule, profitability, type Project, type QuoteInput } from '../../../lib/talent/finance/domain';
@@ -47,7 +48,7 @@ export default function FinanceConsole({ organization, initial }: { organization
     const saved = await send({ operation: 'command', command: { action: 'create', projectId: id, requestId: crypto.randomUUID(), version: 0, clientId: client, vacancyId: f.get('vacancy') || undefined, input, termsText: f.get('terms'), termsVersion: f.get('termsVersion'), expiresAt: new Date(String(f.get('expires')) + 'T23:59:59').toISOString() } });
     if (saved) setSelected(id);
   }
-  return <main className="talent-finance">
+  return <LocalizedClient><main className="talent-finance">
     <header><p>GARCILOGA TALENT</p><h1>Recruitment Finance</h1><p>Ambiente de prueba · MXN · precios antes de IVA</p></header>
     <p role="status" aria-live="polite">{busy ? 'Guardando…' : message}</p>
     <section aria-label="Resumen financiero" className="tf-grid">
@@ -112,5 +113,5 @@ export default function FinanceConsole({ organization, initial }: { organization
       <form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); send({ operation: 'subscription', action: 'change', plan: f.get('plan'), interval: f.get('interval'), prorationDate: Number(f.get('date')) }); }}><Select label="Plan confirmado" name="plan" options={[...Object.keys(PLANS).map((p) => ({ id: String(p), label: p }))]} /><Select label="Periodo confirmado" name="interval" options={[{ id: "month", label: "month" }, { id: "year", label: "year" }]} /><TextField label="Fecha de la vista previa" name="date" isRequired inputMode="numeric" /><Button variant="secondary" type="submit" disabled={busy}>Aplicar cambio {data.billingMode==='live'?'real':'TEST'}</Button></form>
     </section>
     <section><h2>Auditoría</h2><ul>{data.audit.slice(-30).reverse().map(a => <li key={a.id}>{a.occurred_at} · {a.action}</li>)}</ul></section>
-  </main>;
+  </main></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "./localization/client";
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {choiceEligible,replay,type Command,type Scenario} from '../../lib/detroid/engine';
@@ -32,7 +33,7 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
   try{const next=[...commands,{requestId:'public-'+commands.length,node:state.node,choice,reason:'Recorrido de demostración pública con datos ficticios.',confidence:60,assistance:'independent' as const}];replay(scenario,next);setCommands(next);setSelected(null);setError(false);}catch{setError(true);}
  }
  function fit(){if(viewport.current)setZoom(Math.max(.15,Math.min(1,(viewport.current.clientWidth-24)/WIDTH)));}
- return <section id="arbol-interactivo" className="public-prisma-tree" aria-labelledby="public-prisma-tree-title">
+ return <LocalizedClient><section id="arbol-interactivo" className="public-prisma-tree" aria-labelledby="public-prisma-tree-title">
   <header className="ppt-heading"><span className="ppt-badge">{t.badge}</span><h2 id="public-prisma-tree-title">{t.title}</h2><p>{t.intro}</p><p className="ppt-note">{t.note}</p></header>
   <div className="ppt-toolbar"><div className="ppt-presets" role="group" aria-label={t.history}>
    <Button variant="secondary" onClick={()=>preset('investigate')}>{t.investigate}</Button><Button variant="secondary" onClick={()=>preset('promise')}>{t.promise}</Button><Button variant="secondary" onClick={()=>preset('recover')}>{t.recover}</Button><Button variant="secondary" onClick={reset}>{t.reset}</Button>
@@ -63,5 +64,5 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
    <details><summary>{t.history} ({commands.length})</summary>{commands.length===0?<p className="ppt-empty-history">{t.choices}</p>:<ol>{state.events.map(e=><li key={e.requestId}>{scenario.nodes.find(n=>n.id===e.node)?.choices.find(c=>c.id===e.choice)?.label}{e.triggered.length>0&&<strong> · {t.delayed}</strong>}</li>)}</ol>}</details>
   </aside></div>
   <footer className="ppt-footer"><div><strong>{counts.situations} {t.situations} · {counts.alternatives} {t.alternatives} · {counts.endings} {t.endings}</strong><p>{t.countsNote}</p></div><div className="ppt-cta"><Link prefetch={false} href="/login?modo=registro">{t.cta} →</Link><Link prefetch={false} href="/detroid/temporadas">{t.personal} →</Link></div></footer>
- </section>;
+ </section></LocalizedClient>;
 }

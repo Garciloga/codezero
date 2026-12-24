@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "./localization/client";
 import {useRef} from 'react';
 import type {HiringQueueItem,HireConfirmation} from '../../lib/talent/integration/policy';
 import { Button, Checkbox, DatePicker, Select, TextArea } from "../ui";
@@ -8,7 +9,7 @@ export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
  busy:boolean;onConfirm:(command:HireConfirmation)=>Promise<unknown>;
 }) {
  const pending=useRef<{fingerprint:string;command:HireConfirmation}|null>(null);
- return <section aria-labelledby="talent-hiring-handoff"><h2 id="talent-hiring-handoff">De oferta aceptada a contratación</h2>
+ return <LocalizedClient><section aria-labelledby="talent-hiring-handoff"><h2 id="talent-hiring-handoff">De oferta aceptada a contratación</h2>
   <p>Confirma el inicio efectivo y vincula el contrato empresarial aceptado. Esta confirmación no genera una factura ni un cobro.</p>
   {!queue.length&&<p className="gds-empty-inline">No hay ofertas aceptadas pendientes de mostrar.</p>}
   {queue.map(item=><article key={item.eventId}><h3>{item.candidate} · {item.vacancy}</h3>
@@ -30,5 +31,5 @@ export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
      <Button variant="secondary" type="submit">Confirmar contratación</Button>
     </fieldset></form>}
   </article>)}
- </section>;
+ </section></LocalizedClient>;
 }
