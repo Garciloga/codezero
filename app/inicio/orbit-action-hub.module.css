@@ -506,6 +506,32 @@
  .home[data-premium-glass="inicio"] .heroRing{background:Canvas;border:2px solid Highlight}
  .home[data-premium-glass="inicio"] .premiumStatIcon,.home[data-premium-glass="inicio"] .premiumQuickIcon{background:Canvas;color:CanvasText}
 }
+/* Horizonte (móvil): paneles planos sobre el fondo de la página, sin repetir el saludo del paisaje. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz)) .home{gap:24px;font-family:var(--hz-font)}
+ :global(html:not(#hz)) .home :is(p,a,strong,small,span,summary){font-family:var(--hz-font)!important}
+ :global(html:not(#hz)) .home .welcome{display:flex;flex-direction:column;gap:18px;padding:20px!important;border:0!important;border-radius:28px!important;background:var(--hz-tint)!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz)) .home .welcome::before,:global(html:not(#hz)) .home .welcome::after{display:none!important}
+ :global(html:not(#hz)) .home .welcome :is(p,span,strong){color:var(--hz-ink)!important;text-shadow:none!important}
+ :global(html:not(#hz)) .home .welcome a{border:0!important;border-radius:18px!important;background:var(--hz-panel)!important;color:var(--hz-ink)!important;box-shadow:none!important;font-weight:700}
+ :global(html:not(#hz)) .home .welcome aside{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+ :global(html:not(#hz)) .home .welcome aside::before,:global(html:not(#hz)) .home .welcome aside::after{display:none!important}
+ :global(html:not(#hz)) .home .welcome aside a,:global(html:not(#hz)) .home .welcome aside a :is(span,svg){color:var(--hz-on-primary)!important}
+ :global(html:not(#hz)) .home .welcome aside a{background:var(--hz-primary)!important;color:var(--hz-on-primary)!important;min-height:52px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+ :global(html:not(#hz)) .home .welcome a :is(span,svg),:global(html:not(#hz)) .home .welcome a{-webkit-text-fill-color:currentColor}
+ :global(html:not(#hz)) .home .heroRing{background:conic-gradient(var(--hz-primary) var(--glass-route-progress,0%),var(--hz-pale) 0)!important;border:0!important;box-shadow:none!important}
+ :global(html:not(#hz)) .home .heroRing::before{background:var(--hz-tint)!important}
+ :global(html:not(#hz)) .home :is(.premiumOverview,.panel,.prismaPanel,.actionCard,.detail){border:0!important;border-radius:28px!important;background:var(--hz-tint)!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz)) .home :is(.premiumOverview,.panel,.prismaPanel,.actionCard)::before,:global(html:not(#hz)) .home :is(.premiumOverview,.panel,.prismaPanel,.actionCard)::after{display:none!important}
+ :global(html:not(#hz)) .home .kicker{display:none}
+ :global(html:not(#hz)) .home :is(.premiumStat,.premiumQuickLink,.shortcut,.courseCard,.skillCard){border:0!important;border-radius:20px!important;background:var(--hz-panel)!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz)) .home :is(.premiumStat,.premiumQuickLink,.shortcut)::before,:global(html:not(#hz)) .home :is(.premiumStat,.premiumQuickLink,.shortcut)::after{display:none!important}
+ :global(html:not(#hz)) .home :is(.premiumStatIcon,.premiumQuickIcon,.shortcutIcon,.courseIcon,.activityIcon,.routeIcon){border:0!important;background:none!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz)) .home :is(.premiumStatIcon,.premiumQuickIcon,.shortcutIcon,.courseIcon,.activityIcon,.routeIcon) svg{fill:var(--hz-duo)}
+ :global(html:not(#hz)) .home .actionButton{border:0!important;border-radius:18px!important;background:var(--hz-primary)!important;color:var(--hz-on-primary)!important;box-shadow:none!important}
+ :global(html:not(#hz)) .home .actionEyebrow{color:var(--hz-muted)!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important}
+}
+
 /* Garciloga Vision 3.0 / Phase 2 — actual master-screen treatments.
    Scoped CSS Module + explicit data-vision-master selectors; appearance tokens
    control hues, not hardcoded greens or a new cascade-wide stylesheet. */

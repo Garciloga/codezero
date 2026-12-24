@@ -10,6 +10,10 @@ import { explain } from "./api";
 import s from "./asistencia.module.css";
 import { Button, Checkbox, TextArea } from "../ui";
 import { PresenceCamera } from "./presence-camera";
+import HorizonteClock from "../horizonte/clock";
+import { useHorizonte } from "../horizonte/stage";
+import { horizonteCopy } from "../../lib/horizonte/scene";
+import { useLanguage } from "../components/localization/provider";
 import { JornadaTimeline, JornadaBento, JornadaTile, JornadaEvents, JornadaWeek } from "./jornada-command";
 
 type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string; dueAtUtc?: string | null };
@@ -61,6 +65,8 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
   const [attest, setAttest] = useState(false);
   const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
   const flushing = useRef(false);
+  const horizonte = useHorizonte();
+  const { locale } = useLanguage();
 
   const load = useCallback(async () => {
     try {
@@ -224,6 +230,58 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
     </p>}
     {accessLost && queued > 0 && <p><Link className={s.btnGhost} href="/offline/recuperar-marcas">Recuperar marcas sin conexión</Link></p>}
   </>;
+  const attestForm = attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
+      <legend>Confirmar Clock Out</legend>
+      <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
+        onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Tomé mis descansos</Checkbox>
+      <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
+        onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un incidente</Checkbox>
+      <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
+        onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
+      <TextArea label="Nota" mark="optional" maxLength={2000} isDisabled={busy}
+        value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
+      <div className={s.homeClockActions}>
+        <Button onClick={() => punch("CLOCK_OUT",
+          { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button>
+        <Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button>
+      </div>
+      {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
+    </fieldset>;
+  // Horizonte (móvil): misma máquina de marcas, permisos y avisos; solo cambia la presentación.
+  if (compact && horizonte?.phone) {
+    const onBreak = st === "ON_BREAK" || st === "ON_MEAL";
+    const query = '?empresa=' + encodeURIComponent(organizationId);
+    return <HorizonteClock phase={st === "WORKING" ? "work" : onBreak ? "break" : st === "COMPLETED" ? "done" : "off"} meal={st === "ON_MEAL"}
+      ready={!!status} busy={busy} todaySeconds={status ? status.workedMinutesSoFar * 60 : null}
+      stretchSeconds={st === "WORKING" ? seconds : null} breakSeconds={onBreak ? seconds : null}
+      shift={status?.shift} timezone={status?.timezone} events={status?.recentActivity ?? []} week={status?.week}
+      primary={!open ? [{ label: "clockIn", icon: "checkin", disabled: !status, onPress: () => { void punch("CLOCK_IN"); } }]
+        : onBreak ? [{ label: "resume", icon: "resume", disabled: resumeLocked, onPress: () => { void punch("BREAK_END"); } }]
+        : [...(meal ? [{ label: "eat" as const, icon: "break", onPress: () => { void punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code }); } }] : []),
+          ...(rest ? [{ label: "pauseCta" as const, icon: "break", onPress: () => { void punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code }); } }] : [])]}
+      secondary={st === "WORKING" ? [{ label: "clockOut", icon: "checkout", onPress: () => setAttest(true) }] : []}
+      notes={<>
+        {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+        {resumeNote}{!attest && mealNote}
+        {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.filter(a => !(resumeLocked && a.code === "BREAK_LOCKOUT")).map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+        {presenceEnabled && <p>{horizonteCopy(locale).camera}{presenceSites.length > 1 ? ` (${presenceSites.join(", ")})` : ""}</p>}
+        {st === "WORKING" && !meal && !rest && <p>{horizonteCopy(locale).noBreaks}</p>}
+        {unassignedQueueNotice}
+        {queued > 0 && <p>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
+      </>}
+      links={horizonte.variant === "dia" ? [
+        { href: '/asistencia/historial' + query, label: "records", icon: "history" },
+        { href: '/asistencia' + query + '#solicitudes-horas-extra', label: "overtime", icon: "approval" },
+        ...(showTeam ? [{ href: '/asistencia/equipo' + query, label: "team" as const, icon: "team-connection" }] : []),
+        { href: "/guias/registrar-asistencia", label: "guide", icon: "help" },
+      ] : [
+        { href: '/asistencia' + query, label: "history", icon: "attendance-overview" },
+        ...(showTeam ? [{ href: '/asistencia/equipo' + query, label: "team" as const, icon: "team-connection" }] : []),
+      ]}>
+      {attestForm}
+      {scanner}
+    </HorizonteClock>;
+  }
   if (compact) return (
     <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
       <div className={s.jornadaPulseHero}>
@@ -259,23 +317,7 @@ export function Checada({ organizationId, employeeId, compact = false, showTeam 
         </div>
       </div>
       </div>
-      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
-        <legend>Confirmar Clock Out</legend>
-        <Checkbox isSelected={ans.tookAllBreaks} isDisabled={busy}
-          onChange={value => setAns({ ...ans, tookAllBreaks: value })}>Tomé mis descansos</Checkbox>
-        <Checkbox isSelected={ans.injuryOrIncident} isDisabled={busy}
-          onChange={value => setAns({ ...ans, injuryOrIncident: value })}>Tuve un incidente</Checkbox>
-        <Checkbox isSelected={ans.workedOffClock} isDisabled={busy}
-          onChange={value => setAns({ ...ans, workedOffClock: value })}>Trabajé tiempo sin registrar</Checkbox>
-        <TextArea label="Nota" mark="optional" maxLength={2000} isDisabled={busy}
-          value={ans.comment} onChange={comment => setAns({ ...ans, comment })}/>
-        <div className={s.homeClockActions}>
-          <Button onClick={() => punch("CLOCK_OUT",
-            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</Button>
-          <Button variant="secondary" onClick={() => setAttest(false)}>Cancelar</Button>
-        </div>
-        {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
-      </fieldset>}
+      {attestForm}
       {scanner}
       <JornadaBento>
         <JornadaTile title="Mi tiempo" icon="clock">

@@ -111,6 +111,12 @@ const inter = localFont({
   ],
   variable: "--font-ui", display: "swap", adjustFontFallback: "Arial",
 });
+// Horizonte (móvil): se descarga solo cuando una regla móvil la usa.
+const horizonte=localFont({src:[
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2",weight:"500",style:"normal"},
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2",weight:"600",style:"normal"},
+  {path:"../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2",weight:"700",style:"normal"},
+],variable:"--font-horizonte",display:"swap",preload:false,adjustFontFallback:"Arial"});
 const orbitHeading=localFont({src:[
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2",weight:"500",style:"normal"},
   {path:"../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",weight:"700",style:"normal"},
@@ -147,6 +153,7 @@ import './ui/ui.css';
 import './app-mercury.css';
 import './ui/native-skin.css';
 import './journey-emerald-identity.css';
+import './horizonte/horizonte.css';
 import {performanceReviewsEnabled} from '../lib/perf/feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
@@ -227,7 +234,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (
-    <html className={inter.variable+" "+editorial.variable+" "+orbitHeading.variable} lang={LANGUAGE_TAGS[locale]} data-mobile-experience={pocketEnabled?"pocket":"classic"} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html className={inter.variable+" "+editorial.variable+" "+orbitHeading.variable+" "+horizonte.variable} lang={LANGUAGE_TAGS[locale]} data-mobile-experience={pocketEnabled?"pocket":"classic"} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>

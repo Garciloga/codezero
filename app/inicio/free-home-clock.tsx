@@ -5,6 +5,8 @@ import LineIcon from '../components/line-icon';
 import s from '../asistencia/asistencia.module.css';
 import {JornadaTimeline,JornadaBento,JornadaTile} from '../asistencia/jornada-command';
 import { Button } from "../ui";
+import HorizonteClock from '../horizonte/clock';
+import {useHorizonte} from '../horizonte/stage';
 
 export type FreeWidgetSession={
  clock_in_at:string;clock_out_at:string|null;break_started_at:string|null;break_seconds:number;
@@ -19,18 +21,22 @@ const labels:Record<string,string>={
  REQUEST_REUSED:'La operación ya fue registrada. Actualiza la pantalla.',
  FAILED:'No pudimos guardar la marca. Revisa tu conexión.'
 };
-function elapsed(session:FreeWidgetSession|null,now:number|null){
- if(!session||now===null)return '00:00:00';
+function elapsedSeconds(session:FreeWidgetSession,now:number){
  const start=Date.parse(session.clock_in_at);
  const end=session.clock_out_at?Date.parse(session.clock_out_at):now;
  const activeBreak=session.break_started_at?Math.max(0,(now-Date.parse(session.break_started_at))/1000):0;
- const seconds=Math.max(0,Math.floor((end-start)/1000-session.break_seconds-activeBreak));
+ return Math.max(0,Math.floor((end-start)/1000-session.break_seconds-activeBreak));
+}
+function elapsed(session:FreeWidgetSession|null,now:number|null){
+ if(!session||now===null)return '00:00:00';
+ const seconds=elapsedSeconds(session,now);
  const two=(n:number)=>String(n).padStart(2,'0');
  return `${two(Math.floor(seconds/3600))}:${two(Math.floor(seconds%3600/60))}:${two(seconds%60)}`;
 }
 export default function FreeHomeClock({organizationId,organizationName,initialSession}:{
  organizationId:string;organizationName:string;initialSession:FreeWidgetSession|null
 }){
+ const horizonte=useHorizonte();
  const [session,setSession]=useState(initialSession);
  const [now,setNow]=useState<number|null>(null);
  const [busy,setBusy]=useState(false);
@@ -63,6 +69,17 @@ export default function FreeHomeClock({organizationId,organizationName,initialSe
   }catch{
    setMessage({ok:false,text:'Sin conexión. No se guardó una marca offline; revisa tu conexión antes de intentarlo.'});
   }finally{setBusy(false)}
+ }
+ // Horizonte (móvil): misma sesión real y mismas acciones, con otra presentación.
+ if(horizonte?.phone){
+  const total=session&&now!==null?elapsedSeconds(session,now):null;
+  return <HorizonteClock phase={pause?'break':active?'work':session?.clock_out_at?'done':'off'} busy={busy} exactDay={!session?.break_seconds}
+   todaySeconds={total} breakSeconds={pause&&session?.break_started_at&&now!==null?Math.max(0,(now-Date.parse(session.break_started_at))/1000):null}
+   events={session?[{type:'CLOCK_IN',at:session.clock_in_at},...(session.break_started_at?[{type:'BREAK_START',at:session.break_started_at}]:[]),...(session.clock_out_at?[{type:'CLOCK_OUT',at:session.clock_out_at}]:[])]:[]}
+   primary={!active?[{label:'clockIn',icon:'checkin',onPress:()=>{void clock('clock_in');}}]:pause?[{label:'resume',icon:'resume',onPress:()=>{void clock('break_end');}}]:[{label:'pauseCta',icon:'break',onPress:()=>{void clock('break_start');}}]}
+   secondary={active&&!pause?[{label:'clockOut',icon:'checkout',onPress:()=>{void clock('clock_out');}}]:[]}
+   notes={message&&<p role="status" className={message.ok?s.ok:s.bad}>{message.text}</p>}
+   links={[{href:'/organizations/free/'+organizationId+'/work',label:'records',icon:'history'}]}/>;
  }
  return <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={pause?"ON_BREAK":active?"WORKING":"OUT_OF_SHIFT"} aria-label="Mi asistencia del plan gratuito" aria-busy={busy}>
   <div className={s.jornadaPulseHero}>

@@ -71,7 +71,7 @@ export default async function MobilePage() {
     }catch{/* the section shows its own error state */}
   }
 
-  return <main className="wrap mobile-lab-page">
+  return <main className="wrap mobile-lab-page" data-hz-page>
     <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||"de nuevo"}/>
     <details className="mobile-pocket-auxiliary">
       <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>

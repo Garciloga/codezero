@@ -1,6 +1,7 @@
 import 'server-only';
 import Link from 'next/link';
 import {Suspense} from 'react';
+import HorizonteStage from '../horizonte/stage';
 import InicioTimeClock from '../inicio/time-clock-widget';
 import LineIcon from "../components/line-icon";
 import s from './mobile-workday.module.css';
@@ -18,7 +19,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
  const leaveHref=organizationId&&canViewTimeOff
   ?'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'+(canRequestTimeOff?'#leave-new-title':''):null;
  return <div className={s.workday}>
-  <header className={s.heading}>
+  <header className={s.heading} data-hz-desktop>
    <div className={s.headingTop}>
     <span className={s.brand}>GARCILOGA <strong>POCKET</strong></span>
     {organizationName?<span className={s.company} translate="no">{organizationName}</span>:<span className={s.company}>Mi espacio personal</span>}
@@ -28,7 +29,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    <p>Tu jornada, tus gestiones y tus módulos, en un solo lugar.</p>
   </header>
 
-  <nav className={s.sectionNav} aria-label="Secciones de Garciloga Pocket">
+  <nav data-hz-desktop className={s.sectionNav} aria-label="Secciones de Garciloga Pocket">
    <a href="#pocket-clockin-title">Jornada</a>
    {leaveHref&&<a href="#pocket-timeoff-title">Ausencias</a>}
    <a href="#pocket-modules-title">Módulos</a>
@@ -43,16 +44,18 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
   </section>}
 
   <section className={s.attendance} aria-labelledby="pocket-clockin-title">
-   <div className={s.sectionHeading}>
+   <div className={s.sectionHeading} data-hz-desktop>
     <div><span className={s.kicker}>Hoy</span><h2 id="pocket-clockin-title">Clock In <span>en vivo</span></h2></div>
     {attendanceHref&&<Link className={s.secondaryLink} prefetch={false} href={attendanceHref}>Ver historial</Link>}
    </div>
    <div className={s.clockSurface}>
+   <HorizonteStage name={firstName} organizationName={organizationName}>
     <Suspense fallback={<p className={s.clockPending} role="status">Consultando tu jornada…</p>}>
      <InicioTimeClock organizationId={organizationId} userId={userId} showUnavailable strictOrganization/>
     </Suspense>
+   </HorizonteStage>
    </div>
-   <p className={s.footnote}>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
+   <p className={s.footnote} data-hz-desktop>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
   </section>
 
   {canViewTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}
@@ -67,7 +70,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    </div>
   </section>
 
-  <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
+  <section data-hz-desktop className={s.modulesSection} aria-labelledby="pocket-modules-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>Tu espacio</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
    <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} canEditTimeTracking={canEditTimeTracking} teamRole={teamRole}/>

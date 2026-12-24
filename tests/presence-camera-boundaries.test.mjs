@@ -36,7 +36,8 @@ test("entrada y salida abren la cámara cuando la empresa lo pide",()=>{
   const ui=read("app/asistencia/checada.tsx");
   assert.ok(ui.includes('(type === "CLOCK_IN" || type === "CLOCK_OUT") && !scanned && navigator.onLine'));
   assert.ok(!ui.includes('new URLSearchParams(window.location.search).get("presenceToken")'));
-  assert.equal(ui.split("{scanner}").length-1,2);
+  // Tres vistas del reloj: completa, compacta de escritorio y Horizonte en el móvil.
+  assert.equal(ui.split("{scanner}").length-1,3);
 });
 test("la cámara se libera al cancelar y hay lector para dispositivos sin BarcodeDetector",()=>{
   const camera=read("app/asistencia/presence-camera.tsx");

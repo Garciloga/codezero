@@ -1,0 +1,68 @@
+// Horizonte (móvil, etapa 1): la escena sigue al reloj real y nunca inventa horas ni permisos.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {clockHm,clockHms,clockShort,daySegments,greetingFor,horizonteCopy,sceneMode,shiftProgress,sunAngle} from '../lib/horizonte/scene.ts';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const at=h=>new Date(Date.UTC(2026,11,24,h)).toISOString();
+const shift={startUtc:at(8),endUtc:at(16)};
+
+test('el estado del reloj decide el paisaje; la hora solo cuenta sin jornada abierta',()=>{
+ for(const hour of [3,12,22,null]){
+  assert.equal(sceneMode('work',hour),'dia');
+  assert.equal(sceneMode('break',hour),'pausa');
+  assert.equal(sceneMode('done',hour),'noche');
+ }
+ assert.equal(sceneMode('off',12),'dia');
+ assert.equal(sceneMode('off',22),'noche');
+ assert.equal(sceneMode(null,null),'dia');
+});
+test('el sol sigue el turno y nunca sale de su recorrido',()=>{
+ assert.equal(shiftProgress(shift,Date.parse(at(12))),.5);
+ assert.equal(shiftProgress(shift,Date.parse(at(2))),0);
+ assert.equal(shiftProgress(shift,Date.parse(at(23))),1);
+ assert.equal(shiftProgress(null,0),null);
+ assert.equal(shiftProgress({startUtc:'x',endUtc:'y'},0),null);
+ assert.equal(sunAngle('dia',.5,null),0);
+ assert.equal(sunAngle('dia',1,null),75);
+});
+test('formatos de tiempo',()=>{
+ assert.equal(clockHm(13320),'3:42');
+ assert.equal(clockHms(6737),'1:52:17');
+ assert.equal(clockShort(1123),'18:43');
+ assert.equal(clockShort(3600),'1:00:00');
+ assert.equal(clockHm(-5),'0:00');
+});
+test('los tramos salen solo de marcas reales; sin marcas no hay barra',()=>{
+ const now=Date.parse(at(13));
+ assert.deepEqual(daySegments([],shift.endUtc,now),[]);
+ const events=[{type:'BREAK_START',at:at(11)},{type:'CLOCK_IN',at:at(8)},{type:'BREAK_END',at:at(12)}];
+ assert.deepEqual(daySegments(events,shift.endUtc,now).map(x=>[x.kind,(x.to-x.from)/36e5]),[['work',3],['break',1],['work',1],['left',3]]);
+ assert.deepEqual(daySegments([...events,{type:'CLOCK_OUT',at:at(13)}],shift.endUtc,now).map(x=>x.kind),['work','break','work']);
+});
+test('cuatro idiomas con los mismos textos y saludo según el momento',()=>{
+ const keys=Object.keys(horizonteCopy('es')).sort();
+ for(const locale of ['en','pt','fr']){
+  assert.deepEqual(Object.keys(horizonteCopy(locale)).sort(),keys);
+  assert.ok(Object.values(horizonteCopy(locale)).every(Boolean));
+ }
+ const es=horizonteCopy('es');
+ assert.equal(greetingFor(es,'break',12),es.pause);
+ assert.equal(greetingFor(es,'work',9),es.morning);
+ assert.equal(greetingFor(es,'work',21),es.night);
+});
+test('la presentación no registra marcas: usa el mismo reloj con sus bloqueos y permisos',()=>{
+ const clock=read('app/horizonte/clock.tsx'),full=read('app/asistencia/checada.tsx'),free=read('app/inicio/free-home-clock.tsx');
+ assert.doesNotMatch(clock,/fetch\(|\/api\//);
+ const phone=full.slice(full.indexOf('if (compact && horizonte?.phone)'),full.indexOf('if (compact) return'));
+ for(const part of ['disabled: resumeLocked','punch("CLOCK_IN")','punch("BREAK_END")','setAttest(true)','{attestForm}','{scanner}','unassignedQueueNotice'])assert.ok(phone.includes(part),part);
+ assert.ok(!phone.includes('punch("CLOCK_OUT"'),'la salida siempre pasa por la confirmación');
+ for(const action of ['clock_in','break_start','break_end','clock_out'])assert.ok(free.includes("clock('"+action+"')"),action);
+});
+test('solo cambia el teléfono y respeta movimiento reducido y alto contraste',()=>{
+ const css=read('app/horizonte/horizonte.css'),mod=read('app/horizonte/horizonte.module.css');
+ assert.match(css,/@media \(max-width:900px\), \(\(pointer:coarse\) and \(hover:none\) and \(max-width:1250px\)\)/);
+ assert.match(mod,/prefers-reduced-motion/);
+ assert.match(mod,/forced-colors/);
+ assert.match(css,/data-mobile-keyboard="true"/);
+});
