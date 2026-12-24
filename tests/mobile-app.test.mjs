@@ -28,7 +28,7 @@ test('pages and API are never cached; static assets are; offline navigation fall
  assert.equal(await s.run('fetch',{request:{url:'https://evil.test/a.js',mode:'no-cors',method:'GET'}}),undefined);
  await s.run('fetch',req('/_next/static/chunks/app.js'));assert.equal(before(),n0+1);
  const off=await sandbox({online:false});await (await sandbox()).run('install');
- off.stores.set('garciloga-shell-v2',new Map([['/offline',{offline:true}]]));
+ off.stores.set('garciloga-shell-v3',new Map([['/offline',{offline:true}]]));
  assert.deepEqual(await off.run('fetch',req('/dashboard','navigate')),{offline:true});
 });
 test('activate removes old garciloga caches only',async()=>{

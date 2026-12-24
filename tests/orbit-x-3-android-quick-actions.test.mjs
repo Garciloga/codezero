@@ -20,17 +20,17 @@ test('notifications reuse the 1.3.1-approved G and add authenticated quick navig
  const icon=read(root+'res/drawable/ic_stat_garciloga.xml');
  assert.match(icon,/viewportWidth="24"/);
 });
-test('new native actions are translated and staged for a NEW 1.3.2 APK',()=>{
+test('new native actions are translated and staged for a NEW 1.3.3 APK',()=>{
  for(const lng of ['', '-en','-fr','-pt']){
   const content=read('mobile/android/app/src/main/res/values'+lng+'/engagement.xml');
   for(const name of ['eng_open_challenge','eng_snooze','eng_open_notice'])assert.ok(content.includes('name="'+name+'"'),lng+':'+name);
  }
  const build=read('mobile/android/app/build.gradle.kts');
- assert.match(build,/versionCode = 13/);assert.match(build,/versionName = "1\.3\.2"/);
+ assert.match(build,/versionCode = 14/);assert.match(build,/versionName = "1\.3\.3"/);
 });
 
 test('Windows local build uses selected JAVA_HOME without fragile Gradle -D quoting',()=>{
- const ps=read('scripts/build-garciloga-android-1.3.2.ps1');
+ const ps=read('scripts/build-garciloga-android-1.3.3.ps1');
  assert.match(ps,/\$env:JAVA_HOME = \$selectedJava/);
  assert.match(ps,/\$env:PATH = \(Join-Path \$selectedJava 'bin'\)/);
  assert.match(ps,/& \(Join-Path \$android 'gradlew\.bat'\) '--no-daemon' ':app:assembleDebug' ':app:lintDebug'/);

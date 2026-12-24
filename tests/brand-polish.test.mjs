@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {markSvg, tabIconSvg} from '../lib/brand/original-g.mjs';
 
 const read = (path) => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const layer = read('app/garciloga-pulido-20261021.css');
@@ -48,14 +49,10 @@ test('colours derive from Vivo tokens; the only literals are light, shade and th
 });
 
 test('the approved isotype is used for the mark, the app icons and the hero watermark', () => {
-  // Proposal F superseded the circular mark on 24 October; compare the canonical
-  // approved vector with each current surface instead of requiring the retired G.
-  const paths = [...read('public/brand-g.svg').matchAll(/<path [^>]*d="([^"]+)"\/>/g)].map(m => m[1]);
-  assert.equal(paths.length, 2);
-  for (const path of paths) {
-    assert.ok(read('app/components/brand-mark.tsx').includes(path));
-    assert.ok(read('app/icon.svg').includes(path));
-  }
+  // Every surface draws the owner's original G from lib/brand/original-g.mjs.
+  assert.equal(read('public/brand-g.svg'), markSvg());
+  assert.equal(read('app/icon.svg'), tabIconSvg());
+  assert.match(read('app/components/brand-mark.tsx'), /BRAND_LAYERS/);
   assert.match(read('app/components/brand-logo.tsx'), /<BrandGlyph\/>/);
   assert.match(read('app/garciloga-proposal-f-brand.css'), /url\("\/brand-g\.svg"\)/);
   for (const icon of ['app/apple-icon.png', 'public/icon-192.png', 'public/icon-512.png', 'public/icon-maskable-512.png']) assert.ok(fs.statSync(new URL('../' + icon, import.meta.url)).size > 0, icon);

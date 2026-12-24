@@ -25,6 +25,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -85,6 +86,7 @@ class MainActivity : Activity() {
     private var topScrim: View? = null
     private var bottomScrim: View? = null
     private var firstPageShown = false
+    private var splashHeld = false
     private var systemNight = false
     private var webViewMajorVersion = 0
     private var webViewSupportsSafeArea = false
@@ -252,9 +254,10 @@ class MainActivity : Activity() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         val restored = savedInstanceState?.let { browser.restoreState(it) }
         if (restored == null) {
-            // Primera carga: la web aparece con un fundido cuando ya tiene contenido,
-            // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
+            // Primera carga: la web aparece cuando ya tiene contenido, sin pantalla vacía.
+            // Si algo tarda, se muestra igual tras 2.5 s.
             browser.alpha = 0f
+            if (Build.VERSION.SDK_INT >= 31) holdSplash()
             browser.postDelayed({ revealBrowser() }, 2500)
             browser.loadUrl(shortcutUrl(intent) ?: hrefUrl(intent) ?: homeUrl)
         } else {
@@ -602,9 +605,30 @@ class MainActivity : Activity() {
             .withEndAction { progress.visibility = View.GONE }.start()
     }
 
+    /**
+     * Android 12+: mientras no se dibuje el primer cuadro, el sistema conserva el logo de
+     * arranque. Lo libera revealBrowser: contenido listo, error de conexión o límite de 2.5 s.
+     */
+    private fun holdSplash() {
+        splashHeld = true
+        root.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!firstPageShown) return false
+                root.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+    }
+
     private fun revealBrowser() {
         if (firstPageShown) return
         firstPageShown = true
+        if (splashHeld) {
+            // El propio logo se desvanece sobre la página: un segundo fundido la dejaría vacía.
+            browser.alpha = 1f
+            root.invalidate()
+            return
+        }
         browser.animate().alpha(1f).setDuration(220).start()
     }
 
@@ -795,7 +819,7 @@ class MainActivity : Activity() {
             setImageResource(R.drawable.splash_icon)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(palette.ink)
+                setColor(getColor(R.color.garciloga_brand_ground))
             }
             setPadding(dp(16), dp(16), dp(16), dp(16))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

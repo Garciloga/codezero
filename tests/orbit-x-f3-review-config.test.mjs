@@ -29,7 +29,7 @@ test('F3 preview and review cannot be enabled together',()=>{
 });
 
 test('F3 release remains unmodified; native Back is limited to trusted pages',()=>{
- assert.match(gradle,/versionName = "1\.3\.2"/);
+ assert.match(gradle,/versionName = "1\.3\.3"/);
  assert.match(gradle,/getByName\("release"\)\s*\{/);
  assert.match(native,/isTrustedOrigin\(Uri\.parse\(currentUrl\)\)/);
  assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);

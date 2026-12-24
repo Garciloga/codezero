@@ -49,7 +49,7 @@ html[data-design="vivo"] .g-brand-motion::before {
 }
 html[data-design="vivo"] .g-brand-motion .brand-logo > svg,
 html[data-design="vivo"] .g-brand-motion .brand-logo > path,
-html[data-design="vivo"] .g-brand-motion .brand-logo > svg > path,
+html[data-design="vivo"] .g-brand-motion .brand-logo > svg > g,
 html[data-design="vivo"] .g-brand-motion .brand-mark {
   animation:none;
   transition:transform 250ms cubic-bezier(.2,.75,.2,1),filter 250ms ease;

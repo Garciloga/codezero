@@ -8,22 +8,26 @@ import { Checada } from "./checada";
 import { CorrectionForm } from "./correction-form";
 import { SignPeriod } from "./sign-period";
 import { OvertimeRequest } from "./overtime-request";
+import { localeContext } from "../../lib/localization/server";
+import { attendanceText } from "../../lib/horizonte/attendance-page";
+import { clockTimeLocale } from "../../lib/horizonte/clock-panel";
 import s from "./asistencia.module.css";
 
 export const dynamic = "force-dynamic";
-const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
 
 export default async function AsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const { empresa } = await searchParams;
+  const { locale } = await localeContext(), t = attendanceText(locale), timeLocale = clockTimeLocale(locale);
+  const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(timeLocale, { weekday: "short", day: "numeric", month: "short" });
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId, employeeId } = ctx;
   if (!employeeId) return (
     <main className={s.page}>
-      <section className={s.hero}><p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p><h1>Aún no tienes ficha de empleado</h1>
-        <p className={s.lead}>Para registrar entradas y salidas, un administrador debe darte de alta en el control de asistencia.</p></section>
-      {ctx.isManager && <Link className={s.btn} href={`/asistencia/equipo?empresa=${organizationId}`}>Ir a la asistencia del equipo</Link>}
-      {ctx.canViewTimeOff&&<p><Link className={s.btnGhost} href={`/time-off?empresa=${organizationId}`}>Abrir Time Off · Vacaciones y ausencias</Link></p>}
+      <section className={s.hero}><p className={s.eyebrow}>{t("Asistencia")} · <span translate="no">{ctx.organizationName}</span></p><h1>{t("Aún no tienes ficha de empleado")}</h1>
+        <p className={s.lead}>{t("Para registrar entradas y salidas, un administrador debe darte de alta en el control de asistencia.")}</p></section>
+      {ctx.isManager && <Link className={s.btn} href={`/asistencia/equipo?empresa=${organizationId}`}>{t("Ir a la asistencia del equipo")}</Link>}
+      {ctx.canViewTimeOff&&<p><Link className={s.btnGhost} href={`/time-off?empresa=${organizationId}`}>{t("Abrir Time Off · Vacaciones y ausencias")}</Link></p>}
     </main>
   );
   const {data:employmentEmployee,error:employmentError}=await createAdminSupabase()
@@ -53,47 +57,47 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
   return (
     <main className={s.page}>
       <section className={s.hero}>
-        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
-        <h1>Mi asistencia</h1>
-        <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
-        <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link>}{ctx.canViewTimeOff&&<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link>} <Link href={"/asistencia/historial?empresa=" + organizationId} className={s.btnGhost}>Historial mensual</Link> <Link data-web-only="true" href={"/asistencia/cumplimiento?empresa=" + organizationId} className={s.btnGhost}>Cumplimiento laboral México</Link></div>
+        <p className={s.eyebrow}>{t("Asistencia")} · <span translate="no">{ctx.organizationName}</span></p>
+        <h1>{t("Mi asistencia")}</h1>
+        <p className={s.lead}>{t("Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.")}</p>
+        <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>{t("Asistencia del equipo")}</Link>}{ctx.canViewTimeOff&&<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>{t("Vacaciones y ausencias")}</Link>} <Link href={"/asistencia/historial?empresa=" + organizationId} className={s.btnGhost}>{t("Historial mensual")}</Link> <Link data-web-only="true" href={"/asistencia/cumplimiento?empresa=" + organizationId} className={s.btnGhost}>{t("Cumplimiento laboral México")}</Link></div>
       </section>
-      {!ctx.canEditTimeTracking?<section className={s.panel}><h2>Solo consulta</h2><p>Tu administrador desactivó las modificaciones de asistencia. Puedes revisar tu historial.</p></section>:canClockIn?<Checada organizationId={organizationId} employeeId={employeeId} />:
-        <section className={s.panel}><h2>Fuera de la vigencia del contrato</h2>
-          <p>No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.</p>
+      {!ctx.canEditTimeTracking?<section className={s.panel}><h2>{t("Solo consulta")}</h2><p>{t("Tu administrador desactivó las modificaciones de asistencia. Puedes revisar tu historial.")}</p></section>:canClockIn?<Checada organizationId={organizationId} employeeId={employeeId} />:
+        <section className={s.panel}><h2>{t("Fuera de la vigencia del contrato")}</h2>
+          <p>{t("No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.")}</p>
         </section>}
       {ctx.canEditTimeTracking && canClockIn && <OvertimeRequest organizationId={organizationId} />}
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="dias">
-          <h2 id="dias">Últimos 14 días</h2>
-          {!visibleCards.length ? <p className={s.empty}>Todavía no hay jornadas calculadas.</p> : (
+          <h2 id="dias">{t("Últimos 14 días")}</h2>
+          {!visibleCards.length ? <p className={s.empty}>{t("Todavía no hay jornadas calculadas.")}</p> : (
             <ul className={s.list}>{visibleCards.map(c => (
               <li key={c.id}><div><p className={s.name}>{fmtDate(c.work_date_local)}</p>
-                <p className={s.muted}>{((c.tt_timecard_pay_buckets ?? []) as { bucket: string; minutes: number }[]).filter(b => b.minutes > 0 && b.bucket !== "UNPAID_MEAL_DEDUCTION").map(b => `${BUCKET_LABEL[b.bucket] ?? b.bucket}: ${fmtMinutes(b.minutes)}`).join(" · ")}</p></div>
-                <span className={s.badge}>{fmtMinutes(c.worked_minutes)}{c.status === "NEEDS_REVIEW" ? " · en revisión" : ""}</span></li>))}</ul>)}
+                <p className={s.muted}>{((c.tt_timecard_pay_buckets ?? []) as { bucket: string; minutes: number }[]).filter(b => b.minutes > 0 && b.bucket !== "UNPAID_MEAL_DEDUCTION").map(b => `${t(BUCKET_LABEL[b.bucket] ?? b.bucket)}: ${fmtMinutes(b.minutes)}`).join(" · ")}</p></div>
+                <span className={s.badge}>{fmtMinutes(c.worked_minutes)}{c.status === "NEEDS_REVIEW" ? " · " + t("en revisión") : ""}</span></li>))}</ul>)}
         </section>
         <section className={s.panel} aria-labelledby="avisos">
-          <h2 id="avisos">Avisos de asistencia</h2>
-          {!visibleExceptions.length ? <p className={s.empty}>Sin avisos. ¡Todo en orden!</p> : (
+          <h2 id="avisos">{t("Avisos de asistencia")}</h2>
+          {!visibleExceptions.length ? <p className={s.empty}>{t("Sin avisos. ¡Todo en orden!")}</p> : (
             <ul className={s.list}>{visibleExceptions.map(e => (
-              <li key={e.id}><div><p className={`${s.name} ${s["sev" + e.severity]}`}>{EXCEPTION_LABEL[e.exception_type] ?? e.exception_type}</p>
-                <p className={s.muted}>{ttDateTime(e.occurred_at_utc, ctx.timeZone, "medium")}</p></div>
-                <span className={s.badge}>{e.resolution === "PENDING" ? "Pendiente" : e.resolution === "EXCUSED" ? "Justificado" : e.resolution === "REJECTED" ? "Rechazado" : "Resuelto"}</span></li>))}</ul>)}
+              <li key={e.id}><div><p className={`${s.name} ${s["sev" + e.severity]}`}>{t(EXCEPTION_LABEL[e.exception_type] ?? e.exception_type)}</p>
+                <p className={s.muted}>{ttDateTime(e.occurred_at_utc, ctx.timeZone, "medium", timeLocale)}</p></div>
+                <span className={s.badge}>{e.resolution === "PENDING" ? t("Pendiente") : e.resolution === "EXCUSED" ? t("Justificado") : e.resolution === "REJECTED" ? t("Rechazado") : t("Resuelto")}</span></li>))}</ul>)}
         </section>
       </div>
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="correccion">
-          <h2 id="correccion">¿Olvidaste registrar?</h2>
-          {ctx.canEditTimeTracking&&<CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : "Sin fecha"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />}
+          <h2 id="correccion">{t("¿Olvidaste registrar?")}</h2>
+          {ctx.canEditTimeTracking&&<CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : t("Sin fecha")} · ${t(SESSION_STATE_LABEL[x.state] ?? x.state)}` }))} />}
           {!!visibleCorrections.length && <ul className={s.list} style={{ marginTop: 12 }}>{visibleCorrections.map(c => (
-            <li key={c.id}><span>{PUNCH_LABEL[c.requested_type] ?? c.requested_type} · {ttDateTime(c.requested_at_utc, ctx.timeZone)}</span><span className={s.badge}>{c.status === "PENDING" ? "En revisión" : c.status === "APPROVED" ? "Aprobada" : c.status === "REJECTED" ? "Rechazada" : "Cancelada"}</span></li>))}</ul>}
+            <li key={c.id}><span>{t(PUNCH_LABEL[c.requested_type] ?? c.requested_type)} · {ttDateTime(c.requested_at_utc, ctx.timeZone, "short", timeLocale)}</span><span className={s.badge}>{c.status === "PENDING" ? t("En revisión") : c.status === "APPROVED" ? t("Aprobada") : c.status === "REJECTED" ? t("Rechazada") : t("Cancelada")}</span></li>))}</ul>}
         </section>
         <section className={s.panel} aria-labelledby="firma">
-          <h2 id="firma">Firma de periodo</h2>
-          {!visiblePeriods.length ? <p className={s.empty}>No hay periodos abiertos.</p> : (
+          <h2 id="firma">{t("Firma de periodo")}</h2>
+          {!visiblePeriods.length ? <p className={s.empty}>{t("No hay periodos abiertos.")}</p> : (
             <ul className={s.list}>{visiblePeriods.map(p => (
               <li key={p.id}><span>{fmtDate(p.starts_on)} – {fmtDate(p.ends_on)}</span>
-                {ctx.canEditTimeTracking?<SignPeriod organizationId={organizationId} periodId={p.id} status={signed.get(p.id) ?? "PENDING"} />:<span className={s.muted}>Solo consulta</span>}</li>))}</ul>)}
+                {ctx.canEditTimeTracking?<SignPeriod organizationId={organizationId} periodId={p.id} status={signed.get(p.id) ?? "PENDING"} />:<span className={s.muted}>{t("Solo consulta")}</span>}</li>))}</ul>)}
         </section>
       </div>
     </main>

@@ -52,7 +52,7 @@ html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .br
   transform-origin:50% 50%;
   transition:transform 250ms var(--g-live-ease),filter 250ms ease;
 }
-html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg > path:nth-of-type(2) {
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg > g:nth-of-type(2) {
   animation:g-live-mint-reveal 900ms var(--g-live-ease) 150ms backwards;
   transform-box:fill-box;
   transform-origin:center;
@@ -322,7 +322,7 @@ html[data-design="vivo"] .vivo-content main.wrap.inicio-page {min-width:0;}
 @media (prefers-reduced-motion:reduce) {
   html[data-design="vivo"] .g-brand-interactive .brand-logo,
   html[data-design="vivo"] .g-brand-interactive .brand-logo > svg,
-  html[data-design="vivo"] .g-brand-interactive .brand-logo > svg > path,
+  html[data-design="vivo"] .g-brand-interactive .brand-logo > svg > g,
   html[data-design="vivo"] .g-brand-interactive .brand-mark,
   html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,

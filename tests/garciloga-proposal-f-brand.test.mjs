@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {BRAND_GROUND,launcherVector,markSvg,openingSvg,splashVector,tabIconSvg,wordmarkGroup} from "../lib/brand/original-g.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const svg=read("public/brand-g.svg");
-const paths=[...svg.matchAll(/<path [^>]*d="([^"]+)"\/>/g)].map(m=>m[1]);
 const mark=read("app/components/brand-mark.tsx");
 const logo=read("app/components/brand-logo.tsx");
 const android=read("mobile/android/app/src/main/res/drawable/ic_launcher_foreground.xml");
 const mono=read("mobile/android/app/src/main/res/drawable/ic_launcher_monochrome.xml");
 const css=read("app/garciloga-proposal-f-brand.css");
 
-test("approved Proposal F has two exact geometry paths across web and native Android",()=>{
- assert.equal(paths.length,2);
- for(const p of paths){assert.ok(p.length>250);assert.ok(mark.includes(p));assert.ok(android.includes(p));assert.ok(mono.includes(p));}
- assert.match(svg,/#[0-9a-f]{6}/i);
- assert.match(android,/#00604B/);assert.match(android,/#65E7AC/);
+test("the owner's original G comes from one source on web and native Android",()=>{
+ assert.equal(svg,markSvg());
+ assert.match(mark,/from "\.\.\/\.\.\/lib\/brand\/original-g\.mjs"/);
+ assert.doesNotMatch(mark,/M216,1/);
+ assert.equal(android,launcherVector());
  assert.match(mono,/#FFFFFF/);
 });
 test("G is embedded as initial, not duplicated before Garciloga",()=>{
@@ -39,9 +39,9 @@ test("Inicio watermark respects light and dark contrast and remains decorative",
 });
 test("PWA and Android native launcher use current identity",()=>{
  assert.match(read("app/manifest.ts"),/\/brand-g\.svg/);
- assert.match(read("app/icon.svg"),/garciloga-f-forest/);
- for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_surface_day/);}
- const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 13/);assert.match(gradle,/versionName = "1\.3\.2"/);
+ assert.equal(read("app/icon.svg"),tabIconSvg());
+ for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_brand_ground/);}
+ const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 14/);assert.match(gradle,/versionName = "1\.3\.3"/);
 });
 
 
@@ -74,4 +74,30 @@ test("G Aurora watermark is visible in light/dark, masked away from content",()=
   assert.match(css,/@media \(prefers-contrast:more\)/);
   assert.match(css,/@media \(forced-colors:active\)/);
   assert.match(css,/--garciloga-g-aurora-glow:transparent/);
+});
+
+
+test("la pantalla de arranque usa la G aprobada en Android, iPhone y app instalada",()=>{
+  const res="mobile/android/app/src/main/res/";
+  const splash=read(res+"drawable/splash_icon.xml"),bar=read(res+"drawable/brand_wordmark.xml");
+  assert.ok(bar.includes(wordmarkGroup()));
+  // El arranque lleva la G original con su luz, sobre su propio verde, y sale de una sola fuente.
+  assert.equal(splash,splashVector());
+  assert.equal(read("docs/brand/garciloga-g-original.svg"),openingSvg());
+  assert.ok(read(res+"values/colors.xml").includes('garciloga_brand_ground">'+BRAND_GROUND));
+  for(const v of ["values-v31","values-night-v31"]){
+   const style=read(res+v+"/styles.xml");
+   assert.match(style,/windowSplashScreenBackground">@color\/garciloga_brand_ground/);
+   assert.match(style,/IconBackgroundColor">@color\/garciloga_brand_ground/);
+  }
+  assert.match(read("app/manifest.ts"),/background_color: BRAND_GROUND/);
+  const maker=read("scripts/pwa-startup-assets.mjs");
+  assert.match(maker,/lib\/brand\/original-g\.mjs/);assert.doesNotMatch(maker,/#FF8A5B/);
+});
+test("Android conserva el logo hasta que la página carga, con salida por error y por tiempo",()=>{
+  const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+  assert.match(main,/if \(!firstPageShown\) return false\s+root\.viewTreeObserver\.removeOnPreDrawListener\(this\)/);
+  assert.match(main,/SDK_INT >= 31\) holdSplash\(\)\s+browser\.postDelayed\(\{ revealBrowser\(\) \}, 2500\)/);
+  const problem=main.slice(main.indexOf("private fun showConnectionProblem()"));
+  assert.match(problem.slice(0,300),/revealBrowser\(\)/);
 });
