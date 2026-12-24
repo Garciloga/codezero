@@ -45,8 +45,17 @@ test('screen catalog keeps every placeholder and leaves no empty translation',()
  }
 });
 test('client controls of people and Talent areas load their own section and translate themselves',()=>{
- for(const [route,section] of [['/asistencia/ausencias','people'],['/desempeno','people'],['/bi','people'],['/talent/planes','talent'],['/checkout','talent'],['/planes-empresa','talent'],['/bitacora','public'],['/tutor','help']])assert.equal(messageSection(route),section,route);
- const api=fs.readFileSync('app/api/localization/section/route.ts','utf8');for(const section of ['people','talent'])assert.ok(api.includes(`'${section}'`),section);
+ for(const [route,section] of [['/asistencia/ausencias','people'],['/desempeno','people'],['/bi','people'],['/talent/planes','talent'],['/checkout','talent'],['/planes-empresa','talent'],['/bitacora','public'],['/tutor','help'],['/mobile/jornada','pocket'],['/teams/x/suite-360/atlas','suite360'],['/teams/x/people','teams'],['/prisma-evolution/qa','prisma'],['/admin/crm/talent','harkat'],['/admin/direccion','harkat'],['/admin/demo','demo'],['/admin/demo-links','admin'],['/admin/users','admin']])assert.equal(messageSection(route),section,route);
+ const api=fs.readFileSync('app/api/localization/section/route.ts','utf8');for(const section of ['people','pocket','talent','suite360','harkat','demo'])assert.ok(api.includes(`'${section}'`),section);
  const en=JSON.parse(fs.readFileSync('lib/localization/sections/en-people.json','utf8'));assert.equal(en['¿Cancelar este turno?']!==undefined,true);
  assert.match(fs.readFileSync('app/asistencia/configuracion/forms.tsx','utf8'),/confirm\(translated\("¿Cancelar este turno\?"\)\)/);
+});
+test('server-rendered markup stays out of the browser catalog, but its data and unwrapped files do not',async()=>{
+ const {browserFiles,withoutServerMarkup}=await import('../scripts/localization-server-markup.mjs');
+ const page=`import L from './components/localization/server';\nconst names=['Este dato viaja a la pantalla.'];\nexport default()=><L><p title="Título fijo">Texto fijo</p><Form items={names} hint="Pista de cliente"/></L>;`;
+ const kept=authoredStrings('app/x.tsx',withoutServerMarkup('app/x.tsx',page)).join('|');
+ assert.match(kept,/Este dato viaja a la pantalla/);assert.doesNotMatch(kept,/Texto fijo|Título fijo/);
+ const plain=page.split('\n').slice(1).join('\n');assert.equal(withoutServerMarkup('app/x.tsx',plain),plain);
+ const browser=browserFiles(['app','lib']);
+ assert.ok(browser.has('app/asistencia/configuracion/forms.tsx'));assert.ok(!browser.has('app/(public)/terms/page.tsx'));
 });
