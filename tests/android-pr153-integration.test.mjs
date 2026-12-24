@@ -46,7 +46,8 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
   }else{
    // La G antigua (gris y menta, geométrica) ya no se usa: solo la aprobada, con sus degradados.
    assert.doesNotMatch(content,/M78\.64 19\.86/);
-   assert.match(content,/#B6FFDF[\s\S]*#81F3BD[\s\S]*#45D99B/);
+   // El arranque lleva la G original con sus luces; la barra, la G aprobada plana.
+   assert.match(content,file==='splash_icon.xml'?/#FF8FF0DC[\s\S]*#FF0AE9C0[\s\S]*#FF01D873/:/#B6FFDF[\s\S]*#81F3BD[\s\S]*#45D99B/);
   }
  }
  for(const locale of ["values","values-en","values-fr","values-pt"]){
