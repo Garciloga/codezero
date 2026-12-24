@@ -76,3 +76,33 @@ test('la nota «Opcional» de los campos compartidos llega a todas las secciones
  assert.match(script,/readdirSync\('app\/ui'\)[\s\S]*?common\.add\(match\[2\]\)/);
  assert.match(read('app/ui/fields.tsx'),/t\('Opcional'\)/);
 });
+
+
+test('el historial mensual sale traducido y sin códigos internos',async()=>{
+ const {HISTORY_COPY,DOWNLOAD_KEYS,historyText}=await import('../lib/horizonte/attendance-history.ts');
+ const {CLOCK_PANEL_COPY}=await import('../lib/horizonte/clock-panel.ts');
+ const {ATTENDANCE_COPY}=await import('../lib/horizonte/attendance-page.ts');
+ const {TEAM_ATTENDANCE_COPY}=await import('../lib/horizonte/team-attendance.ts');
+ const known={...CLOCK_PANEL_COPY,...ATTENDANCE_COPY,...TEAM_ATTENDANCE_COPY};
+ for(const [key,row] of Object.entries(HISTORY_COPY)){
+  assert.equal(row.length,3,key);assert.ok(!(key in known),'repetida: '+key);
+  const params=s=>(s.match(/\{[xy]\}/g)??[]).sort().join();
+  for(const v of row){assert.ok(v.trim(),key);assert.equal(params(v),params(key),key);}
+ }
+ const has=k=>k in HISTORY_COPY||k in known;
+ for(const k of DOWNLOAD_KEYS)assert.ok(has(k),k);
+ const labels=await import('../lib/time-tracking/attendance-history.ts');
+ for(const n of ['SOURCE_LABEL','OT_STATUS_LABEL','CORRECTION_STATUS_LABEL','RESOLUTION_LABEL','SIGNOFF_LABEL','LEAVE_STATUS_LABEL'])
+  for(const v of Object.values(labels[n]))assert.ok(has(v),n+': '+v);
+ // El servidor nombra las ausencias; esos nombres también deben traducirse.
+ const server=readFileSync(new URL('../lib/time-tracking/attendance-history-server.ts',import.meta.url),'utf8');
+ for(const v of server.match(/policyName: .*\? "([^"]+)" : "([^"]+)"/).slice(1))assert.ok(has(v),v);
+ for(const file of ['page','history-view','history-downloads','loading']){
+  const src=readFileSync(new URL('../app/asistencia/historial/'+file+'.tsx',import.meta.url),'utf8');
+  for(const [,k] of src.matchAll(/\bt\("([^"]+)"/g))assert.ok(has(k),file+': '+k);
+  assert.doesNotMatch(src,/"es-MX"/,file);
+  assert.doesNotMatch(src,/\]\?\?[a-z]\.\w+/,file);
+ }
+ assert.equal(historyText('en')('Historial de {x}',{x:'Ana'}),'Ana’s history');
+ assert.equal(historyText('es')('Historial de {x}',{x:'Ana'}),'Historial de Ana');
+});

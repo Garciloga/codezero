@@ -210,17 +210,17 @@
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
-          "matchedLine": 47,
-          "needle": "<h1>{viewingOther&&result?.status===\"ok\"?\"Historial de \"+result.employee.displayName:\"Historial de a",
-          "sourceExcerpt": "<h1>{viewingOther&&result?.status===\"ok\"?\"Historial de \"+result.employee.displayName:\"Historial de asistencia\"}</h1>"
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 51,
+          "needle": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>",
+          "sourceExcerpt": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>"
         },
         {
           "path": "app/asistencia/historial/page.tsx",
-          "blobSha": "1d7293e59ce6c696c3d022f4fc5f08c98493abb9",
-          "matchedLine": 48,
-          "needle": "<p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabaja",
-          "sourceExcerpt": "<p className={s.lead}>Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.</p>"
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 52,
+          "needle": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>",
+          "sourceExcerpt": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>"
         }
       ],
       "actualUiFeatureVerified": false,
