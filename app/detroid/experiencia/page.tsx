@@ -45,7 +45,7 @@ export default async function PrismaExperience({searchParams}:{searchParams:Prom
     {href:'/competencies',label:t.skills,icon:'competency'},
     {href:'/pasaporte',label:t.passport,icon:'certificate'},
     {href:'/role-training',label:t.learning,icon:'learning'},
-   ].map(item=><Link prefetch={false} className={styles.quickLink} key={item.href} href={item.href}>
+   ].map(item=><Link prefetch={false} className={styles.quickLink} data-hz-desktop={item.href==='/detroid/academia'?'':undefined} key={item.href} href={item.href}>
     <LineIcon kind={item.icon}/><span>{item.label}</span><LineIcon kind="navigate"/>
    </Link>)}
   </nav>

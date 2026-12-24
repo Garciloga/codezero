@@ -103,3 +103,22 @@ test('Time Off: sin códigos internos en pantalla y «Por horas» solo si la pol
  assert.match(source,/allowedHours \? \[\{ id: "HOURLY"/);
  assert.match(source,/No se pudo completar la operación\. Inténtalo de nuevo\./);
 });
+test('Módulos: todos los nombres, descripciones y categorías tienen inglés, portugués y francés',async()=>{
+ const {MODULES_COPY,modulesText}=await import('../lib/horizonte/modules.ts');
+ const {pocketTeamModules}=await import('../lib/pocket/team-modules.mjs');
+ const catalogue=read('app/mobile/pocket-modules.tsx'),page=read('app/mobile/modulos/page.tsx');
+ const texts=[...catalogue.matchAll(/(?:description|category):"([^"]+)"/g),...(catalogue+page).matchAll(/\btr\("([^"]+)"\)/g)].map(m=>m[1]);
+ texts.push('Todos',...[...catalogue.matchAll(/canManageTimeOff\?"([^"]+)":"([^"]+)"/g)].flatMap(m=>[m[1],m[2]]),...[...catalogue.matchAll(/canRequestTimeOff\?"([^"]+)"/g)].map(m=>m[1]));
+ texts.push(...pocketTeamModules({organizationId:'o',teamRole:'admin',canViewTimeTracking:true,canEditTimeTracking:true}).flatMap(m=>[m.name,m.description,m.category]));
+ // Product names keep their name in every language.
+ const names=[...catalogue.matchAll(/name:"([^"]+)"/g)].map(m=>m[1]).filter(name=>!['Clock In','Time Tracking','Time Off','Inventory 360°','Prisma'].includes(name));
+ assert.ok(texts.length>30);
+ for(const text of [...texts,...names])assert.ok(Object.hasOwn(MODULES_COPY,text)&&MODULES_COPY[text].every(Boolean),text);
+ assert.equal(modulesText('en')('Buscar módulo'),'Search modules');
+ assert.equal(modulesText('es')('Buscar módulo'),'Buscar módulo');
+ assert.equal(modulesText('en')('Prisma'),'Prisma');
+});
+test('Prisma: en teléfono no se enlaza la academia, que solo está en la versión web',()=>{
+ assert.match(read('app/components/detroid/orbit-prisma-panel.tsx'),/data-hz-desktop href="\/detroid\/academia"/);
+ assert.match(read('app/detroid/experiencia/page.tsx'),/data-hz-desktop=\{item\.href==='\/detroid\/academia'/);
+});

@@ -4,6 +4,8 @@ import {useId,useState} from "react";
 import LineIcon from "../components/line-icon";
 import s from "./mobile-workday.module.css";
 import { Button } from "../ui";
+import {useLanguage} from "../components/localization/provider";
+import {modulesText} from "../../lib/horizonte/modules";
 import {pocketTeamModules,type PocketTeamRole} from "../../lib/pocket/team-modules.mjs";
 import {isWebOnlyMobileDestination} from "../../lib/mobile-operational-navigation";
 
@@ -14,6 +16,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  organizationId:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;canEditTimeTracking?:boolean;teamRole?:PocketTeamRole|null;inventoryAssets?:boolean;inventoryOperations?:boolean;searchable?:boolean;
 }){
  const inputId=useId();
+ const {locale}=useLanguage(),tr=modulesText(locale);
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState<"Todos"|Entry["category"]>("Todos");
  const attendanceHref=organizationId&&canViewTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
@@ -36,27 +39,27 @@ export default function PocketModules({organizationId,paidTimeTracking,canViewTi
  if(organizationId&&teamRole&&canViewTimeOff)modules.splice(4,0,{id:"leave-approvals",name:"Aprobaciones de ausencias",description:"Consulta y resuelve solicitudes según tus permisos.",icon:"approval",href:"/time-off/aprobaciones?empresa="+encodeURIComponent(organizationId),category:"Mi equipo"});
  const available=modules.filter((m):m is Entry & {href:string}=>Boolean(m.href&&!isWebOnlyMobileDestination(m.href)));
  const categories=(["Todos","Jornada","Mi equipo","Desarrollo","Mi cuenta"] as const).filter(c=>c==="Todos"||available.some(m=>m.category===c));
- const normalized=query.trim().toLocaleLowerCase("es");
+ const normalized=query.trim().toLocaleLowerCase(locale);
  const filtered=available.filter(m=>(category==="Todos"||m.category===category)
-  &&(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
+  &&(tr(m.name)+" "+tr(m.description)+" "+tr(m.category)).toLocaleLowerCase(locale).includes(normalized));
  return <div className={s.moduleBrowser}>
   {searchable&&<div className={s.moduleSearchWrap}>
-   <label htmlFor={inputId}>Buscar módulo</label>
-   <input id={inputId} type="search" inputMode="search" autoComplete="off" placeholder="Buscar módulo…" value={query} onChange={event=>setQuery(event.target.value)}/>
-   <span className={s.searchCount} role="status">{filtered.length} de {available.length}</span>
+   <label htmlFor={inputId}>{tr("Buscar módulo")}</label>
+   <input id={inputId} type="search" inputMode="search" autoComplete="off" placeholder={tr("Buscar módulo…")} value={query} onChange={event=>setQuery(event.target.value)}/>
+   <span className={s.searchCount} role="status">{filtered.length} {tr("de")} {available.length}</span>
   </div>}
-  {searchable&&<div className={s.moduleFilters} role="group" aria-label="Filtrar módulos por categoría">
+  {searchable&&<div className={s.moduleFilters} role="group" aria-label={tr("Filtrar módulos por categoría")}>
    {categories.map(value=>
-    <Button variant="secondary" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</Button>)}
+    <Button variant="secondary" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{tr(value)}</Button>)}
   </div>}
   <div className={s.moduleGrid}>
    {filtered.map(module=><Link key={module.id} prefetch={false} href={module.href} className={s.module}>
      <span className={s.moduleIcon}><LineIcon kind={module.icon} size={24}/></span>
-     <strong>{module.name}</strong>
-     <small>{module.description}</small>
+     <strong>{tr(module.name)}</strong>
+     <small>{tr(module.description)}</small>
      <span className={s.moduleArrow} aria-hidden="true">↗</span>
    </Link>)}
   </div>
-  {filtered.length===0&&<p role="status" className={s.noModules}>No hay módulos que coincidan con tu búsqueda.</p>}
+  {filtered.length===0&&<p role="status" className={s.noModules}>{tr("No hay módulos que coincidan con tu búsqueda.")}</p>}
  </div>;
 }
