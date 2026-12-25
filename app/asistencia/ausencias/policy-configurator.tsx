@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../components/localization/client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { validateCustomLeavePolicy } from "../../../lib/leave/policy-customization";
 import {ABSENCE_PRESETS,ABSENCE_PRESET_GROUPS,type AbsencePreset} from "../../../lib/leave/absence-presets";
@@ -365,7 +366,7 @@ export function LeavePolicyConfigurator({ organizationId, guidedView, onOpenEdit
     } catch (err) { setFeedback((err as Error).message); } finally { setSaving(false); }
   };
 
-  return <section className={s.panel} aria-labelledby="policy-config-heading">
+  return <LocalizedClient><section className={s.panel} aria-labelledby="policy-config-heading">
     <div className={s.sectionHeading}>
       <div>
         <p className={s.eyebrow}>01 · REGLAS PERSONALIZADAS POR EMPRESA</p>
@@ -578,5 +579,5 @@ export function LeavePolicyConfigurator({ organizationId, guidedView, onOpenEdit
     </form>
     </div>
     {feedback && !guidedView && <p className={s.notice} role="status">{feedback}</p>}
-  </section>;
+  </section></LocalizedClient>;
 }

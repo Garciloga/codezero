@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../components/localization/client";
+import {useLanguage} from "../components/localization/provider";
 import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {CheckCircle2, ClipboardCheck, FileSignature, XCircle} from "lucide-react";
@@ -24,6 +26,7 @@ const KIND = {ACKNOWLEDGE: "Acuse de recibo", SIGN: "Firma"} as const;
  * El texto de consentimiento que se muestra es el mismo que el servidor guarda con la evidencia.
  */
 export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope, empresa}: Props) {
+  const {t: translated} = useLanguage();
   const router = useRouter();
   const management = scope !== "SELF";
   const [busy, setBusy] = useState(false);
@@ -49,7 +52,7 @@ export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope
     router.refresh();
   }
   async function cancel(row: SignatureRow) {
-    if (!window.confirm("¿Cancelar la solicitud de «" + row.title + "»?")) return;
+    if (!window.confirm(translated("¿Cancelar la solicitud de «" + row.title + "»?"))) return;
     const r = await post("/api/v1/documents/signatures/" + row.id, {action: "cancel"});
     if (!r.ok) { setStatus({kind: "error", text: say(r.data.error)}); return; }
     setStatus({kind: "ok", text: "Solicitud cancelada."}); router.refresh();
@@ -65,7 +68,7 @@ export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope
   if (!management && !rows.length) return null;
   const receiptHref = (id: string) => "/documentos/comprobante/" + encodeURIComponent(id) + "?empresa=" + encodeURIComponent(empresa);
 
-  return <section className={s.panel} aria-label="Firmas y acuses">
+  return <LocalizedClient><section className={s.panel} aria-label="Firmas y acuses">
     <h2><FileSignature size={20} aria-hidden="true" style={{verticalAlign: "-3px"}}/> {management ? "Firmas y acuses" : pending.length ? "Documentos por firmar" : "Mis firmas y acuses"}</h2>
     {!management && pending.length > 0 && <p className={s.muted}>Tu equipo te pidió confirmar {pending.length === 1 ? "un documento" : pending.length + " documentos"}. Léelo completo antes de firmar.</p>}
     {status && <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? s.bad : s.ok}>{status.text}</p>}
@@ -117,5 +120,5 @@ export function SignaturesPanel({org, ownerUserId, ownerName, rows, files, scope
         <div><Button type="submit" disabled={busy || !form.fileId}>{busy ? "Enviando…" : "Enviar solicitud"}</Button></div>
       </>}
     </form>}
-  </section>;
+  </section></LocalizedClient>;
 }

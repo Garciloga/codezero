@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createInventorySetupTransport,type SetupChoice} from "../../lib/inventory/setup-transport.mjs";
 import {createInventoryTransport} from "../../lib/inventory/transport.mjs";
@@ -95,7 +96,7 @@ function InventorySetupBody({organizationId,scope,rpc,onBusy,onSaved}:Props){
  }catch{setError("No se pudo confirmar el cambio. Reintenta con los mismos datos.")}finally{lock.current=false;setBusy(false);onBusy(false)}
  }
  const parents=catalog?.locations.filter(l=>l.details.branch_id===values.branch_id&&(values.kind==="zone"?["warehouse","office","store_floor"].includes(String(l.details.kind)):["warehouse","office","store_floor","zone"].includes(String(l.details.kind))))??[];
- return <section className="min-w-0 space-y-4" aria-label="Ajustes de inventario">
+ return <LocalizedClient><section className="min-w-0 space-y-4" aria-label="Ajustes de inventario">
  <header><h2 className="text-lg font-semibold">Ajustes de inventario</h2><p className="text-sm opacity-80">Configura ubicaciones, categorías y reglas de acceso por módulo.</p></header>
  <div className="flex flex-wrap gap-2">{kinds.map(k=><button key={k.id} type="button" disabled={busy||productLoading||catalogLoading} aria-pressed={kind===k.id} onClick={()=>{setKind(k.id);setValues({});setNotice(null);setError(null)}} className="rounded-xl border px-3 py-2 text-sm aria-pressed:border-emerald-600">{k.label}</button>)}</div>
  {loading?<p role="status">Cargando opciones…</p>:!catalog?<button type="button" onClick={()=>setRefresh(v=>v+1)} className="underline">Reintentar consulta</button>:<form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700">
@@ -110,6 +111,6 @@ function InventorySetupBody({organizationId,scope,rpc,onBusy,onSaved}:Props){
  <button type="submit" disabled={busy||productLoading||catalogLoading} className="rounded-xl bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{busy?"Guardando…":"Guardar configuración"}</button>
  </form>}
  {error?<p role="alert" className="text-sm">{error}</p>:null}{notice?<p role="status" className="text-sm">{notice}</p>:null}
- </section>;
+ </section></LocalizedClient>;
 }
 export function InventorySetupPanel(props:Props){return <InventorySetupBody key={props.organizationId+":"+props.scope} {...props}/>}

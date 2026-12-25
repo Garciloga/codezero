@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "./localization/client";
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import type {Locale} from '../../lib/localization/shared';
 import type {DetroidCopy} from '../../lib/localization/detroid';
@@ -54,8 +55,8 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
   send({action:'submit',id:attempt.id,revision:attempt.revision,command:{requestId:crypto.randomUUID(),node:attempt.current,choice,reason,confidence:Number(confidence),assistance}});
  }
  const message=problem==='retry'?t.retryNotice:problem==='conflict'?t.conflict:problem==='access'?t.access:problem==='invalid'?t.invalid:null;
- if(problem==='access')return <section className="detroid-player"><p role="alert">{t.access}</p><a href="/login">{t.login}</a></section>;
- return <section className="detroid-player" lang={locale} aria-busy={busy}>
+ if(problem==='access')return <LocalizedClient><section className="detroid-player"><p role="alert">{t.access}</p><a href="/login">{t.login}</a></section></LocalizedClient>;
+ return <LocalizedClient><section className="detroid-player" lang={locale} aria-busy={busy}>
   <header className="detroid-start-header">
     <span className="detroid-eyebrow"><Play size={15} aria-hidden="true"/>{({es:'SIMULACIONES',en:'SIMULATIONS',pt:'SIMULAÇÕES',fr:'SIMULATIONS'})[locale]}</span>
     <h1>{attempt?t.heading:({es:'Convierte la teoría en experiencia',en:'Turn theory into experience',pt:'Transforme teoria em experiência',fr:'Transformez la théorie en expérience'})[locale]}</h1>
@@ -88,5 +89,5 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
     <Button variant="secondary" type="submit">{t.save}</Button>
    </fieldset></form>}
   </>}
- </section>;
+ </section></LocalizedClient>;
 }

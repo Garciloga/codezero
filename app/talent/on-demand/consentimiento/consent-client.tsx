@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useCallback,useEffect,useState} from 'react';
 import { Button, Checkbox } from "../../../ui";
 type Invitation={company:string;position:string;status:string;policyVersion:string;expiresAt:string;canAccept:boolean;canRevoke:boolean;consentExpiresAt:string|null};
@@ -22,7 +23,7 @@ export default function CandidateConsent({token}:{token:string}){
   }catch{setError('No se pudo registrar tu decisión. Revisa tu sesión y el estado del consentimiento.');}
   finally{setBusy(false);}
  };
- return <main className="wrap" style={{maxWidth:760,paddingBlock:32}}>
+ return <LocalizedClient><main className="wrap" style={{maxWidth:760,paddingBlock:32}}>
   <section className="card">
    <p className="muted">GARCILOGA TALENT · CONSENTIMIENTO INDIVIDUAL</p>
    <h1>Decide si compartimos tu perfil</h1>
@@ -48,5 +49,5 @@ export default function CandidateConsent({token}:{token:string}){
     {!details.canAccept&&!details.canRevoke&&<p>Este enlace no permite nuevas decisiones. Solicita una nueva invitación si quieres reconsiderar.</p>}
    </>}
   </section>
- </main>;
+ </main></LocalizedClient>;
 }

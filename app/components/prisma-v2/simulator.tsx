@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
 import {
@@ -118,7 +119,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
     } finally { setBusy(false); }
   };
 
-  if (!game) return <section className={styles.shell} aria-labelledby="prisma-sim-title">
+  if (!game) return <LocalizedClient><section className={styles.shell} aria-labelledby="prisma-sim-title">
     <header className={styles.hero}>
       <p className="gx-eyebrow">{c.eyebrow}</p>
       <h1 id="prisma-sim-title">{c.title}</h1>
@@ -136,7 +137,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
     </div>}
     <div className={styles.setup}>
       <RadioGroup className={styles.field} variant="cards" label={c.scenario} name="scenario" value={setup.scenario} onChange={id => setSetup({...setup, scenario: id as typeof setup.scenario})}
-        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><small>{s.position}</small><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
+        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><LocalizedClient><small>{s.position}</small></LocalizedClient><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
       <fieldset className={styles.field}><legend>{c.client}</legend>
         <div className={styles.chips}>{Object.values(ARCHETYPES).map(a => <Chip key={a.key} isSelected={setup.archetype === a.key}
           title={L(a.description)} onChange={() => setSetup({...setup, archetype: a.key})}>{L(a.label)}</Chip>)}</div>
@@ -161,14 +162,14 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
         ? <Button onClick={() => setGame(gameFrom(openForScenario))}>{c.continue}</Button>
         : <Button disabled={busy} onClick={() => begin()}>{c.start}</Button>}
     </div>
-  </section>;
+  </section></LocalizedClient>;
 
-  return <SimulationRun key={game.attempt?.id ?? `${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game}
+  return <LocalizedClient><SimulationRun key={game.attempt?.id ?? `${game.s.id}-${game.st.config.seed}`} c={c} L={L} locale={locale} game={game}
     timers={game.attempt ? game.attempt.timers : setup.timers} initialLeft={game.attempt?.secondsLeft ?? null} busy={busy} error={error}
     saved={!!game.attempt} perform={perform}
     onAgain={() => begin({seed: randomSeed(), chain: false})}
     onSetup={() => { setGame(null); setError(null); if (server) refresh(); }}
-    onNext={id => begin({scenario: id, seed: randomSeed(), chain: true}, game.attempt?.id ?? null)}/>;
+    onNext={id => begin({scenario: id, seed: randomSeed(), chain: true}, game.attempt?.id ?? null)}/></LocalizedClient>;
 }
 
 type Copy = typeof COPY[Locale];
@@ -205,7 +206,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
   };
   const ev = (id: string) => s.events?.find(e => e.id === id);
 
-  return <section className={styles.shell}>
+  return <LocalizedClient><section className={styles.shell}>
     <header className={styles.playHead}>
       <div><p className="gx-eyebrow">{L(s.title)} · {L(ARCHETYPES[st.config.archetype].label)} · {L(DIFFICULTIES[st.config.difficulty].label)}</p>
         <h1>{st.finished && close ? L(close.title) : sit ? L(sit.title) : L(node.title)}</h1></div>
@@ -293,7 +294,7 @@ function SimulationRun({c, L, locale, game, timers, initialLeft, busy, error, sa
         </svg>
       </div>
     </section>
-  </section>;
+  </section></LocalizedClient>;
 }
 
 function center(map: ReturnType<typeof decisionMap>, id: string) {
@@ -308,5 +309,5 @@ function varName(v: WorldVar, locale: Locale) {
 function Spark({values, risk}: {values: number[]; risk: boolean}) {
   const w = 96, h = 28, step = values.length > 1 ? w / (values.length - 1) : w;
   const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / 100) * h).toFixed(1)}`).join(' ');
-  return <svg width={w} height={h} aria-hidden="true" className={styles.spark} data-risk={risk}><polyline points={pts}/></svg>;
+  return <LocalizedClient><svg width={w} height={h} aria-hidden="true" className={styles.spark} data-risk={risk}><polyline points={pts}/></svg></LocalizedClient>;
 }

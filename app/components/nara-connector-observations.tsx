@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useCallback,useEffect,useState} from "react";
 import { Button } from "../ui";
 
@@ -51,7 +52,7 @@ export default function NaraConnectorObservations(){
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void refresh();},[refresh]);
-  return <section className="card" aria-label="Observaciones de conectores" style={{marginBottom:16}}>
+  return <LocalizedClient><section className="card" aria-label="Observaciones de conectores" style={{marginBottom:16}}>
     <h2>Observaciones de Buffer y Metricool</h2>
     <p className="muted">Estados informados por los conectores de ChatGPT.
       Se conservan como observaciones, no como comprobantes de envío.
@@ -104,5 +105,5 @@ export default function NaraConnectorObservations(){
       <p className="muted">Los estados `SENT` y `PUBLISHED` informados aquí
         no sustituyen la confirmación independiente del proveedor.</p>
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

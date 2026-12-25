@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { useMemo, useState } from "react";
 import {
   ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined,
@@ -94,7 +95,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
   )),[filter]);
   const selectStory=(id:string)=>{setStory(id);setStage(0);};
   const moduleCount=suite.reduce((count,item)=>count+item.modules.length,0);
-  return <section className={styles.root} aria-label="Catálogo interactivo de soluciones Garciloga">
+  return <LocalizedClient><section className={styles.root} aria-label="Catálogo interactivo de soluciones Garciloga">
     <div className={styles.lead}>
       <div><span className={styles.kicker}><Layers3 size={15}/> WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</span>
         <h2>Mucho más que un dashboard. Una suite conectada.</h2>
@@ -172,5 +173,5 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
       <Button variant="secondary" onClick={()=>onNavigate(perspective==="employee"?"equipo":"reporte")}>Ver la evidencia simulada <ArrowRight size={15}/></Button>
     </div>
     <p className={styles.disclaimer}><ShieldCheck size={15}/> Todas las historias, cifras y personas de esta experiencia son ficticias. La disponibilidad real de funciones depende del plan, permisos, configuración y servicio contratado. Harkat es un sistema interno de Garciloga, no un portal para prospectos ni empleados.</p>
-  </section>;
+  </section></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from './localization/client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {BookOpen, CalendarDays, Clock3, FileText, GraduationCap, History, MessageSquarePlus, Send, ShieldCheck, Sparkles} from 'lucide-react';
 import styles from './nara-knowledge-chat.module.css';
@@ -35,7 +36,7 @@ function verifiedDate(value:string|null|undefined){
 }
 
 function External(){
-  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>;
+  return <LocalizedClient><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></LocalizedClient>;
 }
 
 /** Splits a "steps" answer into an optional short heading and its verbatim steps. */
@@ -48,19 +49,19 @@ function stepLines(text:string){
 function AnswerBody({answer}:{answer:Answer}){
   const grounded=answer.status==='grounded_excerpt';
   const framing=answer.nara?.framing;
-  if(!grounded)return <>
+  if(!grounded)return <LocalizedClient><>
     <div className={styles.answerHead}><strong>No encontré evidencia suficiente</strong>
       <span className={`${styles.badge} ${styles.none}`}>{CONFIDENCE.none}</span></div>
     <p className={styles.plain}>{framing?.noSe??'No encontré esto en las páginas públicas de Garciloga. Prueba con otras palabras o habla con una persona.'}</p>
     {framing?.alternatives&&framing.alternatives.length>0&&<p className={styles.plain}>{framing.alternativesText}{' '}
       {framing.alternatives.map(item=><a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className={styles.inlineSource}><External/>{item.title}</a>)}</p>}
     {framing?.handoff&&<p className={styles.plain}>{framing.handoff.message}</p>}
-  </>;
+  </></LocalizedClient>;
   const mode=answer.answerMode;
-  if(mode==='identity'||mode==='self_knowledge')return <>
+  if(mode==='identity'||mode==='self_knowledge')return <LocalizedClient><>
     <div className={styles.answerHead}><strong>{mode==='identity'?'Soy Nara':'Esto sé, según mi índice'}</strong></div>
     {answer.answer.split('\n').map((line,index)=><p key={index} className={styles.plain}>{line}</p>)}
-  </>;
+  </></LocalizedClient>;
   const title=mode==='no_published_price'?'Sin precio publicado':
     mode==='steps'?`Así se hace, según ${answer.sources[0]?.title.split(' · ')[0]??'Garciloga'}`:
     'Esto dicen las páginas de Garciloga';
@@ -68,7 +69,7 @@ function AnswerBody({answer}:{answer:Answer}){
   const notice=mode==='no_published_price'&&answer.notice&&answer.answer.startsWith(answer.notice+'\n');
   const body=notice?answer.answer.slice(answer.notice!.length+1):answer.answer;
   const steps=mode==='steps'?stepLines(body):null;
-  return <>
+  return <LocalizedClient><>
     <div className={styles.answerHead}>
       <strong>{title}</strong>
       {answer.confidence&&<span className={`${styles.badge} ${styles[answer.confidence.level]}`}
@@ -92,7 +93,7 @@ function AnswerBody({answer}:{answer:Answer}){
         {verifiedDate(source.lastVerifiedAt)&&<small>Verificado: {verifiedDate(source.lastVerifiedAt)}</small>}
       </a>)}
     </div>}
-  </>;
+  </></LocalizedClient>;
 }
 
 /**
@@ -171,7 +172,7 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
   }
   function reset(){setTurns([]);input.current?.focus();}
 
-  return <div className={styles.root} data-nara-emerald-premium>
+  return <LocalizedClient><div className={styles.root} data-nara-emerald-premium>
     <div className={styles.premiumTopbar}>
       <span className={styles.premiumBrand}><Sparkles size={19} aria-hidden="true"/> Nara AI <span>· Emerald Premium</span></span>
       <span className={styles.premiumEvidence}><ShieldCheck size={16} aria-hidden="true"/> Consultas con fuentes públicas</span>
@@ -281,5 +282,5 @@ export default function NaraKnowledgeChat({authenticated,loginHref='/login?next=
         <a className={styles.humanSupport} href={ticketHref}>¿Necesitas ayuda humana? Abrir un ticket <span aria-hidden="true">→</span></a>
       </aside>
     </div>
-  </div>;
+  </div></LocalizedClient>;
 }

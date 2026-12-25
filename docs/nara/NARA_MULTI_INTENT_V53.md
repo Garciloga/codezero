@@ -9,3 +9,7 @@ Conjunto congelado de ocho positivos y doce negativos, redactado por el asistent
 Conciencia subjetiva y autoconciencia: no demostradas; segmentación de intenciones es una capacidad funcional, no evidencia de experiencia subjetiva.
 
 Reproducir: `node --test tests/nara-multi-intent-v53.test.mjs`. V54: detectar conjunciones con predicados no reconocidos, distinguir enumeraciones legítimas y probar variantes nuevas antes de integrar a V52.
+
+## Corrección del 24 de diciembre de 2026
+
+Una conjunción seguida de un verbo no reconocido con su objeto («y preparo una tarta») pasa a aclaración. Negativos admitidos: 0/12; positivos: 8/8. 11/11 comprobaciones. Los resultados anteriores se conservan como antecedente. Los casos congelados ya se conocían al corregir: miden regresión, no generalización. Sigue sin integrarse a producción.

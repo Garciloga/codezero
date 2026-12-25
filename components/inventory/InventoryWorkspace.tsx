@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useInventoryLanguage} from "../../lib/inventory/language"
 import {InventoryPatrimony} from "./InventoryPatrimony";
 import {InventoryProduction} from "./InventoryProduction";
@@ -82,7 +83,7 @@ function InventoryWorkspaceBody({actor,organizationId,rpc,scanner}:Props){
    setLoaded(current=>current?.key===key?{key,data}:current);
   }catch{setCatalogError(true)}finally{setCatalogBusy(false)}
  }
- return <section className={`min-w-0 space-y-5 ${styles.surface}`} aria-label="Garciloga Inventory 360">
+ return <LocalizedClient><section className={`min-w-0 space-y-5 ${styles.surface}`} aria-label="Garciloga Inventory 360">
   <header className={`rounded-3xl p-5 sm:p-7 ${styles.hero}`}>
    <div className="flex items-center gap-3">
     <Boxes aria-hidden="true" className="size-7 shrink-0 text-emerald-700 dark:text-emerald-300"/>
@@ -97,7 +98,7 @@ function InventoryWorkspaceBody({actor,organizationId,rpc,scanner}:Props){
   {scope?.locations.length===0?<p>No hay ubicaciones configuradas. {scope.can_setup?"Crea la primera ubicación en Ajustes de inventario.":""}</p>:null}
   {!mobile&&scope?.can_setup?<button type="button" disabled={submitting} aria-pressed={panel==="setup"} onClick={()=>setPanel(v=>v==="setup"?"overview":"setup")} className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 px-4 py-2 text-sm font-semibold"><Settings aria-hidden="true" className="size-4 shrink-0"/>{panel==="setup"?"Volver al inventario":"Ajustes de inventario"}</button>:null}
   {!mobile&&scope?.can_setup&&panel==="setup"?<><InventorySetupPanel rpc={rpc} organizationId={organizationId} scope={scope.scope} onBusy={setSubmitting} onSaved={()=>{setContextRetry(v=>v+1);setRefresh(v=>v+1)}}/>{scope.locations.length>0?<InventorySettingsAdmin key={scope.scope+":"+refresh} rpc={rpc} organizationId={organizationId} scope={scope.scope} onBusy={setSubmitting}/>:null}</>:null}
-  {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" disabled={submitting} value={selection?.location??""} onChange={e=>{setSelection({scope:scope.scope,location:e.target.value});setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}}>{scope.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
+  {scope&&scope.locations.length>0?<label className="block text-sm font-medium">Ubicación activa<select className="mt-1 block w-full max-w-md rounded-xl border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900" disabled={submitting} value={selection?.location??""} onChange={e=>{setSelection({scope:scope.scope,location:e.target.value});setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}}>{scope.locations.map(l=><option translate="no" key={l.id} value={l.id}>{l.name}</option>)}</select></label>:null}
   {panel!=="setup"&&selection?.location&&!snapshot&&!error?<p role="status">Cargando ubicación…</p>:null}
   {snapshot?.location.can_operate?<InventoryOffline key={snapshot.scope.scope+snapshot.location.id} actor={actor} rpc={rpc} snapshot={snapshot}/>:null}
   {snapshot&&panel!=="setup"?<><nav aria-label="Secciones del inventario" className={`flex flex-wrap gap-2 rounded-2xl p-2 sm:p-3 ${styles.navigation}`}>{([{id:"overview",icon:LayoutGrid,label:"Resumen"},{id:"register",icon:Archive,label:snapshot.scope.scope==="assets"?"Activos":"Existencias"},{id:"stock",icon:Package,label:"Consumibles"},{id:"operations",icon:Boxes,label:"Operaciones"},{id:"followup",icon:Wrench,label:"Seguimiento"},{id:"purchasing",icon:ShoppingCart,label:snapshot.location.can_view_cost?"Compras":"Recepciones"},{id:"scan",icon:ScanLine,label:"Escanear"},{id:"labels",icon:Barcode,label:"Etiquetas"},{id:"people",icon:Users,label:"Personas"},{id:"transfers",icon:ArrowLeftRight,label:"Transferencias"},{id:"counts",icon:ClipboardCheck,label:"Auditorías"},{id:"intelligence",icon:Sparkles,label:"Nara Intelligence"}] as const).filter(p=>(!mobile||!WEB_PANELS.has(p.id))&&(p.id!=="stock"||snapshot.scope.scope==="assets")&&(p.id!=="purchasing"||snapshot.location.can_view_cost||snapshot.location.can_operate)&&(p.id!=="people"||(snapshot.scope.scope==="assets"&&snapshot.scope.can_setup))).map(p=><button key={p.id} type="button" disabled={submitting} aria-pressed={panel===p.id} onClick={()=>{setPanel(p.id);setManagedAsset(null);setOpenAsset(null);setScanSearch("");setCustodyNotice(false)}} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium dark:border-slate-600"><p.icon aria-hidden="true" className="size-4 shrink-0"/>{t(p.label)}</button>)}</nav>
@@ -122,6 +123,6 @@ function InventoryWorkspaceBody({actor,organizationId,rpc,scanner}:Props){
    {panel==="followup"?<InventoryFollowUp key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope} onBusy={setSubmitting} onOpenAsset={snapshot.scope.scope==="assets"?id=>{setPanel("register");setOpenAsset(id)}:undefined}/>:null}
    {panel==="intelligence"?<><InventoryIntelligencePanel model={snapshot.intelligence}/><InventoryReplenishment key={snapshot.scope.scope+":"+snapshot.location.id} rpc={rpc} organizationId={organizationId} locationId={snapshot.location.id} scope={snapshot.scope.scope}/></>:null}
   </>:null}
- </section>;
+ </section></LocalizedClient>;
 }
 export function InventoryWorkspace(props:Props){return <InventoryWorkspaceBody key={props.actor+props.organizationId} {...props}/>}

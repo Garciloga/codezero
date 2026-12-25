@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
+import {useLanguage} from "../../components/localization/provider";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import { Button, DatePicker, Select, TextArea } from "../../ui";
@@ -15,6 +17,7 @@ async function call<T>(url:string,body?:object):Promise<T>{
  return d as T;
 }
 export function LeaveManagerDelegations({organizationId}:{organizationId:string}){
+  const {t: translated} = useLanguage();
  const [delegations,setDelegations]=useState<Delegate[]>([]);
  const [members,setMembers]=useState<Member[]>([]);
  const [actor,setActor]=useState("");
@@ -48,7 +51,7 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  };
  const revoke=async(d:Delegate)=>{
-  const reason=window.prompt("Motivo de revocación (mínimo 10 caracteres):");
+  const reason=window.prompt(translated("Motivo de revocación (mínimo 10 caracteres):"));
   if(!reason||reason.trim().length<10)return;
   setBusy(true);setNotice("");
   try{
@@ -64,7 +67,7 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
   Number.isFinite(Date.parse(startsAt))&&Number.isFinite(Date.parse(endsAt))&&
   Date.parse(endsAt)>Date.parse(startsAt)&&
   Date.parse(endsAt)-Date.parse(startsAt)<=45*86400000&&reason.trim().length>=10;
- return <section id="leave-delegations" className={s.panel} aria-label="Delegados de aprobación temporales">
+ return <LocalizedClient><section id="leave-delegations" className={s.panel} aria-label="Delegados de aprobación temporales">
   <p className={s.eyebrow}>EQUIPO · APROBACIONES TEMPORALES</p>
   <h2>Delegar aprobaciones durante una ausencia</h2>
   <p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>
@@ -91,5 +94,5 @@ export function LeaveManagerDelegations({organizationId}:{organizationId:string}
    <Button onClick={()=>void create()} disabled={busy||!valid}>Registrar delegación</Button>
   </div>
   {notice&&<p className={s.notice} role="status">{notice}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

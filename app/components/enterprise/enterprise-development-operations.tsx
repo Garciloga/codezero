@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useState} from 'react';
 import Link from 'next/link';
 import type {DevelopmentPanel} from '../../../lib/enterprise-development-operations';
@@ -15,7 +16,7 @@ export default function EnterpriseDevelopmentOperations({org,data,growth,notice}
  const [activity,setActivity]=useState('');
  const [target,setTarget]=useState('');
  const ready=Boolean(data);
- return <section className={styles.root} aria-label="Desarrollo real de personas">
+ return <LocalizedClient><section className={styles.root} aria-label="Desarrollo real de personas">
  {notice&&<p className={styles.notice} role={notice.ok?'status':'alert'}>
   {notice.ok?'La operación se guardó. El registro actualizado está disponible en su módulo.':
    'No fue posible guardar el cambio. Verifica los datos y permisos en el módulo correspondiente.'}
@@ -97,5 +98,5 @@ export default function EnterpriseDevelopmentOperations({org,data,growth,notice}
   </article>
  </div>
  <p className={styles.muted}>Los registros se guardan mediante las operaciones existentes y sus comprobaciones de sesión y permisos. Las salas externas no se crean automáticamente.</p>
- </section>;
+ </section></LocalizedClient>;
 }

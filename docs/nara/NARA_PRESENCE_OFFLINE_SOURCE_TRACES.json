@@ -18,29 +18,29 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 37,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 38,
           "needle": "<h2>Garciloga Presence Shield</h2>",
           "sourceExcerpt": "<h2>Garciloga Presence Shield</h2>"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 38,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 39,
           "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
           "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 40,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 41,
           "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
           "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 47,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 48,
           "needle": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clo",
           "sourceExcerpt": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>"
         },
@@ -75,43 +75,43 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 38,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 39,
           "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
           "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 49,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
           "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
           "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 49,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
           "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
           "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 49,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
           "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
           "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 55,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 56,
           "needle": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>",
           "sourceExcerpt": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>"
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 56,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 57,
           "needle": "{pending===b.id?\"Guardando…\":\"Guardar\"}",
           "sourceExcerpt": "{pending===b.id?\"Guardando…\":\"Guardar\"}"
         }
@@ -153,8 +153,8 @@
         },
         {
           "path": "app/asistencia/configuracion/presence-settings.tsx",
-          "blobSha": "950bb6ffcfc69cf62ff56cd2b87c6af80ef07fa8",
-          "matchedLine": 40,
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 41,
           "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
           "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
         }

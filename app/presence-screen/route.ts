@@ -11,9 +11,18 @@ export const runtime="nodejs";
 
 // Standalone HTML intentionally bypasses the authenticated React app shell, analytics,
 // navigation and local storage. The fragment never reaches the GET request.
-export function GET(){
+const COPY={
+ es:{qr:"Código QR de presencia temporal",idle:"Pantalla inactiva. Abre el enlace completo de activación.",updating:"Actualizando código…",scan:"Escanea para registrar tu presencia",retry:"QR no disponible. Reintentando…"},
+ en:{qr:"Temporary presence QR code",idle:"Screen inactive. Open the complete activation link.",updating:"Updating code…",scan:"Scan to record your presence",retry:"QR unavailable. Retrying…"},
+ pt:{qr:"Código QR de presença temporário",idle:"Tela inativa. Abra o link completo de ativação.",updating:"Atualizando código…",scan:"Escaneie para registrar sua presença",retry:"QR indisponível. Tentando novamente…"},
+ fr:{qr:"Code QR de présence temporaire",idle:"Écran inactif. Ouvrez le lien d’activation complet.",updating:"Mise à jour du code…",scan:"Scannez pour enregistrer votre présence",retry:"QR indisponible. Nouvelle tentative…"},
+} as const;
+export function GET(req?:Request){
+ // This page has no session or cookies: the display's own browser language decides.
+ const wanted=(req?.headers.get("accept-language")??"es").slice(0,2).toLowerCase();
+ const lang=(wanted in COPY?wanted:"es") as keyof typeof COPY,copy=COPY[lang];
  const nonce=randomBytes(18).toString("base64");
- const html=`<!doctype html><html lang="es"><head><meta charset="utf-8">
+ const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
  <meta name="referrer" content="no-referrer"><title>Garciloga · Presence Shield</title>
  <style nonce="${nonce}">
@@ -22,15 +31,15 @@ export function GET(){
  svg{width:min(76vw,76dvh,640px);height:auto;background:white;border-radius:18px}
  #qr[hidden]{display:none}p{margin:0;font-size:clamp(1rem,2.2vw,1.4rem)}#status{color:#c6d8d0}
  </style></head><body><main>
- <svg id="qr" hidden viewBox="0 0 41 41" role="img" aria-label="Código QR de presencia temporal"><rect width="41" height="41" fill="white"/><path id="modules" fill="#071c2e"/></svg>
- <p id="status" role="status">Pantalla inactiva. Abre el enlace completo de activación.</p>
+ <svg id="qr" hidden viewBox="0 0 41 41" role="img" aria-label="${copy.qr}"><rect width="41" height="41" fill="white"/><path id="modules" fill="#071c2e"/></svg>
+ <p id="status" role="status">${copy.idle}</p>
  </main><script nonce="${nonce}">
  (function(){
   "use strict";
   let token=location.hash.slice(1),timer,controller,stopped=false;
   const qr=document.getElementById("qr"),modules=document.getElementById("modules"),status=document.getElementById("status");
   function clearQr(){qr.setAttribute("hidden","");modules.removeAttribute("d");}
-  function stop(){stopped=true;token="";clearTimeout(timer);if(controller)controller.abort();clearQr();status.textContent="Pantalla inactiva. Abre el enlace completo de activación.";}
+  function stop(){stopped=true;token="";clearTimeout(timer);if(controller)controller.abort();clearQr();status.textContent="${copy.idle}";}
   // Always remove the whole secret before any network request. No cookie, browser
   // storage, URL parameter or server-rendered content can restore it after reload.
   try{history.replaceState(null,"",location.pathname);}catch{stop();return;}
@@ -41,7 +50,7 @@ export function GET(){
   if(!/^[A-Za-z0-9_-]{1,1024}$/.test(token)){stop();return;}
   async function rotate(){
    if(stopped)return;
-   clearQr();status.textContent="Actualizando código…";
+   clearQr();status.textContent="${copy.updating}";
    controller=new AbortController();
    const timeout=setTimeout(function(){controller.abort();},8000);
    try{
@@ -52,11 +61,11 @@ export function GET(){
     const data=await response.json();
     if(stopped)return;
     if(typeof data.path!=="string"||!Number.isFinite(Date.parse(data.expiresAt))||Date.parse(data.expiresAt)<=Date.now())throw Error("expired");
-    if(!document.hidden){modules.setAttribute("d",data.path);qr.removeAttribute("hidden");status.textContent="Escanea para registrar tu presencia";}
+    if(!document.hidden){modules.setAttribute("d",data.path);qr.removeAttribute("hidden");status.textContent="${copy.scan}";}
     timer=setTimeout(rotate,Math.min(10000,Math.max(0,Date.parse(data.expiresAt)-Date.now())));
    }catch{
     if(stopped)return;
-    clearQr();status.textContent="QR no disponible. Reintentando…";timer=setTimeout(rotate,10000);
+    clearQr();status.textContent="${copy.retry}";timer=setTimeout(rotate,10000);
    }finally{clearTimeout(timeout);}
   }
   // When the screen sleeps or becomes backgrounded, immediately hide the old QR.
@@ -65,7 +74,7 @@ export function GET(){
  })();
  </script></body></html>`;
  return new Response(html,{headers:{
-  "Content-Type":"text/html; charset=utf-8","Cache-Control":"private, no-store, max-age=0",
+  "Content-Type":"text/html; charset=utf-8","Vary":"Accept-Language","Cache-Control":"private, no-store, max-age=0",
   "Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow, noarchive",
   "X-Frame-Options":"DENY","X-Content-Type-Options":"nosniff",
   "Content-Security-Policy":`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`

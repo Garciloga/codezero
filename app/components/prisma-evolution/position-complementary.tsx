@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from '../localization/client';
 import {useState} from 'react';
 import styles from './position-chronology.module.css';
 import type {ComplementaryPersonalChronology} from '../../../lib/prisma-evolution/position-content/complementary-history.ts';
@@ -8,7 +9,7 @@ export default function PositionComplementaryPanel({data}:{data:Data}) {
   const latest=data.months.filter(m=>m.chaptersCompleted>0).at(-1)?.month??1;
   const [month,setMonth]=useState(latest);
   const row=data.months.find(m=>m.month===month)??data.months[0];
-  return <section className={styles.panel} aria-labelledby="prisma-complemento-heading">
+  return <LocalizedClient><section className={styles.panel} aria-labelledby="prisma-complemento-heading">
     <div className={styles.heading}>
       <div>
         <p className={styles.kicker}>Prisma Evolution · Recorrido complementario</p>
@@ -67,5 +68,5 @@ export default function PositionComplementaryPanel({data}:{data:Data}) {
       Cada historia mantiene sus consecuencias propias y auditables; las relaciones entre ambas no se inventan.
       Este porcentaje representa únicamente finalización de simulaciones, no competencias verificadas ni desempeño laboral.
     </p>
-  </section>;
+  </section></LocalizedClient>;
 }

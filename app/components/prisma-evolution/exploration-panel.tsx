@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useState} from 'react';
 import styles from './season-player.module.css';
 import { Button, Select } from "../../ui";
@@ -34,7 +35,7 @@ export default function ExplorationPanel({attemptId,role,chapters}:{attemptId:st
  const exclusive=new Set(result?.exclusiveChoices.find(x=>x.node===result.node.node)?.choices??[]);
 
  if(!chapters.length)return null;
- return <section className={styles.card} aria-labelledby="explore-title">
+ return <LocalizedClient><section className={styles.card} aria-labelledby="explore-title">
   <h2 id="explore-title" className={styles.title}>Explorar desde otro puesto</h2>
   <p className={styles.meta}>Rejuega un capítulo terminado con tu mismo historial y otra perspectiva. No se guarda ni cambia tu intento.</p>
   <Select label="Capítulo" className={styles.field} value={chapterKey} onChange={e=>{setChapterKey(e);setResult(null);setCommands([]);}} options={[...chapters.map((c) => ({ id: String(c.key), label: String(c.title) }))]} />
@@ -57,5 +58,5 @@ export default function ExplorationPanel({attemptId,role,chapters}:{attemptId:st
    </>}
   </div>}
   {error&&<p role="alert" className={styles.error}>{error}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

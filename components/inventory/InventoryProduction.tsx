@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import { useInventoryLanguage } from "../../lib/inventory/language";
 import { useState, useRef } from "react";
 import type {
@@ -101,14 +102,14 @@ export function InventoryProduction({
     <>
       <option value="">{t("Seleccionar producto")}</option>
       {products.map((p) => (
-        <option value={p.value} key={p.value}>
+        <option translate="no" value={p.value} key={p.value}>
           {p.label}
         </option>
       ))}
     </>
   );
   return (
-    <details
+    <LocalizedClient><details
       className="rounded-xl border p-3 text-sm"
       onToggle={(e) => {
         if (e.currentTarget.open) void execute();
@@ -241,14 +242,14 @@ export function InventoryProduction({
         {recipes.map((r) => (
           <article className="space-y-2 rounded-xl border p-3" key={r.id}>
             <h3>
-              {r.name} · {r.sku} · {r.kind} v{r.version} ·{" "}
+              <span translate="no">{r.name}</span> · <span translate="no">{r.sku}</span> · {r.kind} v{r.version} ·{" "}
               {fromBaseUnits(r.output_qty, r.unit_scale)} {t("por ciclo")} ·{" "}
               {r.capacity} {t("ciclos disponibles")}
             </h3>
             {r.components.map((c) => (
               <p key={c.sku}>
                 {c.short ? "⚠ " + t("Insuficiente") + " · " : ""}
-                {c.name} · {fromBaseUnits(c.qty, c.scale)} +{" "}
+                <span translate="no">{c.name}</span> · {fromBaseUnits(c.qty, c.scale)} +{" "}
                 {fromBaseUnits(c.waste, c.scale)} {t("Merma")} ·{" "}
                 {t("Rendimiento")}{" "}
                 {((100 * c.qty) / (c.qty + c.waste)).toFixed(1)}%{" "}
@@ -291,7 +292,7 @@ export function InventoryProduction({
             )}
             {r.history?.map((h) => (
               <p key={h.created} className="break-words">
-                {new Date(h.created).toLocaleString()} · {h.actor} ·{" "}
+                {new Date(h.created).toLocaleString()} · <span translate="no">{h.actor}</span> ·{" "}
                 {h.operation} × {h.batches}{" "}
                 {h.cost !== null
                   ? " · " + h.cost + " " + r.currency + " (mín.)"
@@ -301,6 +302,6 @@ export function InventoryProduction({
           </article>
         ))}
       </fieldset>
-    </details>
+    </details></LocalizedClient>
   );
 }

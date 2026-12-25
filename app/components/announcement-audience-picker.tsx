@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "./localization/client";
 import {useEffect,useRef,useState} from 'react';
 import {ANNOUNCEMENT_ROLES} from '../../lib/announcements-policy.mjs';
 import { Button, Checkbox, RadioGroup, Select } from "../ui";
@@ -26,7 +27,7 @@ export default function AnnouncementAudiencePicker({orgs,initial}:{orgs:Org[];in
   fetch('/api/admin/announcements/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({organization_id:orgId||null,roles,teams:teamIds,users:people.map(p=>p.id)})})
    .then(r=>r.ok?r.json():Promise.reject()).then(d=>setReach({state:'ok',count:d.count}),()=>setReach({state:'error'}));},300);return()=>clearTimeout(t);},[scope,org,orgId,roles,teamIds,people]);
  const toggle=(list:string[],v:string)=>list.includes(v)?list.filter(x=>x!==v):[...list,v];
- return <fieldset><legend>Audiencia</legend>
+ return <LocalizedClient><fieldset><legend>Audiencia</legend>
   <input type="hidden" name="scope" value={scope}/><input type="hidden" name="organization_id" value={orgId}/>
   <input type="hidden" name="audience_team_ids" value={teamIds.join(',')}/><input type="hidden" name="audience_user_ids" value={people.map(p=>p.id).join(',')}/>
   {roles.map(r=><input key={r} type="hidden" name="audience_roles" value={r}/>)}
@@ -40,5 +41,5 @@ export default function AnnouncementAudiencePicker({orgs,initial}:{orgs:Org[];in
   {hits.length>0&&<ul id="announcement-people-hits" className="card" role="listbox" aria-label="Sugerencias">{hits.filter(h=>!people.some(p=>p.id===h.id)).map(h=><li key={h.id}><Button variant="secondary" onClick={()=>{setPeople(p=>[...p,h]);setQ('');setHits([]);}}>{h.name} <span className="muted">{h.email}</span></Button></li>)}</ul>}
   {people.length>0&&<p aria-label="Personas elegidas">{people.map(p=><span key={p.id} className="pill" style={{marginRight:6}}>{p.name} <Button variant="secondary" aria-label={'Quitar '+p.name} onClick={()=>setPeople(x=>x.filter(y=>y.id!==p.id))} style={{border:0,background:'none',cursor:'pointer'}}>×</Button></span>)}</p>}
   <p className="card" role="status" aria-live="polite"><strong>Alcance: </strong>{reach.state==='ok'?(reach.count===0?'Nadie recibiría este comunicado. Revisa los filtros.':`Llegará a ${reach.count} persona${reach.count===1?'':'s'} activa${reach.count===1?'':'s'}.`):reach.state==='loading'?'Calculando…':reach.state==='error'?'No se pudo calcular el alcance.':'Selecciona una empresa.'}</p>
- </fieldset>;
+ </fieldset></LocalizedClient>;
 }

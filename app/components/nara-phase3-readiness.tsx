@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useCallback,useEffect,useState} from "react";
 import { Button } from "../ui";
 
@@ -94,7 +95,7 @@ export default function NaraPhase3Readiness(){
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void refresh();},[refresh]);
-  return <section className="card" aria-label="Nara fase 3: conexiones y ejecución" style={{marginTop:16}}>
+  return <LocalizedClient><section className="card" aria-label="Nara fase 3: conexiones y ejecución" style={{marginTop:16}}>
     <h2>Nara · Fase 3: conexiones y ejecución</h2>
     <p className="muted">
       Diagnóstico de solo lectura para el propietario. Comprueba las banderas de
@@ -254,5 +255,5 @@ export default function NaraPhase3Readiness(){
         solo puede acreditarse con evidencia real posterior a su horario.
       </p>
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

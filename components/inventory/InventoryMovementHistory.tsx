@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../app/components/localization/client";
 import { useEffect, useState } from "react";
 import { fromBaseUnits } from "../../lib/inventory/lots.mjs";
 import type { InventoryRpc, InventoryScopeId } from "../../lib/inventory/workspace.mjs";
@@ -58,9 +59,9 @@ export function InventoryMovementHistory({ rpc, organizationId, locationId, scop
     return () => { active = false; };
   }, [rpc, organizationId, locationId, scope, product.id, cursor, retry]);
 
-  return <section className="min-w-0 space-y-4" aria-label="Historial de movimientos">
+  return <LocalizedClient><section className="min-w-0 space-y-4" aria-label="Historial de movimientos">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h3 className="text-lg font-semibold">Historial de movimientos</h3><p className="text-sm">{product.name}</p></div>
+      <div><h3 className="text-lg font-semibold">Historial de movimientos</h3><p translate="no" className="text-sm">{product.name}</p></div>
       <button type="button" className={button} onClick={onClose}>Volver a existencias</button>
     </header>
     {error ? <div role="alert">No se pudieron consultar los movimientos. <button type="button" className="underline" onClick={() => setRetry(n => n + 1)}>Reintentar</button></div>
@@ -71,8 +72,8 @@ export function InventoryMovementHistory({ rpc, organizationId, locationId, scop
           <thead><tr>{["Fecha efectiva / Registro", "Movimiento", "Cantidad", "Lote", "Responsable", "Motivo"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{rows.map(row => <tr key={row.id} className="border-t border-slate-300 dark:border-slate-700">
             <td><time dateTime={row.effective_at}>{date.format(new Date(row.effective_at))}</time><time dateTime={row.recorded_at} className="block text-xs opacity-80">{date.format(new Date(row.recorded_at))}</time></td>
-            <td>{movementNames[row.kind] ?? row.kind}</td><td className="tabular-nums">{fromBaseUnits(row.quantity, row.unit_scale)} {row.unit}</td>
-            <td>{row.lot_code ?? "—"}</td><td>{row.actor_name}</td><td>{row.reason}</td>
+            <td>{movementNames[row.kind] ?? row.kind}</td><td className="tabular-nums">{fromBaseUnits(row.quantity, row.unit_scale)} <span translate="no">{row.unit}</span></td>
+            <td>{row.lot_code ?? "—"}</td><td translate="no">{row.actor_name}</td><td translate="no">{row.reason}</td>
           </tr>)}</tbody>
         </table>
       </div>}
@@ -84,5 +85,5 @@ export function InventoryMovementHistory({ rpc, organizationId, locationId, scop
         if (next) setCursors(v => [...v, next]);
       }}>Siguiente</button>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import { useState } from "react";
 import { reviewSchedule, type ReviewEvent } from "../../lib/spaced-review";
 import { Button } from "../ui";
@@ -24,7 +25,7 @@ export default function SpacedReview({ events: initial, titles, onOpenSample }: 
     } catch (error) { setMessage(error instanceof Error ? error.message : "No se pudo guardar el repaso"); }
     finally { setBusy(null); }
   }
-  return <section className="card" aria-labelledby="spaced-review-heading" style={{ marginTop: 24 }}>
+  return <LocalizedClient><section className="card" aria-labelledby="spaced-review-heading" style={{ marginTop: 24 }}>
     <h2 id="spaced-review-heading">Repaso programado</h2>
     <p>Calculado con las fechas en que superaste o repasaste cada muestra: 1, 3, 7 y 14 días. Repasar antes de la fecha no adelanta la etapa. Es una guía de estudio; no califica ni acredita competencias.</p>
     {!items.length && <p>Cuando superes una muestra aparecerá aquí su primer repaso.</p>}
@@ -36,5 +37,5 @@ export default function SpacedReview({ events: initial, titles, onOpenSample }: 
     {items.length > 0 && !due.length && <p>No tienes repasos pendientes hoy.</p>}
     {upcoming.length > 0 && <><h3>Próximos</h3><ul>{upcoming.map(i => <li key={i.sample}>{titles[i.sample] ?? i.sample} · {i.dueDay}<p className="muted">{i.reason}</p></li>)}</ul></>}
     <p role="status" aria-live="polite">{message}</p>
-  </section>;
+  </section></LocalizedClient>;
 }

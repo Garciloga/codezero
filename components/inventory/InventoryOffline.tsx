@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import { useInventoryLanguage } from "../../lib/inventory/language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
@@ -201,7 +202,7 @@ export function CapturePanel({
     }
   }
   return (
-    <details className="rounded-xl border p-3 text-sm">
+    <LocalizedClient><details className="rounded-xl border p-3 text-sm">
       <summary className="cursor-pointer">
         {t("Captura provisional")} · {pending.length} {t("pendientes")} ·{" "}
         {status}
@@ -306,7 +307,7 @@ export function CapturePanel({
                 </option>
               ))
             : products.map((p) => (
-                <option key={p.value} value={p.value}>
+                <option translate="no" key={p.value} value={p.value}>
                   {p.label}
                 </option>
               ))}
@@ -338,7 +339,7 @@ export function CapturePanel({
       </fieldset>
       {pending.map((p, i) => (
         <p key={p.id}>
-          {p.label} · {new Date(p.created).toLocaleString()}{" "}
+          <span translate="no">{p.label}</span> · {new Date(p.created).toLocaleString()}{" "}
           {i === 0 &&
             ["23514", "22023", "42501"].some((code) =>
               status.endsWith(code),
@@ -361,6 +362,6 @@ export function CapturePanel({
             )}
         </p>
       ))}
-    </details>
+    </details></LocalizedClient>
   );
 }

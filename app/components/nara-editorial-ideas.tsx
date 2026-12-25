@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { useCallback, useEffect, useState } from "react";
 import NaraVideoExport from "./nara-video-export";
 import { Button } from "../ui";
@@ -168,7 +169,7 @@ export default function NaraEditorialIdeas() {
   },[]);
   useEffect(()=>{void load();},[load]);
 
-  return <section className="card" aria-label="Inteligencia editorial de Nara" style={{marginBottom:16}}>
+  return <LocalizedClient><section className="card" aria-label="Inteligencia editorial de Nara" style={{marginBottom:16}}>
     <h2>Nara · Inteligencia editorial</h2>
     <p className="muted">
       Propuestas bilingües sin gastos de IA. Nara alterna temas y solo prioriza
@@ -444,5 +445,5 @@ export default function NaraEditorialIdeas() {
         en Buffer y Metricool para evitar duplicados.
       </p>
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

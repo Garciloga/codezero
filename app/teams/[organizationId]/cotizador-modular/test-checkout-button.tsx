@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useRef,useState} from 'react';
 import styles from './quote.module.css';
 import { Button, Checkbox } from "../../../ui";
@@ -42,7 +43,7 @@ export default function EnterpriseStripeTestCheckoutButton({organizationId,quote
    setMessage('Conexión interrumpida. Reintenta con la misma solicitud de prueba.');
   }finally{setBusy(false);}
  };
- return <div className={styles.requestConsent}>
+ return <LocalizedClient><div className={styles.requestConsent}>
   <strong>Stripe Test · Solo tarjetas de prueba</strong>
   <p className={styles.muted}>La cotización está aprobada comercialmente. Este botón
    abre exclusivamente el entorno de prueba de Stripe; no registra cobros reales
@@ -53,5 +54,5 @@ export default function EnterpriseStripeTestCheckoutButton({organizationId,quote
    {busy?'Preparando Stripe Test…':'Abrir Checkout de prueba'}
   </Button>
   {message&&<p role="status" className={styles.notice}>{message}</p>}
- </div>;
+ </div></LocalizedClient>;
 }

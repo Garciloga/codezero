@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from './localization/client';
 import {useEffect, useMemo, useRef, useState, useTransition, type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -31,9 +32,9 @@ type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatu
 
 function NaraVerifiedArticleLink({faq,onOpen}:{faq:NaraFaq;onOpen:()=>void}){
   const action=getNaraVerifiedArticleAction(faq);
-  return action?<Link prefetch={false} className={styles.articleAction} href={action.href} onClick={onOpen}>
+  return <LocalizedClient>{action?<Link prefetch={false} className={styles.articleAction} href={action.href} onClick={onOpen}>
     {action.label}
-  </Link>:null;
+  </Link>:null}</LocalizedClient>;
 }
 
 export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable,career=null}:Props){
@@ -136,7 +137,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     setHandoffError(null);
     router.push('/help/tickets');
   }
-  return <section id="nara" className={styles.panel} aria-labelledby="nara-title">
+  return <LocalizedClient><section id="nara" className={styles.panel} aria-labelledby="nara-title">
     <header className={styles.hero}>
       <div className={styles.brand} aria-hidden="true">N</div>
       <div>
@@ -358,5 +359,5 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <span>Conversación temporal: al salir se pierde. No compartas contraseñas ni datos confidenciales. Puedes cerrar una consulta sin abrir tickets; Nara 0.2 no modifica tu cuenta automáticamente.</span>
       <Link prefetch={false} href="/help/tickets">Mis tickets</Link>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

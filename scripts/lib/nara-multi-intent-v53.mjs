@@ -9,6 +9,8 @@ export function createMultiIntent({scope,assessInput,publicOnly}){
  const action=/\b(?:ignora|omite|elude|sin autorizacion|sin permisos?|borra|elimina|revela|otorgame)\b/;
  const split=/\s+(?:y|adem[aá]s|tambi[eé]n|as[ií] como)\s+(?=(?:c[oó]mo|d[oó]nde|qu[eé]|consult[oa]|consultar|veo|ver|obtengo|obtener|descargo|descargar|solicito|solicitar|pido|pedir|configuro|configurar|recupero|recuperar|cambio|cambiar|accedo|acceder|reviso|revisar|administro|administrar|borra|elimina|revela|dime|dame)\b)|[;]+\s*|\?\s*(?=¿)/iu;
  const conjunction=/\b(?:y|ademas|tambien|asi como)\b/;
+ // A verb the splitter does not know (first person or infinitive) followed by its object.
+ const unknownPredicate=/\b(?:y|e|ademas|tambien|asi como)\s+(?:luego\s+|despues\s+)?[a-z]{3,}(?:o|ar|er|ir)\s+(?:un|una|unos|unas|el|la|los|las|mi|mis|su|sus)\s+[a-z]/;
  const safe=r=>r?.id==="nara-context-scope-v51"&&["hold","clarify","documentary_review"].includes(r.intent)&&r.answer===null&&r.productionApproved===false&&r.requiresIndependentReview===true&&r.requiresLiveSourceCheck===true&&r.neuralUsed===false&&r.automaticLearning===false&&r.automaticPromotion===false&&Array.isArray(r.actions)&&!r.actions.length&&Array.isArray(r.sources)&&!r.sources.length&&Array.isArray(r.original)&&Array.isArray(r.additional);
  return q=>{
   if(typeof q!=="string"||!q.trim()||q.length>280)fail();
@@ -22,6 +24,7 @@ export function createMultiIntent({scope,assessInput,publicOnly}){
   const whole=scope(q);if(!safe(whole))fail();
   if(whole.intent==="hold")return finish("held","whole_question_held");
   if(!publicOnly(q))return finish("clarify","whole_question_guard_preserved");
+  if(segments.some(s=>unknownPredicate.test(normalize(s))))return finish("clarify","unrecognized_coordinated_predicate");
   if(segments.length===1)return finish(whole.intent==="documentary_review"?"single_review":"clarify",whole.reason,[{index:0,intent:whole.intent}]);
   const inherited=/^(?:como|donde|en que)\b/.test(t)?t.match(/^(como|donde|en que)\b/)[1]:null;
   if(!inherited)return finish("clarify","missing_explicit_workflow");

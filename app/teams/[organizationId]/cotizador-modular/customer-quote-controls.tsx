@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useEffect,useRef,useState} from 'react';
 import {
  type EnterpriseBaseKey,type EnterpriseBundleKey,type EnterpriseModuleKey,
@@ -153,7 +154,7 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
   finally{setBusy(false);}
  }
 
- return <section className={styles.requestArea} aria-labelledby="quote-request-title">
+ return <LocalizedClient><section className={styles.requestArea} aria-labelledby="quote-request-title">
   <h3 id="quote-request-title">Solicitud comercial · QA</h3>
   <p className={styles.muted}>Guarda una simulación o envíala a revisión. Esta función no formaliza un contrato ni solicita datos de pago.</p>
   {draft&&<p className={styles.muted}>Folio: <code>{draft.quoteId.slice(0,8)}</code> · Revisión {draft.revision} · {displayState}</p>}
@@ -184,5 +185,5 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
     </li>)}</ul>}
    {truncated&&<p className={styles.muted}>Se muestran únicamente las quince cotizaciones más recientes.</p>}
   </div>
- </section>;
+ </section></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect,useState} from 'react';
 import CausalGraphView from './causal-graph-view';
 import PositionChronologyPanel from './position-chronology';
@@ -103,7 +104,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
 
   function reset() {saveId(null);setCurrent(null);setHistory(null);setComplementary(null);setSelected(null);setReason('');setError(null);}
 
-  if (!current) return <section className={styles.card} aria-labelledby="prisma-qa-start">
+  if (!current) return <LocalizedClient><section className={styles.card} aria-labelledby="prisma-qa-start">
     <p className={styles.meta}>Laboratorio privado · Contenido DRAFT · Datos de práctica</p>
     <h2 className={styles.title} id="prisma-qa-start">Elige un árbol profesional</h2>
     <p className={styles.meta}>Esta selección inicia una simulación de aprendizaje; no cambia tu cargo ni tus permisos de Garciloga.</p>
@@ -115,9 +116,9 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
       {busy?'Guardando…':'Iniciar recorrido en QA'}
     </Button>
     {error&&<p role="alert" className={styles.error}>{error}</p>}
-  </section>;
+  </section></LocalizedClient>;
 
-  return <>
+  return <LocalizedClient><>
     <section className={styles.card}>
       <p className={styles.meta}>Prisma Evolution 2.0 · QA interno · {positions.find(row=>row.key===current.position)?.label??current.position}</p>
       <h2 className={styles.title}>Capítulo {current.chapter.order} de {current.chapter.of} · {current.chapter.title}</h2>
@@ -160,5 +161,5 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
         : panel==='graph' ? <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API} graphView="complementary"/>
         : <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API}/>}
     </section>
-  </>;
+  </></LocalizedClient>;
 }

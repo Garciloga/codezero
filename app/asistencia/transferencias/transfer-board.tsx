@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_TRANSFER_BATCH, TRANSFER_MESSAGES, validTransferRequest } from "../../../lib/workforce/transfers.mjs";
@@ -50,7 +51,7 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
     post({ action: "decide", batchId: b.batchId, decision, comment: comments[b.batchId] ?? null },
       decision === "APPROVE" ? "Transferencia aprobada. Si ya entró en vigor, se aplicó; si es futura, se aplicará en su fecha." : decision === "REJECT" ? "Transferencia rechazada." : "Transferencia cancelada.");
 
-  return <>
+  return <LocalizedClient><>
     {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="nueva-transferencia">
       <h2 id="nueva-transferencia">Nueva transferencia</h2>
@@ -104,5 +105,5 @@ export function TransferBoard({ organizationId, canDecide, employees, branches, 
         <span className={s.muted}>{SOURCE[l.source] ?? l.source} · {new Date(l.changed_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
       </li>)}</ul>}
     </section>
-  </>;
+  </></LocalizedClient>;
 }

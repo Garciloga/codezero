@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from '../localization/client';
 import {useEffect, useState} from 'react';
 import styles from './simulator.module.css';
 
@@ -31,7 +32,7 @@ export default function ShareWithTeam({attemptId, locale}: {attemptId: string; l
       setOrgs(orgs.map(x => (x.id === o.id ? {...x, enabled: d.enabled === true} : x)));
     } catch { setError(true); } finally { setBusy(null); }
   };
-  return <section className={styles.share} aria-label={c.title}>
+  return <LocalizedClient><section className={styles.share} aria-label={c.title}>
     <h3>{c.title}</h3>
     <p className={styles.help}>{c.hint}</p>
     <ul>{orgs.map(o => <li key={o.id}>
@@ -40,5 +41,5 @@ export default function ShareWithTeam({attemptId, locale}: {attemptId: string; l
         {o.enabled ? `${c.on} · ${c.stop}` : c.off}</button>
     </li>)}</ul>
     {error && <p className={styles.error} role="alert">{c.error}</p>}
-  </section>;
+  </section></LocalizedClient>;
 }

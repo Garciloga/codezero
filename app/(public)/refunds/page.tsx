@@ -19,7 +19,7 @@ export default function RefundsPage() {
         <p>Última actualización: {PUBLIC_REFUNDS_VERSION}.</p>
 
         <p>
-          Esta política aplica a Garciloga, operado por <b>Isaac López García</b>
+          Esta política aplica a Garciloga, operado por <b>Isaac López García</b>{' '}
           (<b>Isaac Garciloga</b>), persona física con operación en Ciudad de México, México.
         </p>
 

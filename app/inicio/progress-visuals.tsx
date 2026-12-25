@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../components/localization/client";
 import {useId,useRef,useState} from 'react';
 import {progressChartLabels} from '../../lib/localization/mobile-experience';
 import {dashboardAvailability} from '../../lib/dashboard-availability';
@@ -31,7 +32,7 @@ export default function ProgressVisuals({data,self,locale}:Props){
       <circle cx={x} cy={155-p.level*32} r={selectedPoint===i?8:6} className="inicio-chart-point" aria-hidden="true" pointerEvents="none"/>
     </g>;})}
   </svg>;
-  return <section className="inicio-visuals" aria-label="Tu avance en gráficas">
+  return <LocalizedClient><section className="inicio-visuals" aria-label="Tu avance en gráficas">
     <div className="inicio-card inicio-progress-card">
       <div className="inicio-card-head"><h2>{self?'Tu avance, de un vistazo':'Pulso del equipo'}</h2><span className="inicio-pill none">{data.period}</span></div>
       <div className="inicio-progress-body">
@@ -63,5 +64,5 @@ export default function ProgressVisuals({data,self,locale}:Props){
       <div className="inicio-heat-legend" aria-label="Escala del mapa"><span>— Sin evidencia suficiente</span>{[0,1,2,3,4].map(n=><span key={n}><i className={`heat-${n}`} aria-hidden="true"/>{n}/4</span>)}</div>
       <p className="inicio-muted">Al menos tres evidencias válidas por competencia. La autoevaluación no acredita niveles.</p>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

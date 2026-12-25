@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "./localization/client";
+import {useLanguage} from "./localization/provider";
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Ban, Check, Copy, Link2, Plus, ShieldCheck } from "lucide-react";
 import styles from "./client-demo-links-manager.module.css";
@@ -23,6 +25,7 @@ function linkStatus(link: DemoLink, now: number) {
 }
 
 export default function ClientDemoLinksManager({initialLinks}:{initialLinks:DemoLink[]}) {
+  const {t: translated} = useLanguage();
   const [links, setLinks] = useState(initialLinks);
   const [label, setLabel] = useState("Recorrido interactivo Garciloga");
   const [hours, setHours] = useState(24);
@@ -74,7 +77,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
 
   async function revoke(link:DemoLink) {
     if (revoking || linkStatus(link,now)!=="Activo") return;
-    if (!window.confirm("¿Revocar este enlace? El cliente perderá acceso inmediatamente y no podrás reactivarlo.")) return;
+    if (!window.confirm(translated("¿Revocar este enlace? El cliente perderá acceso inmediatamente y no podrás reactivarlo."))) return;
     setRevoking(link.id);setMessage("");
     try {
       const response = await fetch("/api/admin/demo-links/"+encodeURIComponent(link.id),{
@@ -91,7 +94,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
 
   const active = links.filter(item=>linkStatus(item,now)==="Activo").length;
   const date=(value:string)=>new Date(value).toLocaleString("es-MX",{timeZone:"America/Mexico_City",dateStyle:"medium",timeStyle:"short"});
-  return <div className={styles.wrapper}>
+  return <LocalizedClient><div className={styles.wrapper}>
     <div className={styles.stats} aria-label="Estado de los enlaces">
       <div><strong>{active}</strong><span>Enlaces activos</span></div>
       <div><strong>{links.length}</strong><span>Enlaces registrados</span></div>
@@ -134,5 +137,5 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
         {links.length===0&&<p className="gds-empty-inline">Todavía no hay enlaces. Crea el primero para compartir el recorrido interactivo.</p>}
       </div>
     </section>
-  </div>;
+  </div></LocalizedClient>;
 }

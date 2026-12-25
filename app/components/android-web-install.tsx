@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useEffect,useState} from "react";
 
 /** Browser-provided installation prompt; never requests an APK or bypasses Android security. */
@@ -38,11 +39,11 @@ export default function AndroidWebInstall(){
       if(choice.outcome!=="accepted")setInstructions(true);
     }catch{setInstructions(true);}
   }
-  return <div className="g-download-web-install">
+  return <LocalizedClient><div className="g-download-web-install">
     {installed?<p role="status">Garciloga ya está instalada como aplicación web en este dispositivo.</p>:<>
       <button type="button" className="btn accent" onClick={install}>Instalar Garciloga desde el navegador</button>
       <p className="muted">Instala el acceso a Garciloga desde Chrome en Android. No es un archivo APK y requiere conexión a Internet para las funciones de la plataforma.</p>
       {instructions&&<p role="status">En Chrome para Android, abre el menú ⋮ y elige <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>. Si la opción no aparece, puedes usar Garciloga desde el navegador.</p>}
     </>}
-  </div>;
+  </div></LocalizedClient>;
 }

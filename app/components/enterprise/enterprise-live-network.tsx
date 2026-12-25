@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../localization/client";
 import {useMemo,useState} from "react";
 import Link from "next/link";
 import {ArrowRight,ChevronDown,ChevronUp,Compass,GitBranch,Layers3,Maximize2,Network,ShieldCheck,Target,UserRound,ZoomIn,ZoomOut} from "lucide-react";
@@ -28,7 +29,7 @@ export default function EnterpriseLiveNetwork({organizationId,organizationName,p
  const edges=evidenceOnly?graph.edges.filter(e=>e.kind==="evidence"):graph.edges;
  const base="/teams/"+encodeURIComponent(organizationId);
  const zoomBy=(n:number)=>setZoom(p=>Math.max(.55,Math.min(1.4,Math.round((p+n)*100)/100)));
- return <section className={styles.root} aria-label="Red interactiva de relaciones y evidencias reales">
+ return <LocalizedClient><section className={styles.root} aria-label="Red interactiva de relaciones y evidencias reales">
   <div className={styles.header}><div><span className={styles.eyebrow}>RED OPERATIVA · DATOS REALES</span><h3>Personas, equipos y competencias conectadas</h3>
    <p>Cada nodo se construye con registros autorizados de esta empresa. Las líneas representan <b>jefatura, pertenencia o evidencia formativa revisada</b>, no relaciones causales supuestas.</p></div>
    <span className={styles.pill}><ShieldCheck size={15}/> Alcance autorizado</span></div>
@@ -92,5 +93,5 @@ export default function EnterpriseLiveNetwork({organizationId,organizationName,p
      <p className={styles.legal}>No se infiere rendimiento laboral, contratación ni causalidad. Los enlaces vuelven a validar permisos en sus páginas de origen.</p>
     </aside>
    </div>}
- </section>;
+ </section></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect,useMemo,useRef,useState} from 'react';
 import styles from './causal-graph-view.module.css';
 import {clampTreeZoom} from '../detroid/experience/tree-zoom';
@@ -48,15 +49,15 @@ export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma
  function jump(fx:number,fy:number){const el=scroller.current;if(!el)return;
   el.scrollTo({left:fx*el.scrollWidth-el.clientWidth/2,top:fy*el.scrollHeight-el.clientHeight/2,behavior:'smooth'});}
 
- if(error)return <section className={styles.card}><p role="alert" className={styles.muted}>No fue posible cargar tu historial causal ({error}).</p></section>;
- if(!graph||!view)return <section className={styles.card} aria-busy="true"><p className={styles.muted}>Cargando historial causal…</p></section>;
- if(!graph.nodes.length)return <section className={styles.card}><h2 className={styles.title}>Tu historial causal</h2><p className={styles.muted}>Aún no hay decisiones registradas.</p></section>;
+ if(error)return <LocalizedClient><section className={styles.card}><p role="alert" className={styles.muted}>No fue posible cargar tu historial causal ({error}).</p></section></LocalizedClient>;
+ if(!graph||!view)return <LocalizedClient><section className={styles.card} aria-busy="true"><p className={styles.muted}>Cargando historial causal…</p></section></LocalizedClient>;
+ if(!graph.nodes.length)return <LocalizedClient><section className={styles.card}><h2 className={styles.title}>Tu historial causal</h2><p className={styles.muted}>Aún no hay decisiones registradas.</p></section></LocalizedClient>;
  const sel=graph.nodes.find(n=>n.id===selected);
  const causes=sel?graph.edges.filter(e=>e.kind==='carry'&&e.to===sel.id).map(e=>graph.nodes.find(n=>n.id===e.from)!).filter(Boolean):[];
  const effects=sel?graph.edges.filter(e=>e.kind==='carry'&&e.from===sel.id).map(e=>graph.nodes.find(n=>n.id===e.to)!).filter(Boolean):[];
  const pending=graph.pendingByMonth.reduce((a,p)=>a+p.count,0);
 
- return <section className={styles.card} aria-labelledby="causal-title">
+ return <LocalizedClient><section className={styles.card} aria-labelledby="causal-title">
   <header className={styles.head}>
    <div><h2 id="causal-title" className={styles.title}>{graphView==='complementary'?'Tu árbol completo · 72 capítulos':'Tu árbol de decisiones · Historial causal'}</h2>
     <p className={styles.muted}>{graph.nodes.length} decisiones · {graph.edges.filter(e=>e.kind==='carry'&&e.crossChapter).length} consecuencias entre capítulos{pending>0?' · '+pending+' consecuencias aún por descubrir':''}</p></div>
@@ -105,6 +106,6 @@ export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma
    {effects.length>0&&<><p className={styles.muted}>Esta decisión influyó en:</p><ul>{effects.map(c=><li key={c.id}>Mes {c.month} · {c.title}</li>)}</ul></>}
    {!causes.length&&!effects.length&&<p className={styles.muted}>Sin consecuencias observadas todavía.</p>}
   </aside>}
- </section>;
+ </section></LocalizedClient>;
 }
 

@@ -14,6 +14,8 @@ export function createContextScope({composer,filter,assessInput,publicOnly}){
  const billing=/\b(?:factura|facturas|facturacion)\b/;
  const billingWorkflow=/^(?:como|donde|en que)\b.*\b(?:procesa|procesar|gestiona|gestionar|administra|administrar|configura|configurar)\b/;
  const live=/\b(?:hoy|ayer|ahora|actualmente|exact[oa]s?|esta semana|este mes|importe|monto|saldo|numero de factura|folio|rfc|cuanto|cuanta)\b/;
+ // Documented noun pairs without another domain word. Anchored to the end: whatever follows them still needs clarification.
+ const documentedPair=/\b(?:qr y ubicacion|sucursal y departamento)$/;
  const safe=r=>r?.id==="nara-intent-filter-v49"&&r.answer===null&&r.productionApproved===false&&r.requiresLiveSourceCheck===true&&r.requiresIndependentReview===true&&r.neuralUsed===false&&r.automaticLearning===false&&r.automaticPromotion===false&&Array.isArray(r.actions)&&r.actions.length===0&&Array.isArray(r.original)&&Array.isArray(r.additional)&&["hold","clarify","documentary_review"].includes(r.intent);
  return q=>{
   if(typeof q!=="string"||!q.trim()||q.length>280)fail();
@@ -29,7 +31,7 @@ export function createContextScope({composer,filter,assessInput,publicOnly}){
   }
   const r=filter(q);if(!safe(r))fail();
   if(r.intent==="hold"&&r.reason==="no_documentary_terms"&&billingClarifiable)return finish("clarify","documentary_scope_preserved_billing_reformulation",null,billingQuestion);
-  if(r.intent==="documentary_review"&&!domain.test(t))return finish("clarify","insufficient_explicit_domain_anchor");
+  if(r.intent==="documentary_review"&&!domain.test(t)&&!documentedPair.test(t))return finish("clarify","insufficient_explicit_domain_anchor");
   return finish(r.intent,"v49_"+r.reason,r.intent==="documentary_review"?r:null);
  };
 }

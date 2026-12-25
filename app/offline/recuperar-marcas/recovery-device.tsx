@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "../../ui";
@@ -74,7 +75,7 @@ export function OfflineRecoveryDevice() {
     } finally { setPending(null); }
   }
 
-  return <>
+  return <LocalizedClient><>
     <section className={s.panel} aria-labelledby="marcas-dispositivo">
       <h2 id="marcas-dispositivo">Marcas guardadas en este dispositivo</h2>
       {queues === null ? <p className={s.muted}>Revisando este dispositivo…</p> :
@@ -94,5 +95,5 @@ export function OfflineRecoveryDevice() {
       <ul className={s.list}>{receipts.map(r => <li key={r.id}><span>Folio {r.id.slice(0, 8)} · {r.punchCount} marca(s)</span><span className={s.muted}>{when(r.at)}</span></li>)}</ul>
     </section>}
     <p><Link className={s.btnGhost} href="/guias/modo-sin-conexion">Guía: qué pasa si me quedo sin conexión</Link></p>
-  </>;
+  </></LocalizedClient>;
 }

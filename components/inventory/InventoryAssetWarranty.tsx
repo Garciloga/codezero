@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "../../app/components/localization/client";
 import { useRef, useState, type FormEvent } from "react";
 import type { InventoryRpc } from "../../lib/inventory/workspace.mjs";
 
@@ -58,7 +59,7 @@ export function InventoryAssetWarranty({ rpc, organizationId, assetId, initial, 
     }
   }
 
-  return <section className="min-w-0 space-y-3 rounded-2xl border p-4" aria-label="Garantía del activo">
+  return <LocalizedClient><section className="min-w-0 space-y-3 rounded-2xl border p-4" aria-label="Garantía del activo">
     <header className="flex flex-wrap items-start justify-between gap-2">
       <div><h3 className="font-semibold">Garantía del activo</h3>
         <p className="text-sm">Vence: {saved.warranty_until ?? "Sin fecha"}{saved.supplier_name ? ` · ${saved.supplier_name}` : ""}</p>
@@ -83,5 +84,5 @@ export function InventoryAssetWarranty({ rpc, organizationId, assetId, initial, 
       <button className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold" type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar garantía"}</button>
     </form> : null}
     {notice ? <p role={notice.ok ? "status" : "alert"}>{notice.text}</p> : null}
-  </section>;
+  </section></LocalizedClient>;
 }

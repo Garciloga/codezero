@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
+import {useLanguage} from "../../components/localization/provider";
 import {Donut} from "../../components/emerald/charts";
 import { useCallback, useEffect, useState } from "react";
 import s from "./leave.module.css";
@@ -65,6 +67,7 @@ const post=(url:string,body:unknown)=>api<Record<string,unknown>>(url,{
 });
 const pretty=(v:number,unit:string)=>new Intl.NumberFormat("es-MX",{maximumFractionDigits:4}).format(v)+" "+(unit==="HOURS"?"horas":"días");
 export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self"}:{organizationId:string;isManager:boolean;canEdit?:boolean;view?:"self"|"approvals"}){
+  const {t: translated} = useLanguage();
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [policyId,setPolicyId]=useState("");
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
@@ -146,7 +149,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  async function cancelFuture(id:string){
-  const explanation=window.prompt("Motivo para cancelar este compromiso futuro:");
+  const explanation=window.prompt(translated("Motivo para cancelar este compromiso futuro:"));
   if(!explanation?.trim())return;
   setBusy(true);setNotice("");
   try{
@@ -165,7 +168,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  async function decide(id:string,decision:"APPROVED"|"REJECTED"){
-  const reason=decision==="REJECTED"?window.prompt("Motivo del rechazo:"):null;
+  const reason=decision==="REJECTED"?window.prompt(translated("Motivo del rechazo:")):null;
   if(decision==="REJECTED"&&!reason?.trim())return;
   setBusy(true);setNotice("");
   try{
@@ -177,7 +180,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  async function cancel(id:string){
-  const reason=window.prompt("Motivo de cancelación (queda registrado en auditoría):");
+  const reason=window.prompt(translated("Motivo de cancelación (queda registrado en auditoría):"));
   if(!reason?.trim())return;
   setBusy(true);setNotice("");
   try{
@@ -189,7 +192,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
  }
  const approvalLabel=(role:RequestRow["approvalRole"])=>role==="HR_ADMIN"?"Recursos Humanos":role==="NAMED_APPROVER"?"Aprobador designado":"Responsable directo";
  const filteredTeam=team.filter(r=>(stageFilter==="ALL"||r.approvalRole===stageFilter)&&`${r.employeeName??""} ${r.start_date} ${r.end_date}`.toLocaleLowerCase("es-MX").includes(teamSearch.trim().toLocaleLowerCase("es-MX")));
- return <div className={s.workspace}>
+ return <LocalizedClient><div className={s.workspace}>
   {view==="self"&&<>
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
@@ -310,7 +313,7 @@ export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self
    </section>}
   {canEdit&&isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
   {view==="approvals"&&notice&&<p role="status" className={s.notice}>{notice}</p>}
- </div>;
+ </div></LocalizedClient>;
 }
 
 /** Emerald Premium 2.0: real day balances only (hour-based policies are listed below, not mixed). */
@@ -322,12 +325,12 @@ function BalanceDonut({rows,requests}:{rows:{label:string;value:number|null}[];r
  const pending=requests.filter(r=>String(r.status??"").toUpperCase().includes("PENDING")).length;
  const tones=["primary","secondary","muted"] as const;
  const dots=["#10B981","#0B4037","#A7F3D0"];
- return <div className="ep2-donut-row" style={{margin:"6px 0 18px"}}>
+ return <LocalizedClient><div className="ep2-donut-row" style={{margin:"6px 0 18px"}}>
   <Donut label="Días disponibles por tipo de ausencia" value={fmt(total)} caption="días disponibles" size={156}
    segments={ok.map((r,i)=>({label:r.label,value:r.value,tone:tones[Math.min(i,2)]}))}/>
   <ul className="ep2-legend">
    {ok.map((r,i)=><li key={r.label+i} style={{["--dot" as string]:dots[Math.min(i,2)]}}><span>{r.label}</span><b>{fmt(r.value)} días</b></li>)}
    {pending>0&&<li style={{["--dot" as string]:"#F5B83D"}}><span>Solicitudes pendientes</span><b>{pending}</b></li>}
   </ul>
- </div>;
+ </div></LocalizedClient>;
 }

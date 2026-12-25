@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../app/components/localization/client";
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createLotClient,fromBaseUnits,lotProblem,suggestLot,toBaseUnits,type InventoryLot} from "../../lib/inventory/lots.mjs";
 import {validateCommand,type InventoryCommand} from "../../lib/inventory/commands.mjs";
@@ -51,7 +52,7 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
   }catch{setStatus({kind:"error",message:"No se pudo confirmar la operación. Reintenta sin cambiar los datos para conservar el identificador."})}finally{setBusy(false)}
  }
  const scale=product?.unitScale??0;
- return <form onSubmit={onSubmit} aria-label="Registrar movimiento" className="min-w-0 space-y-4 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700">
+ return <LocalizedClient><form onSubmit={onSubmit} aria-label="Registrar movimiento" className="min-w-0 space-y-4 rounded-2xl border border-slate-300/60 p-4 dark:border-slate-700">
   <h3 className="text-lg font-semibold">Registrar movimiento</h3>
   <fieldset disabled={busy} className="grid min-w-0 gap-4 md:grid-cols-2">
    <label className="min-w-0 space-y-1 text-sm font-medium"><span className="block">Producto *</span><select className={field} required value={productId} onChange={e=>{setProductId(e.target.value);setLotId("");setLotSearch("")}}><option value="">Seleccionar</option>{products.map(p=><option key={p.value} value={p.value}>{p.label}{p.tracksLots?" · por lotes":""}</option>)}</select></label>
@@ -66,7 +67,7 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
    <label className="block text-sm">Buscar lote<input className={field} maxLength={100} value={lotSearch} onChange={e=>setLotSearch(e.target.value)}/></label>
    {lotError?<p role="alert" className="text-sm">{lotError} <button type="button" className="underline" onClick={()=>setReloadLots(v=>v+1)}>Reintentar</button></p>:lotList===null?<p role="status" className="text-sm">Consultando lotes…</p>:lotList.length===0?<p className="text-sm">{lotSearch.trim()?"Sin coincidencias para el código indicado.":"Este producto aún no tiene lotes. Registra uno abajo."}</p>:
    <ul className="grid gap-2 sm:grid-cols-2">{lotList.map(l=><li key={l.id}><label className="flex min-w-0 cursor-pointer items-start gap-2 rounded-xl border border-slate-300/60 p-2 text-sm dark:border-slate-700"><input type="radio" name="lot" className="mt-1" checked={lotId===l.id} onChange={()=>setLotId(l.id)}/>
-    <span className="min-w-0"><span className="block break-words font-medium">{l.lot_code}{l.expired?<span className="ml-2 rounded-full border border-red-600/50 px-2 text-xs">Caducado</span>:null}</span>
+    <span className="min-w-0"><span className="block break-words font-medium"><span translate="no">{l.lot_code}</span>{l.expired?<span className="ml-2 rounded-full border border-red-600/50 px-2 text-xs">Caducado</span>:null}</span>
     <span className="block text-xs opacity-80">Caduca: {l.expires_on??"sin fecha"} · Disponibles: {fromBaseUnits(l.available,scale)} · Físicas: {fromBaseUnits(l.physical,scale)}</span></span></label></li>)}</ul>}
    {lotList&&suggestLot(lotList,movement)===lotId&&lotId?<p className="text-xs opacity-80">Sugerido por FEFO: primero caduca, primero sale.</p>:null}
    {problem?<p role="alert" className="text-sm">{problem}</p>:null}
@@ -78,5 +79,5 @@ export function InventoryStockMovement({rpc,organizationId,scope,locationId,prod
   </div>:null}
   {status?<p role={status.kind==="error"?"alert":"status"} className="text-sm">{status.message}</p>:null}
   <button disabled={busy} type="submit" className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy?"Confirmando…":"Guardar"}</button>
- </form>;
+ </form></LocalizedClient>;
 }

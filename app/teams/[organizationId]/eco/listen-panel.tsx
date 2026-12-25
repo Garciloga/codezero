@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useEffect,useState} from 'react';
 import { Button, Select } from "../../../ui";
 
@@ -17,10 +18,10 @@ export default function ListenPanel({text,language}:{text:string;language:string
   const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
   u.onend=u.onerror=()=>setSpeaking(false);setSpeaking(true);speechSynthesis.speak(u);};
  if(ok===null)return null;
- if(!ok)return <p className="muted">Tu navegador no ofrece lectura en voz alta para este idioma.</p>;
- return <div className="eco-row" aria-label="Escuchar">
+ if(!ok)return <LocalizedClient><p className="muted">Tu navegador no ofrece lectura en voz alta para este idioma.</p></LocalizedClient>;
+ return <LocalizedClient><div className="eco-row" aria-label="Escuchar">
   {speaking?<Button variant="secondary" onClick={()=>{speechSynthesis.cancel();setSpeaking(false);}}>Detener</Button>
    :<Button variant="secondary" onClick={play}>Escuchar en voz alta</Button>}
   <Select label="Velocidad" value={String(rate)} onChange={e=>setRate(Number(e))} options={[{ id: String(0.8), label: "Lenta" }, { id: String(1), label: "Normal" }, { id: String(1.15), label: "Rápida" }]} />
- </div>;
+ </div></LocalizedClient>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
+import {useLanguage} from "./localization/provider";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Checkbox } from "../ui";
 
@@ -26,6 +28,7 @@ export default function NaraAutonomySettings({
   available: boolean;
   onSaved: () => Promise<void>;
 }) {
+  const {t: translated} = useLanguage();
   const [enabled,setEnabled] = useState(policy.enabled);
   const [maxDaily,setMaxDaily] = useState(policy.max_posts_per_day);
   const [channels,setChannels] = useState<string[]>(policy.allowed_channels);
@@ -42,8 +45,8 @@ export default function NaraAutonomySettings({
     event.preventDefault();
     if (busy) return;
     if (enabled && !window.confirm(
-      "¿Delegar a Nara la programación orgánica sin aprobación de cada publicación? "+
-      "No se autorizan gastos ni anuncios. Puedes pausar su autonomía cuando quieras."
+      translated("¿Delegar a Nara la programación orgánica sin aprobación de cada publicación? "+
+      "No se autorizan gastos ni anuncios. Puedes pausar su autonomía cuando quieras.")
     )) return;
     setBusy(true);setError("");setNotice("");
     try{
@@ -67,7 +70,7 @@ export default function NaraAutonomySettings({
     finally{setBusy(false);}
   };
   const configuredChannels: string[] = supportedChannels.filter(c => targets.some(t=>t.channel===c));
-  return <form onSubmit={e=>void save(e)} className="card" style={{marginBottom:16}}>
+  return <LocalizedClient><form onSubmit={e=>void save(e)} className="card" style={{marginBottom:16}}>
     <h2>Nara · Dirección autónoma de marketing</h2>
     <p className="muted">
       Nara prepara y programa publicaciones orgánicas sin tu aprobación individual.
@@ -103,5 +106,5 @@ export default function NaraAutonomySettings({
       (enabled&&(!available||channels.length===0||channels.some(c=>!configuredChannels.includes(c))))}>
       {busy?"Guardando…":enabled?"Guardar autonomía de Nara":"Guardar pausa de Nara"}
     </Button>
-  </form>;
+  </form></LocalizedClient>;
 }

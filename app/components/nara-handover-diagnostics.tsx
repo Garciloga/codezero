@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useCallback,useEffect,useState} from "react";
 import { Button } from "../ui";
 
@@ -70,7 +71,7 @@ export default function NaraHandoverDiagnostics(){
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void refresh();},[refresh]);
-  return <section className="card" aria-label="Diagnóstico del traspaso de Nara" style={{marginBottom:16}}>
+  return <LocalizedClient><section className="card" aria-label="Diagnóstico del traspaso de Nara" style={{marginBottom:16}}>
     <h2>Diagnóstico de transferencia · Nara</h2>
     <p className="muted">
       Estado de preparación para un futuro ejecutor dentro de Garciloga.
@@ -192,5 +193,5 @@ export default function NaraHandoverDiagnostics(){
         {data.missingChecks.map((msg,i)=><li key={i} style={{marginBottom:6}}>{msg}</li>)}
       </ul>
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

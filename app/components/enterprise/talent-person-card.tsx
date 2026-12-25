@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from '../localization/client';
 import type {CSSProperties} from 'react';
 import type {CommandPerson} from '../../../lib/organization-command';
 import {initials,ORGANIZATION_ROLES} from '../../../lib/organization-metrics';
@@ -8,7 +9,7 @@ export default function TalentPersonCard({
 }:{person:CommandPerson;selected:boolean;onSelect:(id:string)=>void;compact?:boolean}){
  const percent=person.percent;
  const current=person.position??ORGANIZATION_ROLES[person.role];
- return <button type="button" className={'gx-command-person gx-talent-person'+(compact?' gx-talent-compact':'')}
+ return <LocalizedClient><button type="button" className={'gx-command-person gx-talent-person'+(compact?' gx-talent-compact':'')}
    aria-pressed={selected} aria-controls="org-command-detail" onClick={()=>onSelect(person.id)}>
   <span className="gx-talent-person-top">
    <span aria-hidden="true" className="gx-talent-avatar">{initials(person.name)}</span>
@@ -28,5 +29,5 @@ export default function TalentPersonCard({
    <small>{percent===null?'Sin medición':percent+'%'}</small>
   </span>
   {person.cycle&&<span className="gx-talent-warning">Jerarquía por revisar</span>}
- </button>;
+ </button></LocalizedClient>;
 }

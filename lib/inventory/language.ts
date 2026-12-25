@@ -359,9 +359,14 @@ const translations: Record<string, string[]> = {
     "Registrar parecer",
     "Enregistrer l’avis",
   ],
+  // The same words mean something else on other screens (departures, guarantees, day one, clock out).
+  Bajas: ["Retirements", "Baixas", "Mises au rebut"],
+  Garantías: ["Warranties", "Garantias", "Garanties"],
+  Incorporación: ["Joining", "Entrada na empresa", "Arrivée"],
+  "persona:Salida": ["Leaving", "Saída da empresa", "Départ"],
 };
 export function useInventoryLanguage() {
   const { locale, t } = useLanguage();
   const index = { es: -1, en: 0, pt: 1, fr: 2 }[locale];
-  return (text: string) => translations[text]?.[index] ?? t(text);
+  return (text: string) => translations[text]?.[index] ?? t(text.replace(/^persona:/, ""));
 }

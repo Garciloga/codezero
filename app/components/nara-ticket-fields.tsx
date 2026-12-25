@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from './localization/client';
 import {useEffect,useState} from 'react';
 import {NARA_TICKET_DRAFT_KEY,parseNaraTicketDraft} from '../../lib/nara-ticket-draft.mjs';
 
@@ -31,7 +32,7 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
     }
   },[userId,modules]);
   const inputStyle={padding:11,borderRadius:10,border:'1px solid #d8dee8',maxWidth:'100%'};
-  return <>
+  return <LocalizedClient><>
     {prefilled&&<p role="status" className="muted">Nara preparó este borrador y sugirió una clasificación. Revísalo y edítalo antes de enviar el ticket.</p>}
     <label htmlFor="ticket-subject"><b>Asunto</b></label>
     <input id="ticket-subject" name="subject" minLength={3} maxLength={180} required
@@ -49,5 +50,5 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
     <textarea id="ticket-description" name="description" rows={8} minLength={10} maxLength={8000} required
       value={description} onChange={e=>setDescription(e.target.value)}
       placeholder="Qué intentabas hacer, qué ocurrió y qué esperabas que ocurriera." style={inputStyle}/>
-  </>;
+  </></LocalizedClient>;
 }

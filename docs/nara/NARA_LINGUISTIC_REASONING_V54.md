@@ -9,3 +9,7 @@ Diagnóstico congelado: 12 positivos y 12 negativos, redactados por el asistente
 Conciencia subjetiva, autoconciencia, voluntad propia y aprendizaje autónomo: no demostrados. No estimar porcentajes de conciencia a partir de versiones.
 
 Reproducir: `node --test tests/nara-linguistic-gate-v54.test.mjs`. V55: revisar recuperación conservadora de consultas legítimas de coordinación y diseñar evaluación independiente de alcance y cobertura antes de ampliar admisiones.
+
+## Corrección del 24 de diciembre de 2026
+
+V51 reconoce «QR y ubicación» y «sucursal y departamento» solo al final de la pregunta. Enumeraciones documentadas: 6/6; negativos admitidos: 0/12. 11/11 comprobaciones. Los resultados anteriores se conservan como antecedente. Los casos congelados ya se conocían al corregir: miden regresión, no generalización. Sigue sin integrarse a producción.

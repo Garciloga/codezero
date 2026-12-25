@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
 import EvaluationPanel from './evaluation-panel';
@@ -87,7 +88,7 @@ export default function Portal(){
   event.preventDefault();const form=new FormData(event.currentTarget);
   await send({action:'feedback',requestId,profileId,decision:String(form.get('decision')),note:String(form.get('note')??'')},'Tu respuesta quedó registrada para nuestro equipo.');
  }
- return <main className={styles.page} aria-busy={busy||loading}>
+ return <LocalizedClient><main className={styles.page} aria-busy={busy||loading}>
   <header className={styles.header}>
    <p className={styles.eyebrow}>GARCILOGA TALENT · PORTAL PARA EMPRESAS</p>
    <h1>Tu talento, tus decisiones.</h1>
@@ -198,5 +199,5 @@ export default function Portal(){
      })}
     </section>
    </>}
- </main>;
+ </main></LocalizedClient>;
 }

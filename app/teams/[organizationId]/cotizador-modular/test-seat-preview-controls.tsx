@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useRef,useState} from 'react';
 import styles from './quote.module.css';
 import { Button, Checkbox, TextField } from "../../../ui";
@@ -99,7 +100,7 @@ export default function TestSeatPreviewControls(props:{
   }catch{setMessage('Sin confirmación del servidor. Reintenta la misma operación para evitar duplicados.');}
   finally{setBusy(false);}
  }
- return <section className={styles.requestArea} aria-label="Simulación de cambios de licencias TEST">
+ return <LocalizedClient><section className={styles.requestArea} aria-label="Simulación de cambios de licencias TEST">
   <h4>Simular cambio de licencias · Stripe Test</h4>
   <p className={styles.muted}>Disponible únicamente después de una factura de prueba pagada y verificada.
    No modifica el contrato ni realiza cargos.</p>
@@ -135,5 +136,5 @@ export default function TestSeatPreviewControls(props:{
     </Button>
     {submitted&&<p>Folio QA: <code>{submitted.slice(0,8)}</code></p>}
    </div>}
- </section>;
+ </section></LocalizedClient>;
 }

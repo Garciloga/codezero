@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { microlearningPlan } from "../../lib/academic-microlearning";
 
 type Props = {
@@ -13,7 +14,7 @@ export default function AcademicMicrolearning({ role, passed, onOpenSample }: Pr
   const items = microlearningPlan(role, passed);
   if (!items.length) return null;
   return (
-    <section className="card" aria-labelledby="microlearning-heading" style={{ marginTop: 24 }}>
+    <LocalizedClient><section className="card" aria-labelledby="microlearning-heading" style={{ marginTop: 24 }}>
       <h2 id="microlearning-heading">Microlecciones y repaso por objetivo</h2>
       <p>
         Tres minutos por tema, con una práctica sugerida según las muestras que has explorado.
@@ -41,6 +42,6 @@ export default function AcademicMicrolearning({ role, passed, onOpenSample }: Pr
           </article>
         ))}
       </div>
-    </section>
+    </section></LocalizedClient>
   );
 }

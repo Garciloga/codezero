@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useState} from 'react';
 import Link from 'next/link';
 import type {PersonDossier} from '../../../lib/enterprise-person-dossier';
@@ -10,14 +11,14 @@ export default function EnterprisePersonDossier({data,org,memberId}:{
  data:PersonDossier|null;org:string;memberId:string;
 }){
  const [selected,setSelected]=useState<string|null>(null);
- if(!data)return <section className={styles.root} role="status">El resumen integral no está disponible para esta persona y sus permisos.</section>;
+ if(!data)return <LocalizedClient><section className={styles.root} role="status">El resumen integral no está disponible para esta persona y sus permisos.</section></LocalizedClient>;
  const base='/teams/'+encodeURIComponent(org),q=new URLSearchParams({integrante:memberId}).toString();
  const records=data.evidence.months;
  const month=selected&&records.some(x=>x.month===selected)?selected:records[records.length-1]?.month;
  const active=records.find(x=>x.month===month);
  const peak=Math.max(1,...records.map(x=>x.reviews));
  const reviews=data.evidence.status==='ready'?records.reduce((sum,m)=>sum+m.reviews,0):null;
- return <section className={styles.root} aria-label="Expediente empresarial integral 360">
+ return <LocalizedClient><section className={styles.root} aria-label="Expediente empresarial integral 360">
   <header className={styles.head}><div>
    <span className={styles.eyebrow}>GARCILOGA · EXPEDIENTE 360</span>
    <h2>Desarrollo y seguimiento de esta persona</h2>
@@ -71,5 +72,5 @@ export default function EnterprisePersonDossier({data,org,memberId}:{
    <p>Las decisiones PRISMA solo aparecen en el Atlas tras validar autorización y consentimiento para cada intento. Las reuniones y mentorías privadas nunca se muestran a un administrador por su cargo si no participa en ellas.</p>
    <Link href={base+'/suite-360?'+new URLSearchParams({vista:'personas'}).toString()} prefetch={false}>Volver a Suite 360</Link>
   </footer>
- </section>;
+ </section></LocalizedClient>;
 }

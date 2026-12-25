@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useRef, useState } from "react";
 import { staffMessage } from "../../../lib/workforce/staff-without-email.mjs";
 import s from "../asistencia.module.css";
@@ -40,7 +41,7 @@ export function KioskPad({ organizationId, timeZone }: { organizationId: string;
     finally { setBusy(false); setPin(""); setNumber(""); numberRef.current?.focus(); }
   }
 
-  return <section className={s.panel} aria-labelledby="checar-quiosco">
+  return <LocalizedClient><section className={s.panel} aria-labelledby="checar-quiosco">
     <h2 id="checar-quiosco">Checar</h2>
     <div className={s.form}>
       <label>Número de empleado <input ref={numberRef} value={number} onChange={e => setNumber(e.target.value)} maxLength={40} autoComplete="off" autoFocus /></label>
@@ -49,5 +50,5 @@ export function KioskPad({ organizationId, timeZone }: { organizationId: string;
     </div>
     {msg && <p role={msg.ok ? "status" : "alert"} aria-live="assertive" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <p className={s.muted}>Tras cada registro se borran el número y el PIN. Cinco PIN incorrectos seguidos bloquean a esa persona 15 minutos.</p>
-  </section>;
+  </section></LocalizedClient>;
 }

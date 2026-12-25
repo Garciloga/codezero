@@ -180,14 +180,14 @@
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 73,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
           "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 74,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 75,
           "exactExcerpt": "<p><strong>Protección permanente:</strong> editar no concede facultades de administración. Solo dueño/admin puede modificar políticas, asignar días, alterar saldos o gestionar estos permisos. El servidor verifica cada solicitud.</p>"
         }
       ],
@@ -274,50 +274,50 @@
       "codeEvidence": [
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 14,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 15,
           "exactExcerpt": "const modules:{key:Module;name:string;description:string}[]=["
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 15,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 16,
           "exactExcerpt": "{key:\"time_off\",name:\"Time Off\",description:\"Ver saldos, consultar solicitudes y solicitar ausencias\"},"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 16,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 17,
           "exactExcerpt": "{key:\"time_tracking\",name:\"Time Tracking\",description:\"Ver y operar asistencia según su puesto\"}"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 71,
-          "exactExcerpt": "return <section className=\"card\" id=\"permisos-empleados\" style={{scrollMarginTop:100}}>"
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 72,
+          "exactExcerpt": "return <LocalizedClient><section className=\"card\" id=\"permisos-empleados\" style={{scrollMarginTop:100}}>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 72,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
           "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 73,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
           "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 86,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 87,
           "exactExcerpt": "<Checkbox isSelected={access.canView} onChange={e=>change(member.user_id,module.key,\"canView\",e)}>Ver</Checkbox>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 87,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 88,
           "exactExcerpt": "<Checkbox isSelected={access.canEdit} onChange={e=>change(member.user_id,module.key,\"canEdit\",e)}>Editar / operar</Checkbox>"
         },
         {
@@ -381,38 +381,38 @@
       "codeEvidence": [
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 6,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 7,
           "exactExcerpt": "type Module=\"time_off\"|\"time_tracking\";"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 8,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 9,
           "exactExcerpt": "type Grant={user_id:string;module:Module;can_view:boolean;can_edit:boolean;updated_at:string};"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 41,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 42,
           "exactExcerpt": "function current(user:string,module:Module):Access{"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 44,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 45,
           "exactExcerpt": "const saved=data?.permissions.find(p=>p.user_id===user&&p.module===module);"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 59,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 60,
           "exactExcerpt": "const r=await fetch(\"/api/company/module-permissions\",{"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 62,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 63,
           "exactExcerpt": "body:JSON.stringify({organizationId,userId:user,module,canView:next.canView,canEdit:next.canEdit})"
         },
         {
@@ -482,8 +482,8 @@
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 70,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
           "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
         }
       ],
@@ -564,32 +564,32 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 41,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 44,
           "exactExcerpt": "await call(\"/api/v1/leave/delegations\",{"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 42,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 45,
           "exactExcerpt": "organizationId,delegatorId:isAdmin?delegator:actor,delegateId:delegate,"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 46,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 49,
           "exactExcerpt": "setNotice(\"Delegación temporal registrada. Solo concede aprobación de responsable directo, nunca de RR. HH.\");"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 69,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 72,
           "exactExcerpt": "<h2>Delegar aprobaciones durante una ausencia</h2>"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 70,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
           "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
         },
         {
@@ -730,20 +730,20 @@
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 72,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
           "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 73,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
           "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 99,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 100,
           "exactExcerpt": "<summary>Últimos cambios de permisos (auditoría)</summary>"
         }
       ],
@@ -765,44 +765,44 @@
       "codeEvidence": [
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 20,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 21,
           "exactExcerpt": "export default function MemberModulePermissions({organizationId}:{organizationId:string}){"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 41,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 42,
           "exactExcerpt": "function current(user:string,module:Module):Access{"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 47,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 48,
           "exactExcerpt": "function change(user:string,module:Module,field:\"canView\"|\"canEdit\",value:boolean){"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 55,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 56,
           "exactExcerpt": "async function save(user:string,module:Module){"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 62,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 63,
           "exactExcerpt": "body:JSON.stringify({organizationId,userId:user,module,canView:next.canView,canEdit:next.canEdit})"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 72,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
           "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
         },
         {
           "path": "app/components/enterprise/member-module-permissions.tsx",
-          "blobSha": "f7b384632300168af7d9a0ba81f27eb5899958f1",
-          "line": 73,
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
           "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
         }
       ],
@@ -1037,20 +1037,20 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 62,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 65,
           "exactExcerpt": "const targetId=isAdmin?delegator:actor;"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 63,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 66,
           "exactExcerpt": "const valid=!!delegate&&delegate!==targetId&&!!startsAt&&!!endsAt&&"
         },
         {
           "path": "app/asistencia/ausencias/manager-delegations.tsx",
-          "blobSha": "c42c104c465a46c031e0869ca44331172cec2190",
-          "line": 70,
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
           "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
         },
         {

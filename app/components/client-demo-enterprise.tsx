@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { useState } from "react";
 import type { Command } from "../../lib/detroid/engine";
 import { DEMO_COMPETENCIES, DEMO_DEPARTMENTS, DEMO_GROUPS, DEMO_PEOPLE, DEMO_MONTHS, DEMO_MISSIONS, demoSkillAt, demoProgressAt, demoMean, demoDecisionState, demoImpact, demoEvidence, type DemoPerson, type DemoAssignment } from "../../lib/prisma-demo-v2";
@@ -126,7 +127,7 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
     skill: mean(visiblePeople.map(person => mean(competencies.map((_, competency) => skillAt(person, competency, index))))),
   }));
 
-  return <section className={styles.root} aria-label="Empresa de demostración PRISMA">
+  return <LocalizedClient><section className={styles.root} aria-label="Empresa de demostración PRISMA">
     <div className={styles.masthead}>
       <div><span className={styles.kicker}><Building2 size={15}/> PRISMA TECHNOLOGIES · GEMELO EMPRESARIAL FICTICIO</span>
         <h1>Centro de inteligencia y desarrollo</h1>
@@ -333,10 +334,10 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
         <select id="enterprise-person" value={current.id} onChange={event=>setSelectedId(event.target.value)}>{visiblePeople.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select>
         <label className={styles.fieldLabel} htmlFor="enterprise-action">Tipo</label>
         <select id="enterprise-action" value={actionKind} onChange={event=>setActionKind(event.target.value)}>
-          <option>Ruta de formación</option><option>Reunión 1:1</option><option>Evaluación práctica</option><option>Mentoría</option>
+          <option value="Ruta de formación">Ruta de formación</option><option value="Reunión 1:1">Reunión 1:1</option><option value="Evaluación práctica">Evaluación práctica</option><option value="Mentoría">Mentoría</option>
         </select>
         <label className={styles.fieldLabel} htmlFor="enterprise-skill">Competencia objetivo</label>
-        <select id="enterprise-skill" value={skill} onChange={event=>setSkill(event.target.value)}>{competencies.map(name=><option key={name}>{name}</option>)}</select>
+        <select id="enterprise-skill" value={skill} onChange={event=>setSkill(event.target.value)}>{competencies.map(name=><option key={name} value={name}>{name}</option>)}</select>
         <Button onClick={assign}><CheckCircle2 size={16}/> Registrar solo en esta demo</Button>
       </div><div className={styles.card}><h3>Bitácora temporal</h3>
         {assignments.length===0?<p>Sin acciones registradas. Prueba una asignación para observar cómo se documentaría el seguimiento.</p>:
@@ -361,5 +362,5 @@ export default function ClientDemoEnterprise({initialFocus="prisma",guided=false
       </div>
     </div>}
     <p className={styles.disclaimer}>Garciloga · PRISMA 2.0. Los 120 perfiles, 24 meses de progreso, decisiones, recomendaciones y efectos mostrados son sintéticos. Una experiencia visual no habilita permisos de una organización real.</p>
-  </section>;
+  </section></LocalizedClient>;
 }

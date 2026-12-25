@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
+import {useLanguage} from "../../components/localization/provider";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import { Button, DatePicker, Select, TextArea, TextField } from "../../ui";
@@ -22,6 +24,7 @@ function asLocal(date:string){
   new Date(d.getTime()-d.getTimezoneOffset()*60_000).toISOString().slice(0,16):"";
 }
 export function LeaveShiftChangeReview({organizationId}:{organizationId:string}){
+  const {t: translated} = useLanguage();
  const [shifts,setShifts]=useState<Shift[]>([]);
  const [alerts,setAlerts]=useState<Alert[]>([]);
  const [selected,setSelected]=useState("");
@@ -62,7 +65,7 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  async function review(a:Alert,decision:"ACKNOWLEDGED_FOR_MANUAL_REVIEW"|"ESCALATED_FOR_CORRECTION"){
-  const explanation=window.prompt("Deja el motivo de la revisión (mínimo 10 caracteres):");
+  const explanation=window.prompt(translated("Deja el motivo de la revisión (mínimo 10 caracteres):"));
   if(!explanation||explanation.trim().length<10)return;
   setBusy(true);setNotice("");
   try{
@@ -78,7 +81,7 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
   Number.isFinite(Date.parse(start))&&Number.isFinite(Date.parse(end))&&
   Date.parse(end)>Date.parse(start)&&reason.trim().length>=10&&
   Number.isInteger(Number(breakMinutes))&&Number(breakMinutes)>=0;
- return <section id="leave-shift-changes" className={s.preview} aria-label="Propuestas de cambios de turno y permisos">
+ return <LocalizedClient><section id="leave-shift-changes" className={s.preview} aria-label="Propuestas de cambios de turno y permisos">
   <p className={s.eyebrow}>TURNOS · AUSENCIAS APROBADAS</p>
   <h2>Cambios de horario con revisión</h2>
   <p className={s.muted}>Los turnos con permisos parciales aprobados están bloqueados contra cambios directos. Puedes proponer un horario distinto y registrar la revisión, sin alterar horas autorizadas, fichajes ni saldos. Las correcciones efectivas requieren un procedimiento separado.</p>
@@ -113,5 +116,5 @@ export function LeaveShiftChangeReview({organizationId}:{organizationId:string})
     </article>)}
   </div>
   {notice&&<p className={s.notice} role="status">{notice}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

@@ -1,4 +1,6 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
+import {useLanguage} from "../../components/localization/provider";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import g from "./guided-management.module.css";
@@ -26,6 +28,7 @@ async function request<T>(url:string,body?:object):Promise<T>{
 }
 
 export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizationId:string;mode?:"policies"|"operations";task?:"assignments"|"accrual"|"reconciliation"|"holidays"|"shifts"|"reassignment"}){
+  const {t: translated} = useLanguage();
  const [employees,setEmployees]=useState<Employee[]>([]);
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [assignments,setAssignments]=useState<Assignment[]>([]);
@@ -89,7 +92,7 @@ export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizat
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  const end=async(id:string)=>{
-  const date=window.prompt("Fecha final del derecho (AAAA-MM-DD):",new Date().toISOString().slice(0,10));
+  const date=window.prompt(translated("Fecha final del derecho (AAAA-MM-DD):"),new Date().toISOString().slice(0,10));
   if(!date)return;
   setIsRunning(true);setFeedback("");
   try {
@@ -113,9 +116,9 @@ export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizat
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  const review=async(id:string,decision:"VALIDATE_EVIDENCE"|"RETURN_FOR_CORRECTION")=>{
-  const reason=window.prompt(decision==="VALIDATE_EVIDENCE"
+  const reason=window.prompt(translated(decision==="VALIDATE_EVIDENCE"
    ?"Describe la revisión de los fichajes y permisos (mínimo 6 caracteres):"
-   :"Motivo de devolución y lo que se debe corregir (mínimo 6 caracteres):");
+   :"Motivo de devolución y lo que se debe corregir (mínimo 6 caracteres):"));
   if(!reason||reason.trim().length<6)return;
   setIsRunning(true);setFeedback("");
   try{
@@ -142,7 +145,7 @@ export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizat
    await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
- return <div className={s.workspace} data-leave-admin-mode={mode} data-guided-task={task} aria-label="Administración de Time Off">
+ return <LocalizedClient><div className={s.workspace} data-leave-admin-mode={mode} data-guided-task={task} aria-label="Administración de Time Off">
   {mode==="policies"&&<section id="leave-assignments" className={s.panel}>
   <div hidden={task==="accrual"} className={g.editorView}>
   <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
@@ -218,5 +221,5 @@ export function LeaveAdminPanel({organizationId,mode="policies",task}:{organizat
   {(!task||task==="reassignment")&&<LeaveManagerReassignment organizationId={organizationId}/>}
   </>}
   {feedback&&<p className={s.notice} role="status">{feedback}</p>}
- </div>;
+ </div></LocalizedClient>;
 }

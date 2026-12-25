@@ -55,10 +55,13 @@ for(const name of originalNames){
  assert.equal(topic[1].split(";").length,15,name+" proposed stages");
 }
 const help=fs.readFileSync("lib/company-help-content.ts","utf8");
-assert.equal((help.match(/state:"Borrador · no disponible"/g)??[]).length,12,"All modules labelled non-public");
-assert.ok((help.match(/\{q:/g)??[]).length>=35,"Enterprise manual FAQs expanded");
+// Since #718 the company guide describes published courses only: draft programs must not come back to it.
+assert.ok(!/\bmodules:\[|Borrador · no disponible/.test(help),"Draft programs stay out of the public company guide");
+assert.ok(help.includes("no activa borradores"),"Guide states that assigning never activates drafts");
+assert.ok((help.match(/\{q:/g)??[]).length>=13,"Enterprise manual FAQs preserved");
 const guide=fs.readFileSync("app/guides/companies/page.tsx","utf8");
-assert.ok(guide.includes("h.modules.map"),"All modules visible in future guide");
+assert.ok(!guide.includes("h.modules"),"Draft programs are not rendered in the public guide");
+assert.ok(guide.includes("h.assignmentSteps.map"),"Published course assignment is documented");
 assert.ok(guide.includes("h.steps.map"),"Illustrated guide preserved");
 const roadmap=fs.readFileSync("lib/product-roadmap.ts","utf8");
 for(const key of ["android_app","ios_app","team_course_assignment"]){

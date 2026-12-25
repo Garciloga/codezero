@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import { Button, DatePicker, TextArea, TextField } from "../../ui";
@@ -52,7 +53,7 @@ export function LeaveHolidayCalendars({organizationId}:{organizationId:string}){
  const invalid=country.length!==2||name.trim().length<3||reason.trim().length<10||
   dates.some(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||d.name.trim().length<3)||
   new Set(dates.map(d=>d.date)).size!==dates.length;
- return <section id="leave-holidays" className={s.preview} aria-label="Calendarios festivos por región">
+ return <LocalizedClient><section id="leave-holidays" className={s.preview} aria-label="Calendarios festivos por región">
   <p className={s.eyebrow}>FESTIVOS · ADMINISTRACIÓN</p>
   <h2>Calendarios por país y región</h2>
   <p className={s.muted}>Los días publicados se consideran al calcular nuevas solicitudes según su política. Cada cambio queda versionado; no recalcula ni borra automáticamente ausencias aprobadas.</p>
@@ -85,5 +86,5 @@ export function LeaveHolidayCalendars({organizationId}:{organizationId:string}){
    <Button onClick={()=>void publish()} disabled={busy||invalid}>Publicar con auditoría</Button>
   </div>
   {notice&&<p className={s.notice} role="status">{notice}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

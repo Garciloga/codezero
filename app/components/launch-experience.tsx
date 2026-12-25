@@ -41,7 +41,7 @@ export default function LaunchExperience(){
     <div className="gl-reflection-grid">
       {REFLECTION_SKILLS.map(s=><fieldset className="gl-fieldset" key={s.key}>
        <legend>{s.title}</legend><p>{s.prompt}</p>
-       <Select label="Mi percepción actual" value={String(ratings[s.key]??'')} onChange={e=>setRatings(old=>({...old,[s.key]:e===''?undefined:Number(e)}))} options={[{ id: String(""), label: "Elegir una respuesta" }, ...SELF_RATING_LABELS.map((label,i) => ({ id: String(i), label: label }))]} />
+       <Select label="Mi percepción actual" value={String(ratings[s.key]??'')} onChange={e=>setRatings(old=>({...old,[s.key]:e===''?undefined:Number(e)}))} options={[{ id: String(""), label: translated("Elegir una respuesta") }, ...SELF_RATING_LABELS.map((label,i) => ({ id: String(i), label: translated(label) }))]} />
       </fieldset>)}
     </div>
     <div className="gl-result" aria-live="polite">

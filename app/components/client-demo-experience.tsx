@@ -1,5 +1,6 @@
 "use client";
 
+import LocalizedClient from "./localization/client";
 import { useState } from "react";
 import {
   ArrowRight, BookOpen, Building2, ChartNoAxesCombined, CheckCircle2,
@@ -64,7 +65,7 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
         ? "El problema permanece abierto: aumenta el riesgo de insatisfacción y no obtienes evidencias nuevas."
         : null;
 
-  return <main id="main-content" className={styles.demo + (dark ? " " + styles.dark : "")}>
+  return <LocalizedClient><main id="main-content" className={styles.demo + (dark ? " " + styles.dark : "")}>
     <div className={styles.frame}>
       <aside className={styles.sidebar}>
         <div className={styles.wordmark}><span className={styles.mark}>G</span><span>Garciloga</span></div>
@@ -200,5 +201,5 @@ export default function ClientDemoExperience({focus="prisma",guided=false}:{focu
         <footer className={styles.footer}><BookOpen size={16}/><span>Demostración visual con persona y datos ficticios. No crea usuarios ni procesa pagos.</span></footer>
       </div>
     </div>
-  </main>;
+  </main></LocalizedClient>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {buttonClass} from '../../../ui';
 import styles from '../licensing.module.css';
 import {useState} from 'react';
@@ -34,8 +35,8 @@ export default function EnterpriseLiveLicenseSeats({organizationId,grants,member
   }catch{setMessage('No fue posible conectarse. Inténtalo de nuevo.');}
   finally{setBusy(false);}
  };
- if(!grants.length)return <p className={styles.empty}>No hay licencias Enterprise Modular pagadas y vigentes para administrar.</p>;
- return <section className={`${styles.panel} ${styles.seatPanel}`}>
+ if(!grants.length)return <LocalizedClient><p className={styles.empty}>No hay licencias Enterprise Modular pagadas y vigentes para administrar.</p></LocalizedClient>;
+ return <LocalizedClient><section className={`${styles.panel} ${styles.seatPanel}`}>
   <p>Asigna exclusivamente los accesos incluidos en un periodo de pago verificado. La organización dispone de un máximo de empleados autorizado para cada módulo.</p>
   <Select label="Función contratada" value={right} onChange={e=>setRight(e)} options={[...grants.map((x) => ({ id: String(x.entitlement_key), label: String(x.entitlement_key) }))]} />
   <p aria-live="polite"><strong>{used.length} de {selected?.quantity??0}</strong> licencias asignadas. Vigencia: {selected?.paid_until?new Date(selected.paid_until).toLocaleDateString('es-MX'):''}.</p>
@@ -45,5 +46,5 @@ export default function EnterpriseLiveLicenseSeats({organizationId,grants,member
    <Button disabled={busy||!member||!already} onClick={()=>update(false)}>Retirar licencia</Button>
   </div>
   {message&&<p role="status">{message}</p>}
- </section>;
+ </section></LocalizedClient>;
 }

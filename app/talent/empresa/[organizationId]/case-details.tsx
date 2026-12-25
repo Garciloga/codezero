@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../../../components/localization/client";
 import {useCallback,useState,type FormEvent} from 'react';
 import { Button, Checkbox, Select, TextArea } from "../../../ui";
 type Shortlist={linkId:string;name:string;skills:string[]};
@@ -40,7 +41,7 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
  };
  const name=(id:string|null)=>id?shortlist.find(x=>x.linkId===id)?.name??'Candidato privado':'Candidato privado';
  const payment=(cents:number,code:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:code}).format(Number(cents)/100);
- return <section style={{marginTop:18,padding:16,border:'1px solid #a3b8ae',borderRadius:16,display:'grid',gap:12}}>
+ return <LocalizedClient><section style={{marginTop:18,padding:16,border:'1px solid #a3b8ae',borderRadius:16,display:'grid',gap:12}}>
   <Button variant="secondary" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void load();}}>
     {open?'Ocultar seguimiento':'Ver decisiones, ofertas, contratación y garantías'}
   </Button>
@@ -172,5 +173,5 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
     {!shortlist.length&&!data.offers.length&&!data.hires.length&&<p>Todavía no hay candidatos presentados. Garciloga registrará aquí los avances que puedan compartirse contigo.</p>}
    </>}
   </>}
- </section>;
+ </section></LocalizedClient>;
 }

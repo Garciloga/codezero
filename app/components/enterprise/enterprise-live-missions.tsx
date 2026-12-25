@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../localization/client";
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {Activity,ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CalendarClock,CheckCircle2,ClipboardList,Compass,FileCheck2,GitBranch,Network,SearchCheck,ShieldCheck,Target,UsersRound} from 'lucide-react';
@@ -57,7 +58,7 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
  const positionTrace=selected?home+'/suite-360/trayectoria?'+new URLSearchParams({integrante:selected.id}):null;
  const shared=selected?home+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:selected.id}):null;
  const change=(next:number)=>setStep(Math.min(STEPS.length-1,Math.max(0,next)));
- return <section className={styles.root} aria-label="Centro de misiones empresariales con datos reales">
+ return <LocalizedClient><section className={styles.root} aria-label="Centro de misiones empresariales con datos reales">
    <header className={styles.head}>
      <div><span className={styles.eyebrow}>GARCILOGA · MISIÓN EMPRESARIAL · PRODUCCIÓN</span>
        <h2>De una necesidad real a un resultado verificable</h2>
@@ -187,5 +188,5 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
      {step<STEPS.length-1?<Button variant="secondary" onClick={()=>change(step+1)}>Continuar misión <ArrowRight size={16}/></Button>:
        <Button variant="secondary" onClick={()=>change(0)}><CheckCircle2 size={16}/> Revisar desde el inicio</Button>}
    </footer>
- </section>;
+ </section></LocalizedClient>;
 }

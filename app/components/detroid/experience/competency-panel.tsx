@@ -1,5 +1,6 @@
 'use client';
 
+import LocalizedClient from "../../localization/client";
 import {useEffect, useId, useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
 import {competencyPage, coverageCounts,
@@ -26,7 +27,7 @@ export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompe
   const formatDate=(value:string)=>new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(value));
   const formatNumber=(value:number)=>new Intl.NumberFormat(locale).format(value);
   const statusLabel=(status:PublicCompetencyRow['coverageState'])=>t[status];
-  return <section className={styles.root} lang={locale} aria-labelledby={heading} aria-busy={view.kind==='loading'}>
+  return <LocalizedClient><section className={styles.root} lang={locale} aria-labelledby={heading} aria-busy={view.kind==='loading'}>
     <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · PRISMA</p><h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
     {snapshot&&page&&counts?<>
       <div className={styles.context}>
@@ -69,5 +70,5 @@ export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompe
       </nav>}
       <p className={styles.notice}>{t.notice}</p>
     </>:<p role={view.kind==='error'||view.kind==='denied'||view.kind==='ready'?'alert':'status'} className={styles.empty}>{stateText}</p>}
-  </section>;
+  </section></LocalizedClient>;
 }

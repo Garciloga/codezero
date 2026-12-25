@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import s from "../asistencia.module.css";
@@ -51,7 +52,7 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
   }
   const load = (p: PolicyRow) => { setScope(p.scope); setTarget(p.department_id ?? p.employee_id ?? ""); setMode(p.mode); setPicked(new Set(p.authorized_branch_ids)); };
 
-  return <>
+  return <LocalizedClient><>
     {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
     <section className={s.panel} aria-labelledby="politicas-vigentes">
       <h2 id="politicas-vigentes">Políticas vigentes</h2>
@@ -92,5 +93,5 @@ export function MultisitePolicyEditor({ organizationId, branches, departments, e
           <span className={s.muted}>{new Date(h.changed_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
         </li>)}</ul>}
     </section>
-  </>;
+  </></LocalizedClient>;
 }

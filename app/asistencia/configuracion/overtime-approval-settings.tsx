@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import {useState} from "react";
 import {postJson,explain} from "../api";
 import s from "../asistencia.module.css";
@@ -12,22 +13,22 @@ type Member={user_id:string;display_name:string|null;role:string};
 const EMPTY="NONE",LEGACY="LEGACY";
 const ROLES=[{value:"DIRECT_MANAGER",label:"Responsable directo del empleado"},{value:"HR_ADMIN",label:"Responsable de ausencias / Admin de RH"}];
 function StageSelect({value,onChange,members,first,legacy}:{value:string;onChange:(v:string)=>void;members:Member[];first:boolean;legacy?:boolean}){
- return <Select label="Nivel de aprobación" labelHidden value={value} onChange={onChange} options={[
+ return <LocalizedClient><Select label="Nivel de aprobación" labelHidden value={value} onChange={onChange} options={[
   ...(legacy ? [{ id: LEGACY, label: "Usar flujo de la política de Time Off existente" }] : []),
   { id: EMPTY, label: first ? "Sin aprobaciones (autorización automática)" : "Sin este nivel" },
   ...ROLES.map(r => ({ id: r.value, label: r.label })),
   ...members.filter(m=>["owner","admin","manager","supervisor"].includes(m.role)).map(m=>({ id: "USER:"+m.user_id, label: `${m.display_name??m.user_id} · ${m.role}` })),
- ]} />;
+ ]} /></LocalizedClient>;
 }
 function StageRow({label,stages,setStages,members,legacy}:{label:string;stages:string[];setStages:(v:string[])=>void;members:Member[];legacy?:boolean}){
- return <fieldset className={s.panel}><legend className={s.name}>{label}</legend>
+ return <LocalizedClient><fieldset className={s.panel}><legend className={s.name}>{label}</legend>
   <p className={s.muted}>La aprobación es secuencial. Solo pasa al nivel siguiente cuando el anterior la aprueba. Un rechazo termina el flujo.</p>
   <div className={s.grid2}>{[0,1,2].map(n=><label key={n}>Nivel {n+1}
    <StageSelect first={n===0} legacy={legacy&&n===0} members={members}
     value={stages[n]??(legacy&&n===0?LEGACY:EMPTY)}
     onChange={v=>setStages(stages.map((x,i)=>i===n?v:x))} />
   </label>)}</div>
- </fieldset>;
+ </fieldset></LocalizedClient>;
 }
 export function OvertimeApprovalSettings({organizationId,members,initial}:{
  organizationId:string;members:Member[];initial:ApprovalSettings|null;
@@ -68,7 +69,7 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
   setPending(false);
   setMessage(r.ok?"Flujos y alertas guardados. Solo aplican a solicitudes nuevas.":r.data?.detail as string||explain(r.code));
  }
- return <section id="aprobaciones" className={s.panel}>
+ return <LocalizedClient><section id="aprobaciones" className={s.panel}>
   <h2>Horas extra · Alertas y flujos de aprobación</h2>
   <p className={s.muted}>Puedes asignar responsables diferentes en hasta tres niveles. Solo los administradores pueden modificar este apartado. Los topes generan alertas; no eliminan la obligación de registrar y pagar horas trabajadas conforme a la normativa aplicable.</p>
   <div className={s.grid2}>
@@ -80,5 +81,5 @@ export function OvertimeApprovalSettings({organizationId,members,initial}:{
   <StageRow label="Vacaciones y Time Off" stages={leave} setStages={setLeave} members={members} legacy />
   <div className={s.row}><Button onClick={save} disabled={pending}>{pending?"Guardando…":"Guardar alertas y aprobadores"}</Button>
    {message&&<span role="status" className={s.muted}>{message}</span>}</div>
- </section>;
+ </section></LocalizedClient>;
 }

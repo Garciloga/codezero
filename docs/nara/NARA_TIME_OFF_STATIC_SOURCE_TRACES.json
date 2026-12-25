@@ -16,37 +16,37 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<h2 id=\"policy-config-heading\">{guidedView===\"catalog\"?\"Tus tipos de ausencia\": \"Constructor de polí",
-          "matchedLine": 372,
+          "matchedLine": 373,
           "sourceExcerpt": "<h2 id=\"policy-config-heading\">{guidedView===\"catalog\"?\"Tus tipos de ausencia\": \"Constructor de políticas Time Off\"}</h2>"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<Select label=\"Tipo de política\" value={category} onChange={e => selectCategory(e)} options={[...OPT",
-          "matchedLine": 451,
+          "matchedLine": 452,
           "sourceExcerpt": "<Select label=\"Tipo de política\" value={category} onChange={e => selectCategory(e)} options={[...OPTIONS.map((x) => ({ id: String(x.value), label: String(x.label) }))]} />"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<TextField label=\"Nombre visible\" maxLength={150} minLength={3} value={name} onChange={e => setName(",
-          "matchedLine": 452,
+          "matchedLine": 453,
           "sourceExcerpt": "<TextField label=\"Nombre visible\" maxLength={150} minLength={3} value={name} onChange={e => setName(e)} isRequired />"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "await request(\"/api/v1/leave/policies\", {",
-          "matchedLine": 220,
+          "matchedLine": 221,
           "sourceExcerpt": "await request(\"/api/v1/leave/policies\", {"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos",
-          "matchedLine": 362,
+          "matchedLine": 363,
           "sourceExcerpt": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos en el libro mayor.\");"
         }
       ],
@@ -66,23 +66,23 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "setFeedback(\"Se cargó la configuración anterior para crear otra versión. La política original y sus ",
-          "matchedLine": 285,
+          "matchedLine": 286,
           "sourceExcerpt": "setFeedback(\"Se cargó la configuración anterior para crear otra versión. La política original y sus movimientos quedan intactos.\");"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<Button onClick={useTemplate} disabled={!sourceId || saving}>Copiar para personalizar</Button>",
-          "matchedLine": 439,
+          "matchedLine": 440,
           "sourceExcerpt": "<Button onClick={useTemplate} disabled={!sourceId || saving}>Copiar para personalizar</Button>"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista.",
-          "matchedLine": 440,
+          "matchedLine": 441,
           "sourceExcerpt": "<p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>"
         }
       ],
@@ -102,30 +102,30 @@
       "codeEvidence": [
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "{ value: \"NONE_UNLIMITED\", label: \"Sin saldo acumulable / sin límite anual\" },",
-          "matchedLine": 48,
+          "matchedLine": 49,
           "sourceExcerpt": "{ value: \"NONE_UNLIMITED\", label: \"Sin saldo acumulable / sin límite anual\" },"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQ",
-          "matchedLine": 485,
+          "matchedLine": 486,
           "sourceExcerpt": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQUENCIES.map(x => ({ id: x.value, label: x.label }))} />"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQ",
-          "matchedLine": 485,
+          "matchedLine": 486,
           "sourceExcerpt": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQUENCIES.map(x => ({ id: x.value, label: x.label }))} />"
         },
         {
           "path": "app/asistencia/ausencias/policy-configurator.tsx",
-          "blobSha": "174664eab365cfd170d2b59c1fa1777bbdd9df3b",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
           "needle": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos",
-          "matchedLine": 362,
+          "matchedLine": 363,
           "sourceExcerpt": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos en el libro mayor.\");"
         }
       ],

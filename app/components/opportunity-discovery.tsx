@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useEffect,useRef,useState} from 'react';
 import type {DiscoveredVacancy,DiscoveryQuery} from '../../lib/opportunity-discovery';
 import { Button, Checkbox, Select, TextField } from "../ui";
@@ -23,7 +24,7 @@ export default function OpportunityDiscovery({targets=[],savedUrls,onImported}:{
     finally{if(!abort.signal.aborted)setBusy(false);}
   }
   const available=result?.jobs.filter(j=>!saved.has(j.url))??[];
-  return <section className="opp-discovery" aria-labelledby="opp-discovery-title" aria-busy={busy}>
+  return <LocalizedClient><section className="opp-discovery" aria-labelledby="opp-discovery-title" aria-busy={busy}>
     <header><div><span className="opp-discovery-eyebrow">TU PRÓXIMO PASO PROFESIONAL</span><h2 id="opp-discovery-title">Descubre oportunidades</h2><p>Busca empleos remotos y guarda los que te interesen en tu tablero.</p></div><span className="opp-discovery-source">Fuente: <a href="https://himalayas.app" target="_blank" rel="noopener noreferrer">Himalayas ↗</a></span></header>
     <form className="opp-discovery-search" onSubmit={e=>{e.preventDefault();void run('search');}}>
       <TextField label="Puesto o palabra clave" maxLength={120} minLength={2} placeholder="Customer Success, Account Manager…" value={query} onChange={e=>setQuery(e)} isDisabled={busy} isRequired />
@@ -42,5 +43,5 @@ export default function OpportunityDiscovery({targets=[],savedUrls,onImported}:{
       </article>;})}</div>
       <nav className="opp-discovery-pagination" aria-label="Páginas de resultados"><Button variant="secondary" disabled={busy||result.query.page===1} onClick={()=>{setQuery(result.query.query);setCountry(result.query.country);void run('search',result.query.page-1,result.query);}}>Anterior</Button><span>Página {result.query.page} · {result.total} resultados en la fuente</span><Button variant="secondary" disabled={busy||result.query.page>=20||result.query.page*20>=result.total} onClick={()=>{setQuery(result.query.query);setCountry(result.query.country);void run('search',result.query.page+1,result.query);}}>Siguiente</Button></nav>
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

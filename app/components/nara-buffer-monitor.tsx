@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "./localization/client";
 import {useCallback,useEffect,useState} from "react";
 import { Button } from "../ui";
 
@@ -27,7 +28,7 @@ export default function NaraBufferMonitor(){
   const scheduled=posts.filter(p=>p.status==="scheduled").length;
   const sent=posts.filter(p=>p.status==="sent").length;
   const failed=posts.filter(p=>p.status==="error").length;
-  return <section className="card" aria-label="Supervisión externa de Buffer" style={{marginTop:16}}>
+  return <LocalizedClient><section className="card" aria-label="Supervisión externa de Buffer" style={{marginTop:16}}>
     <h2>Supervisión de LinkedIn · Buffer</h2>
     <p className="muted">Lectura del proveedor desde el servidor. No publica, edita ni cancela contenido.
       El estado «sent» indica envío reportado por Buffer, no certificación de impacto o conversiones.</p>
@@ -58,5 +59,5 @@ export default function NaraBufferMonitor(){
       </ul>
       {posts.length===0&&<p className="gds-empty-inline">No hay publicaciones en los estados consultados.</p>}
     </>}
-  </section>;
+  </section></LocalizedClient>;
 }

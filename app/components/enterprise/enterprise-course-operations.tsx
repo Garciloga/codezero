@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "../localization/client";
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
@@ -16,7 +17,7 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
  useEffect(()=>{setPerson(data?.people.some(p=>p.id===prefillId)?prefillId:'');},[prefillId,data]);
  const root='/teams/'+encodeURIComponent(org);
  const canSubmit=Boolean(data&&data.courses.length&&(data.people.length||data.teams.length));
- return <section className={styles.root} aria-label="Asignación real de cursos">
+ return <LocalizedClient><section className={styles.root} aria-label="Asignación real de cursos">
   <div className={styles.section}>
    <div className={styles.heading}><div><h3>Asignar un curso publicado</h3>
     <p>La asignación se guarda en Garciloga, con validación de empresa, responsables y destinatarios. Su avance refleja lectura, no desempeño laboral.</p></div>
@@ -52,7 +53,7 @@ export default function EnterpriseCourseOperations({org,data,enabled,notice,pref
     </div>}
     {data.assignments.length===12&&<p className={styles.note}>Se muestran hasta 12 asignaciones. Abre la gestión completa para ver todas.</p>}
    </div>}
- </section>;
+ </section></LocalizedClient>;
 }
 const dataCompetencies=[
  {key:'communication',label:'Comunicación'},

@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../../../../components/localization/client";
 import {useRef,useState} from "react";
 import ui from "./contracts.module.css";
 import { Button, DatePicker, TextArea } from "../../../../../ui";
@@ -71,7 +72,7 @@ export function ContractImpactPreview({
      if(serial===sequence.current)setBusy(false);
    }
  }
- return <form action={endpoint} method="post" onSubmit={e=>{if(!ready)e.preventDefault();}}>
+ return <LocalizedClient><form action={endpoint} method="post" onSubmit={e=>{if(!ready)e.preventDefault();}}>
    <input type="hidden" name="employee_user_id" value={employeeUserId}/>
    <input type="hidden" name="contract_id" value={contractId}/>
    <DatePicker label="Nueva fecha de inicio" name="new_start_date" valueText={newStart} onTextChange={e=>{setNewStart(e);reset();}} mark="required" />
@@ -107,5 +108,5 @@ export function ContractImpactPreview({
         :"La operación definitiva volverá a validar permisos, fechas y movimientos antes de aplicar cualquier cambio."}
      </p>
    </section>}
- </form>;
+ </form></LocalizedClient>;
 }

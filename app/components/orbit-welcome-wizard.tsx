@@ -1,4 +1,5 @@
 'use client';
+import LocalizedClient from "./localization/client";
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -92,7 +93,7 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   fr:{hide:'Masquer le guide',hidden:'Guide masqué. Vous pouvez le consulter à tout moment depuis l’Aide ou « Votre orientation » dans votre menu.',undo:'Annuler',closeNotice:'Fermer l’avis',title:'Vos premiers pas',subtitle:'Un guide personnalisé pour suivre vos progrès et avancer vers vos objectifs professionnels.',action:'Poursuivre ma progression',step:'Étape',of:'sur'},
  } as const;
  const copy=orientationLabels[locale]??orientationLabels.es;
- return <>
+ return <LocalizedClient><>
   {justHidden&&<div className={styles.welcomeHiddenNotice} role="status" data-welcome-card="hidden-notice">
    <span>{copy.hidden}</span>
    <Button variant="secondary" onClick={restoreCard}>{copy.undo}</Button>
@@ -141,5 +142,5 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
     </div>
    </div>
  </dialog>,document.body)}
- </>;
+ </></LocalizedClient>;
 }

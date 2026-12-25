@@ -1,4 +1,5 @@
 "use client";
+import LocalizedClient from "../../components/localization/client";
 import {useState} from "react";
 import Link from "next/link";
 import s from "../asistencia.module.css";
@@ -33,7 +34,7 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
   }catch{setStatus(prev=>({...prev,[b.id]:"Sin conexión; no se guardaron cambios."}));}
   finally{setPending(null);}
  }
- return <section id="presence-shield" className={s.panel}>
+ return <LocalizedClient><section id="presence-shield" className={s.panel}>
   <h2>Garciloga Presence Shield</h2>
   <p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m.
    Las oficinas se activan individualmente para no interrumpir marcaciones existentes.</p>
@@ -64,5 +65,5 @@ export function PresenceShieldSettings({organizationId,branches,initial}:{
     </fieldset>;
    })}
   </div>
- </section>;
+ </section></LocalizedClient>;
 }
