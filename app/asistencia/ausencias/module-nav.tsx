@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import s from "./leave.module.css";
 type Tab = "requests" | "approvals" | "policies" | "operations";
@@ -7,8 +8,8 @@ export function LeaveModuleNav({org,isManager,isAdmin,active}:{org:string;isMana
  ...(isManager?[{key:"approvals" as const,label:"Aprobaciones",href:base+"/aprobaciones"+query}]:[]),
  ...(isAdmin?[{key:"policies" as const,label:"Políticas y configuración",href:base+"/configuracion"+query},
  {key:"operations" as const,label:"Operación y auditoría",href:base+"/operaciones"+query}]:[])];
- return <nav className={s.moduleNav} aria-label="Áreas de Time Off">
+ return <LocalizedServer><nav className={s.moduleNav} aria-label="Áreas de Time Off">
   {links.map(link=><Link key={link.key} className={link.key===active?s.moduleNavActive:s.moduleNavItem}
    data-web-only={link.key==="policies"||link.key==="operations"?"true":undefined} aria-current={link.key===active?"page":undefined} href={link.href}>{link.label}</Link>)}
- </nav>;
+ </nav></LocalizedServer>;
 }

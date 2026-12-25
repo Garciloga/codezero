@@ -1,3 +1,4 @@
+import LocalizedServer from "../../../components/localization/server";
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
@@ -24,7 +25,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(organizationId);
- return <main className={styles.page}>
+ return <LocalizedServer><main className={styles.page}>
    <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
      <Link href={'/teams/'+organizationId}>Mi empresa</Link>
      <span aria-hidden="true">/</span>
@@ -44,5 +45,5 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
        testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
        qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/>}
    <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
- </main>;
+ </main></LocalizedServer>;
 }

@@ -1,3 +1,5 @@
+import {serverTranslator} from "../../../lib/localization/server";
+import LocalizedServer from "../../components/localization/server";
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -13,16 +15,18 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title:'Desarrollo profesional · Garciloga Talent', robots:{index:false,follow:false} };
 const reviewLabels = { on_track:'En progreso', needs_support:'Necesita apoyo', adapted:'Adaptación revisada' };
 function Command({org,id,version,action,children}:{org:string;id:string;version:number;action:string;children:ReactNode}) {
-  return <form action="/api/talent/development" method="post" className={styles.form}>
+  return <LocalizedServer><form action="/api/talent/development" method="post" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="bridge_id" value={id}/>
     <input type="hidden" name="version" value={version}/><input type="hidden" name="action" value={action}/>{children}
-  </form>;
+  </form></LocalizedServer>;
 }
-function PositionSelect({available,name='position_key'}:{available:string[];name?:string}) {
-  return <Select label="Puesto" name={name} mark="required" options={[...programs.filter(p=>available.includes(p.key)).map((p) => ({ id: String(p.key), label: String(p.title) }))]} />;
+async function PositionSelect({available,name='position_key'}:{available:string[];name?:string}) {
+  const t=await serverTranslator();
+  return <LocalizedServer><Select label="Puesto" name={name} mark="required" options={[...programs.filter(p=>available.includes(p.key)).map((p) => ({ id: String(p.key), label: t(String(p.title)) }))]} /></LocalizedServer>;
 }
 
 export default async function DevelopmentPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  const t=await serverTranslator();
   const params = await searchParams;
   const org = typeof params.organization_id === 'string' ? params.organization_id : '';
   if (await supportSession()) notFound();
@@ -39,7 +43,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
     catch (e) { if (!(e instanceof TalentError)) throw e; }
   }
   const title = (key:string) => programs.find(p=>p.key===key)?.title ?? key;
-  return <main className={styles.main}>
+  return <LocalizedServer><main className={styles.main}>
     <header><p>Garciloga Talent · Desarrollo profesional</p><header className="gx-heading"><h1>Tu siguiente etapa</h1></header>
       <p>Incorporación, aprendizaje y oportunidades internas con objetivos acordados.</p>
       {params.saved==='1'&&<p role="status">Cambio guardado.</p>}
@@ -77,10 +81,10 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
             return <article key={phase}><h3>{phase} días</h3><p>Revisión: {due}</p>
               <ul>{canonicalMilestones.filter(m=>m.phase===phase).map(m=><li key={m.key}>{m.title}</li>)}</ul>
               {review&&!canObserve?<><p>{reviewLabels[review.adaptation]} · {review.source==='observed'?'Observación del responsable':'Autodeclaración'}</p>
-                <p>{review.summary}</p><p>Retención: {review.retained?'Continúa':'No continúa'} · Próxima revisión: {review.next_review_on}</p></>
+                <p translate="no">{review.summary}</p><p>Retención: {review.retained?'Continúa':'No continúa'} · Próxima revisión: {review.next_review_on}</p></>
               :!prior?<p>Primero registra la revisión anterior.</p>:due>d.today?<p>Programada. La fecha no acredita progreso.</p>
               :<Command org={org} id={bridge.id} version={bridge.version} action="review">
-                <input type="hidden" name="phase" value={phase}/><Select label="Adaptación" name="adaptation" options={[...Object.entries(reviewLabels).map(([key,label]) => ({ id: String(key), label: String(label) }))]} />
+                <input type="hidden" name="phase" value={phase}/><Select label="Adaptación" name="adaptation" options={[...Object.entries(reviewLabels).map(([key,label]) => ({ id: String(key), label: t(String(label)) }))]} />
                 <Checkbox name="retained">La persona continúa en la empresa</Checkbox>
                 <TextArea label="Progreso y siguiente actividad acordada" name="summary" maxLength={1000} isRequired />
                 <DatePicker label="Próxima revisión" name="next_review_on" mark="required" />
@@ -109,7 +113,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
       {d.ctx.owner?<><form method="get" className={styles.form}><input type="hidden" name="organization_id" value={org}/>
         <TextField label="Vacante interna abierta" name="vacancy_id" isRequired />
         <PositionSelect available={available} name="target"/><Button variant="secondary" type="submit">Identificar habilidades relevantes</Button></form>
-        {mobility?<><h3>{mobility.vacancy.title}</h3><p>Perfil elegido por el responsable: {title(mobility.positionKey)}. Verifica que sus requisitos correspondan a la vacante.</p>
+        {mobility?<><h3 translate="no">{mobility.vacancy.title}</h3><p>Perfil elegido por el responsable: {title(mobility.positionKey)}. Verifica que sus requisitos correspondan a la vacante.</p>
           {!mobility.matches.length&&<p className="gds-empty-inline">No hay resúmenes compartidos con permisos suficientes.</p>}
           {mobility.matches.map(m=><article key={m.bridgeId}><p>Colaborador {m.userId.slice(0,8)}: {m.matched} de {m.required} competencias demostradas con el nivel esperado. Brechas: {m.gaps.length}.</p>
             <Link href={`/talent/desarrollo?organization_id=${org}&bridge_id=${m.bridgeId}`}>Revisar desarrollo antes de decidir</Link></article>)}
@@ -127,5 +131,5 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
         {d.indicators.map(i=><tr key={i.phase}><td>{i.phase}</td><td>{i.eligible}</td><td>{i.observed}</td><td>{i.selfReported}</td><td>{i.missing}</td><td>{i.retentionRate===null?'Sin datos':Math.round(i.retentionRate*100)+'%'}</td><td>{i.needsSupport}</td></tr>)}
       </tbody></table></div><p><a href={`/api/talent/development?organization_id=${org}`}>Exportar mi vista autorizada (JSON)</a></p>
     </section>
-  </main>;
+  </main></LocalizedServer>;
 }

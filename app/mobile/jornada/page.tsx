@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {Suspense} from "react";
@@ -24,7 +25,7 @@ export default async function PocketJornada(){
  const {canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
  const leaveHref=organizationId&&canViewTimeOff?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket"+(canRequestTimeOff?"#leave-new-title":""):null;
  const attendanceHref=organizationId&&canViewTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
- return <main className="wrap mobile-lab-page" data-hz-page>
+ return <LocalizedServer><main className="wrap mobile-lab-page" data-hz-page>
   <div className={s.workday} data-pocket-page="jornada">
    <header className={s.heading} data-hz-desktop>
     <Link prefetch={false} className={s.backLink} href="/mobile"><span aria-hidden="true">←</span> Inicio Pocket</Link>
@@ -54,5 +55,5 @@ export default async function PocketJornada(){
     </Link>
    </section>}
   </div>
- </main>;
+ </main></LocalizedServer>;
 }

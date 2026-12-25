@@ -1,3 +1,6 @@
+import LocalizedServer from "../../../components/localization/server";
+import {localeContext} from "../../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../../lib/localization/shared";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {documentsActor, loadActivity, loadArchive, resolveAccess} from "../../../../lib/employee-documents/server";
@@ -17,6 +20,7 @@ const ACTION: Record<string, string> = {
 
 /** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */
 export default async function ArchiveroPersonaPage({params, searchParams}: {params: Promise<{userId: string}>; searchParams: Promise<{empresa?: string}>}) {
+  const {locale}=await localeContext();
   const [{userId}, {empresa}] = await Promise.all([params, searchParams]);
   const ctx = await documentsPageContext(empresa);
   if (!ctx) notFound();
@@ -27,7 +31,7 @@ export default async function ArchiveroPersonaPage({params, searchParams}: {para
   const [archive, signatures] = await Promise.all([loadArchive(access), listSignatures(access)]);
   const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;
   const own = userId === ctx.userId;
-  return <main className={s.page} data-hz-clean="secciones">
+  return <LocalizedServer><main className={s.page} data-hz-clean="secciones">
     <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>{own ? "Mi archivero" : "Archivero de " + access.target.displayName}</h1>
@@ -50,9 +54,9 @@ export default async function ArchiveroPersonaPage({params, searchParams}: {para
           {!activity.length ? <p className={s.muted}>Aún no hay movimientos.</p>
             : <ul className={s.log}>{activity.map(a => <li key={a.id}>
                 <span>{ACTION[a.action] ?? a.action}</span>
-                <small>{a.actorName} · {new Date(a.created_at).toLocaleString("es-MX", {dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City"})}</small>
+                <small><span translate="no">{a.actorName}</span> · {new Date(a.created_at).toLocaleString(LANGUAGE_TAGS[locale], {dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City"})}</small>
               </li>)}</ul>}
         </section>
       : <section className={s.panel} role="alert"><p className={s.muted}>No pudimos cargar la bitácora.</p></section>)}
-  </main>;
+  </main></LocalizedServer>;
 }

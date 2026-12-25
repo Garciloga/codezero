@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../lib/admin";
@@ -32,7 +33,7 @@ export default async function TransferenciasPage({ searchParams }: { searchParam
     b.rows.push({ id: t.id, employeeId: t.employee_id, status: t.status, fromBranchId: t.from_branch_id, fromDepartmentId: t.from_department_id, comment: t.decision_comment, selfApproved: t.sole_admin_self_approval, revertSkipped: t.revert_skipped });
     batches.set(t.batch_id, b);
   }
-  return <main className={s.page}>
+  return <LocalizedServer><main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>Asistencia · Equipo</p>
       <h1>Transferencias de personal</h1>
@@ -45,5 +46,5 @@ export default async function TransferenciasPage({ searchParams }: { searchParam
       allBranches={Object.fromEntries((branches ?? []).map(b => [b.id, b.name]))}
       departments={Object.fromEntries((departments ?? []).map(d => [d.id, d.name]))}
       names={names} batches={[...batches.values()]} log={(log ?? []) as TransferLog[]} />
-  </main>;
+  </main></LocalizedServer>;
 }

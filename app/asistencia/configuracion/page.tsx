@@ -1,3 +1,6 @@
+import LocalizedServer from "../../components/localization/server";
+import {serverTranslator,localeContext} from "../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../lib/localization/shared";
 import Link from "next/link";
 import {createAdminSupabase} from "../../../lib/admin";
 import {OvertimeApprovalSettings} from "./overtime-approval-settings";
@@ -22,10 +25,11 @@ const LEVEL: Record<string, string> = { ORGANIZATION: "Empresa", BRANCH: "Sucurs
 const PRESET: Record<string, string> = { MX_LFT: "México · LFT", US_FLSA: "EE. UU. · FLSA", EU_WTD: "Unión Europea · WTD" };
 const WEEK = [["1", "Lun"], ["2", "Mar"], ["3", "Mié"], ["4", "Jue"], ["5", "Vie"], ["6", "Sáb"], ["0", "Dom"]];
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className={s.muted} style={{ display: "grid", gap: 4 }}>{label}{children}</label>; }
-function Check({ name, label, on }: { name: string; label: string; on?: boolean }) { return <Checkbox name={name} value="on" defaultSelected={on}>{label}</Checkbox>; }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <LocalizedServer><label className={s.muted} style={{ display: "grid", gap: 4 }}>{label}{children}</label></LocalizedServer>; }
+function Check({ name, label, on }: { name: string; label: string; on?: boolean }) { return <LocalizedServer><Checkbox name={name} value="on" defaultSelected={on}>{label}</Checkbox></LocalizedServer>; }
 
 export default async function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ empresa?: string; politica?: string }> }) {
+  const t=await serverTranslator(),{locale}=await localeContext();
   const { empresa, politica } = await searchParams;
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
@@ -59,7 +63,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const editing = (policies ?? []).find(p => p.id === politica) ?? null;
   const patchOf = (p: Record<string, unknown>): PolicyPatch => Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g, c]) => [g, p[c]]).filter(([, v]) => v && Object.keys(v as object).length));
   const d = formDefaults(resolvePolicy(editing ? [{ level: "ORGANIZATION", base: editing.base_preset ?? "MX_LFT", patch: patchOf(editing) }] : [], (editing?.base_preset as "MX_LFT") ?? "MX_LFT").policy);
-  const fmt = (iso: string) => new Date(iso).toLocaleString("es-MX", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const fmt = (iso: string) => new Date(iso).toLocaleString(LANGUAGE_TAGS[locale], { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const items: JourneyItem[] = [
     ...(isAdmin ? [
       { id:"ajustes", title:"Datos de empresa", group:"Organización", description:"Define la zona horaria, moneda y comienzo de la semana.", detail:settings ? "Configuración guardada" : "Revisar valores iniciales" },
@@ -76,10 +80,10 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   ];
 
   return (
-    <main className={`${s.page} ${premium.premiumPage}`} data-journey-premium="true">
+    <LocalizedServer><main className={`${s.page} ${premium.premiumPage}`} data-journey-premium="true">
       <section className={`${s.hero} ${premium.hero}`}>
         <div className={premium.heroText}>
-        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
+        <p className={s.eyebrow}>Asistencia · <span translate="no">{ctx.organizationName}</span></p>
         <h1>Configura tu jornada</h1>
         {limitNotice && <p className={s.lead} role="status"><strong>Acción requerida:</strong> {limitNotice.message}</p>}
         <p className={s.lead}>{isAdmin ? "Configura horarios, descansos y horas extra por pasos. Los controles técnicos están separados para no complicar las reglas diarias." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
@@ -92,12 +96,12 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         <JourneyClock/>
       </section>
       <JourneyWorkspace items={items} initial={editing ? "politicas" : isAdmin ? "resumen" : "turnos"} metrics={isAdmin ? [
-        {id:"empleados",title:"Empleados",value:employees ? String(employees.filter(e=>e.active).length) : "—",detail:"Activos"},
-        {id:"sucursales",title:"Sucursales",value:branches ? String(branches.filter(b=>b.active).length) : "—",detail:"Activas"},
-        {id:"politicas",title:"Jornadas y reglas",value:policies ? String(policies.filter(p=>p.active).length) : "—",detail:"Políticas activas"},
-        {id:"presence-shield",title:"Presence Shield",value:presencePolicies ? (presencePolicies.some(row=>row.enabled) ? "Activo" : "Inactivo") : "—",detail:"GPS + QR"},
-        {id:"aprobaciones",title:"Aprobaciones",value:approvalSettings ? "Configuradas" : "Por configurar",detail:"Flujo de autorización"},
-      ] : [{id:"turnos",title:"Turnos próximos",value:shifts ? String(shifts.length) : "—",detail:"Hasta 60 turnos"}]}>
+        {id:"empleados",title:t("Empleados"),value:employees ? String(employees.filter(e=>e.active).length) : "—",detail:"Activos"},
+        {id:"sucursales",title:t("Sucursales"),value:branches ? String(branches.filter(b=>b.active).length) : "—",detail:"Activas"},
+        {id:"politicas",title:t("Jornadas y reglas"),value:policies ? String(policies.filter(p=>p.active).length) : "—",detail:"Políticas activas"},
+        {id:"presence-shield",title:t("Presence Shield"),value:presencePolicies ? (presencePolicies.some(row=>row.enabled) ? "Activo" : "Inactivo") : "—",detail:"GPS + QR"},
+        {id:"aprobaciones",title:t("Aprobaciones"),value:approvalSettings ? "Configuradas" : "Por configurar",detail:"Flujo de autorización"},
+      ] : [{id:"turnos",title:t("Turnos próximos"),value:shifts ? String(shifts.length) : "—",detail:"Hasta 60 turnos"}]}>
 
       {isAdmin && <JourneyPanel id="presence-shield"><p><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/presencia-multicentro?empresa=${org}`}>Configurar presencia multicentro</Link></p>
       <PresenceShieldSettings organizationId={org}
@@ -110,16 +114,16 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
           <ActionForm action={saveSettings} organizationId={org} submit="Guardar ajustes" className={`${s.form} ${s.grid2}`}>
             <TextField label="Zona horaria" name="timezone" isRequired defaultValue={String(tz ?? "")} />
             <TextField label="Moneda" name="currency" isRequired maxLength={3} defaultValue={String(settings?.currency ?? "MXN")} />
-            <Select label="La semana inicia" name="weekStartsOn" defaultValue={String(settings?.week_starts_on ?? 1)} options={[...WEEK.map(([v, l]) => ({ id: String(v), label: String(l) }))]} />
+            <Select label="La semana inicia" name="weekStartsOn" defaultValue={String(settings?.week_starts_on ?? 1)} options={[...WEEK.map(([v, l]) => ({ id: String(v), label: t(String(l)) }))]} />
             <details className={s.policyAccordion} style={{gridColumn:"1 / -1"}}><summary><strong>Ajustes adicionales</strong><small>Periodos y cobertura de puestos críticos</small></summary><div className={s.grid2} style={{padding:12}}>
-            <Select label="Frecuencia de nómina" name="payrollFrequency" defaultValue={String(settings?.payroll_frequency ?? "BIWEEKLY")} options={[{ id: "WEEKLY", label: "Semanal" }, { id: "BIWEEKLY", label: "Catorcenal" }, { id: "SEMIMONTHLY", label: "Quincenal" }, { id: "MONTHLY", label: "Mensual" }]} />
+            <Select label="Frecuencia de nómina" name="payrollFrequency" defaultValue={String(settings?.payroll_frequency ?? "BIWEEKLY")} options={[{ id: "WEEKLY", label: t("Semanal") }, { id: "BIWEEKLY", label: t("Catorcenal") }, { id: "SEMIMONTHLY", label: t("Quincenal") }, { id: "MONTHLY", label: t("Mensual") }]} />
             <TextField label="Minutos de espera antes de ofrecer un turno crítico" name="criticalNoShow" inputMode="numeric" defaultValue={String(settings?.critical_no_show_minutes ?? 15)} />
             </div></details>
           </ActionForm>
         </section></JourneyPanel>
 
         <JourneyPanel id="sucursales"><section id="sucursales" className={s.panel}><h2>Sucursales</h2>
-            <ul className={s.list}>{(branches ?? []).map(b => <li key={b.id}><span><span className={s.name}>{b.name}</span> <span className={s.muted}>{b.code} · {b.timezone}</span></span><ToggleActive table="tt_branches" organizationId={org} id={b.id} active={b.active} /></li>)}
+            <ul className={s.list}>{(branches ?? []).map(b => <li key={b.id}><span><span translate="no" className={s.name}>{b.name}</span> <span className={s.muted}>{b.code} · {b.timezone}</span></span><ToggleActive table="tt_branches" organizationId={org} id={b.id} active={b.active} /></li>)}
               {!branches?.length && <li className={s.muted}>Sin sucursales.</li>}</ul>
             <ActionForm action={saveBranch} organizationId={org} submit="Agregar sucursal" preserveOnError>
               <div className={s.grid2}><TextField label="Código" name="code" isRequired maxLength={32} /><TextField label="Nombre" name="name" isRequired />
@@ -128,11 +132,11 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             </ActionForm>
           </section></JourneyPanel>
           <JourneyPanel id="proyectos"><section id="proyectos" className={s.panel}><h2>Proyectos</h2>
-            <ul className={s.list}>{(projects ?? []).map(p => <li key={p.id}><span><span className={s.name}>{p.name}</span> <span className={s.muted}>{p.code}{p.is_billable_default ? " · facturable" : ""}</span></span><ToggleActive table="tt_projects" organizationId={org} id={p.id} active={p.active} /></li>)}
+            <ul className={s.list}>{(projects ?? []).map(p => <li key={p.id}><span><span translate="no" className={s.name}>{p.name}</span> <span className={s.muted}>{p.code}{p.is_billable_default ? " · facturable" : ""}</span></span><ToggleActive table="tt_projects" organizationId={org} id={p.id} active={p.active} /></li>)}
               {!projects?.length && <li className={s.muted}>Sin proyectos.</li>}</ul>
             <ActionForm action={saveProject} organizationId={org} submit="Agregar proyecto">
               <div className={s.grid2}><TextField label="Código" name="code" isRequired /><TextField label="Nombre" name="name" isRequired />
-                <Select label="Sucursal" name="branchId" options={[{ id: "", label: "Todas" }, ...(branches ?? []).map((b) => ({ id: String(b.id), label: String(b.name) }))]} />
+                <Select label="Sucursal" name="branchId" options={[{ id: "", label: t("Todas") }, ...(branches ?? []).map((b) => ({ id: String(b.id), label: String(b.name) }))]} />
                 <TextField label="Tarifa por hora (opcional)" name="rate" inputMode="decimal" /></div>
               <Check name="billable" label="Facturable por defecto" />
             </ActionForm>
@@ -140,19 +144,19 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
 
         <JourneyPanel id="empleados"><section id="empleados" className={`${s.panel} ${premium.employeePanel}`}><div className={premium.employeeHeading}><span className={premium.iconTile}><LineIcon kind="people" size={24}/></span><div><h2>Empleados ({employees?.length ?? 0})</h2><p>Vincula colaboradores, asigna centros y habilita registros.</p></div><EmployeeAddButton/></div><p><Link className={s.btnGhost} href={`/asistencia/personal-sin-correo?empresa=${org}`}>Personal sin correo: alta masiva, PIN y vinculación</Link></p>
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Sucursal</th><th>Pago</th><th>Cuenta</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-            {(employees ?? []).map(e => <tr key={e.id}><td><div className={premium.employeeIdentity}><span className={premium.avatar} aria-hidden="true">{e.display_name.trim().split(/\s+/).slice(0,2).map((word:string)=>word[0]).join("").toUpperCase()}</span><span><strong>{e.display_name}</strong><small>{e.employee_number}</small></span></div></td><td>{e.branch_id ? branchName.get(e.branch_id) : "—"}</td>
+            {(employees ?? []).map(e => <tr key={e.id}><td><div className={premium.employeeIdentity}><span className={premium.avatar} aria-hidden="true">{e.display_name.trim().split(/\s+/).slice(0,2).map((word:string)=>word[0]).join("").toUpperCase()}</span><span><strong translate="no">{e.display_name}</strong><small translate="no">{e.employee_number}</small></span></div></td><td translate="no">{e.branch_id ? branchName.get(e.branch_id) : "—"}</td>
               <td>{e.pay_type === "SALARIED" ? "Salario" : "Por hora"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : ""}</td><td><span className={premium.accountStatus}><LineIcon kind={e.user_id ? "permissions" : "person"} size={16}/>{e.user_id ? "Vinculada" : "Solo kiosco"}</span></td><td><span className={premium.statusPill} data-active={e.active}>{e.active ? "Activo" : "Inactivo"}</span></td>
               <td><ToggleActive table="tt_employees" organizationId={org} id={e.id} active={e.active} /></td></tr>)}
             {!employees?.length && <tr><td colSpan={6} className={s.muted}>Aún no hay empleados.</td></tr>}</tbody></table></div>
           <div id="journey-employee-form" className={premium.employeeForm} tabIndex={-1}><h3>Agregar empleado</h3><ActionForm action={saveEmployee} organizationId={org} submit="Dar de alta" preserveOnError>
             <div className={s.grid2}>
-              <Select label="Persona de la empresa (para que registre desde su cuenta)" name="userId" options={[{ id: "", label: "Sin cuenta (solo kiosco)" }, ...(members ?? []).filter(m => !linked.has(m.user_id)).map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
+              <Select label="Persona de la empresa (para que registre desde su cuenta)" name="userId" options={[{ id: "", label: t("Sin cuenta (solo kiosco)") }, ...(members ?? []).filter(m => !linked.has(m.user_id)).map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
               <TextField label="Nombre a mostrar" name="displayName" isRequired maxLength={120} />
               <TextField label="Número de empleado" name="employeeNumber" isRequired maxLength={40} />
-              <Select label="Sucursal" name="branchId" options={[{ id: "", label: "Sin sucursal" }, ...(branches ?? []).filter(b => b.active).map((b) => ({ id: String(b.id), label: String(b.name) }))]} />
-              <Select label="Tipo de pago" name="payType" options={[{ id: "HOURLY", label: "Por hora" }, { id: "SALARIED", label: "Salario" }]} />
+              <Select label="Sucursal" name="branchId" options={[{ id: "", label: t("Sin sucursal") }, ...(branches ?? []).filter(b => b.active).map((b) => ({ id: String(b.id), label: String(b.name) }))]} />
+              <Select label="Tipo de pago" name="payType" options={[{ id: "HOURLY", label: t("Por hora") }, { id: "SALARIED", label: t("Salario") }]} />
               <TextField label="Tarifa por hora" name="hourlyRate" inputMode="decimal" />
-              <Select label="Tiempo extra se va a" name="overtimeDestination" options={[{ id: "PAY", label: "Pago" }, { id: "COMP_BANK", label: "Banco de horas" }]} />
+              <Select label="Tiempo extra se va a" name="overtimeDestination" options={[{ id: "PAY", label: t("Pago") }, { id: "COMP_BANK", label: t("Banco de horas") }]} />
               <TextField label="Puestos que puede cubrir (separados por coma)" name="roles" placeholder="cajero, almacén" />
               <DatePicker label="Fecha de ingreso" name="hiredOn" />
               <TextField label="Zona horaria propia (opcional)" name="timezone" placeholder="Usa la de su sucursal" />
@@ -161,7 +165,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         </section></JourneyPanel>
 
         <JourneyPanel id="geocercas"><section id="geocercas" className={s.panel}><h2>Geocercas</h2>
-            <ul className={s.list}>{(fences ?? []).map(g => <li key={g.id}><span><span className={s.name}>{g.name}</span> <span className={s.muted}>{g.branch_id ? branchName.get(g.branch_id) : ""} · {g.radius_meters} m{g.wifi_bssids?.length ? ` · ${g.wifi_bssids.length} Wi-Fi` : ""}</span></span><ToggleActive table="tt_geofences" organizationId={org} id={g.id} active={g.active} /></li>)}
+            <ul className={s.list}>{(fences ?? []).map(g => <li key={g.id}><span><span translate="no" className={s.name}>{g.name}</span> <span className={s.muted}><span translate="no">{g.branch_id ? branchName.get(g.branch_id) : ""}</span> · {g.radius_meters} m{g.wifi_bssids?.length ? ` · ${g.wifi_bssids.length} Wi-Fi` : ""}</span></span><ToggleActive table="tt_geofences" organizationId={org} id={g.id} active={g.active} /></li>)}
               {!fences?.length && <li className={s.muted}>Sin geocercas: no se valida ubicación.</li>}</ul>
             <ActionForm action={saveGeofence} organizationId={org} submit="Agregar geocerca">
               <div className={s.grid2}><Select label="Sucursal" name="branchId" mark="required" options={[...(branches ?? []).map((b) => ({ id: String(b.id), label: String(b.name) }))]} /><TextField label="Nombre" name="name" isRequired />
@@ -173,8 +177,8 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             </ActionForm>
           </section></JourneyPanel>
           <JourneyPanel id="festivos"><section id="festivos" className={s.panel}><h2>Calendarios de festivos</h2>
-            {(calendars ?? []).map(c => <details key={c.id} style={{ marginBottom: 10 }}><summary className={s.name}>{c.name} · {c.region_code} ({(c.tt_holidays ?? []).length})</summary>
-              <ul className={s.list}>{((c.tt_holidays ?? []) as { holiday_date: string; name: string }[]).sort((a, b) => a.holiday_date.localeCompare(b.holiday_date)).map(h => <li key={h.holiday_date}><span>{h.holiday_date}</span><span className={s.muted}>{h.name}</span></li>)}</ul>
+            {(calendars ?? []).map(c => <details key={c.id} style={{ marginBottom: 10 }}><summary className={s.name}><span translate="no">{c.name}</span> · {c.region_code} ({(c.tt_holidays ?? []).length})</summary>
+              <ul className={s.list}>{((c.tt_holidays ?? []) as { holiday_date: string; name: string }[]).sort((a, b) => a.holiday_date.localeCompare(b.holiday_date)).map(h => <li key={h.holiday_date}><span>{h.holiday_date}</span><span translate="no" className={s.muted}>{h.name}</span></li>)}</ul>
               <ActionForm action={addHoliday} organizationId={org} submit="Agregar festivo" className={s.row}><input type="hidden" name="calendarId" value={c.id} /><DatePicker label="Fecha" name="date" mark="required" /><TextField label="Nombre del festivo" name="name" isRequired /><Check name="mandatory" label="Descanso obligatorio" on /></ActionForm>
             </details>)}
             <ActionForm action={saveCalendar} organizationId={org} submit="Crear calendario">
@@ -194,7 +198,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             <div><b>2</b><span><strong>Ajusta las reglas</strong><small>Abre solo el grupo que necesites.</small></span></div>
             <div><b>3</b><span><strong>Asigna la política</strong><small>Elige empresa, sucursal o empleado.</small></span></div>
           </div>
-          <ul className={s.list}>{(policies ?? []).map(p => <li key={p.id}><span><span className={s.name}>{p.name}</span> <span className={s.muted}>{PRESET[p.base_preset] ?? "Personalizada"} · v{p.version}{p.active ? "" : " · inactiva"}</span></span>
+          <ul className={s.list}>{(policies ?? []).map(p => <li key={p.id}><span><span translate="no" className={s.name}>{p.name}</span> <span className={s.muted}>{PRESET[p.base_preset] ?? "Personalizada"} · v{p.version}{p.active ? "" : " · inactiva"}</span></span>
             <span className={s.row}><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/configuracion?empresa=${org}&politica=${p.id}#editor`}>Editar</Link><ToggleActive table="tt_attendance_policies" organizationId={org} id={p.id} active={p.active} /></span></li>)}
             {!policies?.length && <li className={s.muted}>Sin políticas: se aplica el preset LFT México por defecto.</li>}</ul>
 
@@ -205,8 +209,8 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             {editing && <input type="hidden" name="policyId" value={editing.id} />}
             <div className={s.grid2}>
               <TextField label="Nombre" name="name" isRequired defaultValue={String(editing?.name ?? "")} />
-              <Select label="País y plantilla de referencia" name="preset" defaultValue={String(editing?.base_preset ?? "MX_LFT")} options={[...Object.entries(PRESET).map(([k, l]) => ({ id: String(k), label: String(l) }))]} />
-              <Select label="Calendario de festivos" name="calendarId" defaultValue={String(editing?.holiday_calendar_id ?? "")} options={[{ id: "", label: "Ninguno" }, ...(calendars ?? []).map((c) => ({ id: String(c.id), label: String(c.name) }))]} />
+              <Select label="País y plantilla de referencia" name="preset" defaultValue={String(editing?.base_preset ?? "MX_LFT")} options={[...Object.entries(PRESET).map(([k, l]) => ({ id: String(k), label: t(String(l)) }))]} />
+              <Select label="Calendario de festivos" name="calendarId" defaultValue={String(editing?.holiday_calendar_id ?? "")} options={[{ id: "", label: t("Ninguno") }, ...(calendars ?? []).map((c) => ({ id: String(c.id), label: String(c.name) }))]} />
               <JourneyDays label="Días laborales" name="workDays" defaultValue={String(d.workDays ?? "")} />
               <TextField label="Duración diaria de trabajo (minutos)" name="targetDailyMinutes" inputMode="numeric" defaultValue={String(d.targetDailyMinutes ?? "")} />
               <TextField label="Duración semanal de trabajo (minutos)" name="targetWeeklyMinutes" inputMode="numeric" defaultValue={String(d.targetWeeklyMinutes ?? "")} />
@@ -221,15 +225,15 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             <fieldset className={s.panel}><legend className={s.name}>Entrada y retardos</legend><div className={s.grid2}>
               <TextField label="Entrada anticipada permitida (min)" name="earlyClockInLimitMins" inputMode="numeric" defaultValue={String(d.earlyClockInLimitMins ?? "")} />
               <TextField label="Salida tardía permitida (min)" name="lateClockOutLimitMins" inputMode="numeric" defaultValue={String(d.lateClockOutLimitMins ?? "")} />
-              <Select label="Si entra antes" name="earlyClockInAction" defaultValue={String(d.earlyClockInAction ?? "")} options={[{ id: "ALLOW_UNPAID_UNTIL_SHIFT_START", label: "Permitir, pagar desde la hora del turno" }, { id: "ALLOW_AND_PAY", label: "Permitir y pagar" }, { id: "BLOCK", label: "Bloquear" }]} />
+              <Select label="Si entra antes" name="earlyClockInAction" defaultValue={String(d.earlyClockInAction ?? "")} options={[{ id: "ALLOW_UNPAID_UNTIL_SHIFT_START", label: t("Permitir, pagar desde la hora del turno") }, { id: "ALLOW_AND_PAY", label: t("Permitir y pagar") }, { id: "BLOCK", label: t("Bloquear") }]} />
               <TextField label="Tolerancia (min)" name="gracePeriodMins" inputMode="numeric" defaultValue={String(d.gracePeriodMins ?? "")} />
               <TextField label="Retardo mayor desde (min)" name="majorTardinessMins" inputMode="numeric" defaultValue={String(d.majorTardinessMins ?? "")} />
               <TextField label="Falta automática desde (min, 0 = no)" name="absenceAfterMins" inputMode="numeric" defaultValue={String(d.absenceAfterMins ?? "")} />
               <TextField label="Retardos que equivalen a 1 falta (0 = no)" name="tardiesPerPeriod" inputMode="numeric" defaultValue={String(d.tardiesPerPeriod ?? "")} />
               <TextField label="Tolerancia para salida anticipada (min)" name="earlyDepartureGraceMins" inputMode="numeric" defaultValue={String(d.earlyDepartureGraceMins ?? "")} />
               <Check name="deductLateMinutes" label="Descontar minutos de retardo (validar marco legal)" on={!!d.deductLateMinutes} />
-              <Select label="Redondeo" name="roundingInterval" defaultValue={String(d.roundingInterval ?? "")} options={[{ id: "NONE", label: "Sin redondeo" }, { id: "5_MIN", label: "5 min" }, { id: "6_MIN_TENTH_HOUR", label: "6 min (décimas)" }, { id: "10_MIN", label: "10 min" }, { id: "15_MIN", label: "15 min" }, { id: "30_MIN", label: "30 min" }]} />
-              <Select label="Dirección del redondeo" name="roundingDirection" defaultValue={String(d.roundingDirection ?? "")} options={[{ id: "NEAREST_SYMMETRIC", label: "Al más cercano" }, { id: "ALWAYS_FAVOR_EMPLOYEE", label: "A favor del empleado" }, { id: "ALWAYS_FAVOR_EMPLOYER", label: "A favor de la empresa" }]} />
+              <Select label="Redondeo" name="roundingInterval" defaultValue={String(d.roundingInterval ?? "")} options={[{ id: "NONE", label: t("Sin redondeo") }, { id: "5_MIN", label: t("5 min") }, { id: "6_MIN_TENTH_HOUR", label: t("6 min (décimas)") }, { id: "10_MIN", label: t("10 min") }, { id: "15_MIN", label: t("15 min") }, { id: "30_MIN", label: t("30 min") }]} />
+              <Select label="Dirección del redondeo" name="roundingDirection" defaultValue={String(d.roundingDirection ?? "")} options={[{ id: "NEAREST_SYMMETRIC", label: t("Al más cercano") }, { id: "ALWAYS_FAVOR_EMPLOYEE", label: t("A favor del empleado") }, { id: "ALWAYS_FAVOR_EMPLOYER", label: t("A favor de la empresa") }]} />
             </div></fieldset>
             </details>
             <details className={s.policyAccordion}>
@@ -250,12 +254,12 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             <fieldset className={s.panel}><legend className={s.name}>Tiempo extra, primas y banco de horas</legend>
             <p className={s.muted}>La empresa puede ofrecer reglas superiores a la plantilla. El modo personalizado permite umbrales propios, sujeto a revisión de mínimos legales según el país y la jornada.</p>
             <div className={s.grid2}>
-              <Select label="Motor de horas extra" name="overtimeRegime" defaultValue={String(d.overtimeRegime ?? "")} options={[{ id: "MX_LFT", label: "México · LFT" }, { id: "US_FLSA", label: "EE. UU. · FLSA" }, { id: "EU_WTD", label: "UE · WTD" }, { id: "CUSTOM", label: "Regla personalizada" }]} />
+              <Select label="Motor de horas extra" name="overtimeRegime" defaultValue={String(d.overtimeRegime ?? "")} options={[{ id: "MX_LFT", label: t("México · LFT") }, { id: "US_FLSA", label: "EE. UU. · FLSA" }, { id: "EU_WTD", label: "UE · WTD" }, { id: "CUSTOM", label: t("Regla personalizada") }]} />
               <TextField label="Extra después de (min diarios; vacío = máximo de jornada)" name="dailyOvertimeAfter" inputMode="numeric" defaultValue={String(d.dailyOvertimeAfter ?? "")} />
               <TextField label="Extra después de (min semanales; vacío = sin umbral)" name="weeklyOvertimeAfter" inputMode="numeric" defaultValue={String(d.weeklyOvertimeAfter ?? "")} />
               <TextField label="Tope semanal de extra (min; vacío = no configurar)" name="weeklyOvertimeCap" inputMode="numeric" defaultValue={String(d.weeklyOvertimeCap ?? "")} />
               <Check name="requirePreApproval" label="El tiempo extra requiere preaprobación" on={!!d.requirePreApproval} />
-              <Select label="Extra sin preaprobación" name="unapprovedBehavior" defaultValue={String(d.unapprovedBehavior ?? "")} options={[{ id: "FLAG_EXCEPTION", label: "Marcar para revisión" }, { id: "CAP_AT_SCHEDULED", label: "No pagar más allá del horario" }, { id: "PAY_AND_WARN", label: "Pagar y avisar" }]} />
+              <Select label="Extra sin preaprobación" name="unapprovedBehavior" defaultValue={String(d.unapprovedBehavior ?? "")} options={[{ id: "FLAG_EXCEPTION", label: t("Marcar para revisión") }, { id: "CAP_AT_SCHEDULED", label: t("No pagar más allá del horario") }, { id: "PAY_AND_WARN", label: t("Pagar y avisar") }]} />
               <TextField label="Prima dominical (%)" name="sundayPremiumPct" inputMode="numeric" defaultValue={String(d.sundayPremiumPct ?? "")} />
               <TextField label="Pago adicional en festivo (%)" name="holidayWorkedExtraPct" inputMode="numeric" defaultValue={String(d.holidayWorkedExtraPct ?? "")} />
               <Check name="nightEnabled" label="Recargo nocturno" on={!!d.nightEnabled} />
@@ -267,12 +271,12 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             <details className={s.policyAccordion}>
               <summary><strong>Verificación y controles</strong><small>GPS, biometría, cierres y correcciones</small></summary>
             <fieldset className={s.panel}><legend className={s.name}>Verificación, descanso entre jornadas y cierres</legend><div className={s.grid2}>
-              <Select label="GPS / geocerca" name="gps" defaultValue={String(d.gps ?? "")} options={[{ id: "SOFT_WARN_AND_FLAG", label: "Avisar y marcar" }, { id: "REQUIRED_STRICT_BLOCK", label: "Obligatorio (bloquea)" }, { id: "DISABLED", label: "Desactivado" }]} />
-              <Select label="Biometría facial" name="biometric" defaultValue={String(d.biometric ?? "")} options={[{ id: "DISABLED", label: "Desactivada" }, { id: "SOFT_WARN_AND_FLAG", label: "Avisar y marcar" }, { id: "REQUIRED_STRICT_BLOCK", label: "Obligatoria (bloquea)" }]} />
+              <Select label="GPS / geocerca" name="gps" defaultValue={String(d.gps ?? "")} options={[{ id: "SOFT_WARN_AND_FLAG", label: t("Avisar y marcar") }, { id: "REQUIRED_STRICT_BLOCK", label: t("Obligatorio (bloquea)") }, { id: "DISABLED", label: t("Desactivado") }]} />
+              <Select label="Biometría facial" name="biometric" defaultValue={String(d.biometric ?? "")} options={[{ id: "DISABLED", label: t("Desactivada") }, { id: "SOFT_WARN_AND_FLAG", label: t("Avisar y marcar") }, { id: "REQUIRED_STRICT_BLOCK", label: t("Obligatoria (bloquea)") }]} />
               <TextField label="Umbral de vida biométrica (0–1)" name="livenessScoreThreshold" inputMode="decimal" defaultValue={String(d.livenessScoreThreshold ?? "")} />
               <Check name="blockMockLocations" label="Bloquear ubicaciones simuladas" on={!!d.blockMockLocations} />
               <TextField label="Descanso mínimo entre jornadas (h)" name="restHours" inputMode="decimal" defaultValue={String(d.restHours ?? "")} />
-              <Select label="Si no se cumple" name="restAction" defaultValue={String(d.restAction ?? "")} options={[{ id: "WARN", label: "Avisar" }, { id: "BLOCK", label: "Bloquear entrada" }, { id: "DISABLED", label: "No validar" }]} />
+              <Select label="Si no se cumple" name="restAction" defaultValue={String(d.restAction ?? "")} options={[{ id: "WARN", label: t("Avisar") }, { id: "BLOCK", label: t("Bloquear entrada") }, { id: "DISABLED", label: t("No validar") }]} />
               <TextField label="Cerrar turno automáticamente tras (h)" name="autoClockOutAfterHours" inputMode="numeric" defaultValue={String(d.autoClockOutAfterHours ?? "")} />
               <TextField label="Correcciones por empleado al mes" name="maxMonthlyCorrectionRequests" inputMode="numeric" defaultValue={String(d.maxMonthlyCorrectionRequests ?? "")} />
             </div></fieldset>
@@ -284,7 +288,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
 
           <h3 style={{ marginTop: 18 }}>¿A quién se aplica esta política?</h3>
           <p className={s.muted}>Selecciona una política existente y a quién se aplica. Si hay varias, prevalece la más específica: empleado, después sucursal y finalmente empresa. Los cambios se aplican desde la fecha indicada.</p>
-          <ul className={s.list}>{(assignments ?? []).map(a => <li key={a.id}><span><span className={s.name}>{(policies ?? []).find(p => p.id === a.policy_id)?.name}</span> <span className={s.muted}>· {LEVEL[a.level]}{a.branch_id ? `: ${branchName.get(a.branch_id)}` : ""}{a.employee_id ? `: ${empName.get(a.employee_id)}` : ""} · desde {a.effective_from}</span></span><RemoveAssignment organizationId={org} id={a.id} /></li>)}
+          <ul className={s.list}>{(assignments ?? []).map(a => <li key={a.id}><span><span translate="no" className={s.name}>{(policies ?? []).find(p => p.id === a.policy_id)?.name}</span> <span className={s.muted}>· {LEVEL[a.level]}{a.branch_id ? `: ${branchName.get(a.branch_id)}` : ""}{a.employee_id ? `: ${empName.get(a.employee_id)}` : ""} · desde {a.effective_from}</span></span><RemoveAssignment organizationId={org} id={a.id} /></li>)}
             {!assignments?.length && <li className={s.muted}>Sin asignaciones.</li>}</ul>
           {!!policies?.length && <ActionForm action={assignPolicy} organizationId={org} submit="Asignar" className={s.row}>
             <Select label="Política" name="policyId" options={(policies ?? []).filter(p => p.active).map(p => ({ id: p.id, label: p.name }))} />
@@ -300,7 +304,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
       <JourneyPanel id="turnos"><section id="turnos" className={s.panel}><h2>Turnos programados</h2>
         <p className={s.row}><Link className={buttonClass({ variant: "secondary", size: "sm" })} href={`/asistencia/rotaciones?empresa=${org}`}>Turnos rotativos</Link><span className={s.muted}>Programa rotaciones que avanzan cada semana o mes.</span></p>
         <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Inicio</th><th>Fin</th><th>Puesto</th><th></th></tr></thead><tbody>
-          {(shifts ?? []).map(t => <tr key={t.id}><td>{empName.get(t.employee_id)}{t.is_critical ? <span className={`${s.badge} ${s.sevHIGH}`}> crítico</span> : null}</td><td>{fmt(t.start_utc)}</td><td>{fmt(t.end_utc)}</td><td>{t.role ?? "—"}</td><td>{t.status === "SCHEDULED" ? <CancelShift organizationId={org} id={t.id} /> : <span className={s.badge}>{t.status === "OPEN_FOR_COVERAGE" ? "En cobertura" : t.status}</span>}</td></tr>)}
+          {(shifts ?? []).map(t => <tr key={t.id}><td><span translate="no">{empName.get(t.employee_id)}</span>{t.is_critical ? <span className={`${s.badge} ${s.sevHIGH}`}> crítico</span> : null}</td><td>{fmt(t.start_utc)}</td><td>{fmt(t.end_utc)}</td><td translate="no">{t.role ?? "—"}</td><td>{t.status === "SCHEDULED" ? <CancelShift organizationId={org} id={t.id} /> : <span className={s.badge}>{t.status === "OPEN_FOR_COVERAGE" ? "En cobertura" : t.status}</span>}</td></tr>)}
           {!shifts?.length && <tr><td colSpan={5} className={s.muted}>No hay turnos próximos.</td></tr>}</tbody></table></div>
         <ActionForm action={saveShift} organizationId={org} submit="Programar">
           <input type="hidden" name="timezone" value={tz} />
@@ -318,6 +322,6 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         </ActionForm>
       </section></JourneyPanel>
       </JourneyWorkspace>
-    </main>
+    </main></LocalizedServer>
   );
 }

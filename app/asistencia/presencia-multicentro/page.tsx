@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../lib/admin";
@@ -23,7 +24,7 @@ export default async function PresenciaMulticentroPage({ searchParams }: { searc
     admin.from("tt_presence_policy_history").select("id,scope,department_id,employee_id,action,mode,authorized_branch_ids,previous_mode,previous_branch_ids,changed_at").eq("organization_id", org).order("changed_at", { ascending: false }).limit(50),
   ]);
   const enabled = new Set((settings ?? []).filter(x => x.enabled).map(x => x.branch_id));
-  return <main className={s.page}>
+  return <LocalizedServer><main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>Asistencia · Configuración</p>
       <h1>Presencia multicentro</h1>
@@ -36,5 +37,5 @@ export default async function PresenciaMulticentroPage({ searchParams }: { searc
       employees={(employees ?? []).map(e => ({ id: e.id, name: `${e.display_name} (${e.employee_number})` }))}
       policies={(policies ?? []) as PolicyRow[]}
       history={(history ?? []) as (PolicyRow & { id: number; action: string; previous_mode: string | null; previous_branch_ids: string[] | null; changed_at: string })[]} />
-  </main>;
+  </main></LocalizedServer>;
 }

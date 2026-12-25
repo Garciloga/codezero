@@ -1,3 +1,6 @@
+import LocalizedServer from "../../../components/localization/server";
+import {serverTranslator,localeContext} from "../../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../../lib/localization/shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../../lib/admin";
@@ -13,13 +16,14 @@ export const metadata = { title: "Recontratación", robots: { index: false, foll
 
 const PAGE = 50;
 const ROLE: Record<string, string> = { learner: "Colaborador", supervisor: "Supervisor", manager: "Gerente", admin: "Administrador" };
-const day = (iso: string | null | undefined) => iso ? new Date(iso).toLocaleDateString("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }) : "—";
-const dateOnly = (d: string | null) => d ? new Date(d + "T12:00:00Z").toLocaleDateString("es-MX", { dateStyle: "medium", timeZone: "UTC" }) : "—";
+const day = (iso: string | null | undefined,tag="es-MX") => iso ? new Date(iso).toLocaleDateString(tag, { dateStyle: "medium", timeZone: "America/Mexico_City" }) : "—";
+const dateOnly = (d: string | null,tag="es-MX") => d ? new Date(d + "T12:00:00Z").toLocaleDateString(tag, { dateStyle: "medium", timeZone: "UTC" }) : "—";
 
 export default async function RecontratacionPage({ params, searchParams }: {
   params: Promise<{ organizationId: string }>;
   searchParams: Promise<{ result?: string; pagina?: string; q?: string }>;
 }) {
+  const t=await serverTranslator(),{locale}=await localeContext();
   const { organizationId: org } = await params;
   const session = await companyContext(org);
   if (!session?.manager) notFound();
@@ -50,7 +54,7 @@ export default async function RecontratacionPage({ params, searchParams }: {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const total = count ?? 0;
 
-  return <main className="wrap team-development-page gx-page gds-app team-governance team-rehire">
+  return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance team-rehire">
     <header className="gx-heading gds-app-heading-row"><div>
       <p className="gx-eyebrow" translate="no">{session.company.name}</p>
       <h1>Recontratación</h1>
@@ -62,7 +66,7 @@ export default async function RecontratacionPage({ params, searchParams }: {
     {(pending ?? []).length > 0 && <section className="card" aria-labelledby="pendientes">
       <h2 id="pendientes">Recontrataciones pendientes de aceptar</h2>
       <ul>{(pending ?? []).map(r => <li key={r.id}>
-        <strong>{names.get(r.user_id) ?? "Exempleado"}</strong> · {r.job_title} · {ROLE[r.role]} · inicio {dateOnly(r.contract_start)} · solicitada {day(r.created_at)}{" "}
+        <strong translate="no">{names.get(r.user_id) ?? t("Exempleado")}</strong> · <span translate="no">{r.job_title}</span> · {ROLE[r.role]} · inicio {dateOnly(r.contract_start,LANGUAGE_TAGS[locale])} · solicitada {day(r.created_at,LANGUAGE_TAGS[locale])}{" "}
         <form method="post" action="/api/company/rehire">
           <input type="hidden" name="organization_id" value={org} /><input type="hidden" name="action" value="cancel" /><input type="hidden" name="rehire_id" value={r.id} />
           <Button variant="secondary" type="submit">Cancelar recontratación</Button>
@@ -78,15 +82,15 @@ export default async function RecontratacionPage({ params, searchParams }: {
           const periods = history.get(p.user_id) ?? [];
           const waiting = pendingBy.get(p.user_id);
           return <li key={p.user_id}>
-            <p><strong>{p.display_name}</strong> · último rol {ROLE[p.role] ?? p.role} · última baja {day(lastDeparture.get(p.user_id))}</p>
-            <p className="muted">Expediente: {periods.length === 0 ? "sin contratos registrados" : periods.map(c => `${dateOnly(c.started_on)} – ${c.ended_on ? dateOnly(c.ended_on) : "abierto"}`).join(" · ")}{" "}
+            <p><strong translate="no">{p.display_name}</strong> · último rol {ROLE[p.role] ?? p.role} · última baja {day(lastDeparture.get(p.user_id),LANGUAGE_TAGS[locale])}</p>
+            <p className="muted">Expediente: {periods.length === 0 ? "sin contratos registrados" : periods.map(c => `${dateOnly(c.started_on,LANGUAGE_TAGS[locale])} – ${c.ended_on ? dateOnly(c.ended_on,LANGUAGE_TAGS[locale]) : "abierto"}`).join(" · ")}{" "}
               <Link href={`/teams/${org}/person/${p.user_id}/contracts`}>Abrir contratos y documentos</Link></p>
-            {waiting ? <p>Recontratación pendiente desde {day(waiting.created_at)}.</p> :
+            {waiting ? <p>Recontratación pendiente desde {day(waiting.created_at,LANGUAGE_TAGS[locale])}.</p> :
               <form method="post" action="/api/company/rehire" className="gds-stack-form">
                 <input type="hidden" name="organization_id" value={org} /><input type="hidden" name="action" value="start" /><input type="hidden" name="user_id" value={p.user_id} />
                 <DatePicker label="Fecha de inicio" name="start_date" isRequired defaultValue={today} />
                 <TextField label="Puesto" name="job_title" isRequired minLength={2} maxLength={160} />
-                <Select label="Rol al volver" name="role" defaultValue="learner" options={[{ id: "learner", label: "Colaborador" }, { id: "supervisor", label: "Supervisor" }, { id: "manager", label: "Gerente" }]} />
+                <Select label="Rol al volver" name="role" defaultValue="learner" options={[{ id: "learner", label: t("Colaborador") }, { id: "supervisor", label: t("Supervisor") }, { id: "manager", label: t("Gerente") }]} />
                 <Button type="submit">Recontratar</Button>
               </form>}
           </li>;
@@ -94,5 +98,5 @@ export default async function RecontratacionPage({ params, searchParams }: {
       <nav className="team-governance-nav" aria-label="Paginación">{page > 0 && <Link href={`?pagina=${page - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Anterior</Link>}{" "}
         {(page + 1) * PAGE < total && <Link href={`?pagina=${page + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}`}>Siguiente</Link>}</nav>
     </section>
-  </main>;
+  </main></LocalizedServer>;
 }

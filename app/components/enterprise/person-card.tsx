@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import GlassPanel from '../glass-panel';
 import Link from "next/link";
 import {
@@ -13,7 +14,7 @@ export function SkillBars({
   skills: { name: string; score: number | null }[];
 }) {
   return (
-    <>
+    <LocalizedServer><>
       {!skills.length ? (
         <p>Aún no hay resultados</p>
       ) : (
@@ -49,7 +50,7 @@ export function SkillBars({
           </div>
         ))
       )}
-    </>
+    </></LocalizedServer>
   );
 }
 export default function PersonCard({
@@ -60,7 +61,7 @@ export default function PersonCard({
   org: string;
 }) {
   return (
-    <GlassPanel as="article" className="vivo-person">
+    <LocalizedServer><GlassPanel as="article" className="vivo-person">
       <div className="vivo-person-header">
         <span className="vivo-avatar" aria-hidden="true">
           {initials(person.display_name)}
@@ -129,6 +130,6 @@ export default function PersonCard({
       >
         Ver ficha
       </Link>
-    </GlassPanel>
+    </GlassPanel></LocalizedServer>
   );
 }

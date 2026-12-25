@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import {
   ORGANIZATION_ROLES,
   type OrganizationRole,
@@ -15,7 +16,7 @@ export default function PermissionsTable({ role }: { role: OrganizationRole }) {
     ["Facturación", 1],
   ] as const;
   return (
-    <section className="card" style={{ marginTop: 24 }}>
+    <LocalizedServer><section className="card" style={{ marginTop: 24 }}>
       <h2>Qué puede ver cada puesto</h2>
       <div
         className="vivo-table-scroll"
@@ -52,6 +53,6 @@ export default function PermissionsTable({ role }: { role: OrganizationRole }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </section></LocalizedServer>
   );
 }

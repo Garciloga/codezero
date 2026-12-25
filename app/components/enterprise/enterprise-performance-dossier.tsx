@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import Link from 'next/link';
 import type {PerformanceDossier} from '../../../lib/enterprise-performance-dossier';
 import styles from './enterprise-performance-dossier.module.css';
@@ -11,14 +12,14 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
  const management='/desempeno?'+q.toString();
  const self=encodeURIComponent(memberId),cycle=encodeURIComponent(data.cycle?.id??'');
  const plans='/desempeno/planes/'+self+'?empresa='+encodeURIComponent(org);
- return <section className={styles.root} aria-label="Desempeño 360° y carrera con evidencia humana">
+ return <LocalizedServer><section className={styles.root} aria-label="Desempeño 360° y carrera con evidencia humana">
   <header className={styles.hero}><div>
    <h2>Evaluación de desempeño 360° y carrera</h2>
    <p>Registros de evaluación humana y objetivos OKR. Independientes del avance académico y de PRISMA. No emiten automáticamente decisiones laborales.</p>
   </div><Link prefetch={false} href={management}>Abrir gestión de desempeño</Link></header>
   <div className={styles.grid}>
    <article className={styles.card}><h3>Ciclo de evaluación</h3>
-    {data.cycle?<><strong>{data.cycle.name}</strong>
+    {data.cycle?<><strong translate="no">{data.cycle.name}</strong>
       <small>{names[data.cycle.state]??data.cycle.state} · hasta {data.cycle.endsOn}</small>
       {data.review===null?<p>No es posible consultar el estado de las evaluaciones autorizadas.</p>:<>
        <p>Autoevaluación: <strong>{data.review.selfSubmitted?'Enviada':'Sin envío visible'}</strong></p>
@@ -42,7 +43,7 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
    <article className={styles.card}><h3>Planes de carrera · OKR</h3>
     {data.plans===null?<p>Planes de carrera no disponibles para este rol.</p>:
      data.plans.length?<ul>{data.plans.map(p=><li key={p.id}>
-      <strong>{p.objective}</strong>
+      <strong><span translate="no">{p.objective}</span></strong>
       <small>{names[p.state]??p.state}{p.dueOn?' · vence '+p.dueOn:''}</small>
       <small>{p.achieved===null?'Progreso no disponible':p.achieved+' / '+p.results+' resultados clave alcanzados'}</small>
       {p.progress!==null&&<div className={styles.track} role="progressbar" aria-label={'Progreso de '+p.objective}
@@ -52,5 +53,5 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
    </article>
   </div>
   <p className={styles.notice}>Los promedios 360° se obtienen del procedimiento autorizado y no revelan calificaciones individuales. Toda acción sobre el desempeño requiere revisión y autorización humana.</p>
- </section>;
+ </section></LocalizedServer>;
 }

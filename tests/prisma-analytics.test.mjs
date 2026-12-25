@@ -144,6 +144,8 @@ async function loadTsx(file) {
     const code = ts.transpileModule(fs.readFileSync(abs, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022}}).outputText;
     new Function('require', 'module', 'exports', code)(n => {
       if (n.endsWith('.css')) { const css = new Proxy({}, {get: (_, k) => k === 'default' ? css : k === '__esModule' ? false : String(k)}); return css; }
+      // The wrapper needs a request (cookies); outside one, Spanish source text renders as is.
+      if (n.endsWith('/localization/server')) return {default: ({children}) => children};
       if (n.startsWith('.')) { const r = path.resolve(path.dirname(abs), n); for (const c of [r, r + '.ts', r + '.tsx']) if (fs.existsSync(c) && fs.statSync(c).isFile()) return load(c); }
       return req(n);
     }, mod, mod.exports);

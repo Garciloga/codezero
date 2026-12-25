@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {FolderOpen} from "lucide-react";
@@ -20,7 +21,7 @@ export default async function ArchiverosEquipoPage({searchParams}: {searchParams
   const needle = (q ?? "").trim().toLowerCase().slice(0, 80);
   const shown = Array.isArray(people) ? people.filter(p => !needle || p.displayName.toLowerCase().includes(needle)) : [];
   const org = encodeURIComponent(ctx.organizationId);
-  return <main className={s.page} data-hz-clean="secciones">
+  return <LocalizedServer><main className={s.page} data-hz-clean="secciones">
     <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Archiveros del equipo</h1>
@@ -41,9 +42,9 @@ export default async function ArchiverosEquipoPage({searchParams}: {searchParams
               {shown.map(p => <li key={p.userId}>
                 <Link href={"/documentos/persona/" + encodeURIComponent(p.userId) + "?empresa=" + org} className={s.personCard}>
                   <span className={s.drawerIcon} aria-hidden="true"><FolderOpen size={20}/></span>
-                  <span className={s.personName}>{p.displayName}<small>{ROLE[p.role] ?? p.role}</small></span>
+                  <span className={s.personName}><span translate="no">{p.displayName}</span><small>{ROLE[p.role] ?? p.role}</small></span>
                   <span className={s.counts}>
-                    <b>{p.total}</b> documento{p.total === 1 ? "" : "s"}
+                    <b>{p.total}</b> {p.total === 1 ? "documento" : "documentos"}
                     {p.managementOnly > 0 && <span className={s.pillHidden}>{p.managementOnly} solo gestión</span>}
                     {p.expiring > 0 && <span className={s.pillWarn}>{p.expiring} por vencer</span>}
                   </span>
@@ -51,5 +52,5 @@ export default async function ArchiverosEquipoPage({searchParams}: {searchParams
               </li>)}
             </ul>}
     </section>
-  </main>;
+  </main></LocalizedServer>;
 }

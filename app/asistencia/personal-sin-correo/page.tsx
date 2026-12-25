@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../lib/admin";
@@ -27,7 +28,7 @@ export default async function PersonalSinCorreoPage({ searchParams }: { searchPa
   const pinBy = new Map((pins ?? []).map(p => [p.employee_id, p]));
   const activeContract = contract?.active && Date.parse(contract.valid_until) > Date.now() ? contract.seat_limit : null;
   const unlinkedCount = (unlinkedTotal as unknown as { count?: number } | null)?.count ?? (staff ?? []).filter(x => x.active).length;
-  return <main className={s.page}>
+  return <LocalizedServer><main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>Asistencia · Configuración</p>
       <h1>Personal sin correo</h1>
@@ -42,5 +43,5 @@ export default async function PersonalSinCorreoPage({ searchParams }: { searchPa
     <StaffWithoutEmailBoard organizationId={org}
       staff={(staff ?? []).map(x => ({ id: x.id, number: x.employee_number, name: x.display_name, active: x.active, hasPin: pinBy.has(x.id), locked: !!pinBy.get(x.id)?.locked_until && Date.parse(pinBy.get(x.id)!.locked_until!) > Date.now(), lastUsed: pinBy.get(x.id)?.last_used_at ?? null }))}
       members={(members ?? []).filter(m => !withRecord.has(m.user_id)).map(m => ({ id: m.user_id, name: m.display_name ?? "Miembro" }))} />
-  </main>;
+  </main></LocalizedServer>;
 }

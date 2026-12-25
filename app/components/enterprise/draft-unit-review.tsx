@@ -1,4 +1,5 @@
 type Practice={id:string;title:string;task?:string;demand?:string};
+import LocalizedServer from "../localization/server";
 import { Button, Checkbox, TextArea } from "../../ui";
 type Answer={practice_id:string;answer:string;evidence_reference:string;revision:number};
 export type DraftUnitForReview={
@@ -10,7 +11,7 @@ const scores={accuracy:"Precisión y fuentes",analysis:"Alternativas y causalida
 // Server component: the private guide is rendered only on the authorized reviewer's page.
 export default function DraftUnitReview({units}:{units:DraftUnitForReview[]}){
  if(!units.length)return null;
- return <section className="card" aria-label="Revisión de unidades de práctica en borrador">
+ return <LocalizedServer><section className="card" aria-label="Revisión de unidades de práctica en borrador">
   <span className="pill">Borrador · sin certificación</span>
   <h2>Unidades de práctica pendientes de revisión</h2>
   <p>Revisa las cinco prácticas juntas. La unidad se aprueba solo con las cinco puntuaciones de al menos 3, ningún error crítico y el umbral del nivel (80 a 90). No es una evaluación laboral.</p>
@@ -24,7 +25,7 @@ export default function DraftUnitReview({units}:{units:DraftUnitForReview[]}){
    </details>}
    {u.practices.map(p=>{const a=u.answers.find(x=>x.practice_id===p.id);return <div className="card" key={p.id}>
     <h4>{p.title}</h4><p>{p.task??p.demand}</p>
-    {a?<><p>Intento {a.revision}</p><p style={{whiteSpace:"pre-wrap"}}>{a.answer}</p><p>Referencia aportada: <span translate="no">{a.evidence_reference}</span></p></>:<p>Sin entrega.</p>}
+    {a?<><p>Intento {a.revision}</p><p translate="no" style={{whiteSpace:"pre-wrap"}}>{a.answer}</p><p>Referencia aportada: <span translate="no">{a.evidence_reference}</span></p></>:<p>Sin entrega.</p>}
    </div>;})}
    <form action="/api/teams/course-unit-review" method="post">
     <input type="hidden" name="assignment_id" value={u.assignment_id}/><input type="hidden" name="unit_id" value={u.unit_id}/>
@@ -35,5 +36,5 @@ export default function DraftUnitReview({units}:{units:DraftUnitForReview[]}){
     <Button type="submit">Registrar revisión de la unidad</Button>
    </form>
   </article>;})}
- </section>;
+ </section></LocalizedServer>;
 }

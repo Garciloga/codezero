@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import {draftExpandedCurriculum} from "../../../lib/draft-expanded-curriculum";
 import { Button, Checkbox, TextArea } from "../../ui";
 type Decision={
@@ -7,7 +8,7 @@ type Decision={
 };
 export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
  if(!decisions.length)return null;
- return <section className="card" aria-label="Revisión de decisiones de cursos en borrador">
+ return <LocalizedServer><section className="card" aria-label="Revisión de decisiones de cursos en borrador">
  <span className="pill">Borrador · sin certificación</span>
  <h2>Revisión de decisiones pendientes</h2>
  <p>Estas simulaciones no certifican habilidades ni modifican el progreso publicado. Solo responsables autorizados pueden revisar una entrega y registrar evidencia.</p>
@@ -19,7 +20,7 @@ export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
    <h3>Nivel {d.level_number} · Unidad {d.unit_number} · Fase {d.phase_number}</h3>
    {lesson&&phase&&<section><p>{lesson.teaching}</p><p>{phase.pressure}</p><ul>{phase.alternatives.map(alt=><li key={alt.id}>{alt.id.toUpperCase()}. {alt.action} — {alt.benefit} / {alt.risk}</li>)}</ul></section>}
    <p>Opción razonada: {d.option_key.toUpperCase()} · Revisión {d.revision}</p>{selected&&<div className="card"><p><b>Consecuencia simulada de la decisión:</b> {selected.consequence}</p><p><b>Contexto competencial:</b> {selected.competencyContext}. Contrasta esta evidencia con la rúbrica, no infieras personalidad.</p><p><b>Versión académica:</b> {selected.scenarioVersion}. El revisor debe comprobar si el caso cambió desde que fue contestado.</p><p><b>Prueba exigida:</b> {selected.evidenceRequired}</p></div>}
-   <p>{d.reasoning}</p><p>Referencia aportada: <span translate="no">{d.evidence_reference}</span></p>
+   <p><span translate="no">{d.reasoning}</span></p><p>Referencia aportada: <span translate="no">{d.evidence_reference}</span></p>
    <form action="/api/teams/course-decision-review" method="post">
     <input type="hidden" name="decision_id" value={d.id}/>
     {(["accuracy","analysis","decisions","privacy","evidence"] as const).map((k)=>
@@ -31,5 +32,5 @@ export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
     <p>La aprobación depende de cinco puntuaciones, cero errores críticos y un umbral progresivo. No es un acto automático de evaluación laboral.</p>
    </form>
  </article>})}
- </section>;
+ </section></LocalizedServer>;
 }

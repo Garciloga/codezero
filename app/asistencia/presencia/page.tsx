@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {asistenciaContext} from "../../../lib/time-tracking/page-context";
@@ -16,9 +17,9 @@ export default async function PresenceStationPage({searchParams}:{searchParams:P
  const enabled=new Set((policies??[]).map(p=>p.branch_id));
  const branch=(branches??[]).find(b=>b.id===q.sucursal&&enabled.has(b.id))??
   (branches??[]).find(b=>enabled.has(b.id));
- if(!branch)return <main className={s.page}><section className={s.panel}>
+ if(!branch)return <LocalizedServer><main className={s.page}><section className={s.panel}>
   <h1>Presence Shield</h1><p>Activa primero una sucursal y configura su geocerca desde Time Tracking.</p>
   <Link className={s.btn} href={`/asistencia/configuracion?empresa=${ctx.organizationId}#presence-shield`}>Abrir configuración</Link>
- </section></main>;
- return <main className={s.page}><PresenceStation organizationId={ctx.organizationId} branchId={branch.id} branchName={branch.name}/></main>;
+ </section></main></LocalizedServer>;
+ return <LocalizedServer><main className={s.page}><PresenceStation organizationId={ctx.organizationId} branchId={branch.id} branchName={branch.name}/></main></LocalizedServer>;
 }

@@ -1,3 +1,5 @@
+import LocalizedServer from "../../../components/localization/server";
+import {serverTranslator} from "../../../../lib/localization/server";
 import {notFound,redirect} from 'next/navigation';
 import Link from 'next/link';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -15,6 +17,7 @@ type TeamMember={team_id:string;user_id:string};
 type Member={user_id:string;display_name:string;active:boolean};
 
 export default async function Endorsements({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{status?:string}>}){
+  const t=await serverTranslator();
  const {organizationId:org}=await params,q=await searchParams;
  if(!orbitPeerEndorsementsEnabled()||!isUuid(org))notFound();
  const ctx=await workspaceUser();if(!ctx)redirect('/login');
@@ -26,9 +29,9 @@ export default async function Endorsements({params,searchParams}:{params:Promise
  ]);
  if(membership.error||!membership.data||orgData.error||!orgData.data)notFound();
  const mine=await admin.from('organization_team_members').select('team_id,user_id').eq('organization_id',org).eq('user_id',ctx.user.id);
- if(mine.error)return <main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p role="status">No se pudo comprobar tu equipo.</p></main>;
+ if(mine.error)return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p role="status">No se pudo comprobar tu equipo.</p></main></LocalizedServer>;
  const ids=[...new Set((mine.data??[]).map(x=>x.team_id))];
- if(!ids.length)return <main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p>Para reconocer competencias necesitas pertenecer a un equipo dentro de tu empresa.</p></main>;
+ if(!ids.length)return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p>Para reconocer competencias necesitas pertenecer a un equipo dentro de tu empresa.</p></main></LocalizedServer>;
  const [members,consents,self,summary,teams]=await Promise.all([
   admin.from('organization_team_members').select('team_id,user_id').eq('organization_id',org).in('team_id',ids),
   admin.from('orbit_skill_endorsement_consent').select('user_id,enabled').eq('organization_id',org).eq('enabled',true),
@@ -37,18 +40,18 @@ export default async function Endorsements({params,searchParams}:{params:Promise
   admin.from('organization_teams').select('id,name').eq('organization_id',org).in('id',ids),
  ]);
  const notReady=Boolean(members.error||consents.error||self.error||summary.error||teams.error);
- if(notReady)return <main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos entre compañeros</h1></header><p role="status">El módulo está preparado, pero la migración segura de reconocimientos aún no está disponible. No se ha modificado ningún dato.</p><nav className="team-governance-nav" aria-label="Navegación"><Link prefetch={false} href="/inicio">Volver a Inicio</Link></nav></main>;
+ if(notReady)return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos entre compañeros</h1></header><p role="status">El módulo está preparado, pero la migración segura de reconocimientos aún no está disponible. No se ha modificado ningún dato.</p><nav className="team-governance-nav" aria-label="Navegación"><Link prefetch={false} href="/inicio">Volver a Inicio</Link></nav></main></LocalizedServer>;
  const membersData=(members.data??[]) as TeamMember[];
  const opted=new Set((consents.data??[]).map(x=>x.user_id));
  const peers=membersData.filter(m=>m.user_id!==ctx.user.id&&opted.has(m.user_id));
  const peerIds=[...new Set(peers.map(x=>x.user_id))];
  const profiles=peerIds.length?await admin.from('organization_memberships').select('user_id,display_name,active').eq('organization_id',org).eq('active',true).in('user_id',peerIds):{data:[] as Member[],error:null};
- if(profiles.error)return <main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p role="status">No fue posible cargar las personas de tu equipo.</p></main>;
+ if(profiles.error)return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance"><header className="gx-heading"><h1>Reconocimientos</h1></header><p role="status">No fue posible cargar las personas de tu equipo.</p></main></LocalizedServer>;
  const people=new Map(((profiles.data??[]) as Member[]).map(x=>[x.user_id,x.display_name]));
  const visible=peers.filter(p=>people.has(p.user_id));
  const teamNames=new Map((teams.data??[]).map(x=>[x.id,x.name]));
  const counts=new Map(((summary.data??[]) as {skill:string;endorsements:number}[]).map(x=>[x.skill,x.endorsements]));
- return <main className="wrap team-development-page gx-page gds-app team-governance team-endorsements" data-orbit-peer-endorsements>
+ return <LocalizedServer><main className="wrap team-development-page gx-page gds-app team-governance team-endorsements" data-orbit-peer-endorsements>
   <header className="gx-heading"><h1>Reconocimientos profesionales</h1><p>Reconoce conductas de trabajo con etiquetas positivas y consentimiento explícito. Un respaldo no certifica una competencia.</p></header>
   {q.status&&<p role="status">{q.status==='saved'?'Preferencia actualizada.':q.status==='sent'?'Reconocimiento registrado.':q.status==='existing'?'Ya habías reconocido esa habilidad en este equipo.':'No se pudo realizar la operación; verifica permisos y consentimiento.'}</p>}
   <section className="card"><h2>Mi privacidad</h2><p>Los respaldos recibidos solo se muestran en tu resumen privado. Puedes desactivar la participación y eliminar los respaldos recibidos.</p>
@@ -65,14 +68,14 @@ export default async function Endorsements({params,searchParams}:{params:Promise
    {visible.length===0?<p>Actualmente no hay compañeros de tus equipos que hayan activado su participación.</p>:
     <div className="gds-card-grid">
      {visible.map(p=><form key={p.team_id+':'+p.user_id} action="/api/teams/endorsements" method="post" className="card gds-stack-form">
-      <h3 translate="no">{people.get(p.user_id)}</h3><p>{teamNames.get(p.team_id)??'Tu equipo'}</p>
+      <h3 translate="no">{people.get(p.user_id)}</h3><p translate="no">{teamNames.get(p.team_id)??t('Tu equipo')}</p>
       <input type="hidden" name="action" value="give"/><input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="team_id" value={p.team_id}/><input type="hidden" name="subject_id" value={p.user_id}/>
-      <Select label="Habilidad observada" name="skill" mark="required" options={[...SKILL_ENDORSEMENT_TAGS.map((t) => ({ id: String(t.key), label: String(t.label) }))]} />
+      <Select label="Habilidad observada" name="skill" mark="required" options={[...SKILL_ENDORSEMENT_TAGS.map((tag) => ({ id: String(tag.key), label: t(String(tag.label)) }))]} />
       <Button type="submit">Dar reconocimiento</Button>
      </form>)}
     </div>}
   </section>
   <nav className="team-governance-nav" aria-label="Navegación"><Link prefetch={false} href="/inicio">Regresar a Inicio</Link></nav>
- </main>;
+ </main></LocalizedServer>;
 }

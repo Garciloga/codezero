@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import {verifyHarkatUnsubscribe} from '../../../lib/harkat/communications-unsubscribe.mjs';
 import { Button } from "../../ui";
 export const metadata={title:'Preferencias de correo · Garciloga',robots:{index:false,follow:false}};
@@ -7,7 +8,7 @@ export default async function EmailOptOut({searchParams}:{searchParams:Promise<S
  const q=await searchParams;
  let valid=false;
  if(q.rid&&q.token)try{valid=verifyHarkatUnsubscribe(q.rid,q.token);}catch{}
- return <main className="wrap" style={{maxWidth:620,marginInline:'auto',paddingBlock:'clamp(32px,5vw,72px)'}}>
+ return <LocalizedServer><main className="wrap" style={{maxWidth:620,marginInline:'auto',paddingBlock:'clamp(32px,5vw,72px)'}}>
   <section className="card">
    <p className="muted">GARCILOGA · Preferencias de contacto</p>
    <h1>Comunicaciones por correo</h1>
@@ -21,5 +22,5 @@ export default async function EmailOptOut({searchParams}:{searchParams:Promise<S
     <Button type="submit">Cancelar suscripción</Button>
    </form>:<p role="alert">Este enlace no es válido o ya no está disponible. Puedes comunicarte directamente con nuestro equipo para solicitar la baja.</p>}
   </section>
- </main>;
+ </main></LocalizedServer>;
 }

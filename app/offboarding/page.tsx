@@ -1,3 +1,6 @@
+import LocalizedServer from "../components/localization/server";
+import {localeContext} from "../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../lib/localization/shared";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {offboardingActor, listRuns, manageablePeople} from "../../lib/offboarding/server";
@@ -7,11 +10,12 @@ import s from "../documentos/documentos.module.css";
 import o from "./offboarding.module.css";
 
 export const dynamic = "force-dynamic";
-const fmtDay = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("es-MX", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+const fmtDay = (day: string,tag="es-MX") => new Date(day + "T12:00:00Z").toLocaleDateString(tag, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
 const STATUS = {OPEN: "Abierta", COMPLETED: "Cerrada", CANCELLED: "Cancelada"} as const;
 
 /** Checklists de salida: quien gestiona bajas ve y crea; la persona ve el suyo solo si se lo compartieron. */
 export default async function OffboardingPage({searchParams}: {searchParams: Promise<{empresa?: string}>}) {
+  const {locale}=await localeContext();
   const {empresa} = await searchParams;
   const ctx = await documentsPageContext(empresa);
   if (!ctx) notFound();
@@ -23,7 +27,7 @@ export default async function OffboardingPage({searchParams}: {searchParams: Pro
   if (Array.isArray(runs) && !runs.length && !ctx.isAdmin && !ctx.isLeader) notFound();
   const org = encodeURIComponent(ctx.organizationId);
   const ordered = Array.isArray(runs) ? [...runs].sort((a, b) => (a.status === "OPEN" ? 0 : 1) - (b.status === "OPEN" ? 0 : 1) || a.lastDay.localeCompare(b.lastDay)) : [];
-  return <main className={s.page}>
+  return <LocalizedServer><main className={s.page}>
     <section className={s.hero}>
       <p className={s.eyebrow}>GARCILOGA · PERSONAS</p>
       <h1>Checklist de salida</h1>
@@ -45,17 +49,17 @@ export default async function OffboardingPage({searchParams}: {searchParams: Pro
         : <ul className={s.people}>{ordered.map(r => <li key={r.id}>
             <Link className={o.runCard} href={"/offboarding/" + encodeURIComponent(r.id) + "?empresa=" + org}>
               <span className={o.runMain}>
-                <b>{r.mode === "SELF" ? "Mi checklist de salida" : r.subjectName}</b>
-                <small>Último día: {fmtDay(r.lastDay)} · {r.progress.done + r.progress.skipped} de {r.progress.total} tareas</small>
+                {r.mode === "SELF" ? <b>Mi checklist de salida</b> : <b translate="no">{r.subjectName}</b>}
+                <small>Último día: {fmtDay(r.lastDay,LANGUAGE_TAGS[locale])} · {r.progress.done + r.progress.skipped} de {r.progress.total} tareas</small>
                 <span className={o.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={r.progress.percent} aria-label={"Avance " + r.subjectName}><span style={{width: r.progress.percent + "%"}}/></span>
               </span>
               <span className={o.runSide}>
                 <span className={r.status === "OPEN" ? s.pillLock : s.pillHidden}>{STATUS[r.status]}</span>
-                {r.overdue > 0 && r.status === "OPEN" && <span className={s.pillWarn}>{r.overdue} vencida{r.overdue === 1 ? "" : "s"}</span>}
+                {r.overdue > 0 && r.status === "OPEN" && <span className={s.pillWarn}>{r.overdue} {r.overdue === 1 ? "vencida" : "vencidas"}</span>}
                 {r.mode === "MANAGE" && !r.subjectVisible && r.status === "OPEN" && <span className={s.pillHidden}>En preparación</span>}
               </span>
             </Link>
           </li>)}</ul>}
     </section>
-  </main>;
+  </main></LocalizedServer>;
 }

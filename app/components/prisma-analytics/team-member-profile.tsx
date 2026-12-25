@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import Link from 'next/link';
 import type {TeamMemberProfileData} from '../../../lib/detroid/team-member-profile';
 import {Badge,Bars,Cards,Legend,List,Notice,Panel,Root,TrendChart,Two,styles} from './blocks';
@@ -12,7 +13,7 @@ function DecisionActivityHeatmap({snapshot}:{snapshot:TeamDecisionMapSnapshot}){
   {title:'Alternativas inmediatas',values:snapshot.months.map(m=>snapshot.silhouettes.filter(n=>n.month===m).length)}
  ];
  const max=Math.max(1,...rows.flatMap(r=>r.values));
- return <div>
+ return <LocalizedServer><div>
   <h3>Mapa de calor de decisiones compartidas</h3>
   <p>Actividad de cada mes narrativo: elecciones realizadas, consecuencias anteriores observadas y alternativas disponibles en aquel momento. No es una puntuación ni revela escenas futuras.</p>
   <div className={styles.scroll}><table className={styles.heat}>
@@ -24,7 +25,7 @@ function DecisionActivityHeatmap({snapshot}:{snapshot:TeamDecisionMapSnapshot}){
      style={{background:`color-mix(in srgb, var(--pa-validated) ${Math.round(count/max*70)}%, var(--orbit-paper))`}}>{count}</td>)}
    </tr>)}</tbody>
   </table></div>
- </div>;
+ </div></LocalizedServer>;
 }
 
 type Share={id:string;updatedAt:string};
@@ -36,7 +37,7 @@ export default function TeamMemberProfile({
  sharingAvailable?:boolean;role:string;positionKey:string|null;
 }){
  const href=(path:string)=>path+'?'+new URLSearchParams({empresa:organizationId,integrante:data.userId});
- return <Root>
+ return <LocalizedServer><Root>
   <Panel title="Expediente profesional 360 · Datos autorizados">
    <p>Información formativa y laboral vinculada a tu organización. El líder solo puede consultar a las personas de su ámbito de supervisión. Las decisiones personales de PRISMA requieren autorización expresa del integrante.</p>
    <Cards items={[
@@ -48,7 +49,7 @@ export default function TeamMemberProfile({
   </Panel>
   <Two>
    <Panel title="Mapa de calor individual · Evolución de competencias"
-    note="Nivel observado a lo largo de seis meses; 0 indica ausencia de evidencia. No equivale a calificación de rendimiento.">
+    note={"Nivel observado a lo largo de seis meses; 0 indica ausencia de evidencia. No equivale a calificación de rendimiento."}>
     <div className={styles.scroll}>
      <table className={styles.heat}>
       <caption>Niveles de evidencia por competencia y mes</caption>
@@ -64,7 +65,7 @@ export default function TeamMemberProfile({
     <p>Los niveles reflejan evidencia acumulada; las revisiones humanas y los estados formales aparecen por separado.</p>
    </Panel>
    <Panel title="Mapa de calor · Estado actual de las competencias"
-    note="Distingue explícitamente evidencia validada, observada, pendiente o ausente.">
+    note={"Distingue explícitamente evidencia validada, observada, pendiente o ausente."}>
     <Legend/>
     <List>{data.map.map(c=><li key={c.key}>
      <span><strong>{c.name}</strong> <Badge state={c.state}/></span>
@@ -73,14 +74,14 @@ export default function TeamMemberProfile({
    </Panel>
   </Two>
   <Two>
-   <Panel title="Trayectoria mensual" note="Evolución de competencias con evidencia y validación real.">
+   <Panel title="Trayectoria mensual" note={"Evolución de competencias con evidencia y validación real."}>
     <TrendChart title="Competencias por mes" labels={data.monthly.map(m=>m.month.slice(2))}
      max={data.map.length} unit="competencias" series={[
       {name:'Validadas',values:data.monthly.map(m=>m.verified)},
       {name:'Con evidencia',values:data.monthly.map(m=>m.withEvidence)}
      ]}/>
    </Panel>
-   <Panel title="Fortalezas y oportunidades" note="Derivadas de evidencia académica; no son puntuaciones de empleabilidad.">
+   <Panel title="Fortalezas y oportunidades" note={"Derivadas de evidencia académica; no son puntuaciones de empleabilidad."}>
     {data.strengths.length?<List>{data.strengths.map(s=><li key={s.key}><strong>{s.name}</strong><small>{s.why}</small></li>)}</List>:
      <Notice>Sin fortalezas revisadas suficientes para destacarlas.</Notice>}
     {data.opportunities.length?<List>{data.opportunities.slice(0,5).map(g=><li key={g.key}>
@@ -104,13 +105,13 @@ export default function TeamMemberProfile({
      {data.argumentation.items.length?<List>{data.argumentation.items.map(a=><li key={a.id}>
       <strong>{a.activity} · {a.reviewedAt.slice(0,10)}</strong>
       <small>{Object.entries(a.scores).map(([key,val])=>key+': '+val+'/4').join(' · ')}</small>
-      {a.feedback&&<small>{a.feedback}</small>}
+      {a.feedback&&<small><span translate="no">{a.feedback}</span></small>}
      </li>)}</List>:<Notice>Aún no hay rúbricas humanas de PRISMA registradas en el ámbito de esta empresa.</Notice>}
     </details>
    </Panel>
   </Two>
   <Panel title="Árbol de decisiones · Recorridos personales autorizados"
-   note="El árbol visual solo muestra decisiones que esta persona permitió compartir expresamente con la organización; no revela escenas futuras, razones privadas ni otros intentos.">
+   note={"El árbol visual solo muestra decisiones que esta persona permitió compartir expresamente con la organización; no revela escenas futuras, razones privadas ni otros intentos."}>
    {sharingAvailable?shared.length?<>
     <p>{shared.length} recorrido(s) compartido(s) voluntariamente. Puedes examinar las decisiones conectadas y sus consecuencias observadas.</p>
     {sharedMap&&<><DecisionActivityHeatmap snapshot={sharedMap}/><TeamDecisionMap snapshot={sharedMap}/></>}
@@ -126,5 +127,5 @@ export default function TeamMemberProfile({
    Este expediente es de uso formativo y acompañamiento. No usar como clasificación automática, sanción, contratación o promoción.
    Las decisiones en escenarios ficticios no son un indicador directo del desempeño laboral.
   </p>
- </Root>;
+ </Root></LocalizedServer>;
 }
