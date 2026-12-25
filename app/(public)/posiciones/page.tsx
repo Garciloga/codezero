@@ -21,7 +21,7 @@ export default function Positions() {
       <p>Cada posición incluye niveles, lecciones, evaluaciones, proyectos integradores y práctica de decisiones en Prisma.</p>
     </section>
     <section className="gds-block public-section" aria-label="Posiciones publicadas">
-      <div className="suite-card-grid">{published.map(({key, title}) => <article className="card" key={key}><h2 translate="no">{title}</h2><p>{PUBLIC_PROGRAM_GUIDE[key as keyof typeof PUBLIC_PROGRAM_GUIDE].goal}</p><PublicLink className="btn secondary" href={'/programas/' + key}>Ver programa</PublicLink></article>)}</div>
+      <div className="suite-card-grid">{published.map(({key, title}) => <article className="card" key={key}><h2>{title}</h2><p>{PUBLIC_PROGRAM_GUIDE[key as keyof typeof PUBLIC_PROGRAM_GUIDE].goal}</p><PublicLink className="btn secondary" href={'/programas/' + key}>Ver programa</PublicLink></article>)}</div>
       <div className="public-actions"><PublicLink className="btn accent" href="/programas">Explorar y comparar programas</PublicLink></div>
     </section>
     <PublicDevelopmentShowcase/>

@@ -1,4 +1,5 @@
 import catalog from '../../lib/commercial/pricing-360-v2.json';
+import LocalizedContent from './localization/server';
 import PublicLink from './public-link';
 import styles from './public-business-pricing.module.css';
 
@@ -47,7 +48,7 @@ const moduleDescriptions: Readonly<Record<string, string>> = {
 };
 
 function ModuleList({ modules }: { modules: typeof catalog.modules }) {
-  return (
+  return (<LocalizedContent>
     <ul className={styles.moduleList}>
       {modules.map(module => (
         <li key={module.key}>
@@ -61,11 +62,11 @@ function ModuleList({ modules }: { modules: typeof catalog.modules }) {
         </li>
       ))}
     </ul>
-  );
+  </LocalizedContent>);
 }
 
 export default function PublicBusinessPricing() {
-  return (
+  return (<LocalizedContent>
     <section className={`gds-block public-section ${styles.pricing}`} id="planes-empresariales" aria-labelledby="business-plan-heading">
       <h2 id="business-plan-heading">Planes empresariales Garciloga 360°</h2>
       <p>Precios en MXN por usuario al mes, antes de impuestos. La anualidad se paga por adelantado y aplica un {catalog.annualDiscountPercent}% de descuento.</p>
@@ -105,5 +106,5 @@ export default function PublicBusinessPricing() {
       <p>Abre un módulo para ver qué puedes hacer con él. El catálogo muestra el alcance previsto de cada plan. La propuesta comercial confirma la disponibilidad, los límites y el importe final para tu organización. Los contratos vigentes conservan sus condiciones.</p>
       <PublicLink className="btn accent" href="/contact">Solicitar una propuesta comercial</PublicLink>
     </section>
-  );
+  </LocalizedContent>);
 }

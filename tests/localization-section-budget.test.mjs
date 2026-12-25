@@ -50,3 +50,12 @@ test("Analytics routes use their own localized client bundle rather than the pub
   assert.ok(api.includes("'analytics'"),"bounded section endpoint must accept Analytics");
   assert.ok(!script.includes("analytics:['app/components']"),"avoid unbounded global client bundle");
 });
+
+test('the general error page ships its translation with every client section',()=>{
+ const common=script.match(/[{,]common:\[([^\]]*)\]/)?.[1]??'';
+ assert.match(common,/'app\/error\.tsx'/);
+ for(const locale of ['en','pt','fr']){
+  const catalog=JSON.parse(readFileSync(`lib/localization/${locale}-ui.json`,'utf8'));
+  for(const key of ['Algo no salió como esperábamos','Puedes volver a intentarlo. Si el problema continúa, regresa a tu panel.','Reintentar'])assert.ok(catalog[key]&&catalog[key]!==key,`${locale}: ${key}`);
+ }
+});
