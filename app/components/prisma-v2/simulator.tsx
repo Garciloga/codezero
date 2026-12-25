@@ -137,7 +137,7 @@ export default function PrismaSimulator({locale}: {locale: Locale}) {
     </div>}
     <div className={styles.setup}>
       <RadioGroup className={styles.field} variant="cards" label={c.scenario} name="scenario" value={setup.scenario} onChange={id => setSetup({...setup, scenario: id as typeof setup.scenario})}
-        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><small>{s.position}</small><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
+        options={scenarios.map(s => ({ id: s.id, label: <span className="gui-radio-card"><LocalizedClient><small>{s.position}</small></LocalizedClient><strong>{L(s.title)}</strong><small>{L(s.brief).replaceAll('{cliente}', locale === 'en' ? 'your client' : 'tu cliente')}</small></span> }))} />
       <fieldset className={styles.field}><legend>{c.client}</legend>
         <div className={styles.chips}>{Object.values(ARCHETYPES).map(a => <Chip key={a.key} isSelected={setup.archetype === a.key}
           title={L(a.description)} onChange={() => setSetup({...setup, archetype: a.key})}>{L(a.label)}</Chip>)}</div>
