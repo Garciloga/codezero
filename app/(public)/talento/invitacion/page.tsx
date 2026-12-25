@@ -1,3 +1,4 @@
+import LocalizedServer from "../../../components/localization/server";
 import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {validInvitationToken,invitationHash} from '../../../../lib/talent/network/invitation';
@@ -22,13 +23,13 @@ export default async function TalentInvitationPage({searchParams}:{searchParams:
  }
 
  const message=result==='accepted'?'La postulación quedó registrada en tu portal privado.':result==='declined'?'Entendido. Retiramos tus permisos y no volveremos a contactarte.':result?'El enlace no es válido o ya caducó. Pide uno nuevo a la persona que te invitó.':null;
- return <main className="wrap" style={{maxWidth:640,padding:'24px 16px'}}>
+ return <LocalizedServer><main className="wrap" style={{maxWidth:640,padding:'24px 16px'}}>
   <h1>Invitación a postular</h1>
   {message?<p role="status" aria-live="polite">{message}</p>:token?<>
    <p>Una persona de nuestro equipo te invitó a postular. Si aceptas, pasarás a ser candidata o candidato en este proceso. Si no te interesa, retiraremos tus permisos de contacto.</p>
    <p className="muted">No reutilizamos tu CV ni tus evaluaciones sin tu consentimiento específico. Puedes retirar tu permiso en cualquier momento.</p>
    <div style={{display:'flex',flexWrap:'wrap',gap:12}}>
-    {recipient?<form action="/api/talent/invitation" method="post"><h2>{recipient.vacancy}</h2><p>Empresa destinataria: {recipient.company}</p><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="accept"/><fieldset><legend>Permisos para esta postulación · candidate-v1</legend>
+    {recipient?<form action="/api/talent/invitation" method="post"><h2 translate="no">{recipient.vacancy}</h2><p>Empresa destinataria: <span translate="no">{recipient.company}</span></p><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="accept"/><fieldset><legend>Permisos para esta postulación · candidate-v1</legend>
      <p>Inicia sesión con el correo confirmado al que se dirigió la invitación. Puedes retirar estos permisos en tu portal.</p>
      <Checkbox name="processing" isRequired>Autorizo tratar mis datos para esta postulación.</Checkbox>
      <Checkbox name="sharing" isRequired>Autorizo compartir mi candidatura con la empresa de esta vacante.</Checkbox>
@@ -37,5 +38,5 @@ export default async function TalentInvitationPage({searchParams}:{searchParams:
      </fieldset><Button type="submit">Aceptar y postular</Button></form>:<p><a href={"/login?next="+encodeURIComponent("/talento/invitacion?token="+token)}>Inicia sesión con el correo confirmado de la invitación</a> para revisar la empresa y la vacante antes de autorizar tu postulación.</p>}
     <form action="/api/talent/invitation" method="post"><input type="hidden" name="token" value={token}/><input type="hidden" name="decision" value="decline"/><Button variant="secondary" type="submit">No me interesa</Button></form>
    </div></>:<p>Falta el enlace de invitación.</p>}
- </main>;
+ </main></LocalizedServer>;
 }

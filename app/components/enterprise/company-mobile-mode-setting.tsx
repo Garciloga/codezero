@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import type {CompanyMobileExperience} from '../../../lib/company-mobile-experience';
 import {mobileToolboxPaused} from '../../../lib/mobile-release';
 import styles from './company-mobile-mode.module.css';
@@ -10,7 +11,7 @@ export default function CompanyMobileModeSetting({
  returnTo?:'settings'|'profile';status?:string;
 }){
  const paused=mobileToolboxPaused();
- return <section className={styles.panel} data-web-only="true" id={'experiencia-movil-'+organizationId}
+ return <LocalizedServer><section className={styles.panel} data-web-only="true" id={'experiencia-movil-'+organizationId}
    aria-labelledby={'mobile-preference-title-'+organizationId}>
    <div className={styles.heading}>
     <div><p className={styles.eyebrow}>MODALIDAD DE ACCESO · EMPLEADOS</p>
@@ -42,5 +43,5 @@ export default function CompanyMobileModeSetting({
      <Button type="submit">Guardar experiencia móvil</Button>
     </div>
    </form>
-  </section>;
+  </section></LocalizedServer>;
 }

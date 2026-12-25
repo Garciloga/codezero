@@ -1,3 +1,4 @@
+import LocalizedServer from "./localization/server";
 import Link from "next/link";
 import {roleTrainingEnabled} from "../../lib/role-training-policy";
 
@@ -10,7 +11,7 @@ export default function LearnSwitcher({current}:{current:"route"|"courses"|"prac
     {id:"courses",href:"/courses",label:"Cursos"},
     {id:"practice",href:"/practicar",label:"Prácticas"},
   ] as const;
-  return <nav className="gx-learn-switcher" aria-label="Secciones de Aprender">
+  return <LocalizedServer><nav className="gx-learn-switcher" aria-label="Secciones de Aprender">
     {items.map(i=><Link prefetch={false} key={i.id} href={i.href} aria-current={i.id===current?"page":undefined}>{i.label}</Link>)}
-  </nav>;
+  </nav></LocalizedServer>;
 }

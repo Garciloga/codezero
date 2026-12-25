@@ -1,3 +1,6 @@
+import LocalizedServer from "../../components/localization/server";
+import {serverTranslator,localeContext} from "../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../lib/localization/shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
@@ -8,6 +11,7 @@ import s from "../asistencia.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function CumplimientoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
+  const t=await serverTranslator(),{locale}=await localeContext();
   const { empresa } = await searchParams;
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.canViewTimeTracking) notFound();
@@ -51,9 +55,9 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
 
 
   return (
-    <main className={s.page}>
+    <LocalizedServer><main className={s.page}>
       <section className={s.hero}>
-        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
+        <p className={s.eyebrow}>Asistencia · <span translate="no">{ctx.organizationName}</span></p>
         <h1>Cumplimiento laboral México</h1>
         <p className={s.lead}>Registros electrónicos, evidencia de acuerdos y preparación de expedientes para inspección. Esta herramienta NO es una certificación de la STPS.</p>
         <p className={s.row} style={{marginTop:12}}>
@@ -86,7 +90,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
         {overLimitWeeks.length > 0 && <div className={s.tableWrap}><table className={s.table}>
           <thead><tr><th>Empleado</th><th>Semana desde</th><th>Registradas</th><th>Máximo ordinario</th></tr></thead>
           <tbody>{overLimitWeeks.slice(0,12).map(x=><tr key={x.employeeId+"-"+x.weekStart}>
-            <td>{(employees ?? []).find(e=>e.id===x.employeeId)?.display_name ?? "Empleado"}</td>
+            <td translate="no">{(employees ?? []).find(e=>e.id===x.employeeId)?.display_name ?? t("Empleado")}</td>
             <td>{x.weekStart}</td><td>{(x.minutes/60).toFixed(1)} h</td>
             <td>{mexicanWeekLimits(x.weekStart).ordinaryWeeklyMinutes/60} h</td>
           </tr>)}</tbody>
@@ -97,9 +101,9 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
         <h2>Aviso y aceptación individual del registro electrónico</h2>
         <p className={s.muted}>La publicación del aviso por la empresa y su aceptación expresa por cada persona quedan en evidencias inmutables. Esto no acredita por sí solo la validez jurídica de todos los acuerdos laborales.</p>
         {notice ? <>
-          <p className={s.muted}>Versión: {notice.id} · Publicado: {new Date(notice.issued_at).toLocaleString("es-MX",{timeZone})}</p>
+          <p className={s.muted}>Versión: {notice.id} · Publicado: {new Date(notice.issued_at).toLocaleString(LANGUAGE_TAGS[locale],{timeZone})}</p>
           <p className={s.muted}>SHA-256: {notice.notice_sha256}</p>
-          <div style={{whiteSpace:"pre-wrap"}}>{notice.notice_text}</div>
+          <div translate="no" style={{whiteSpace:"pre-wrap"}}>{notice.notice_text}</div>
           {employeeId && <ComplianceControls organizationId={org} noticeId={notice.id} accepted={isAccepted} mode="accept" />}
           {isAdmin && <p className={s.muted}>Aceptaciones del aviso vigente: {acceptedActive} de {(employees ?? []).length} empleados activos. No se genera aceptación automática.</p>}
         </> : <p className={s.empty}>Todavía no se publicó un aviso. El empleado no puede aceptar uno inexistente.</p>}
@@ -114,12 +118,12 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
         {!exports?.length ? <p className={s.empty}>No hay expedientes generados.</p> : <ul className={s.list}>
           {exports.map(x=><li key={x.id}>
             <div><span className={s.name}>{x.from_date} – {x.to_date}</span>
-              <p className={s.muted}>{x.row_count} filas · {new Date(x.generated_at).toLocaleString("es-MX",{timeZone})} · SHA-256 {x.csv_sha256.slice(0,16)}…</p>
+              <p className={s.muted}>{x.row_count} filas · {new Date(x.generated_at).toLocaleString(LANGUAGE_TAGS[locale],{timeZone})} · SHA-256 {x.csv_sha256.slice(0,16)}…</p>
               <ComplianceControls organizationId={org} mode="retrieve" exportId={x.id}/>
             </div>
           </li>)}
         </ul>}
       </section>}
-    </main>
+    </main></LocalizedServer>
   );
 }

@@ -1,3 +1,4 @@
+import LocalizedServer from "../components/localization/server";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {documentsActor, loadArchive, resolveAccess} from "../../lib/employee-documents/server";
@@ -19,7 +20,7 @@ export default async function MiArchiveroPage({searchParams}: {searchParams: Pro
   const access = await resolveAccess(actor, ctx.userId);
   if (!access) notFound();
   const [archive, signatures] = await Promise.all([loadArchive(access), listSignatures(access)]);
-  return <main className={s.page} data-hz-clean="secciones">
+  return <LocalizedServer><main className={s.page} data-hz-clean="secciones">
     <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Mi archivero</h1>
@@ -43,5 +44,5 @@ export default async function MiArchiveroPage({searchParams}: {searchParams: Pro
           />}
           <ArchiveClient org={ctx.organizationId} archive={archive}/>
         </>}
-  </main>;
+  </main></LocalizedServer>;
 }

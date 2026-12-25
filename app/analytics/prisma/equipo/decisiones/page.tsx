@@ -1,3 +1,5 @@
+import LocalizedServer from "../../../../components/localization/server";
+import {serverTranslator} from "../../../../../lib/localization/server";
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {analyticsOrganizations,prismaAnalyticsEnabled} from '../../../../../lib/detroid/prisma-analytics-server';
@@ -15,6 +17,7 @@ export const metadata={title:'Mapa de decisiones del equipo · Prisma · Garcilo
 export default async function Page({searchParams}:{
  searchParams:Promise<Record<string,string|string[]|undefined>>;
 }){
+  const t=await serverTranslator();
  if(!prismaAnalyticsEnabled())notFound();
  const query=await searchParams;
  const params=analyticsParams(query,['empresa','equipo','actividad','integrante','intento']);
@@ -36,16 +39,16 @@ export default async function Page({searchParams}:{
   try{
    if(attempt){
     const snapshot=await readSharedSeasonMap(org,member,attempt);
-    return <Shell title="Trayectoria individual en Prisma"
-      subtitle="Únicamente decisiones jugadas que el integrante autorizó compartir con esta empresa."
+    return <LocalizedServer><Shell title="Trayectoria individual en Prisma"
+      subtitle={t("Únicamente decisiones jugadas que el integrante autorizó compartir con esta empresa.")}
       orgs={organizations} org={org} level="team">
       <p><Link href={'/analytics/prisma/equipo/decisiones?'+new URLSearchParams({empresa:org,integrante:member})}>Ver otros recorridos compartidos</Link></p>
       <TeamDecisionMap snapshot={snapshot}/>
-    </Shell>;
+    </Shell></LocalizedServer>;
    }
    const list=await sharedSeasonList(org,member);
-   return <Shell title="Recorridos compartidos de Prisma"
-     subtitle="Solo los intentos autorizados expresamente por este integrante. No se presentan rutas futuras."
+   return <LocalizedServer><Shell title="Recorridos compartidos de Prisma"
+     subtitle={t("Solo los intentos autorizados expresamente por este integrante. No se presentan rutas futuras.")}
      orgs={organizations} org={org} level="team">
      {list.length?<section aria-label="Intentos compartidos"><p>Elige un intento compartido:</p>
        <ul>{list.map((a,i)=><li key={a.id}>
@@ -54,7 +57,7 @@ export default async function Page({searchParams}:{
         </Link></li>)}</ul>
       </section>:
       <p>Este integrante no ha compartido recorridos individuales con tu organización.</p>}
-   </Shell>;
+   </Shell></LocalizedServer>;
   }catch(e){
    if(e instanceof Error&&e.message==='NOT_FOUND')notFound();
    throw e;
@@ -74,20 +77,20 @@ export default async function Page({searchParams}:{
   let snapshot;
   try{snapshot=await s.decisionMap(org,teamId,assignmentId,memberId);}
   catch(e){if(e instanceof Error&&e.message==='NOT_FOUND')notFound();throw e;}
-  return <Shell title="Aportaciones de la simulación compartida"
-    subtitle="Solo decisiones de esta persona en la asignación corporativa, con alternativas anónimas."
+  return <LocalizedServer><Shell title="Aportaciones de la simulación compartida"
+    subtitle={t("Solo decisiones de esta persona en la asignación corporativa, con alternativas anónimas.")}
     orgs={organizations} org={org} level="team">
     <TeamDecisionMap snapshot={snapshot}/>
-  </Shell>;
+  </Shell></LocalizedServer>;
  }
 
  if(query.intento!==undefined||!teamDecisionMapPreviewEnabled())notFound();
  const result=await readTeamDecisionMapPreview(org);
  if(result.kind==='unauthenticated')redirect('/login');
  if(result.kind!=='ready')notFound();
- return <Shell title="Mapa de decisiones del equipo"
-   subtitle="Ejemplo ficticio de la trayectoria planificada, sin datos personales reales."
+ return <LocalizedServer><Shell title="Mapa de decisiones del equipo"
+   subtitle={t("Ejemplo ficticio de la trayectoria planificada, sin datos personales reales.")}
    orgs={organizations} org={org} level="team">
    <TeamDecisionMap snapshot={result.snapshot}/>
- </Shell>;
+ </Shell></LocalizedServer>;
 }

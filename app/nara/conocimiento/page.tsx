@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import {notFound,redirect} from 'next/navigation';
 import Link from 'next/link';
 import {accountNavigation} from '../../../lib/organization-server';
@@ -11,7 +12,7 @@ export default async function GarcilogaKnowledgePage(){
   if(process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED!=='1')notFound();
   const account=await accountNavigation();
   if(!account)redirect('/login');
-  return <main className={`wrap ${styles.page}`}>
+  return <LocalizedServer><main className={`wrap ${styles.page}`}>
     <header className={styles.hero}>
       <p className={styles.eyebrow}>GARCILOGA · NARA NATIVE</p>
       <h1>Conocimiento Garciloga</h1>
@@ -22,5 +23,5 @@ export default async function GarcilogaKnowledgePage(){
       <p>Este modo no utiliza ChatGPT, Claude ni modelos preentrenados. Busca coincidencias en contenido publicado y puede no comprender preguntas complejas. No consulta datos privados de tu organización.</p>
       <Link href="/help">Abrir Centro de ayuda</Link>
     </footer>
-  </main>;
+  </main></LocalizedServer>;
 }

@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import {
   hierarchyDepth,
   ORGANIZATION_ROLES,
@@ -13,7 +14,7 @@ export default function Organigram({
   user: string;
 }) {
   return (
-    <section className="card" style={{ marginTop: 24 }}>
+    <LocalizedServer><section className="card" style={{ marginTop: 24 }}>
       <h2>Organigrama</h2>
       <ul className="vivo-organigram">
         {orderedMembers(members).map((m) => (
@@ -41,7 +42,7 @@ export default function Organigram({
           </li>
         ))}
       </ul>
-    </section>
+    </section></LocalizedServer>
   );
 }
 

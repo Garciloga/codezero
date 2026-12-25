@@ -529,21 +529,21 @@
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 108,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 112,
           "exactExcerpt": "{isAdmin && <>"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 144,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 148,
           "exactExcerpt": "<td>{e.pay_type === \"SALARIED\" ? \"Salario\" : \"Por hora\"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : \"\"}</td><td><span className={premium.accountStatus}><LineIcon kind={e.user_id ? \"permissions\" : \"person\"} size={16}/>{e.user_id ? \"Vinculada\" : \"Solo kiosco\"}</span></td><td><span className={premium.statusPill} "
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 153,
-          "exactExcerpt": "<Select label=\"Tipo de pago\" name=\"payType\" options={[{ id: \"HOURLY\", label: \"Por hora\" }, { id: \"SALARIED\", label: \"Salario\" }]} />"
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 157,
+          "exactExcerpt": "<Select label=\"Tipo de pago\" name=\"payType\" options={[{ id: \"HOURLY\", label: t(\"Por hora\") }, { id: \"SALARIED\", label: t(\"Salario\") }]} />"
         }
       ],
       "guideDraftedInPr": false,
@@ -931,44 +931,44 @@
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 28,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 31,
           "exactExcerpt": "export default async function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ empresa?: string; politica?: string }> }) {"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 31,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 35,
           "exactExcerpt": "if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 33,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 37,
           "exactExcerpt": "const { supabase, organizationId: org, isAdmin } = ctx;"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 85,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 89,
           "exactExcerpt": "<p className={s.lead}>{isAdmin ? \"Configura horarios, descansos y horas extra por pasos. Los controles técnicos están separados para no complicar las reglas diarias.\" : \"Como supervisor puedes programar turnos. El resto lo configura un administrador.\"}</p>"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 108,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 112,
           "exactExcerpt": "{isAdmin && <>"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 187,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 191,
           "exactExcerpt": "<div className={s.policySimpleHeading}>"
         },
         {
           "path": "app/asistencia/configuracion/page.tsx",
-          "blobSha": "7c8c34bf7ab9e93cc4a51743e33d3cf96013d75d",
-          "line": 204,
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 208,
           "exactExcerpt": "<ActionForm key={editing?.id ?? \"new\"} action={savePolicy} organizationId={org} submit={editing ? \"Guardar cambios\" : \"Crear política\"}>"
         }
       ],

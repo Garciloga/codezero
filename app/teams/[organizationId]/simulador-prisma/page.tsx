@@ -1,3 +1,6 @@
+import LocalizedServer from "../../../components/localization/server";
+import {localeContext} from "../../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../../lib/localization/shared";
 import 'server-only';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -16,13 +19,14 @@ const OUTCOME: Record<CloseOutcome, string> = {
   referencia: 'Referencia', expansion: 'Expansión', upsell: 'Venta adicional', renovacion: 'Renovación',
   renovacionParcial: 'Resultado parcial', pausa: 'En pausa', escalamiento: 'Escalamiento', churn: 'Pérdida',
 };
-const date = (iso: string) => new Date(iso).toLocaleDateString('es-MX', {day: 'numeric', month: 'short', year: 'numeric'});
+const date = (iso: string,tag="es-MX") => new Date(iso).toLocaleDateString(tag, {day: 'numeric', month: 'short', year: 'numeric'});
 
 /**
  * Solo muestra simulaciones que cada persona compartió con esta organización y que este líder
  * puede ver por jerarquía (o por ser owner/admin). La base de datos verifica todo y deja bitácora.
  */
 export default async function SharedSimulations({params}: {params: Promise<{organizationId: string}>}) {
+  const {locale}=await localeContext();
   const {organizationId: org} = await params;
   if (!prismaV2TeamEnabled() || !isUuid(org)) notFound();
   await requireOrganization(org, LEADERS);
@@ -30,7 +34,7 @@ export default async function SharedSimulations({params}: {params: Promise<{orga
   if (!team) notFound();
   const outcomes = Object.entries(team.outcomes) as [CloseOutcome, number][];
 
-  return <main className="wrap gx-page gds-app team-governance">
+  return <LocalizedServer><main className="wrap gx-page gds-app team-governance">
     <header className="gx-heading gds-app-heading-row">
       <div><p className="gx-eyebrow">PRISMA · SIMULADOR DE TRABAJO</p><h1>Simulaciones compartidas por tu equipo</h1></div>
       <Link prefetch={false} className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link>
@@ -50,14 +54,14 @@ export default async function SharedSimulations({params}: {params: Promise<{orga
           <ul className={styles.tags}>{outcomes.map(([k, n]) => <li key={k} data-outcome={k}>{OUTCOME[k]} · {n}</li>)}</ul></article>
         <article className={styles.wide}><h2>Competencias más practicadas</h2>
           <ul className={styles.bars}>{team.competencies.slice(0, 6).map(c => <li key={c.key}>
-            <span>{c.label}</span><i style={{width: `${Math.round((c.people / team.members.length) * 100)}%`}}/><b>{c.people} {c.people === 1 ? 'persona' : 'personas'}</b>
+            {c.label}<i style={{width: `${Math.round((c.people / team.members.length) * 100)}%`}}/><b>{c.people} {c.people === 1 ? 'persona' : 'personas'}</b>
           </li>)}</ul></article>
       </section>
 
       {team.members.map(m => <section key={m.id} className={styles.member}>
-        <h2>{m.name}</h2>
+        <h2 translate="no">{m.name}</h2>
         <ul className={styles.results}>{m.results.map(r => <li key={r.id}>
-          <div className={styles.head}><span className={styles.position}>{r.position}</span><time>{date(r.date)}</time></div>
+          <div className={styles.head}><span className={styles.position}>{r.position}</span><time>{date(r.date,LANGUAGE_TAGS[locale])}</time></div>
           <h3>{r.scenarioTitle}</h3>
           <p className={styles.close} data-outcome={r.outcome}>{r.closeTitle}</p>
           <dl>
@@ -70,5 +74,5 @@ export default async function SharedSimulations({params}: {params: Promise<{orga
       </section>)}
       {team.skipped > 0 && <p className={styles.note}>{team.skipped} simulaciones no se pudieron mostrar porque su escenario cambió de versión.</p>}
     </>}
-  </main>;
+  </main></LocalizedServer>;
 }

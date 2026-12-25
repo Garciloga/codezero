@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {asistenciaContext} from "../../../lib/time-tracking/page-context";
@@ -17,7 +18,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
  // Pocket deep links must never silently fall back to another licensed tenant.
  if (fromPocket && (!empresa || ctx.organizationId!==empresa)) notFound();
  const query="?empresa="+encodeURIComponent(ctx.organizationId);
- return <main className={fromPocket?s.page:s.page+" "+e.page} data-hz-clean="secciones" data-pocket-origin={fromPocket?'true':undefined}>
+ return <LocalizedServer><main className={fromPocket?s.page:s.page+" "+e.page} data-hz-clean="secciones" data-pocket-origin={fromPocket?'true':undefined}>
   {fromPocket?<header className={s.hero} data-hz-head>
    <div className={s.eyebrow}>GARCILOGA / WORKFORCE / TIME OFF</div>
    <h1>Vacaciones y ausencias</h1>
@@ -26,7 +27,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
    {ctx.employeeId&&<Link href={"/time-off/ciclos"+query} className={s.back}>Ver mis ciclos e historial</Link>}
    {fromPocket&&<span className={s.pocketEntryLabel}>Tu información está protegida por los permisos de tu empresa.</span>}
   </header>:<header className={e.hero} data-hz-head>
-   <div className={e.heroText}><span className={e.heroIcon}><CalendarDays size={32} aria-hidden="true"/></span><div><h1>Vacaciones y ausencias</h1><p>{ctx.isAdmin?"Gestiona vacaciones, permisos, incapacidades y otras ausencias de tu equipo.":"Solicita días libres, consulta tus saldos y revisa tus solicitudes."}</p><p>{ctx.organizationName} · Time Off</p></div></div>
+   <div className={e.heroText}><span className={e.heroIcon}><CalendarDays size={32} aria-hidden="true"/></span><div><h1>Vacaciones y ausencias</h1><p>{ctx.isAdmin?"Gestiona vacaciones, permisos, incapacidades y otras ausencias de tu equipo.":"Solicita días libres, consulta tus saldos y revisa tus solicitudes."}</p><p><span translate="no">{ctx.organizationName}</span> · Time Off</p></div></div>
    <VacationArtwork/>
    <div className={e.heroActions}>{ctx.employeeId&&ctx.canEditTimeOff&&<a className={e.gold} data-hz-primary href="#leave-new-title"><Plus size={18} aria-hidden="true"/> Nueva solicitud</a>}{ctx.isAdmin&&<Link className={e.action} href={"/time-off/configuracion"+query}><Settings size={17} aria-hidden="true"/> Políticas</Link>}{ctx.employeeId&&<Link className={e.action} href={"/time-off/ciclos"+query}>Mis ciclos e historial</Link>}<Link className={e.action} href="/inicio">Inicio</Link></div>
   </header>}
@@ -49,5 +50,5 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
     <h2>Aún no tienes ficha de empleado</h2>
     <p className={s.muted}>Para solicitar vacaciones, un administrador debe vincularte al registro de asistencia. Como administrador puedes crear y asignar políticas desde la pestaña Configuración.</p>
    </section>}
- </main>;
+ </main></LocalizedServer>;
 }

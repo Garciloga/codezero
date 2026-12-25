@@ -1,3 +1,6 @@
+import LocalizedServer from "../../components/localization/server";
+import {localeContext} from "../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../lib/localization/shared";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {documentsActor} from "../../../lib/employee-documents/server";
@@ -7,11 +10,12 @@ import s from "../documentos.module.css";
 
 export const dynamic = "force-dynamic";
 const KIND = {ACKNOWLEDGE: "Acuse de recibo", SIGN: "Firma"} as const;
-const fmt = (iso: string) => new Date(iso).toLocaleDateString("es-MX", {day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City"});
-const fmtDay = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("es-MX", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+const fmt = (iso: string,tag="es-MX") => new Date(iso).toLocaleDateString(tag, {day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City"});
+const fmtDay = (day: string,tag="es-MX") => new Date(day + "T12:00:00Z").toLocaleDateString(tag, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
 
 /** Firmas y acuses: lo que tengo pendiente y, si soy gestión, el estado de las solicitudes de mi alcance. */
 export default async function FirmasPage({searchParams}: {searchParams: Promise<{empresa?: string}>}) {
+  const {locale}=await localeContext();
   const {empresa} = await searchParams;
   const ctx = await documentsPageContext(empresa);
   if (!ctx) notFound();
@@ -26,10 +30,10 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
   const overdueCount = visibleRows.filter(r => r.status === "PENDING" && r.overdue).length;
   const row = (r: SignatureRow, mine: boolean) => <li key={r.id} className={s.sigItem} data-pending={mine && r.status === "PENDING" ? "true" : "false"}>
     <div className={s.sigHead}>
-      <span className={s.sigTitle}>{r.title}<small>{KIND[r.kind]} · {r.fileName}{mine ? " · pedido por " + r.requestedByName : " · para " + r.signerName}</small></span>
+      <span className={s.sigTitle}><span translate="no">{r.title}</span><small>{KIND[r.kind]} · <span translate="no">{r.fileName}</span>{mine ? " · pedido por " + r.requestedByName : " · para " + r.signerName}</small></span>
       <span>
-        {r.status === "PENDING" && <span className={r.overdue ? s.pillWarn : s.pillHidden}>{r.overdue ? "Vencida" : "Pendiente"}{r.dueOn ? " · " + fmtDay(r.dueOn) : ""}</span>}
-        {r.status === "COMPLETED" && <span className={s.pillDone}>{r.kind === "SIGN" ? "Firmado" : "Recibido"}{r.completedAt ? " · " + fmt(r.completedAt) : ""}</span>}
+        {r.status === "PENDING" && <span className={r.overdue ? s.pillWarn : s.pillHidden}>{r.overdue ? "Vencida" : "Pendiente"}{r.dueOn ? " · " + fmtDay(r.dueOn,LANGUAGE_TAGS[locale]) : ""}</span>}
+        {r.status === "COMPLETED" && <span className={s.pillDone}>{r.kind === "SIGN" ? "Firmado" : "Recibido"}{r.completedAt ? " · " + fmt(r.completedAt,LANGUAGE_TAGS[locale]) : ""}</span>}
         {r.status === "CANCELLED" && <span className={s.pillHidden}>Cancelada</span>}
       </span>
     </div>
@@ -38,7 +42,7 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
       {r.status === "COMPLETED" && <Link className={s.btnGhost} href={"/documentos/comprobante/" + encodeURIComponent(r.id) + "?empresa=" + org}>Comprobante</Link>}
     </div>
   </li>;
-  return <main className={s.page} data-hz-clean="secciones">
+  return <LocalizedServer><main className={s.page} data-hz-clean="secciones">
     <section className={s.hero} data-hz-head>
       <p className={s.eyebrow}>GARCILOGA · ARCHIVERO</p>
       <h1>Firmas y acuses</h1>
@@ -65,5 +69,5 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
             {!overview.team.length ? <div className={s.empty}>Aún no hay solicitudes. Pídelas desde el archivero de cada persona.</div> : <ul className={s.sigList}>{overview.team.map(r => row(r, false))}</ul>}
           </section>}
         </>}
-  </main>;
+  </main></LocalizedServer>;
 }

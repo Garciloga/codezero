@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {prismaSeasonSession,prismaSeasonsEnabled} from '../../../lib/prisma-evolution/narrative/server';
@@ -11,11 +12,11 @@ export const metadata={title:'Temporadas Prisma · Garciloga',robots:{index:fals
 export default async function PrismaSeasons(){
  if(!prismaSeasonsEnabled())notFound();
  if(!(await prismaSeasonSession()))redirect('/login');
- return <main className="wrap gx-page gds-app">
+ return <LocalizedServer><main className="wrap gx-page gds-app">
   <header className="gx-heading gds-app-heading-row">
    <div><p className="gx-eyebrow">PRISMA · TEMPORADAS</p><h1>Tu trayectoria profesional</h1></div>
    <Link prefetch={false} className="btn secondary" href="/detroid">Volver a Prisma</Link>
   </header>
   <div className={styles.body}><SeasonPlayer/></div>
- </main>;
+ </main></LocalizedServer>;
 }

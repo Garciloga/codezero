@@ -1,3 +1,6 @@
+import LocalizedServer from "../../../../../components/localization/server";
+import {localeContext} from "../../../../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../../../../lib/localization/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "../../../../../../lib/admin";
@@ -16,6 +19,7 @@ export default async function SharedClientDemo({ params, searchParams }: {
   params: Promise<{ id: string; signature: string }>;
   searchParams: Promise<{ focus?: string; modo?: string }>;
 }) {
+  const {locale}=await localeContext();
   const { id, signature } = await params;
   const options = await searchParams;
   // Parameters change presentation only, never access: authorization remains the signed, revocable link.
@@ -27,11 +31,11 @@ export default async function SharedClientDemo({ params, searchParams }: {
     .maybeSingle();
   const visit = data as { link_label: string; link_expires_at: string } | null;
   if (error || !visit) notFound();
-  return <div>
+  return <LocalizedServer><div>
     <section role="note" style={{background:"#0c3d32",color:"#e9fff4",padding:"12px 22px",textAlign:"center",fontSize:13}}>
-      <strong>Recorrido de demostración</strong> · {visit.link_label} · Disponible hasta {new Date(visit.link_expires_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
+      <strong>Recorrido de demostración</strong> · <span translate="no">{visit.link_label}</span> · Disponible hasta {new Date(visit.link_expires_at).toLocaleString(LANGUAGE_TAGS[locale],{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
       <span style={{display:"block",fontSize:12,opacity:.85}}>Datos y operaciones simulados. No es una cuenta real ni genera cobros.</span>
     </section>
     <ClientDemoExperience focus={focus} guided={guided}/>
-  </div>;
+  </div></LocalizedServer>;
 }

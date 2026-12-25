@@ -1,3 +1,6 @@
+import LocalizedServer from "../../../components/localization/server";
+import {localeContext} from "../../../../lib/localization/server";
+import {LANGUAGE_TAGS} from "../../../../lib/localization/shared";
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
@@ -14,12 +17,13 @@ import "../../../design-system/app-components.css";
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Ampliaciones de licencias · Garciloga',robots:{index:false,follow:false}};
-const mxn=(c:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(c/100);
-const when=(v:string|null|undefined)=>{if(!v)return '—';const d=new Date(v);
- return Number.isFinite(d.getTime())?d.toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',dateStyle:'medium'}):'—';};
+const mxn=(c:number,tag="es-MX")=>new Intl.NumberFormat(tag,{style:'currency',currency:'MXN'}).format(c/100);
+const when=(v:string|null|undefined,tag="es-MX")=>{if(!v)return '—';const d=new Date(v);
+ return Number.isFinite(d.getTime())?d.toLocaleDateString(tag,{timeZone:'America/Mexico_City',dateStyle:'medium'}):'—';};
 
 /** Company managers only (owner/admin of THIS organization). TEST only. */
 export default async function SeatAmendmentsPage({params}:{params:Promise<{organizationId:string}>}){
+  const {locale}=await localeContext();
  if(!enterpriseModularPreviewEnabled())notFound();
  const {organizationId}=await params;
  const ctx=await companyContext(organizationId);
@@ -36,7 +40,7 @@ export default async function SeatAmendmentsPage({params}:{params:Promise<{organ
  }
  const paid=ledger?.items.find(i=>i.status==='pagada');
  const term=ledger?.items[0]?.paidThrough;
- return <main className={styles.page}>
+ return <LocalizedServer><main className={styles.page}>
   <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
    <Link href={'/teams/'+organizationId}>Mi empresa</Link><span aria-hidden="true">/</span>
    <Link href={'/teams/'+organizationId+'/mi-plan'}>Mi plan</Link><span aria-hidden="true">/</span>
@@ -58,9 +62,9 @@ export default async function SeatAmendmentsPage({params}:{params:Promise<{organ
       <div className={styles.requestHistory}><ul>
        {ledger.items.map(i=><li key={i.requestId}>
         <span><strong>Ampliación #{i.sequence}: {i.oldSeats} → {i.newSeats} licencias</strong><br/>
-         <small>Enviada {when(i.submittedAt)} · Máximo autorizado {mxn(i.approvedMaximumCents)}</small>
-         {i.receipt&&<><br/><small>Factura {i.receipt.invoiceId} · {mxn(i.receipt.paidCents)} pagados el {when(i.receipt.paidAt)}</small></>}
-         {i.review?.kind==='reject'&&i.review.reason&&<><br/><small>Motivo: {i.review.reason}</small></>}
+         <small>Enviada {when(i.submittedAt,LANGUAGE_TAGS[locale])} · Máximo autorizado {mxn(i.approvedMaximumCents,LANGUAGE_TAGS[locale])}</small>
+         {i.receipt&&<><br/><small>Factura {i.receipt.invoiceId} · {mxn(i.receipt.paidCents,LANGUAGE_TAGS[locale])} pagados el {when(i.receipt.paidAt,LANGUAGE_TAGS[locale])}</small></>}
+         {i.review?.kind==='reject'&&i.review.reason&&<><br/><small>Motivo: <span translate="no">{i.review.reason}</span></small></>}
         </span>
         <strong aria-label={'Estado: '+QA_V2_STATUS_LABELS[i.status]}>{QA_V2_STATUS_LABELS[i.status]}</strong>
        </li>)}
@@ -78,12 +82,12 @@ export default async function SeatAmendmentsPage({params}:{params:Promise<{organ
      <h2>Tu anualidad</h2>
      <dl>
       <div><dt>Licencias pagadas (último comprobante v2)</dt><dd>{paid?paid.newSeats:'Según primera ampliación'}</dd></div>
-      <div><dt>Vigencia pagada hasta</dt><dd>{when(term)}</dd></div>
+      <div><dt>Vigencia pagada hasta</dt><dd>{when(term,LANGUAGE_TAGS[locale])}</dd></div>
       <div><dt>Solicitudes registradas</dt><dd>{ledger.items.length}</dd></div>
      </dl>
      <p className={styles.muted}>El importe exacto lo calcula Stripe con la prorrata del periodo restante al momento de ejecutar. Nunca se cobra más que el máximo que autorizas. Las reducciones aplican al renovar, sin reembolsos ni retiro anticipado de accesos.</p>
     </aside>
    </div>}
   <p className={styles.disclaimer}>Entorno de prueba (Stripe Test). No se generan cobros reales ni se modifican contratos anteriores.</p>
- </main>;
+ </main></LocalizedServer>;
 }

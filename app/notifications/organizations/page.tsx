@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {workspaceUser} from '../../../lib/workspace-server';
@@ -19,9 +20,9 @@ export default async function NotificationOrganizations(){
    .in('id',ids).eq('active',true).limit(30)
   :{data:[],error:null};
  if(orgError)throw Error('NOTIFICATION_ORG_UNAVAILABLE');
- return <main className="wrap gx-page gds-app">
+ return <LocalizedServer><main className="wrap gx-page gds-app">
   <p><Link href="/notifications">← Avisos</Link></p><header className="gx-heading"><p className="gx-eyebrow">Sandbox · Solo pruebas</p><h1>Administrar notificaciones empresariales</h1>
   <p>Solo organizaciones activas donde tu membresía es propietaria o administradora. Funcionalidad de pruebas locales. El modo por defecto simula las entregas; cualquier envío QA externo requiere aprobación separada.</p></header>
   {(organizations??[]).length?<nav className="gds-link-grid" aria-label="Organizaciones">{organizations!.map(o=><Link key={o.id} href={`/notifications/organization/${o.id}`}><span translate="no">{o.name}</span></Link>)}</nav>:<p className="card gds-empty-inline">No administras organizaciones habilitadas.</p>}
- </main>;
+ </main></LocalizedServer>;
 }

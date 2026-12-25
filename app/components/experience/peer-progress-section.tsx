@@ -1,3 +1,4 @@
+import LocalizedServer from "../localization/server";
 import {createServerSupabase,getServerUser} from '../../../lib/supabase-server';
 import styles from './team-sharing.module.css';
 import {isUuid} from '../../../lib/workspace-sandbox';
@@ -19,12 +20,12 @@ export default async function PeerProgressSection({organizationId}:{organization
    const r=await db.rpc('team_peer_progress',{p_org:organizationId,p_team:team.id});
    return {team,cards:r.error?null:(r.data as Card[]|null)};
  }));
- return <section className={"gx-peer-section "+styles.peers} aria-labelledby="gx-peer-title">
+ return <LocalizedServer><section className={"gx-peer-section "+styles.peers} aria-labelledby="gx-peer-title">
    <header><p className="gx-experience-label">COMPARTIDO POR TU EQUIPO</p>
    <h2 id="gx-peer-title">Progreso de mis compañeros</h2>
    <p>Solo fotos y porcentajes autorizados. Las decisiones, respuestas, evidencias y árboles de Prisma son privados.</p></header>
    {summaries.map(({team,cards})=><section key={team.id} className="gx-peer-team" aria-label={team.name}>
-     <h3>{team.name}</h3>
+     <h3 translate="no">{team.name}</h3>
      {cards===null?<p role="status">No se pudo consultar este equipo.</p>:
        cards.length===0?<p>No hay tarjetas compartidas de otros integrantes.</p>:
        <div className={"gx-peer-grid "+styles.cards}>{cards.map(card=>{
@@ -39,6 +40,6 @@ export default async function PeerProgressSection({organizationId}:{organization
          </article>;
        })}</div>}
    </section>)}
- </section>;
+ </section></LocalizedServer>;
 }
 

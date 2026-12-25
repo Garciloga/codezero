@@ -1,3 +1,5 @@
+import LocalizedServer from "../../components/localization/server";
+import {serverTranslator} from "../../../lib/localization/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asistenciaContext } from "../../../lib/time-tracking/page-context";
@@ -17,6 +19,7 @@ const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", 
 
 
 export default async function RotacionesPage({ searchParams }: { searchParams: Promise<{ empresa?: string; plan?: string; mes?: string }> }) {
+  const t=await serverTranslator();
   const { empresa, plan: planParam, mes } = await searchParams;
   const ctx = await asistenciaContext(empresa);
   if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();
@@ -88,7 +91,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
   const renderPattern = (i: number) => {
     const p = patterns[i];
     return <div key={i} className={r.pattern} role="group" aria-label={`Patrón ${i + 1}`}>
-      <div className={r.patternHeader}><span className={r.number} aria-hidden="true">{i + 1}</span><div><strong>{p?.label || `Patrón ${i + 1}`}</strong><small>{p ? "Patrón configurado" : "Patrón adicional · opcional"}</small></div></div>
+      <div className={r.patternHeader}><span className={r.number} aria-hidden="true">{i + 1}</span><div><strong translate="no">{p?.label || t(`Patrón ${i + 1}`)}</strong><small>{p ? "Patrón configurado" : "Patrón adicional · opcional"}</small></div></div>
       <div className={r.identity}>
         <TextField name={`p${i}code`} label="Código" placeholder="A" compact maxLength={4} defaultValue={p?.code ?? ""} />
         <TextField name={`p${i}label`} label="Nombre del patrón" placeholder="Lun–Vie" compact maxLength={40} defaultValue={p?.label ?? ""} />
@@ -107,9 +110,9 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
   };
 
   return (
-    <main className={`${s.page} ${r.page}`}>
+    <LocalizedServer><main className={`${s.page} ${r.page}`}>
       <section className={s.hero}>
-        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
+        <p className={s.eyebrow}>Asistencia · <span translate="no">{ctx.organizationName}</span></p>
         <h1>Turnos rotativos</h1>
         <p className={s.lead}>Define patrones (por ejemplo Lun–Vie, Mar–Sáb y Dom–Jue) y quién arranca en cada uno. Cada semana o cada mes todos avanzan al siguiente patrón, así los fines de semana se reparten parejo. Los días de descanso obligatorio no generan turno.</p>
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
@@ -121,7 +124,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
       <section className={s.panel} aria-labelledby="rot-list">
         <h2 id="rot-list">Rotaciones de la empresa</h2>
         <div className={s.row}>
-          {(plans ?? []).map(p => <Link key={p.id} className={buttonClass({ variant: current?.id === p.id ? "primary" : "secondary", size: "sm" })} href={`?empresa=${org}&plan=${p.id}`} aria-current={current?.id === p.id ? "page" : undefined}>{p.name}{p.active ? "" : " · pausada"}</Link>)}
+          {(plans ?? []).map(p => <Link key={p.id} className={buttonClass({ variant: current?.id === p.id ? "primary" : "secondary", size: "sm" })} href={`?empresa=${org}&plan=${p.id}`} aria-current={current?.id === p.id ? "page" : undefined}><span translate="no">{p.name}</span>{p.active ? "" : " · pausada"}</Link>)}
           <Link className={buttonClass({ variant: planParam === "nueva" || !current ? "primary" : "secondary", size: "sm" })} href={`?empresa=${org}&plan=nueva`}>+ Nueva rotación</Link>
         </div>
         {!plans?.length && <p className={s.muted}>Aún no hay rotaciones. Empieza con la plantilla de cobertura de abajo y ajústala.</p>}
@@ -140,9 +143,9 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
           <div className={s.grid2}>
             <TextField label="Nombre" name="name" isRequired maxLength={80} defaultValue={current?.name ?? "Cobertura MX"} />
             <DatePicker label="Arranca el" name="anchorDate" mark="required" defaultValue={current?.anchor_date ?? today} />
-            <Select label="Avanzan de patrón cada" name="rotateEvery" defaultValue={current?.rotate_every ?? "MONTH"} options={[{ id: "MONTH", label: "Mes" }, { id: "WEEK", label: "Semana" }]} />
+            <Select label="Avanzan de patrón cada" name="rotateEvery" defaultValue={current?.rotate_every ?? "MONTH"} options={[{ id: "MONTH", label: t("Mes") }, { id: "WEEK", label: t("Semana") }]} />
             <TextField label="Mínimo de personas en turno por día" name="minCoverage" inputMode="numeric" hint="De 0 a 50." defaultValue={String(current?.min_coverage ?? 1)} />
-            <Select label="Sucursal" name="branchId" mark="optional" defaultValue={current?.branch_id ?? ""} options={[{ id: "", label: "Sin sucursal" }, ...(branches ?? []).map(b => ({ id: b.id, label: b.name }))]} />
+            <Select label="Sucursal" name="branchId" mark="optional" defaultValue={current?.branch_id ?? ""} options={[{ id: "", label: t("Sin sucursal") }, ...(branches ?? []).map(b => ({ id: b.id, label: b.name }))]} />
             <TextField label="Puesto" name="role" mark="optional" maxLength={60} defaultValue={current?.role ?? ""} />
           </div>
           <Checkbox name="critical" value="on" defaultSelected={current?.is_critical ?? false}>Puesto crítico (si alguien no llega, se ofrece su turno automáticamente)</Checkbox>
@@ -160,7 +163,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
             {!activeEmployees.length && <p className={s.muted}>Primero da de alta a los empleados en Configuración › Empleados.</p>}
             <div className={s.tableWrap}><table className={s.table}><thead><tr><th>En la rotación</th><th>Arranca en</th></tr></thead><tbody>
               {activeEmployees.map((e, i) => <tr key={e.id}>
-                <td><Checkbox name="member" value={e.id} defaultSelected={current ? memberOffset.has(e.id) : false}>{e.display_name}</Checkbox></td>
+                <td><Checkbox name="member" value={e.id} defaultSelected={current ? memberOffset.has(e.id) : false}><span translate="no">{e.display_name}</span></Checkbox></td>
                 <td><Select name={`offset_${e.id}`} label={`Patrón inicial de ${e.display_name}`} labelHidden defaultValue={String(memberOffset.get(e.id) ?? defaultOffsets[i] ?? 0)} options={patterns.map((p, k) => ({ id: String(k), label: `${p.code} · ${p.label}` }))} /></td>
               </tr>)}
             </tbody></table></div>
@@ -177,11 +180,11 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
             <div className={s.grid2}>
               <Select label="Persona" name="employeeId" mark="required" options={requestPeople.map(person => ({ id: person.id, label: person.display_name }))} />
               <DatePicker label="Fecha de la solicitud" name="requestDate" isRequired mark="required" />
-              <Select label="Tipo de solicitud" name="requestType" mark="required" defaultValue="" options={requestTypes.map(type => ({ id: type, label: ROTATION_REQUEST_TYPES[type] }))} />
+              <Select label="Tipo de solicitud" name="requestType" mark="required" defaultValue="" options={requestTypes.map(type => ({ id: type, label: t(ROTATION_REQUEST_TYPES[type]) }))} />
             </div>
           </ActionForm> : <p className={s.muted}>Para registrar solicitudes necesitas una rotación activa con integrantes activos.</p>}
           {requests.length > 0 && <div className={s.tableWrap}><table className={s.table}><caption className={`${s.muted} ${r.caption}`}>Solicitudes de {MONTHS[mm - 1]} {my}</caption><thead><tr><th>Fecha</th><th>Persona</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody>
-            {[...requests].sort((a, b) => a.request_date.localeCompare(b.request_date)).map(request => <tr key={request.id}><td>{Number(request.request_date.slice(8))} de {MONTHS[mm - 1]}</td><td>{empName.get(request.employee_id) ?? "—"}</td><td>{ROTATION_REQUEST_TYPES[request.request_type]}</td><td><RemoveRotationRequest organizationId={org} id={request.id} /></td></tr>)}
+            {[...requests].sort((a, b) => a.request_date.localeCompare(b.request_date)).map(request => <tr key={request.id}><td>{Number(request.request_date.slice(8))} de {MONTHS[mm - 1]}</td><td translate="no">{empName.get(request.employee_id) ?? "—"}</td><td>{ROTATION_REQUEST_TYPES[request.request_type]}</td><td><RemoveRotationRequest organizationId={org} id={request.id} /></td></tr>)}
           </tbody></table></div>}
         </section>
 
@@ -200,7 +203,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
               <p>Si estas personas faltan, el equipo queda por debajo del mínimo de {plan.minCoverage}.</p>
               <ul>{coverageAlerts.map(alert => <li key={alert.date} data-urgent={alert.urgent || undefined}>
                 <strong>{Number(alert.date.slice(8))} de {MONTHS[mm - 1]}{alert.urgent ? " · Urgente" : ""}</strong>
-                <span>{alert.remaining === 1 ? "Queda 1 persona" : alert.remaining === 0 ? "No queda nadie" : `Quedan ${alert.remaining} personas`} de {alert.scheduled} en turno. Falta{alert.absent.length === 1 ? "" : "n"}: {alert.absent.map(id => empName.get(id) ?? "—").join(", ")}.</span>
+                <span>{alert.remaining === 1 ? "Queda 1 persona" : alert.remaining === 0 ? "No queda nadie" : `Quedan ${alert.remaining} personas`} de {alert.scheduled} en turno. {alert.absent.length === 1 ? "Falta" : "Faltan"}: {alert.absent.map(id => empName.get(id) ?? "—").join(", ")}.</span>
                 <span>{alert.available.length ? `Libres ese día: ${alert.available.map(id => empName.get(id) ?? "—").join(", ")}.` : "Nadie de la rotación está libre ese día."}</span>
               </li>)}</ul>
             </section>}
@@ -225,7 +228,7 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
           </div>
           <div className={s.tableWrap} style={{ marginTop: 16 }}><table className={s.table}><thead><tr><th>Persona</th><th>Patrón este mes</th><th>Turnos</th><th>Solicitudes</th></tr></thead><tbody>
             {totals.map(t => { const m = plan.members.find(x => x.employeeId === t.employeeId)!; const p = patternFor(plan, m, first >= plan.anchorDate ? first : plan.anchorDate);
-              return <tr key={t.employeeId}><td>{t.name}</td><td>{p.code} · {p.label} · {p.start}–{p.end}</td><td>{t.shifts}</td><td>{requestsError ? "—" : requestSummary.byEmployee.get(t.employeeId) ?? 0}</td></tr>; })}
+              return <tr key={t.employeeId}><td translate="no">{t.name}</td><td>{p.code} · <span translate="no">{p.label}</span> · {p.start}–{p.end}</td><td>{t.shifts}</td><td>{requestsError ? "—" : requestSummary.byEmployee.get(t.employeeId) ?? 0}</td></tr>; })}
           </tbody></table></div>
         </section>
 
@@ -241,6 +244,6 @@ export default async function RotacionesPage({ searchParams }: { searchParams: P
           </ActionForm> : <p className={s.muted}>La rotación está pausada; reactívala para publicar.</p>}
         </section>
       </>}
-    </main>
+    </main></LocalizedServer>
   );
 }

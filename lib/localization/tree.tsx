@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, ReactNode, ReactElement } from 'react';
 // Translate render output, never mutate the DOM or the values submitted by forms.
 // Dictionaries contain authored text only. User content is explicitly marked translate=no.
-const attributes = ['aria-label', 'aria-description', 'aria-valuetext', 'title', 'alt', 'placeholder', 'label'] as const;
+const attributes = ['aria-label', 'aria-description', 'aria-valuetext', 'title', 'alt', 'placeholder', 'label', 'hint'] as const;
 const opaqueTags = new Set(['code', 'script', 'style', 'textarea']);
 export function translateTree(node: ReactNode, t: (text: string) => string): ReactNode {
   if (typeof node === 'string') return t(node);

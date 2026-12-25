@@ -1,3 +1,4 @@
+import LocalizedServer from "./localization/server";
 import { ArrowUpRight } from "lucide-react";
 import { GARCILOGA_SOCIAL_LINKS } from "../../lib/garciloga-social-links";
 import styles from "./garciloga-social-links.module.css";
@@ -22,7 +23,7 @@ const brandViewBoxes = {
 
 export default function GarcilogaSocialLinks({ compact = false }: { compact?: boolean }) {
   return (
-    <nav aria-label="Redes sociales oficiales de Garciloga"
+    <LocalizedServer><nav aria-label="Redes sociales oficiales de Garciloga"
       className={compact ? styles.compact : styles.list}>
       {GARCILOGA_SOCIAL_LINKS.map(({ key, name, url }) => (
         <a className={styles.link} key={key} data-social={key} href={url} target="_blank"
@@ -36,6 +37,6 @@ export default function GarcilogaSocialLinks({ compact = false }: { compact?: bo
           {!compact && <ArrowUpRight size={15} className={styles.external} aria-hidden="true" />}
         </a>
       ))}
-    </nav>
+    </nav></LocalizedServer>
   );
 }

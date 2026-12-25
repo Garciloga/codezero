@@ -1,3 +1,5 @@
+import LocalizedServer from "../../components/localization/server";
+import {serverTranslator} from "../../../lib/localization/server";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getServerUser} from '../../../lib/supabase-server';
@@ -10,6 +12,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Mis decisiones · Garciloga móvil',robots:{index:false,follow:false}};
 
 export default async function MobileDecisions(){
+  const t=await serverTranslator();
  if(mobileToolboxPaused())redirect('/inicio');
  const {data:{user}}=await getServerUser();
  if(!user)redirect('/login');
@@ -33,7 +36,7 @@ export default async function MobileDecisions(){
  const next=chapters.find(c=>c.unlocked&&!c.completed);
  const available=(records?.attempts??[]).filter(x=>x.available).slice(0,3);
 
- return <main className={'wrap '+s.page}>
+ return <LocalizedServer><main className={'wrap '+s.page}>
    <header className={s.hero}>
      <p className={s.eyebrow}>Prisma · Decisiones</p>
      <h1>Avanza a tu propio ritmo</h1>
@@ -50,7 +53,7 @@ export default async function MobileDecisions(){
    </section>:<>
      <section className={s.panel} aria-labelledby="mobile-next-decision">
        <div className={s.headingLine}><span className={s.kicker}>Siguiente paso</span><span className={s.pill}>A tu ritmo</span></div>
-       <h2 id="mobile-next-decision">{next?.title??'Tu recorrido está al día'}</h2>
+       <h2 id="mobile-next-decision">{next?.title??t('Tu recorrido está al día')}</h2>
        <p>{next?'Continúa el siguiente capítulo disponible. No hay decisiones artificiales ni plazos impuestos.':'Puedes revisar tus escenarios terminados o comenzar otra experiencia permitida.'}</p>
        {next&&<Link className={s.primaryLink} href={'/detroid?chapter='+next.chapter}>Continuar decisiones <span aria-hidden="true">→</span></Link>}
        <div className={s.progressLine}><span>Capítulos completados según Prisma</span><strong>{chapters.length?completed+' / '+chapters.length:'Sin datos'}</strong></div>
@@ -72,5 +75,5 @@ export default async function MobileDecisions(){
      </nav>
    </>}
    <p className={s.disclaimer}>Las decisiones son ejercicios y sus consecuencias son simuladas. No son evaluaciones de empleo ni competencias validadas automáticamente.</p>
- </main>;
+ </main></LocalizedServer>;
 }

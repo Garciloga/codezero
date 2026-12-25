@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getServerUser} from '../../../lib/supabase-server';
@@ -36,7 +37,7 @@ export default async function MobileProgress(){
  const months=data?.monthly.slice(-6)??[];
  const maxVerified=Math.max(1,...months.map(m=>m.verified));
 
- return <main className={'wrap '+s.page}>
+ return <LocalizedServer><main className={'wrap '+s.page}>
    <header className={s.hero}>
      <p className={s.eyebrow}>Mi progreso</p>
      <h1>Tu evolución, con evidencia</h1>
@@ -87,5 +88,5 @@ export default async function MobileProgress(){
      <Link href="/practicar">Continuar mis prácticas</Link>
    </nav>
    <p className={s.disclaimer}>Los resultados de simulación de Prisma no equivalen a desempeño laboral. Las competencias validadas requieren evidencia y revisión humana.</p>
- </main>;
+ </main></LocalizedServer>;
 }

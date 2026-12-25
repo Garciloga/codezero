@@ -1,3 +1,4 @@
+import LocalizedServer from "../../../components/localization/server";
 import { notFound } from "next/navigation";
 import {
   candidateContext,
@@ -19,16 +20,16 @@ export default async function CandidatePage({
   try {
     const context = await candidateContext(organizationId);
     return (
-      <CandidatePortal
+      <LocalizedServer><CandidatePortal
         organizationId={organizationId}
         initial={await portalData(context)}
-      />
+      /></LocalizedServer>
     );
   } catch (error) {
     if (error instanceof Error && error.message === "TALENT_FORBIDDEN") {
       const next = encodeURIComponent(`/talent/candidate/${organizationId}`);
       return (
-        <main className={styles.portal}>
+        <LocalizedServer><main className={styles.portal}>
           <section className={styles.card}>
             <p>GARCILOGA TALENT</p>
             <header className="gx-heading"><h1>Tu próximo paso comienza contigo</h1></header>
@@ -42,7 +43,7 @@ export default async function CandidatePage({
               activar tu perfil.
             </p>
           </section>
-        </main>
+        </main></LocalizedServer>
       );
     }
     notFound();

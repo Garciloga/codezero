@@ -1,4 +1,5 @@
 'use client';
+
 import {useEffect} from 'react';
 import {PRESENCE_EVENT} from '../../lib/platform-presence';
 

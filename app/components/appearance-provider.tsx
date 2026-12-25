@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect } from "react";
 import { ACCENTS, PALETTE_FIELDS, contrastRatio, readableForeground, appearanceStorageKey, parseAppearance, resolveDarkMode } from "../../lib/user-appearance";
 import { VIVO_CSS_VARIABLES } from "../../lib/vivo-design";

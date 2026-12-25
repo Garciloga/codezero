@@ -1,3 +1,4 @@
+import LocalizedServer from "../../components/localization/server";
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {publicMetadata} from '../../../lib/public-metadata';
@@ -12,7 +13,7 @@ export default function TalentOnDemand(){
     /^(sk|rk)_live_[A-Za-z0-9]+$/.test(process.env.STRIPE_SECRET_KEY??'')&&
     /^whsec_[A-Za-z0-9]+$/.test(process.env.TALENT_OD_STRIPE_LIVE_WEBHOOK_SECRET??'')
   : process.env.TALENT_OD_STRIPE_TEST_ENABLED==='1';
- return <main className="wrap public-home suite-page">
+ return <LocalizedServer><main className="wrap public-home suite-page">
   <section className="public-section">
    <p className="public-eyebrow">GARCILOGA TALENT · SERVICIOS PARA EMPRESAS</p>
    <header className="gx-heading"><h1>Tu próxima contratación, a tu manera.</h1></header>
@@ -34,5 +35,5 @@ export default function TalentOnDemand(){
    <p>El plazo de entrega empieza al confirmar Garciloga el inicio operativo de una orden viable, después de aceptar sus honorarios; no se garantiza la contratación. No somos una bolsa de trabajo: las personas candidatas se contactan por Garciloga y sus datos se comparten únicamente con autorización.</p>
    <p>Los clientes On Demand no pagan anticipos por HeadHunting de éxito. Cualquier pago por herramientas de Talent se cotiza y autoriza por separado.</p>
   </section>
- </main>;
+ </main></LocalizedServer>;
 }

@@ -1,3 +1,4 @@
+import LocalizedServer from "../components/localization/server";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
@@ -30,7 +31,7 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
     {href: "/asistencia/historial" + q, icon: "history", title: "Historial de asistencia", text: "Tus entradas, salidas y horas"},
     ...((ctx.isAdmin || ctx.isLeader) ? [{href: "/documentos/equipo" + q, icon: "team", title: "Archiveros del equipo", text: "Documentos de las personas a tu cargo"}] : []),
   ];
-  return <main className={s.page} data-hz-page>
+  return <LocalizedServer><main className={s.page} data-hz-page>
     <header className={s.head} data-hz-desktop>
       <p className={s.eyebrow} translate="no">{ctx.organizationName}</p>
       <h1>Mi trabajo</h1>
@@ -54,5 +55,5 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
       </nav>
     </section>
     <Suspense fallback={null}><InicioTimeOff organizationId={ctx.organizationId}/></Suspense>
-  </main>;
+  </main></LocalizedServer>;
 }
