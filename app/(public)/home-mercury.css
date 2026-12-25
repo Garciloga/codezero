@@ -207,24 +207,10 @@ html[data-design] body .public-site .gm-home .gm-close h2 { margin: 0 auto; max-
   html[data-design] body .public-site .gm-home .gm-btn { transition: none; }
 }
 
-/* Workforce home: compact, non-overlapping mobile controls and readable metrics. */
+/* Workforce home: readable hero and metrics on phones. The header row lives in design-system/public-chrome.css. */
 @media (max-width: 767px) {
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-header-inner {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 44px minmax(78px, 100px) !important;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-brand { grid-column: 1; min-width: 0; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-auth { display: none !important; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-mobile-menu { grid-column: 2; position: static; min-width: 0; width: 44px; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-mobile-menu summary { width: 44px; min-width: 44px; min-height: 44px; overflow: hidden; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .public-menu-toggle-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .language-selector { grid-column: 3; min-width: 0; width: 100%; max-width: 100%; }
-  html[data-design] body .public-site:has(.gm-home) > .public-header .language-selector select { width: 100%; min-width: 0; max-width: 100%; }
+  /* Sized from the screen so "operaciones." stays whole when Android enlarges the text. */
+  html[data-design] body .public-site .gm-home .gm-hero h1 { font-size: clamp(30px, 9.6vw, 44px); line-height: 1.08; text-wrap: balance; }
   html[data-design] body .public-site .gm-home .gm-app-kpis dt { overflow-wrap: anywhere; }
   html[data-design] body .public-site .gm-home .gm-app-kpis div + div { padding-left: 10px; }
   html[data-design] body .public-site .gm-home .gm-stats strong { font-size: clamp(30px, 9vw, 44px); }

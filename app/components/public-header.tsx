@@ -67,7 +67,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
       }}><summary><span className="public-menu-toggle-label">Explorar Garciloga</span><span className="public-menu-toggle-icon" aria-hidden="true"><span className="public-menu-toggle-line"/><span className="public-menu-toggle-line"/><span className="public-menu-toggle-line"/></span></summary>
         <nav className="public-nav" aria-label="Navegación pública móvil" onClick={event => {
           if ((event.target as HTMLElement).closest("a")) closeMenu();
-        }}>{authenticated ? <PublicLink href="/dashboard">Ir a mi panel</PublicLink> : <PublicLink href="/login">Entrar</PublicLink>}{navigation}</nav>
+        }}>{authenticated ? <PublicLink href="/dashboard">Ir a mi panel</PublicLink> : <><PublicLink href="/login">Entrar</PublicLink><PublicLink href="/login?modo=registro">Empezar gratis</PublicLink></>}{navigation}</nav>
       </details>
       <LanguageSelector />
     </div>
