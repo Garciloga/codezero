@@ -36,7 +36,7 @@ Aplica a Claude, ChatGPT/Codex y cualquier otro agente:
 2. Agrupa: junta los cambios terminados en un solo despliegue. Máximo 2 despliegues al día y 60 por ciclo, contando vistas previas y fallidos.
 3. No crees vistas previas salvo que el propietario pida ver algo en vivo. Usa capturas de tu entorno.
 4. Si un despliegue falla, corrige y verifica en tu entorno antes de reintentar.
-5. Antes de cada despliegue, consulta el consumo del ciclo (`list_billing_charges` del MCP de Vercel, sin contar la línea «Pro»). Si llega a 15 USD, no despliegues y pregunta al propietario.
+5. Antes de cada despliegue, consulta el consumo del ciclo (`list_billing_charges` del MCP de Vercel, sin contar la línea «Pro»). Si llega a 19 USD, no despliegues y pregunta al propietario (tope ajustado por el propietario el 2026-12-26; antes 15 USD).
 6. No actives complementos de pago ni máquinas de compilación más grandes sin autorización expresa.
 
 Esta regla prevalece sobre indicaciones anteriores de desplegar cada bloque al terminarlo.
