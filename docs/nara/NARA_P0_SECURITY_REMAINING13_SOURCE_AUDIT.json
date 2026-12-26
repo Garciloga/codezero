@@ -78,49 +78,49 @@
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 37,
           "exactExcerpt": "export async function documentsActor(req: Request | null, org: unknown, opts: {mutating: boolean; rate?: [string, number]}): Promise<{error: Response} | DocActor> {"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 40,
           "exactExcerpt": "const ctx = await companyContext(org);"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 49,
           "exactExcerpt": "const {data: me} = await admin.from(\"organization_memberships\").select(\"display_name\")"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 50,
           "exactExcerpt": ".eq(\"organization_id\", org).eq(\"user_id\", ctx.user.id).eq(\"active\", true).maybeSingle();"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 58,
           "exactExcerpt": "const {data: t, error} = await actor.admin.from(\"organization_memberships\")"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 59,
           "exactExcerpt": ".select(\"user_id,display_name,reports_to,active\").eq(\"organization_id\", actor.org).eq(\"user_id\", targetUserId).maybeSingle();"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 63,
           "exactExcerpt": "const scope = scopeOf(policyActor, target);"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 64,
           "exactExcerpt": "if (!canOpenArchive(scope)) return null;"
         }
@@ -220,13 +220,13 @@
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 416,
           "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 426,
           "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
         }
@@ -297,19 +297,19 @@
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 416,
           "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 426,
           "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 427,
           "exactExcerpt": ".eq(\"organization_id\", a.actor.org).eq(\"owner_user_id\", a.target.userId).eq(\"id\", f.row.id).is(\"deleted_at\", null);"
         }
@@ -486,49 +486,49 @@
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 317,
           "exactExcerpt": "export async function loadFile(a: Access, fileId: unknown) {"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 320,
           "exactExcerpt": ".eq(\"owner_user_id\", a.target.userId).eq(\"id\", fileId).is(\"deleted_at\", null).maybeSingle();"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 324,
           "exactExcerpt": "if (!canSeeFile(a.scope, a.policyActor, facts)) return null;"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 328,
           "exactExcerpt": "/** URL firmada de vida corta (60 s) con la descarga registrada en bitácora. */"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 329,
           "exactExcerpt": "export async function signedDownload(a: Access, fileId: unknown): Promise<{url: string} | Failure> {"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 330,
           "exactExcerpt": "const f = await loadFile(a, fileId);"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 332,
           "exactExcerpt": "const {data, error} = await a.actor.admin.storage.from(BUCKET).createSignedUrl(f.row.object_path, SIGNED_DOWNLOAD_SECONDS, {download: f.row.filename});"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 334,
           "exactExcerpt": "await logActivity(a, \"DOWNLOADED\", {fileId: f.row.id});"
         }
@@ -961,43 +961,43 @@
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 37,
           "exactExcerpt": "export async function documentsActor(req: Request | null, org: unknown, opts: {mutating: boolean; rate?: [string, number]}): Promise<{error: Response} | DocActor> {"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 40,
           "exactExcerpt": "const ctx = await companyContext(org);"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 49,
           "exactExcerpt": "const {data: me} = await admin.from(\"organization_memberships\").select(\"display_name\")"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 50,
           "exactExcerpt": ".eq(\"organization_id\", org).eq(\"user_id\", ctx.user.id).eq(\"active\", true).maybeSingle();"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 58,
           "exactExcerpt": "const {data: t, error} = await actor.admin.from(\"organization_memberships\")"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 59,
           "exactExcerpt": ".select(\"user_id,display_name,reports_to,active\").eq(\"organization_id\", actor.org).eq(\"user_id\", targetUserId).maybeSingle();"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 64,
           "exactExcerpt": "if (!canOpenArchive(scope)) return null;"
         }

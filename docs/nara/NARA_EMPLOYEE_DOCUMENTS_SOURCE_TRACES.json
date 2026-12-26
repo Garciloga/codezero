@@ -96,28 +96,28 @@
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "matchedLine": 27,
           "needle": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});",
           "sourceExcerpt": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "matchedLine": 29,
           "needle": "const access = await resolveAccess(actor, userId);",
           "sourceExcerpt": "const access = await resolveAccess(actor, userId);"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "matchedLine": 37,
           "needle": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>",
           "sourceExcerpt": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "matchedLine": 38,
           "needle": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. ",
           "sourceExcerpt": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. Tú eliges qué documentos ve ella.\"}</p>"

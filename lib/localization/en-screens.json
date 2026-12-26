@@ -6992,7 +6992,6 @@
   "Escribe el motivo del rechazo, de 5 a 500 caracteres.": "Enter your reason for declining, from 5 to 500 characters.",
   "¿Cómo rechazo una firma o un acuse?": "How do I decline a signature or an acknowledgment?",
   "¿Cómo pido de nuevo una firma rechazada?": "How do I request a declined signature again?",
-  "En Documentos › «Firmas y acuses», junto al documento pulsa «Rechazar», escribe el motivo (de 5 a 500 caracteres) y pulsa «Confirmar rechazo». Es definitivo: esa solicitud ya no se puede firmar. Quien te lo pidió recibe un aviso, ve tu motivo y puede enviarte una solicitud nueva.": "In Documents › “Signatures and acknowledgments”, click “Decline” next to the document, enter your reason (5 to 500 characters) and click “Confirm decline”. This is final: that request can no longer be signed. The person who requested it gets a notification, sees your reason and can send you a new request.",
   "Recibes un aviso y la solicitud aparece como «Rechazada». En el archivero de la persona, dentro de «Firmas y acuses», lees el «Motivo del rechazo». Con «Pedir de nuevo» se prepara una solicitud nueva con el mismo documento; la rechazada se conserva y no se puede reabrir.": "You get a notification and the request shows as “Declined”. In the person's file cabinet, under “Signatures and acknowledgments”, you can read the “Reason for declining”. “Request again” prepares a new request with the same document; the declined one is kept and can't be reopened.",
   "Cómo inscribirme o darme de baja de un curso": "How to enroll in or leave a course",
   "Guarda un curso publicado en «Mis cursos», date de baja sin perder tu avance y continúa donde ibas.": "Save a published course to “My courses”, leave it without losing your progress and pick up where you left off.",
@@ -7258,7 +7257,6 @@
   "Viaje aprobado.": "Trip approved.",
   "Cancelado.": "Cancelled.",
   "Agregar recibos": "Add receipts",
-  "JPG, PNG, HEIC, PDF o XML, hasta 10 MB cada uno.": "JPG, PNG, HEIC, PDF or XML, up to 10 MB each.",
   "Sin viaje": "No trip",
   "recibo": "receipt",
   "recibos": "receipts",
@@ -7443,5 +7441,6 @@
   "No puedes decidir sobre tus propios viajes: los revisa otra persona.": "You can't decide on your own trips: someone else reviews them.",
   "Cómo pedir un viaje y registrar tu itinerario": "How to request a trip and record your itinerary",
   "Llegada al hotel": "Hotel check-in",
-  "Salida del hotel": "Hotel check-out"
+  "Salida del hotel": "Hotel check-out",
+  "En «Firmas y acuses» pulsa «Rechazar», escribe el motivo (de 5 a 500 caracteres) y pulsa «Confirmar rechazo». Es definitivo: después ya no podrás firmarlo. Quien te lo pidió recibe un aviso, ve tu motivo y puede pedírtelo de nuevo.": "In “Signatures and acknowledgments”, click “Decline”, enter the reason (5 to 500 characters) and click “Confirm decline”. It is final: you won't be able to sign it afterwards. The person who asked gets a notice, sees your reason and can ask you again."
 }

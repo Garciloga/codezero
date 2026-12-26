@@ -9,7 +9,7 @@
   "guideFiles": [
     {
       "path": "lib/usage-guides/employee.ts",
-      "blobSha": "93c1ad0c6d4ad91b4afd014b7525e54d1b2e8438"
+      "blobSha": "850e6a42d4c1e37c5dacfe859bc2c0168136cab5"
     },
     {
       "path": "lib/usage-guides/learning.ts",
@@ -160,7 +160,7 @@
       "categoryId": 13,
       "sourceGuideUrl": "https://garciloga.com/guias/mis-documentos",
       "guideSlug": "mis-documentos",
-      "guideBlobSha": "93c1ad0c6d4ad91b4afd014b7525e54d1b2e8438",
+      "guideBlobSha": "850e6a42d4c1e37c5dacfe859bc2c0168136cab5",
       "sourceFile": "lib/usage-guides/employee.ts",
       "sourceLine": 131,
       "faqQuestion": "¿Cuál es el tamaño máximo permitido por archivo?",

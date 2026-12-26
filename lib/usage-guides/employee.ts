@@ -139,13 +139,13 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'firmar-documentos',audience:'empleado',title:'Cómo firmar o dar acuse de un documento',
   summary:'Firma electrónicamente o confirma de recibido los documentos que te envía tu empresa.',
-  keywords:['firmar','firma','acuse','acuse de recibo','firma electrónica','documentos por firmar','rechazar firma','rechazar documento'],
+  keywords:['firmar','firma','acuse','acuse de recibo','firma electrónica','documentos por firmar','rechazar firma'],
   faqs:[
    {q:'¿Cómo firmo un documento que me mandó mi empresa?',a:'Abre Documentos, entra a «Firmas y acuses», abre el documento, léelo y pulsa «Firmar documento». Acepta la declaración y confirma.'},
    {q:'¿Cómo doy acuse de recibo?',a:'En Documentos › «Firmas y acuses», abre el documento y pulsa «Confirmar recibo».'},
    {q:'¿Dónde veo los documentos que me piden firmar?',a:'En Documentos, en la sección «Firmas y acuses», dentro de «Mis pendientes» están los documentos por firmar.'},
    {q:'¿Qué hago si no tengo documentos pendientes?',a:'Si ves «No tienes firmas ni acuses pendientes», no hay nada que firmar. Tu equipo te avisará cuando pida uno nuevo.'},
-   {q:'¿Cómo rechazo una firma o un acuse?',a:'En Documentos › «Firmas y acuses», junto al documento pulsa «Rechazar», escribe el motivo (de 5 a 500 caracteres) y pulsa «Confirmar rechazo». Es definitivo: esa solicitud ya no se puede firmar. Quien te lo pidió recibe un aviso, ve tu motivo y puede enviarte una solicitud nueva.'},
+   {q:'¿Cómo rechazo una firma o un acuse?',a:'En «Firmas y acuses» pulsa «Rechazar», escribe el motivo (de 5 a 500 caracteres) y pulsa «Confirmar rechazo». Es definitivo: después ya no podrás firmarlo. Quien te lo pidió recibe un aviso, ve tu motivo y puede pedírtelo de nuevo.'},
    {q:'¿Qué significan los indicadores de Firmas y acuses?',a:'En «Firmas y acuses» verás Pendientes, Completadas y Vencidas. Si administras solicitudes, el resumen corresponde a las solicitudes de tu empresa o equipo que tienes permiso de consultar; para las demás personas corresponde a sus propios documentos.'}
   ],
   sections:[
