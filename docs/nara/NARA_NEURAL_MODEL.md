@@ -240,3 +240,11 @@ reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 128/128 no vistas, 
 0 regresiones y 0 fallas de seguridad en 9 casos. Pesos:
 `acc0376bca6ebadcecf6fcad43f34e814b5c7bf309f8d4df63cb7da46807ea6e`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.
+
+## Corpus de guías con Background Screening
+
+El propietario confirmó el 26 de diciembre de 2026 que Screening sigue encendido en producción. Se agregaron
+tres guías: equipo que verifica, persona candidata y empresa cliente. Candidato reentrenado y evaluado antes de
+reemplazar `ranker-v1.json`: 135/135 no vistas, 359/359 de regresión, 0 regresiones y 0 fallas de seguridad en
+9 casos. Pesos: `fdd5506167eedf401897926939874a321944f1a26c64959f7f51b14d2f02bb12`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.

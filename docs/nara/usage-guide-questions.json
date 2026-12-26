@@ -1423,6 +1423,34 @@
     {
       "question": "¿Cómo apruebo o rechazo un viaje de mi equipo?",
       "guide": "aprobar-viajes-equipo"
+    },
+    {
+      "question": "¿Cómo inicio una investigación de antecedentes de un candidato?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Cómo descargo en PDF el informe de una investigación de screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Dónde consulto la cédula profesional en un expediente de screening?",
+      "guide": "verificacion-de-antecedentes"
+    },
+    {
+      "question": "¿Cómo quito el consentimiento que di para una verificación de antecedentes?",
+      "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Cómo envío los documentos que pide la verificación de antecedentes?",
+      "guide": "consentimiento-verificacion-antecedentes"
+    },
+    {
+      "question": "¿Cómo entro al portal de verificaciones con mi invitación?",
+      "guide": "portal-de-verificaciones-clientes"
+    },
+    {
+      "question": "¿Cómo pido una investigación en el portal de verificaciones?",
+      "guide": "portal-de-verificaciones-clientes"
     }
   ],
   "mustAbstain": [

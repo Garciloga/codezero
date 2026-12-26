@@ -1,7 +1,8 @@
 /**
- * Screening Background release gate. Off unless GARCILOGA_SCREENING_BACKGROUND=1:
- * legal review (MX) and the evidence retention policy after consent withdrawal
- * are owner decisions still pending.
+ * Screening Background release gate. Off unless GARCILOGA_SCREENING_BACKGROUND=1.
+ * Owner decision, 2026-12-26: it stays on in production and the pending release review is
+ * closed by the owner. That is a business decision, not a legal opinion on file. Record checks
+ * (SENSITIVE_CHECK_TYPES) still require each company's own recorded legal review.
  */
 export function screeningEnabled(): boolean {
   return process.env.GARCILOGA_SCREENING_BACKGROUND === "1";
