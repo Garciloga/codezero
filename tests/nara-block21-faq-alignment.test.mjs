@@ -14,11 +14,11 @@ test('local 1000-question bank has exactly 14 explicitly matched FAQ texts, not 
  assert.equal(bank.cases.length,1000);
  assert.equal(audit.totalBank,1000);
  // Current inventory; the audit keeps its own counts from 2026-11-17 (63 guides, 302 FAQ, 146 cases).
- assert.equal(usageGuides.length,137);
+ assert.equal(usageGuides.length,140);
  assert.equal(audit.guideCount,63);
- assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),697);
+ assert.equal(usageGuides.reduce((n,g)=>n+g.faqs.length,0),713);
  assert.equal(audit.faqCount,302);
- assert.equal(regression.cases.length,352);
+ assert.equal(regression.cases.length,359);
  assert.equal(audit.regressionCaseCount,146);
  assert.equal(audit.bankQuestionsWithExactFaq,14);
  assert.equal(audit.otherBankQuestionsNotExactFaq,986);

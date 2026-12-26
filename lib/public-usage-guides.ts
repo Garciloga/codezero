@@ -11,6 +11,7 @@ import {adminGuides} from './usage-guides/admin.ts';
 import {careerGuides} from './usage-guides/careers.ts';
 import {performanceGuides} from './usage-guides/performance.ts';
 import {businessGuides} from './usage-guides/business.ts';
+import {screeningGuides} from './usage-guides/screening.ts';
 
 export type {UsageGuide,UsageGuideAudience} from './usage-guides/types.ts';
 export const usageGuides:UsageGuide[]=[
@@ -19,7 +20,7 @@ export const usageGuides:UsageGuide[]=[
  ...leaderGuides,
  ...adminGuides,
  ...careerGuides,
- ...performanceGuides,...businessGuides
+ ...performanceGuides,...businessGuides,...screeningGuides
 ];
 export const usageGuide=(slug:string)=>usageGuides.find(g=>g.slug===slug)??null;
 /** Plain text of a guide page, in the order the public page renders it. */

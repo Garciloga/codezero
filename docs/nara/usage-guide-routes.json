@@ -11,6 +11,9 @@
   "gastos/configuracion": "aprobar-gastos-equipo"
  },
  "guided": {
+  "consentimiento": "consentimiento-verificacion-antecedentes",
+  "portal-verificaciones": "portal-de-verificaciones-clientes",
+  "screening": "verificacion-de-antecedentes",
   "service-360": "garciloga-service-360-tickets",
   "admin": "seguimiento-de-prospectos-por-correo",
   "ajustes": "notificaciones-y-avisos",
@@ -79,7 +82,6 @@
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
   "beta": "Programa beta por invitación; sus instrucciones llegan con la invitación.",
-  "consentimiento": "Enlace privado de consentimiento para personas candidatas de Screening; apagado mientras GARCILOGA_SCREENING_BACKGROUND no sea 1. No se indexa. Sus instrucciones están en la propia página.",
   "customer-success": "Revisión interna de proyectos Customer Success para administración, no es una pantalla de personas usuarias.",
   "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
   "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",
@@ -100,7 +102,6 @@
   "prisma-evolution": "Laboratorio QA de Prisma Evolution: acceso exclusivo de QA, no es una pantalla de personas usuarias.",
   "retos": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_CHALLENGES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "role-skills": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_TOOL_LABS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
-  "screening": "Screening Background apagado en producción mientras GARCILOGA_SCREENING_BACKGROUND no sea 1 (pendiente revisión legal MX y política de retención). No se publica guía de una función no lanzada; escribirla al activarlo y mover a guided.",
   "simulator": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_SITUATION_SIMULATOR no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "skillproof": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_SKILLPROOF_LINKS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "support-return": "Redirección de retorno desde Soporte.",
@@ -110,9 +111,8 @@
   "verificar": "Verificación pública de documentos por enlace/QR.",
   "verify": "Verificación pública de documentos por enlace/QR.",
   "workshops": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_WORKSHOPS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
-  "referencia": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Enlace privado y temporal para referencias laborales; no se publica guía de una función no lanzada.",
-  "verificar-informe": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Comprobación de autenticidad de un informe por código, sin datos personales; no se publica guía de una función no lanzada.",
-  "portal-verificaciones": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Portal autenticado de empresas cliente por invitación; no se publica guía de una función no lanzada."
+  "referencia": "Enlace privado y temporal para referencias laborales de Background Screening; no se indexa y el propio formulario explica qué se responde.",
+  "verificar-informe": "Comprobación pública de autenticidad de un informe de Background Screening por código, sin datos personales; se explica en la propia página."
  },
  "backlog": [],
  "public": {
