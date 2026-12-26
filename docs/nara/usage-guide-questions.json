@@ -1347,6 +1347,26 @@
     {
       "question": "¿Cómo cierro los acuerdos de una reunión 1:1?",
       "guide": "reuniones-1-a-1-performance"
+    },
+    {
+      "question": "¿Cómo entrego mi trabajo a otra persona con Handoff?",
+      "guide": "business-operations"
+    },
+    {
+      "question": "¿Cómo enlazo un hito 30/60/90 con el Onboarding?",
+      "guide": "business-operations"
+    },
+    {
+      "question": "¿Mi líder puede ver mi comentario privado de Voice?",
+      "guide": "business-intelligence"
+    },
+    {
+      "question": "¿Cómo registro una revisión en Quality?",
+      "guide": "business-intelligence"
+    },
+    {
+      "question": "¿Nara puede leer los artículos de Knowledge de mi empresa?",
+      "guide": "nara-y-knowledge"
     }
   ],
   "mustAbstain": [

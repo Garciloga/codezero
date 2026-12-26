@@ -95,8 +95,8 @@ export function ComboBox({ label, hint, error, mark, className, options, placeho
 }
 
 /** Several choices from a searchable list; each choice becomes a removable chip under the field. */
-export function MultiSelect({ label, hint, error, mark, className, options, placeholder, value, defaultValue, onChange }: FieldBaseProps & {
-  options: Option[]; placeholder?: string; value?: string[]; defaultValue?: string[]; onChange?: (ids: string[]) => void;
+export function MultiSelect({ label, hint, error, mark, className, options, placeholder, value, defaultValue, name, onChange }: FieldBaseProps & {
+  options: Option[]; placeholder?: string; value?: string[]; defaultValue?: string[]; /** Inside a form: one hidden input per choice, like a native multiple select. */ name?: string; onChange?: (ids: string[]) => void;
 }) {
   const { t } = useLanguage();
   const sheet = useSheet();
@@ -115,6 +115,7 @@ export function MultiSelect({ label, hint, error, mark, className, options, plac
         <ListBox className="gui-listbox" renderEmptyState={() => <p className="gui-empty">{t('Sin resultados')}</p>}>{(option: Option) => <OptionRow option={option} />}</ListBox>
       </OverlayPanel>
     </AriaComboBox>
+    {name && selected.map(id => <input key={id} type="hidden" name={name} value={id} />)}
     {selected.length > 0 && <div className="gui-chips" role="list" aria-label={typeof label === 'string' ? label : undefined}>
       {selected.map(id => { const option = options.find(o => o.id === id); if (!option) return null; return <span key={id} className="gui-chip" role="listitem">{option.label}
         <button type="button" aria-label={`${t('Quitar')} ${option.label}`} onClick={() => set(selected.filter(x => x !== id))}><IconClose width={14} height={14} /></button></span>; })}

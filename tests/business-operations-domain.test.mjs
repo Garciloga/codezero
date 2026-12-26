@@ -107,8 +107,8 @@ test('puerto de métricas opcional: sin proveedor no hay cifras',async()=>{
 });
 test('adaptador de conocimiento: sólo publicado, visible y de la organización',async()=>{
  const ctx=buildBusinessContext({organizationId:'o',actorId:'u',role:'learner',correlationId:'c'});
- const rows=[{id:'1',organization_id:'o',status:'published',visibility:'organization',title:'Alta',kind:'procedure',body:'x'.repeat(600),current_version:2,review_due_at:'2020-01-01'},
-  {id:'2',organization_id:'o2',status:'published',visibility:'organization',title:'Ajeno'},{id:'3',organization_id:'o',status:'draft',visibility:'organization',title:'Borrador'},{id:'4',organization_id:'o',status:'published',visibility:'leads',title:'Líderes'}];
+ const rows=[{id:'1',organization_id:'o',status:'published',visibility:'organization',title:'Alta de proveedor',kind:'procedure',body:'x'.repeat(400),current_version:2,review_due_at:'2020-01-01'},
+  {id:'2',organization_id:'o2',status:'published',visibility:'organization',title:'Alta de proveedor ajeno',body:'alta proveedor'},{id:'3',organization_id:'o',status:'draft',visibility:'organization',title:'Alta de proveedor borrador',body:'alta proveedor'},{id:'4',organization_id:'o',status:'published',visibility:'leads',title:'Alta de proveedor líderes',body:'alta proveedor'}];
  const r=await createKnowledgeAdapter(async()=>rows).query(ctx,'alta proveedor');
  assert.deepEqual(r.results.map(x=>x.id),['1']);assert.equal(r.results[0].excerpt.length,400);assert.equal(r.results[0].stale,true);
  assert.deepEqual((await createKnowledgeAdapter(async()=>rows).query(ctx,'!!')).results,[]);

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {requireOps,directory,nameOf} from '../../../../../lib/business-operations/server';
 import {opsTranslator} from '../../../../../lib/business-operations/i18n';
-import {onboardingProgress} from '../../../../../lib/business-operations/domain.mjs';
+import {onboardingProgress,LINKABLE_MILESTONES} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../ui';
 import {createOnboardingTemplate,startOnboarding} from '../actions';
 import { Button, DatePicker, Select, TextField } from "../../../../ui";
@@ -42,8 +42,9 @@ export default async function OnboardingPage({params,searchParams}:Props){
      <form className={s.form} action={createOnboardingTemplate}><Hidden org={org} back={back}/>
       <TextField label="Nombre" name="name" maxLength={120} minLength={3} isRequired />
       <TextField label="Clave de puesto" name="position_key" /><datalist id="positions">{positions.map(p=><option key={p} value={p}/>)}</datalist>
-      <label>Tareas (una por línea: <code>Título | fase(day1,d30,d60,d90) | área(hr,it,manager,employee) | tipo(task,tool,document) | evidencia(sí)</code>)
-       <textarea name="tasks" required placeholder={'Contrato firmado | day1 | hr | document | sí\nCuenta de correo y VPN | day1 | it | tool\nDocumento de bienvenida | day1 | hr | document\nPrimera revisión 30 días | d30 | manager\nObjetivos 60 días | d60 | manager\nRevisión 90 días | d90 | manager'}/></label>
+      <label>Tareas (una por línea: <code>Título | fase(day1,d30,d60,d90) | área(hr,it,manager,employee) | tipo(task,tool,document) | evidencia(sí) | hito(opcional)</code>)
+       <textarea name="tasks" required placeholder={'Contrato firmado | day1 | hr | document | sí\nCuenta de correo y VPN | day1 | it | tool\nDocumento de bienvenida | day1 | hr | document\nPrimera revisión 30 días | d30 | manager | task | | d30-first-one-on-one\nObjetivos 60 días | d60 | manager\nRevisión 90 días | d90 | manager | task | | d90-autonomy-review'}/></label>
+      <details><summary>{t('milestone.help')}</summary><p className={s.muted}>{t('milestone.templateHint')}</p><ul className={s.list}>{LINKABLE_MILESTONES.map(k=><li key={k}><code>{k}</code> · {t('milestone.'+k)}</li>)}</ul></details>
       <Button type="submit">{t('common.save')}</Button></form>
      {tpl.data&&tpl.data.length>0&&<ul className={s.list} style={{marginTop:10}}>{tpl.data.map(x=><li key={x.id} className={s.muted}>{x.name} · {(x.tasks as unknown[]).length} tareas</li>)}</ul>}
     </Card>

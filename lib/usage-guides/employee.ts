@@ -250,14 +250,14 @@ export const employeeGuides:UsageGuide[]=[
   faqs:[
    {q:'¿Cómo le pregunto algo a Nara?',a:'En Soporte › Centro de ayuda, abre Nara AI y escribe tu pregunta (hasta 280 caracteres) en «Escribe tu pregunta a Nara…». Pulsa «Enviar». También puedes tocar una tarjeta como «Solicitar vacaciones» o una pregunta sugerida. Necesitas iniciar sesión.'},
    {q:'¿Qué es Nara y de dónde saca sus respuestas?',a:'Nara es un asistente automático de Garciloga. Responde con páginas públicas verificadas del sitio, cita la fuente de cada respuesta y no inventa datos.'},
-   {q:'¿Nara puede ver mis datos o los de mi empresa?',a:'No. Nara solo consulta contenido público: no ve tu cuenta, tus solicitudes, tus documentos ni los datos de tu empresa. No escribas contraseñas ni datos de pago en la pregunta.'},
+   {q:'¿Nara puede ver mis datos o los de mi empresa?',a:'No. La Nara del Centro de ayuda solo consulta contenido público: no ve tu cuenta, tus solicitudes, tus documentos ni los datos de tu empresa. Si tu empresa tiene Business Knowledge, sus artículos publicados se consultan aparte, en «Knowledge» y con tu sesión. No escribas contraseñas ni datos de pago en la pregunta.'},
    {q:'¿Qué hago si Nara no encuentra la respuesta?',a:'Nara indica «Sin evidencia», puede mostrar páginas relacionadas y ofrece abrir un ticket en Soporte. El panel «Guías rápidas» enlaza a manuales públicos y «Nueva conversación» limpia las preguntas de la sesión.'},
    {q:'¿Cómo califico una respuesta de Nara?',a:'Debajo de cada respuesta pulsa «Me sirvió» o «No me sirvió». Solo se guarda tu voto y la fuente que se mostró, sin tu nombre, tu empresa ni tu pregunta.'},
    {q:'¿Nara aprende de mis preguntas?',a:'Solo de forma anónima: guarda las preguntas que no pudo responder sin nombres, correos ni números, sin tu usuario ni tu empresa, y las borra a más tardar a los 90 días. Esos datos solo sirven para proponer nuevas guías; el equipo de Garciloga aprueba cualquier cambio.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Soporte › Centro de ayuda e inicia sesión.','En Nara AI escribe tu pregunta y pulsa «Enviar», o elige una tarjeta o pregunta sugerida.','Lee la respuesta y abre la fuente citada; pulsa «Me sirvió» o «No me sirvió».','Para consultar otra duda, utiliza el mismo campo; «Nueva conversación» reinicia la sesión sin guardar el historial.']},
-   {heading:'Qué no hace Nara',paragraphs:['Nara es un programa, no un ser humano; no conoce las políticas internas de tu empresa (esas las define Recursos Humanos) y no garantiza resultados. Todo lo que sabe y aprende vive en Garciloga.']}
+   {heading:'Qué no hace Nara',paragraphs:['Nara es un programa, no un ser humano; desde el Centro de ayuda no conoce las políticas internas de tu empresa (esas las define Recursos Humanos) y no garantiza resultados. Todo lo que sabe y aprende vive en Garciloga.']}
   ]},
  {slug:'contactar-soporte',audience:'empleado',title:'Cómo contactar a soporte',
   summary:'Qué hacer cuando Nara no encuentra la respuesta.',

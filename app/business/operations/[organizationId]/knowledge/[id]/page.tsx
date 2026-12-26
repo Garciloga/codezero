@@ -7,7 +7,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {Shell,Card,Hidden,Pill,Empty,base,s,fmtDate} from '../../ui';
 import {Comments,Audit} from '../../blocks';
 import {updateArticle,articleTransition} from '../../actions';
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../../../ui";
+import { Button, DatePicker, MultiSelect, Select, TextArea, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function ArticlePage({params,searchParams}:Props){
@@ -49,8 +49,8 @@ export default async function ArticlePage({params,searchParams}:Props){
       <DatePicker label="Fecha de revisión" name="review_due_at" defaultValue={a.review_due_at??''} />
       <Select label="Visibilidad" name="visibility" defaultValue={a.visibility} isDisabled={!c.lead} options={[{ id: "organization", label: "Toda la organización" }, { id: "leads", label: "Sólo líderes" }]} />
       {!c.lead&&<input type="hidden" name="visibility" value={a.visibility}/>}
-      <Select label="Documentos relacionados" name="related_article_ids" defaultValue={a.related_article_ids} options={[...(others.data??[]).map((o) => ({ id: String(o.id), label: String(o.title) }))]} />
-      <Select label="Procesos vinculados (plantillas)" name="workflow_template_ids" defaultValue={a.workflow_template_ids} options={[...(tpls.data??[]).map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
+      <MultiSelect label="Documentos relacionados" name="related_article_ids" defaultValue={a.related_article_ids} options={[...(others.data??[]).map((o) => ({ id: String(o.id), label: String(o.title) }))]} />
+      <MultiSelect label="Procesos vinculados (plantillas)" name="workflow_template_ids" defaultValue={a.workflow_template_ids} options={[...(tpls.data??[]).map((o) => ({ id: String(o.id), label: String(o.name) }))]} />
       <Button type="submit">{t('common.save')}</Button></form>
     </Card>}
    </div>

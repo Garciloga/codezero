@@ -24,6 +24,8 @@ export function articleFreshness(a:{status:string;review_due_at?:string|null},to
 export function searchTerms(q:unknown):string[];
 export function parseList(v:unknown,max?:number):string[];
 export function parseWorkflowSteps(text:unknown):{title:string;priority:string;offset_days:number;requires_approval:boolean;depends_on:number[]}[];
-export function parseOnboardingTasks(text:unknown):{title:string;phase:string;area:string;kind:string;requires_evidence:boolean}[];
+export function parseOnboardingTasks(text:unknown):{title:string;phase:string;area:string;kind:string;requires_evidence:boolean;milestone_key?:string}[];
+export const LINKABLE_MILESTONES:readonly string[];
+export function availableMilestones(phase:string,usedKeys?:readonly (string|null)[]):string[];
 export function toCsv(headers:string[],rows:Record<string,unknown>[]):string;
 export function hoursBetween(a?:string|null,b?:string|null):number|null;

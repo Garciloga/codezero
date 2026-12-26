@@ -3,7 +3,7 @@ import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 import {opsContext,errorCode,type OpsContext} from '../../../../lib/business-operations/server';
 import {loadPulse} from '../../../../lib/business-operations/queries';
-import {parseWorkflowSteps,parseOnboardingTasks,parseList,coverageRisks} from '../../../../lib/business-operations/domain.mjs';
+import {parseWorkflowSteps,parseOnboardingTasks,parseList,coverageRisks,LINKABLE_MILESTONES} from '../../../../lib/business-operations/domain.mjs';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 
 const str=(f:FormData,k:string,max=4000)=>{const v=f.get(k);return typeof v==='string'?v.trim().slice(0,max):'';};
@@ -120,6 +120,13 @@ export async function startOnboarding(f:FormData){await run(f,async c=>{
 });}
 export async function toggleOnboardingTask(f:FormData){await run(f,async c=>{
  const r=must(await c.supabase.from('business_ops_onboarding_tasks').update({done_at:str(f,'done')==='1'?new Date().toISOString():null}).eq('id',uuidOrNull(f,'id')??'').eq('organization_id',c.ctx.organizationId).select('id')) as unknown[];
+ if(!r.length)throw Error('FORBIDDEN');
+});}
+/** Enlaza (o desenlaza) una tarea con un hito 30/60/90 de Personas. Sólo líderes; la BD valida fase y duplicados. */
+export async function linkOnboardingMilestone(f:FormData){await run(f,async c=>{
+ if(!c.lead)throw Error('FORBIDDEN');
+ const key=str(f,'milestone_key',60);if(key&&!LINKABLE_MILESTONES.includes(key))throw Error('INVALID_MILESTONE');
+ const r=must(await c.supabase.from('business_ops_onboarding_tasks').update({milestone_key:key||null}).eq('id',uuidOrNull(f,'id')??'').eq('organization_id',c.ctx.organizationId).select('id')) as unknown[];
  if(!r.length)throw Error('FORBIDDEN');
 });}
 export async function onboardingStatus(f:FormData){await run(f,async c=>{
