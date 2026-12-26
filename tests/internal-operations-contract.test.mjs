@@ -51,7 +51,7 @@ test('staff page counts all staff, scopes sensitive lookups and paginates withou
   assert.match(page,/\.range\(pager\.offset,pager\.offset\+STAFF_PAGE_SIZE-1\)/);
   assert.match(page,/Number\.isSafeInteger\(countResult\.count\)/);
   assert.match(page,/staffPageWindow\(requestedPage,countResult\.count\)/);
-  assert.match(page,/staff\.length!==Math\.max\(0,pager\.last-pager\.first\+1\)/);
+  assert.match(page,/staff\.length!==pager\.expected\)return unavailable/);
   assert.match(page,/\.in\('id',staffIds\)/);
   assert.match(page,/\.in\('user_id',staffIds\)/);
   assert.match(page,/select\('id,full_name,email,role,deleted_at'\)/);
