@@ -1101,6 +1101,14 @@
       "guide": "firmar-documentos"
     },
     {
+      "question": "¿Cómo rechazo una firma?",
+      "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Cómo pido de nuevo una firma rechazada?",
+      "guide": "carpetas-y-documentos-del-equipo"
+    },
+    {
       "question": "¿Dónde está el laboratorio experimental de Nara?",
       "guide": "laboratorio-experimental-nara"
     },
@@ -1367,6 +1375,54 @@
     {
       "question": "¿Nara puede leer los artículos de Knowledge de mi empresa?",
       "guide": "nara-y-knowledge"
+    },
+    {
+      "question": "¿Cómo me inscribo a un curso?",
+      "guide": "inscribirme-a-cursos"
+    },
+    {
+      "question": "¿Cómo me doy de baja de un curso?",
+      "guide": "inscribirme-a-cursos"
+    },
+    {
+      "question": "¿Cómo abro la inscripción de un curso propio?",
+      "guide": "abrir-inscripcion-formacion-propia"
+    },
+    {
+      "question": "¿Cómo envío un kudo?",
+      "guide": "kudos-entre-personas"
+    },
+    {
+      "question": "¿Quién puede ver un kudo?",
+      "guide": "kudos-entre-personas"
+    },
+    {
+      "question": "¿Cómo registro un gasto de trabajo?",
+      "guide": "gastos-y-recibos"
+    },
+    {
+      "question": "¿En qué formatos puedo subir el recibo de un gasto?",
+      "guide": "gastos-y-recibos"
+    },
+    {
+      "question": "¿Cómo apruebo o rechazo un gasto de mi equipo?",
+      "guide": "aprobar-gastos-equipo"
+    },
+    {
+      "question": "¿Cómo hago obligatorio el recibo en los gastos?",
+      "guide": "aprobar-gastos-equipo"
+    },
+    {
+      "question": "¿Cómo pido autorización para un viaje de trabajo?",
+      "guide": "viajes-itinerario"
+    },
+    {
+      "question": "¿Cómo ligo gastos a un viaje?",
+      "guide": "viajes-itinerario"
+    },
+    {
+      "question": "¿Cómo apruebo o rechazo un viaje de mi equipo?",
+      "guide": "aprobar-viajes-equipo"
     }
   ],
   "mustAbstain": [

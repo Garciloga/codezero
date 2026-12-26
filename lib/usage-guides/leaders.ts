@@ -97,7 +97,8 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Cómo se organizan documentos por empleado?',a:'Abre Documentos › «Archiveros del equipo» y selecciona una persona. El archivero separa los documentos por empleado, con carpetas que el responsable autorizado puede crear, renombrar o archivar. El gerente o supervisor solo ve su equipo directo; un administrador puede ver personas de su organización según permisos.'},
    {q:'¿Cómo subo un documento al archivero de una persona?',a:'Usa el botón de subir archivo dentro del archivero. Se aceptan PDF, Word, Excel, JPG, PNG o HEIC, con un tamaño máximo según tu rol.'},
    {q:'¿Cómo pido a un colaborador que firme o acuse un documento?',a:'Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».'},
-   {q:'¿Quién puede borrar un documento con firma pendiente?',a:'Nadie mientras exista la solicitud: el documento queda visible para la persona y bloqueado, y lo que se firma es esa versión exacta.'}
+   {q:'¿Quién puede borrar un documento con firma pendiente?',a:'Nadie mientras exista la solicitud: el documento queda visible para la persona y bloqueado, y lo que se firma es esa versión exacta.'},
+   {q:'¿Cómo pido de nuevo una firma rechazada?',a:'Recibes un aviso y la solicitud aparece como «Rechazada». En el archivero de la persona, dentro de «Firmas y acuses», lees el «Motivo del rechazo». Con «Pedir de nuevo» se prepara una solicitud nueva con el mismo documento; la rechazada se conserva y no se puede reabrir.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Documentos › «Archiveros del equipo».','Busca a la persona y abre su archivero.','Crea carpetas, sube el documento y, si hace falta, pide acuse o firma.']},
@@ -173,5 +174,42 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Qué veo de cada simulación compartida?',a:'El escenario y el puesto, cómo terminó, el punto de no retorno, la industria, la dificultad, la situación de la industria y las competencias practicadas. No ves cada respuesta.'},
    {q:'¿Las simulaciones compartidas sirven para evaluar el desempeño?',a:'No. Son práctica: sirven para conversar sobre decisiones y no cuentan como evidencia de competencia. Cada consulta queda registrada.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]}
+  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]},
+ {slug:'abrir-inscripcion-formacion-propia',audience:'lider',title:'Cómo abrir la inscripción de una formación propia',
+  summary:'Decide si cualquier persona activa de tu empresa puede inscribirse por su cuenta en un curso propio.',
+  keywords:['cursos de la empresa','curso propio','abierto a inscripción','inscripción abierta'],
+  faqs:[
+   {q:'¿Cómo abro la inscripción de un curso propio?',a:'Entra a «Cursos de tu empresa», abre el curso y, en «Abierto a inscripción», pulsa «Abrir a inscripción». Está apagado por defecto.'},
+   {q:'¿Quién puede abrir o cerrar la inscripción de un curso propio?',a:'Quien creó el curso, mientras conserve un rol que gestiona formación, y las personas con rol de Owner o Admin de la empresa.'},
+   {q:'¿Qué pasa con los inscritos si cierro la inscripción?',a:'Conservan su acceso y su avance. Solo deja de recibir inscripciones nuevas.'},
+   {q:'¿Qué pasa si asigno un curso a alguien que ya se había inscrito?',a:'Su avance pasa a la asignación y ya no puede darse de baja por su cuenta: verá «Asignado por tu empresa». Si retiras la asignación, conserva su avance.'}
+  ],
+  sections:[
+   {heading:'Dónde se cambia',paragraphs:['La inscripción se abre desde la academia privada de tu empresa. Al entrar al detalle verás el apartado «Abierto a inscripción» con el botón «Abrir a inscripción» o «Cerrar la inscripción», según su estado actual. Mientras no esté «Publicado» nadie puede inscribirse, aunque lo dejes abierto.']}
+  ]},
+ {slug:'aprobar-gastos-equipo',audience:'lider',title:'Cómo aprobar gastos y configurar categorías',
+  summary:'Revisa los gastos que te toca decidir, consulta totales por moneda y ajusta categorías y recibo obligatorio.',
+  keywords:['aprobar gastos','rechazar gasto','devolver gasto','categorías de gastos','recibo obligatorio'],
+  faqs:[
+   {q:'¿Cómo apruebo o rechazo un gasto de mi equipo?',a:'Entra a «Gastos por aprobar», abre el gasto y revisa sus recibos. Pulsa «Aprobar», «Devolver» o «Rechazar». Para devolver o rechazar debes escribir el motivo.'},
+   {q:'¿Qué gastos puede ver un team leader?',a:'Los que envió su equipo directo. Las personas administradoras ven los de toda la empresa en «Empresa». Los borradores solo los ve quien los creó.'},
+   {q:'¿Cómo hago obligatorio el recibo en los gastos?',a:'Si administras la empresa, abre «Categorías y recibos» dentro de Gastos y enciende «Pedir al menos un recibo para enviar un gasto».'},
+   {q:'¿Cómo agrego o apago una categoría de gastos?',a:'En «Categorías y recibos» escribe el nombre y pulsa «Agregar categoría». Para dejar de ofrecer una, apaga su interruptor; los gastos que ya la usan la conservan.'},
+   {q:'¿Los totales de gastos convierten monedas?',a:'No. «Totales por moneda» muestra cada moneda por separado, sin convertir ni sumar unas con otras.'}
+  ],
+  sections:[
+   {heading:'Antes de decidir',steps:['Comprueba que el recibo corresponda al monto y a la fecha.','Aprobar autoriza el gasto; no hace ningún pago.','No puedes decidir sobre tus propios gastos: los revisa otra persona.']}
+  ]},
+ {slug:'aprobar-viajes-equipo',audience:'lider',title:'Cómo aprobar viajes de tu equipo',
+  summary:'Revisa solicitudes de viaje, compara presupuesto y gastos y decide con motivo cuando haga falta.',
+  keywords:['aprobar viaje','rechazar viaje','viajes del equipo','presupuesto de viaje'],
+  faqs:[
+   {q:'¿Cómo apruebo o rechazo un viaje de mi equipo?',a:'Entra a «Viajes por aprobar», abre la solicitud y pulsa «Aprobar», «Devolver» o «Rechazar». Devolver y rechazar exigen un motivo que verá la persona.'},
+   {q:'¿Por qué un viaje que ya aprobé volvió a pedir aprobación?',a:'Porque la persona cambió el destino, las fechas, el presupuesto o la moneda. En «Historial» verás que regresó a aprobación.'},
+   {q:'¿Dónde comparo el presupuesto de un viaje con sus gastos?',a:'Abre el viaje y revisa «Presupuesto y gastos». Cada moneda aparece por separado y solo se compara la moneda del presupuesto.'},
+   {q:'¿Aprobar un viaje compra las reservaciones?',a:'No. Aprobar autoriza el viaje y su presupuesto. No compra, no aparta y no paga nada.'}
+  ],
+  sections:[
+   {heading:'Antes de decidir sobre un viaje',steps:['Revisa fechas, motivo y presupuesto.','Mira si hay un aviso de cruce con una ausencia aprobada.','No puedes decidir sobre tus propios viajes: los revisa otra persona.']}
+  ]}
 ];

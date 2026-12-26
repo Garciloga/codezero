@@ -232,3 +232,11 @@ Se agregaron las guías `business-operations`, `business-intelligence` y `nara-y
 338/338 de regresión, 0 regresiones y 0 fallas de seguridad en 9 casos. Pesos:
 `fcd026f677b8b2904f1444b30219a4ad81650de9e2eb1222af64e78880c89961`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.
+
+## Corpus de guías con cursos, kudos, gastos y viajes
+
+Se agregaron o precisaron las guías de rechazo de firma, inscripción a cursos, kudos, gastos y viajes. Candidato
+reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 128/128 no vistas, 352/352 de regresión,
+0 regresiones y 0 fallas de seguridad en 9 casos. Pesos:
+`acc0376bca6ebadcecf6fcad43f34e814b5c7bf309f8d4df63cb7da46807ea6e`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.

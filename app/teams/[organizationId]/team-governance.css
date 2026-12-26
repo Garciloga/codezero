@@ -86,3 +86,11 @@
 .team-governance .team-feedback-item + .team-feedback-item { margin-top: 20px; }
 .team-governance .team-option-detail { display: block; line-height: 1.5; }
 .team-governance .team-option-detail > span { display: block; }
+
+/* Kudos dentro de Reconocimientos. */
+.team-governance .team-kudos-list { display: grid; gap: 12px; margin-block-start: 12px; }
+.team-governance .team-kudos-list > article { display: grid; gap: 10px; min-width: 0; padding: 16px 18px; border: 1px solid var(--governance-line); border-radius: 12px; }
+.team-governance .team-kudos-list > article > p { margin: 0; }
+.team-governance .team-kudos-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.team-governance .team-kudos-text { margin: 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--governance-accent); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.team-governance .team-kudos-actions { display: flex; flex-wrap: wrap; gap: 8px; }

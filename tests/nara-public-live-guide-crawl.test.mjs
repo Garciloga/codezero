@@ -45,13 +45,13 @@ function mockFetch({redirectSlug=null,missingSlug=null,loginSlug=null,
 test('crawl accepts the complete publicly rendered guide FAQs and no other hosts',async()=>{
  const mock=mockFetch();
  const result=await crawlPublicUsageGuides({fetchImpl:mock.fetchImpl,now:DATE});
- assert.equal(result.guideCount,130);
- assert.equal(result.verifiedPublicGuideCount,130);
+ assert.equal(result.guideCount,137);
+ assert.equal(result.verifiedPublicGuideCount,137);
  assert.equal(result.failures,0);
  assert.equal(result.complete,true);
  assert.equal(result.publicSitemapParsed,true);
  assert.equal(result.safeForNaraCert,false);
- assert.equal(mock.urls.length,131);
+ assert.equal(mock.urls.length,138);
  assert.ok(mock.urls.every(x=>x===GUIDE_SITE+'/sitemap.xml'||x.startsWith(GUIDE_SITE+'/guias/')));
  assert.ok(result.pages.every(x=>x.faqAnchorsPresent&&x.inSitemap&&
   x.httpStatus===200&&x.publicNoAuth===true&&x.text.length>80));
@@ -66,7 +66,7 @@ test('crawl never follows login redirects or leaks credentials',async()=>{
  const failed=result.pages.find(p=>p.url===pathOf(g));
  assert.equal(failed.publicNoAuth,false);
  assert.equal(failed.error,'HTTP_302');
- assert.equal(mock.urls.length,131,'no redirect is followed');
+ assert.equal(mock.urls.length,138,'no redirect is followed');
 });
 
 test('login HTML, JSON, oversized responses and missing sitemap guides fail closed',async()=>{

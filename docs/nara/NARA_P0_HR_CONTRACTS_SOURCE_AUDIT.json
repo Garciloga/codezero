@@ -490,38 +490,38 @@
       "codeEvidence": [
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
           "line": 5,
           "exactExcerpt": "*  - Solo gestión (team leader sobre su equipo directo, admin sobre la empresa) pide un acuse o una firma."
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
           "line": 6,
           "exactExcerpt": "*  - Solo la propia persona firma o acusa recibo, desde su sesión. Nadie firma por otra persona, ni siquiera un admin."
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 10,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 11,
           "exactExcerpt": "* Alcance honesto: es firma electrónica SIMPLE (confirmación con sesión + nombre escrito). No es e.firma ni constancia"
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 11,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 12,
           "exactExcerpt": "* NOM-151. Para contratos laborales o finiquitos conviene revisar con un especialista laboral antes de depender de ella."
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 28,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 31,
           "exactExcerpt": "export function canRequestSignature(scope: Scope, actorUserId: string, ownerUserId: string): boolean {"
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 37,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 40,
           "exactExcerpt": "return scope !== \"NONE\" && actorUserId === signerUserId;"
         },
         {
@@ -560,38 +560,38 @@
       "codeEvidence": [
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
           "line": 61,
           "exactExcerpt": "* Pide un acuse o una firma sobre un documento del archivero de la persona. El documento queda visible para ella y"
         },
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
           "line": 64,
           "exactExcerpt": "export async function requestSignature(a: Access, input: {fileId: unknown; kind: unknown; title?: unknown; message?: unknown; dueOn?: unknown}): Promise<{id: string} | Failure> {"
         },
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
           "line": 98,
           "exactExcerpt": "/** Firma o acusa recibo. Solo la propia persona; el SQL comprueba estado, versión del documento y nombre. */"
         },
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
           "line": 107,
           "exactExcerpt": "if (r.status !== \"PENDING\") return fail(\"SIGNATURE_NOT_PENDING\", 409);"
         },
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
           "line": 110,
           "exactExcerpt": "const {data, error} = await a.actor.admin.rpc(\"emp_doc_complete_signature\", {"
         },
         {
           "path": "lib/employee-documents/signatures-server.ts",
-          "blobSha": "8dcd5d5428560bad13be99f4e5cbfbb046668c37",
-          "line": 148,
+          "blobSha": "e89ac33f65e904eb90a0186e08b93c8d4acea1b0",
+          "line": 179,
           "exactExcerpt": "/** Solicitudes del archivero de una persona: ella ve las suyas; gestión ve todas las de esa persona. */"
         },
         {
@@ -642,14 +642,14 @@
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 96,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 112,
           "exactExcerpt": "/** ¿Venció? Solo las pendientes con fecha límite anterior a hoy. */"
         },
         {
           "path": "lib/employee-documents/signatures-policy.ts",
-          "blobSha": "1ca821231d15c56a1792b97c7f34021d74b74bd7",
-          "line": 97,
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 113,
           "exactExcerpt": "export function isOverdue(status: SignatureStatus, dueOn: string | null, today: string): boolean {"
         }
       ],
@@ -798,25 +798,25 @@
       "codeEvidence": [
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 87,
           "exactExcerpt": "* /api/hr/employee-contracts/document: solo la propia persona y la administración (owner/admin)."
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 90,
           "exactExcerpt": "async function loadContractDocs(a: Access): Promise<ContractDoc[] | null> {"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 91,
           "exactExcerpt": "const isAdmin = a.actor.role === \"owner\" || a.actor.role === \"admin\";"
         },
         {
           "path": "lib/employee-documents/server.ts",
-          "blobSha": "75795be7a60879a421675844c55af5cc0aada49e",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
           "line": 92,
           "exactExcerpt": "if (!(a.scope === \"SELF\" || (a.scope === \"ADMIN\" && isAdmin))) return [];"
         },

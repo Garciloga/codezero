@@ -673,7 +673,7 @@
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 29,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1595,25 +1595,25 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 15,
           "exactExcerpt": "UPLOADED: \"Subió un documento\", DOWNLOADED: \"Descargó un documento\", VISIBILITY_CHANGED: \"Cambió la visibilidad\", LOCKED: \"Bloqueó un documento\","
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 32,
           "exactExcerpt": "const activity = ctx.isAdmin ? await loadActivity(access, 30) : null;"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 51,
           "exactExcerpt": "{activity && (Array.isArray(activity)"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 55,
           "exactExcerpt": ": <ul className={s.log}>{activity.map(a => <li key={a.id}>"
         }
@@ -1707,13 +1707,13 @@
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 21,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 29,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }
@@ -1745,13 +1745,13 @@
       "staticEvidence": [
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 21,
           "exactExcerpt": "/** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */"
         },
         {
           "path": "app/documentos/persona/[userId]/page.tsx",
-          "blobSha": "0dcf79af05d5c6d33ca378d8a582364e1d596be5",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
           "line": 29,
           "exactExcerpt": "const access = await resolveAccess(actor, userId);"
         }

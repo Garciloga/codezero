@@ -11,11 +11,12 @@
  *  - OVERDUE    vencida: a la persona una vez por semana, y a quien la pidió una sola vez.
  *  - NUDGE      sin fecha límite: a la persona a los 7, 14 y 21 días pendiente (nunca más de 3).
  *  - DONE       al firmar: avisa a quien la pidió.
+ *  - DECLINED   al rechazar: avisa a quien la pidió, sin el motivo, y ya no se manda ningún recordatorio.
  * Los avisos no incluyen datos privados: solo el título que gestión puso a la solicitud.
  */
 import type {SignatureKind, SignatureStatus} from "./signatures-policy.ts";
 
-export type ReminderKind = "NEW" | "DUE_SOON" | "OVERDUE" | "OVERDUE_REQUESTER" | "NUDGE" | "DONE";
+export type ReminderKind = "NEW" | "DUE_SOON" | "OVERDUE" | "OVERDUE_REQUESTER" | "NUDGE" | "DONE" | "DECLINED";
 export type Recipient = "SIGNER" | "REQUESTER";
 
 export const DUE_SOON_DAYS = 2;
@@ -64,6 +65,12 @@ export function newRequestReminder(r: ReminderRequest): Reminder {
 export function doneReminder(r: ReminderRequest): Reminder {
   return {kind: "DONE", recipient: "REQUESTER", dedupeKey: `docsig:done:${r.id}`, href: team(r.organizationId),
     title: noticeTitle(r.kind === "SIGN" ? "Documento firmado" : "Recibo confirmado", r.title)};
+}
+
+/** Aviso a quien la pidió cuando la persona rechaza. El motivo no viaja en el aviso: se lee en el archivero. */
+export function declinedReminder(r: ReminderRequest): Reminder {
+  return {kind: "DECLINED", recipient: "REQUESTER", dedupeKey: `docsig:declined:${r.id}`, href: team(r.organizationId),
+    title: noticeTitle(r.kind === "SIGN" ? "Rechazaron una firma" : "Rechazaron un acuse", r.title)};
 }
 
 /** Recordatorios que corresponden HOY a una solicitud. Solo las pendientes generan recordatorios. */

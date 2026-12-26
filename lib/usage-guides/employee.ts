@@ -139,12 +139,13 @@ export const employeeGuides:UsageGuide[]=[
   ]},
  {slug:'firmar-documentos',audience:'empleado',title:'Cómo firmar o dar acuse de un documento',
   summary:'Firma electrónicamente o confirma de recibido los documentos que te envía tu empresa.',
-  keywords:['firmar','firma','acuse','acuse de recibo','firma electrónica','documentos por firmar'],
+  keywords:['firmar','firma','acuse','acuse de recibo','firma electrónica','documentos por firmar','rechazar firma'],
   faqs:[
    {q:'¿Cómo firmo un documento que me mandó mi empresa?',a:'Abre Documentos, entra a «Firmas y acuses», abre el documento, léelo y pulsa «Firmar documento». Acepta la declaración y confirma.'},
    {q:'¿Cómo doy acuse de recibo?',a:'En Documentos › «Firmas y acuses», abre el documento y pulsa «Confirmar recibo».'},
    {q:'¿Dónde veo los documentos que me piden firmar?',a:'En Documentos, en la sección «Firmas y acuses», dentro de «Mis pendientes» están los documentos por firmar.'},
    {q:'¿Qué hago si no tengo documentos pendientes?',a:'Si ves «No tienes firmas ni acuses pendientes», no hay nada que firmar. Tu equipo te avisará cuando pida uno nuevo.'},
+   {q:'¿Cómo rechazo una firma o un acuse?',a:'En «Firmas y acuses» pulsa «Rechazar», escribe el motivo (de 5 a 500 caracteres) y pulsa «Confirmar rechazo». Es definitivo: después ya no podrás firmarlo. Quien te lo pidió recibe un aviso, ve tu motivo y puede pedírtelo de nuevo.'},
    {q:'¿Qué significan los indicadores de Firmas y acuses?',a:'En «Firmas y acuses» verás Pendientes, Completadas y Vencidas. Si administras solicitudes, el resumen corresponde a las solicitudes de tu empresa o equipo que tienes permiso de consultar; para las demás personas corresponde a sus propios documentos.'}
   ],
   sections:[
@@ -392,4 +393,46 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos» abre «Mis incidencias». Cada reporte aparece como «Abierta» o «Atendida», con la nota del responsable. Escribe el código o nombre del equipo y pulsa «Buscar incidencias». Usa «Anterior» y «Siguiente» para cambiar de página.'}
   ],
   sections:[{heading:'Reportar',steps:['Abre «Mis activos» desde «Módulos» en Pocket o desde «Mi trabajo» en Clásico.','En «Reportar incidencia» elige el equipo y el tipo.','Describe lo ocurrido y pulsa «Enviar incidencia».']}]},
+ {slug:'kudos-entre-personas',audience:'empleado',title:'Cómo enviar y recibir kudos',
+  summary:'Agradece algo concreto a una persona de tu empresa y decide quién ve los kudos que recibes.',
+  keywords:['kudos','kudo','agradecer','enviar kudo','reportar kudo'],
+  faqs:[
+   {q:'¿Cómo envío un kudo?',a:'Abre «Reconocimientos» de tu empresa y ve a «Enviar un kudo». Elige a la persona y la etiqueta, escribe un mensaje de 10 a 280 caracteres y pulsa «Enviar kudo». Si no ves esa sección, tu empresa todavía no la tiene activa.'},
+   {q:'¿Quién puede ver un kudo?',a:'Solo quien lo envía y quien lo recibe. Quien lo recibe puede pulsar «Compartir con mi equipo» para que su equipo también lo vea, y «Dejar de compartir» cuando quiera.'},
+   {q:'¿Por qué no aparece una persona para enviarle un kudo?',a:'Solo aparecen personas activas de tu empresa que aceptaron recibir reconocimientos en «Mi privacidad». Tampoco puedes enviarte kudos a ti.'},
+   {q:'¿Cómo borro, oculto o reporto un kudo?',a:'El kudo que enviaste se borra con «Borrar». El que recibiste puedes ocultarlo con «Ocultar» o usar «Reportar» con un motivo; lo revisa una persona administradora que no participó.'},
+   {q:'¿Cuántos kudos puedo enviar al día?',a:'Hasta 10 al día por persona. Borrar un kudo no te devuelve el envío.'},
+   {q:'¿Los kudos cuentan para mi evaluación de desempeño?',a:'No. Los kudos no influyen en evaluaciones, competencias ni compensación.'}
+  ],
+  sections:[
+   {heading:'Recibir kudos',steps:['Abre «Reconocimientos» y busca «Mi privacidad».','Marca que aceptas recibir reconocimientos y pulsa «Guardar consentimiento».','Consulta lo que te envíen en «Kudos que recibí».']}
+  ]},
+ {slug:'gastos-y-recibos',audience:'empleado',title:'Cómo registrar gastos y recibos de trabajo',
+  summary:'Registra un gasto de trabajo, agrega el recibo, envíalo a aprobación y sigue su estado.',
+  keywords:['gastos','gasto','recibo','comprobante de gasto','viáticos'],
+  faqs:[
+   {q:'¿Cómo registro un gasto de trabajo?',a:'Abre «Mis gastos» y pulsa «Nuevo gasto». Escribe concepto, monto, moneda, fecha y categoría, agrega tus recibos y elige «Guardar borrador» o «Enviar a aprobación».'},
+   {q:'¿En qué formatos puedo subir el recibo de un gasto?',a:'JPG, PNG, HEIC, PDF o XML, hasta 10 MB cada uno y 10 por gasto. En el celular también puedes usar «Tomar foto».'},
+   {q:'¿Puedo editar, borrar o cancelar un gasto?',a:'Puedes editarlo mientras esté en borrador o devuelto. Solo un borrador se puede borrar. Si ya lo enviaste, puedes pulsar «Cancelar solicitud» mientras no haya decisión.'},
+   {q:'¿Quién aprueba mis gastos?',a:'Tu líder directo o una persona administradora de tu empresa. Si no tienes líder, decide administración. Nadie puede aprobar sus propios gastos.'},
+   {q:'¿Un gasto aprobado ya está pagado?',a:'No. Aprobado significa autorizado. Garciloga no paga ni reembolsa; el siguiente paso depende de la política de tu empresa.'},
+   {q:'¿Por qué dice que mi recibo ya se usó en otro gasto?',a:'Porque el mismo archivo ya respalda otro gasto de tu empresa. Es un aviso: revisa que no lo estés registrando dos veces. No muestra de quién es el otro gasto.'}
+  ],
+  sections:[
+   {heading:'Seguir un gasto',steps:['Abre «Mis gastos» y elige el gasto.','Revisa su estado: borrador, enviado, devuelto, aprobado, rechazado o cancelado.','Si fue devuelto, lee el motivo, corrígelo y pulsa «Guardar y enviar a aprobación».']}
+  ]},
+ {slug:'viajes-itinerario',audience:'empleado',title:'Cómo pedir un viaje y registrar tu itinerario',
+  summary:'Pide autorización para un viaje, registra el itinerario y liga sus gastos.',
+  keywords:['viaje','viajes','itinerario','reservación','vuelo'],
+  faqs:[
+   {q:'¿Cómo pido autorización para un viaje de trabajo?',a:'Abre «Mis viajes» y pulsa «Nuevo viaje». Escribe destino, motivo, fechas, presupuesto estimado y moneda, y elige «Enviar a aprobación». También puedes guardarlo como borrador.'},
+   {q:'¿Garciloga compra vuelos o reserva hoteles?',a:'No. Las reservaciones las haces tú por fuera. En el itinerario solo registras proveedor, clave, horarios, costo y archivo.'},
+   {q:'¿Cómo registro un vuelo u hotel en el itinerario de mi viaje?',a:'Abre el viaje, pulsa «Registrar reservación» y elige vuelo, hotel, transporte u otro. Cada horario lleva su zona horaria. Después puedes usar «Agregar archivo».'},
+   {q:'¿Qué pasa si cambio un viaje ya aprobado?',a:'Si cambias destino, fechas, presupuesto o moneda, el viaje vuelve a aprobación. Cambiar solo el motivo o el itinerario no lo regresa.'},
+   {q:'¿Cómo ligo gastos a un viaje?',a:'Cuando el viaje esté aprobado, ábrelo y pulsa «Agregar gasto a este viaje». En «Presupuesto y gastos» verás la comparación por moneda.'},
+   {q:'¿Qué pasa si mi viaje se cruza con mis vacaciones?',a:'Verás un aviso si las fechas se cruzan con una ausencia ya aprobada. Garciloga no cambia ni el viaje ni la ausencia; tú decides qué ajustar.'}
+  ],
+  sections:[
+   {heading:'Pedir un viaje',steps:['En «Mis viajes», pulsa «Nuevo viaje» y completa los datos.','Envíalo a aprobación. Mientras no haya decisión puedes cancelarlo.','Si te lo devuelven, lee el motivo, corrígelo y envíalo de nuevo.']}
+  ]}
 ];

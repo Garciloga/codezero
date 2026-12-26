@@ -137,7 +137,7 @@ export async function loadArchive(access: Access): Promise<ArchiveView | {error:
 }
 
 export type ActionName = "UPLOADED" | "DOWNLOADED" | "VISIBILITY_CHANGED" | "LOCKED" | "UNLOCKED" | "MOVED" | "RENAMED" | "DELETED" | "FOLDER_CREATED" | "FOLDER_RENAMED" | "FOLDER_ARCHIVED"
-  | "SIGNATURE_REQUESTED" | "SIGNATURE_CANCELLED" | "SIGNED" | "ACKNOWLEDGED";
+  | "SIGNATURE_REQUESTED" | "SIGNATURE_CANCELLED" | "SIGNED" | "ACKNOWLEDGED" | "SIGNATURE_DECLINED";
 export async function logActivity(a: Access, action: ActionName, ids: {fileId?: string; folderId?: string}, detail: Record<string, unknown> = {}) {
   const {error} = await a.actor.admin.from("emp_doc_activity").insert({
     organization_id: a.actor.org, owner_user_id: a.target.userId, actor_id: a.actor.userId, actor_role: a.actor.role,
@@ -420,7 +420,7 @@ export async function deleteFile(a: Access, fileId: unknown): Promise<{ok: true}
   if (!canDeleteFile(a.scope, a.policyActor, f.facts)) return fail(f.facts.locked ? "DOCUMENT_LOCKED" : "FORBIDDEN", 403);
   // Un documento con solicitud de firma (pendiente o resuelta) es evidencia: no se elimina, ni siquiera por gestión.
   const {count, error: sigError} = await a.actor.admin.from("emp_doc_signature_requests").select("id", {count: "exact", head: true})
-    .eq("organization_id", a.actor.org).eq("file_id", f.row.id).in("status", ["PENDING", "COMPLETED"]);
+    .eq("organization_id", a.actor.org).eq("file_id", f.row.id).in("status", ["PENDING", "COMPLETED", "DECLINED"]);
   if (sigError) return fail("DOCUMENT_UNAVAILABLE", 503);
   if ((count ?? 0) > 0) return fail("DOCUMENT_HAS_SIGNATURES", 409);
   const {error} = await a.actor.admin.from("emp_doc_files").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})

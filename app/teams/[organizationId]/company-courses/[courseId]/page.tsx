@@ -6,6 +6,7 @@ import {createAdminSupabase} from '../../../../../lib/admin';
 import {trainingPlanContext} from '../../../../../lib/training-plans-server';
 import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-server';
 import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
+import {ENROLLMENT_DONE,ENROLLMENT_ERRORS} from '../../../../../lib/course-enrollments';
 import LocalizedContent from '../../../../components/localization/server';
 import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 import "../../../../design-system/tokens.css";
@@ -35,17 +36,20 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  if(activeCompany.error||!activeCompany.data)notFound();
  const admin=createAdminSupabase();
  const {data:course,error}=await admin.from('company_authored_courses')
-  .select('id,created_by,organization_id,status,review_note,content,published_at')
+  .select('id,created_by,organization_id,status,review_note,content,published_at,open_enrollment')
   .eq('id',id).eq('organization_id',org).maybeSingle();
  if(error||!course)notFound();
  const content=validateCompanyContent(course.content,true);if(!content)notFound();
  const isManager=MANAGERS.includes(membership.role),approver=['owner','admin'].includes(membership.role),
   author=course.created_by===s.user.id;
- const ownAssignment=await admin.from('company_course_assignments').select('id,due_at')
-  .eq('organization_id',org).eq('course_id',id).eq('user_id',s.user.id).is('revoked_at',null).maybeSingle();
- if(ownAssignment.error)throw Error('COURSE_ASSIGNMENTS_UNAVAILABLE');
- const learning=course.status==='published'&&Boolean(ownAssignment.data);
- if(!(approver||author||isManager&&course.status==='published'||learning))notFound();
+ const [ownAssignment,ownEnrollment]=await Promise.all([
+  admin.from('company_course_assignments').select('id,due_at').eq('organization_id',org).eq('course_id',id).eq('user_id',s.user.id).is('revoked_at',null).maybeSingle(),
+  admin.from('company_course_enrollments').select('id').eq('organization_id',org).eq('course_id',id).eq('user_id',s.user.id).is('withdrawn_at',null).maybeSingle()]);
+ if(ownAssignment.error||ownEnrollment.error)throw Error('COURSE_ASSIGNMENTS_UNAVAILABLE');
+ const assignedToMe=course.status==='published'&&Boolean(ownAssignment.data),enrolledMe=course.status==='published'&&Boolean(ownEnrollment.data);
+ const learning=assignedToMe||enrolledMe,canEnroll=course.status==='published'&&course.open_enrollment===true&&!learning;
+ if(!(approver||author||isManager&&course.status==='published'||learning||canEnroll))notFound();
+ const canOpen=isManager&&(author||approver);
  const edit=author&&['draft','changes_requested'].includes(course.status);
  const eligibleToAssign=isManager&&course.status==='published';
  const teamContext=eligibleToAssign?await trainingPlanContext(org):null;
@@ -56,7 +60,8 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
   eligibleToAssign&&visibleIds.length?admin.from('company_course_assignments')
    .select('id,user_id,due_at').eq('organization_id',org).eq('course_id',id).in('user_id',visibleIds).is('revoked_at',null).limit(500):
     Promise.resolve({data:[],error:null}),
-  learning?admin.from('company_course_lesson_reads').select('lesson_index').eq('assignment_id',ownAssignment.data!.id):
+  assignedToMe?admin.from('company_course_lesson_reads').select('lesson_index').eq('assignment_id',ownAssignment.data!.id):
+   enrolledMe?admin.from('company_course_own_reads').select('lesson_index').eq('organization_id',org).eq('user_id',s.user.id).eq('course_id',id):
    Promise.resolve({data:[],error:null})
  ]);
  if(assignmentQuery.error||readQuery.error)throw Error('COMPANY_COURSE_READ_FAILED');
@@ -72,8 +77,20 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  return <LocalizedContent><main className="wrap team-development-page gx-page gds-app team-governance team-company-course">
   <header className="gx-heading"><p className="gx-eyebrow">Curso privado de empresa · {LABELS[course.status]??course.status}</p><h1>{content.title}</h1><p>{content.summary}</p></header>
   <nav className="team-governance-nav" aria-label="Navegación"><Link href={base}>Todos los cursos</Link></nav>
-  {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
-  {q.done&&<p role="status">{q.done==='assigned'?`Curso asignado a ${q.count??'0'} personas.`:q.done==='progress'?'Avance actualizado.':q.done==='revoked'?'Asignación retirada.':q.done==='publish'?'Curso publicado para la empresa.':q.done==='submit'?'Enviado a revisión.':q.done==='reject'?'Se solicitaron cambios.':'Cambios guardados.'}</p>}
+  {q.error&&<p role="alert">{ERRORS[q.error]??ENROLLMENT_ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
+  {q.done&&<p role="status">{ENROLLMENT_DONE[q.done]?ENROLLMENT_DONE[q.done]:q.done==='opened'?'El curso quedó abierto a inscripción.':q.done==='closed'?'Se cerró la inscripción. Quien ya estaba inscrito conserva su acceso.':q.done==='assigned'?`Curso asignado a ${q.count??'0'} personas.`:q.done==='progress'?'Avance actualizado.':q.done==='revoked'?'Asignación retirada.':q.done==='publish'?'Curso publicado para la empresa.':q.done==='submit'?'Enviado a revisión.':q.done==='reject'?'Se solicitaron cambios.':'Cambios guardados.'}</p>}
+  {course.status==='published'&&(learning||canEnroll)&&<section className="card"><h2>Mi inscripción</h2>
+   {assignedToMe?<p><span className="pill">Asignado por tu empresa</span></p>:<form method="post" action="/api/teams/company-courses" className="gds-stack-form">
+    <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+    <p>{canEnroll?'Este curso está abierto a inscripción. Inscríbete para leer sus lecciones y guardar tu avance.':'Te inscribiste por tu cuenta. Si te das de baja, tu avance se conserva; para volver, el curso debe seguir abierto a inscripción.'}</p>
+    <Button type="submit" name="action" value={canEnroll?'enroll':'withdraw'} variant={canEnroll?'primary':'secondary'}>{canEnroll?'Inscribirme':'Darme de baja'}</Button>
+   </form>}
+  </section>}
+  {canOpen&&<section className="card"><h2>Abierto a inscripción</h2>
+   <p>{course.open_enrollment?'Encendido: cualquier persona activa de la empresa puede inscribirse cuando el curso esté publicado.':'Apagado: solo lo ve quien lo tiene asignado.'}</p>
+   <form method="post" action="/api/teams/company-courses" className="gds-stack-form"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+    <Button type="submit" variant="secondary" name="action" value={course.open_enrollment?'close':'open'}>{course.open_enrollment?'Cerrar la inscripción':'Abrir a inscripción'}</Button></form>
+  </section>}
   {course.status==='changes_requested'&&author&&course.review_note&&<section className="card"><h2>Correcciones solicitadas</h2><p>{course.review_note}</p></section>}
   {edit&&<section className="card"><h2>Editar curso</h2>
    <p>Agrega hasta {MAX_COMPANY_LESSONS} lecciones. Texto y recursos HTTPS; los recursos externos pueden incluir videos. Guarda antes de enviarlo a revisión.</p>
@@ -116,9 +133,9 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
     {learning||isManager?<><p className="team-pre">{lesson.body}</p>
       {lesson.resourceUrl&&<p><a href={lesson.resourceUrl} target="_blank" rel="noopener noreferrer">Abrir material de la lección</a></p>}
       {learning&&<form method="post" action="/api/teams/company-courses">
-       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={ownAssignment.data!.id}/><input type="hidden" name="lesson_index" value={i}/>
+       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>{assignedToMe&&<input type="hidden" name="assignment_id" value={ownAssignment.data!.id}/>}<input type="hidden" name="lesson_index" value={i}/>
        <Button variant="secondary" type="submit" name="action" value={complete.has(i)?'unmark':'mark'}>{complete.has(i)?'Marcar como pendiente':'Marcar como leída'}</Button>
-      </form>}</>:<p className="muted">Esta lección aparece cuando el curso te sea asignado.</p>}
+      </form>}</>:<p className="muted">Inscríbete para leer esta lección.</p>}
    </li>)}</ol>
    <p className="muted">El avance acredita lectura, no califica habilidades ni emite certificaciones.</p>
   </section>}

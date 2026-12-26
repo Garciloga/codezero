@@ -60,7 +60,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
     // Every destination removed from the bar stays reachable from "Más" (the shell menu).
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
     {href:courseHref,label:({es:"Aprender",en:"Learn",pt:"Aprender",fr:"Apprendre"}[locale]??"Aprender"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator","/detroid"].some(is)},
-    orgId?{href:"/mi-trabajo",label:({es:"Mi trabajo",en:"My work",pt:"Meu trabalho",fr:"Mon travail"}[locale]??"Mi trabajo"),icon:"task",selected:["/mi-trabajo","/documentos","/asistencia","/time-off"].some(is)}
+    orgId?{href:"/mi-trabajo",label:({es:"Mi trabajo",en:"My work",pt:"Meu trabalho",fr:"Mon travail"}[locale]??"Mi trabajo"),icon:"task",selected:["/mi-trabajo","/documentos","/gastos","/viajes","/asistencia","/time-off"].some(is)}
       :{href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
   ];
   const links=[...(workspace==='platform'&&platformTabAllowed?[

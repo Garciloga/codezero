@@ -16,6 +16,7 @@ Incluido en todos los planes. Se pide desde el archivero de la persona.
 | `SIGN` | Lo anterior + nombre escrito por la persona |
 
 - **Quién pide:** team leader (solo su equipo directo) y admin; nunca sobre uno mismo. **Quién firma:** únicamente la propia persona desde su sesión (un admin firma lo suyo, jamás lo de otro). Gestión puede cancelar una solicitud pendiente; una resuelta es definitiva.
+- **Rechazar:** la propia persona puede rechazar un acuse o una firma pendiente con un motivo de 5 a 500 caracteres (`emp_doc_decline_signature`, estado `DECLINED`, migración `20261226100000`). Es final, no crea evidencia de firma, detiene los recordatorios y avisa a quien la pidió sin incluir el motivo. Para insistir se crea una solicitud nueva.
 - Al pedirla, el documento queda **visible para la persona y bloqueado**, y un documento con solicitud (pendiente o resuelta) **no se puede eliminar**, ni por gestión: es evidencia.
 - Lo que se firma es la versión exacta (SHA-256 al pedir la firma). `emp_doc_complete_signature` es **una sola operación atómica**: bloquea la solicitud, comprueba que el documento sigue siendo la misma versión, guarda la evidencia, cierra la solicitud y escribe la bitácora.
 - La evidencia (`emp_doc_signatures`) es append-only, incluso para `service_role`. Guarda IP y agente de usuario; **el comprobante no los muestra**.

@@ -35,10 +35,12 @@ export default async function FirmasPage({searchParams}: {searchParams: Promise<
         {r.status === "PENDING" && <span className={r.overdue ? s.pillWarn : s.pillHidden}>{r.overdue ? "Vencida" : "Pendiente"}{r.dueOn ? " · " + fmtDay(r.dueOn,LANGUAGE_TAGS[locale]) : ""}</span>}
         {r.status === "COMPLETED" && <span className={s.pillDone}>{r.kind === "SIGN" ? "Firmado" : "Recibido"}{r.completedAt ? " · " + fmt(r.completedAt,LANGUAGE_TAGS[locale]) : ""}</span>}
         {r.status === "CANCELLED" && <span className={s.pillHidden}>Cancelada</span>}
+        {r.status === "DECLINED" && <span className={s.pillWarn}>Rechazada{r.declinedAt ? " · " + fmt(r.declinedAt,LANGUAGE_TAGS[locale]) : ""}</span>}
       </span>
     </div>
+    {r.status === "DECLINED" && r.declineReason && <p className={s.quote}><b>Motivo del rechazo</b> <span translate="no">{r.declineReason}</span></p>}
     <div className={s.heroActions} style={{marginTop: 0}}>
-      <Link className={s.btnGhost} href={(mine ? "/documentos" : "/documentos/persona/" + encodeURIComponent(r.signerId)) + "?empresa=" + org}>{mine && r.status === "PENDING" ? "Ir a firmar" : "Abrir archivero"}</Link>
+      <Link className={s.btnGhost} href={(mine ? "/documentos" : "/documentos/persona/" + encodeURIComponent(r.signerId)) + "?empresa=" + org}>{mine && r.status === "PENDING" ? "Firmar o rechazar" : !mine && r.status === "DECLINED" ? "Pedir de nuevo" : "Abrir archivero"}</Link>
       {r.status === "COMPLETED" && <Link className={s.btnGhost} href={"/documentos/comprobante/" + encodeURIComponent(r.id) + "?empresa=" + org}>Comprobante</Link>}
     </div>
   </li>;

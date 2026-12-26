@@ -57,3 +57,12 @@
   .reader :global(.published-course-lesson form .gui-btn) { width: 100%; }
   .reader :global(.published-course-pager .gui-btn) { flex: 1 1 140px; }
 }
+
+.group { margin-block-start: 28px; }
+.group > h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: auto; }
+.actions > :global(.gui-btn), .actions form { flex: 1 1 140px; min-width: 0; }
+.actions form, .enrollment form { margin: 0; }
+.actions form :global(.gui-btn) { width: 100%; }
+.enrollment { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-block-start: 14px; }
+.catalog :global(.published-course-card h3) { margin: 0; font-size: 1.12rem; line-height: 1.3; overflow-wrap: anywhere; }

@@ -1,5 +1,5 @@
 import {failureResponse, isFailure, json, readBody, routeAccess} from "../../../../../../lib/employee-documents/server";
-import {cancelSignature, completeSignature} from "../../../../../../lib/employee-documents/signatures-server";
+import {cancelSignature, completeSignature, declineSignature} from "../../../../../../lib/employee-documents/signatures-server";
 import {clientAgent, clientIp} from "../../../../../../lib/employee-documents/signatures-policy";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 /**
  * POST /api/v1/documents/signatures/{id}
  *   {organizationId, userId, action:"sign", consent:true, typedName?}  — la propia persona firma o acusa recibo
+ *   {organizationId, userId, action:"decline", reason}                   — la propia persona rechaza, con motivo de 5 a 500 caracteres
  *   {organizationId, userId, action:"cancel"}                            — gestión cancela una solicitud pendiente
  * `userId` es siempre la persona que debe firmar (dueña del archivero).
  */
@@ -21,6 +22,10 @@ export async function POST(req: Request, {params}: {params: Promise<{id: string}
       typedName: body.typedName, consent: body.consent,
       ip: clientIp(req.headers.get("x-forwarded-for"), req.headers.get("x-real-ip")), userAgent: clientAgent(req.headers.get("user-agent")),
     });
+    return isFailure(r) ? failureResponse(r) : json(r);
+  }
+  if (body.action === "decline") {
+    const r = await declineSignature(a, id, {reason: body.reason});
     return isFailure(r) ? failureResponse(r) : json(r);
   }
   if (body.action === "cancel") {

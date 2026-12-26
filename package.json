@@ -10,7 +10,7 @@
     "test:enterprise-modular:offline": "node scripts/enterprise-modular-offline-check.mjs",
     "test:pocket": "node --test tests/mobile-pocket-priorities.test.mjs tests/mobile-workforce-core.test.mjs tests/mobile-prisma-progress.test.mjs tests/company-mobile-experience.test.mjs tests/pocket-required-employee.test.mjs tests/mobile-nav-breathing.test.mjs tests/mobile-experience.test.mjs",
     "test:capabilities": "node --experimental-strip-types --test tests/suite-taxonomy-navigation.test.mjs tests/feature-catalog-navigation.test.mjs tests/plan-capability-matrix.test.mjs tests/capability-decision.test.mjs tests/legacy-capability-preflight.test.mjs tests/evidence-people-preflight.test.mjs tests/advanced-learning-intelligence-preflight.test.mjs tests/growth-passport-capability-preflight.test.mjs tests/talent-capability-preflight.test.mjs",
-    "test:employee-documents": "node --experimental-strip-types --test tests/employee-documents.test.mjs tests/employee-document-signatures.test.mjs tests/employee-document-signature-reminders.test.mjs",
+    "test:employee-documents": "node --experimental-strip-types --test tests/employee-documents.test.mjs tests/employee-document-signatures.test.mjs tests/employee-document-signature-reminders.test.mjs tests/employee-document-signature-decline.test.mjs",
     "test:offboarding": "node --experimental-strip-types --test tests/offboarding-checklists.test.mjs",
     "lint": "npm run typecheck",
     "smoke": "node scripts/smoke.mjs",
