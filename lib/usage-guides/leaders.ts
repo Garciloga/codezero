@@ -186,5 +186,18 @@ export const leaderGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Dónde se cambia',paragraphs:['La inscripción se abre desde la academia privada de tu empresa. Al entrar al detalle verás el apartado «Abierto a inscripción» con el botón «Abrir a inscripción» o «Cerrar la inscripción», según su estado actual. Mientras no esté «Publicado» nadie puede inscribirse, aunque lo dejes abierto.']}
+  ]},
+ {slug:'aprobar-gastos-equipo',audience:'lider',title:'Cómo aprobar gastos y configurar categorías',
+  summary:'Revisa los gastos que te toca decidir, consulta totales por moneda y ajusta categorías y recibo obligatorio.',
+  keywords:['aprobar gastos','rechazar gasto','devolver gasto','categorías de gastos','recibo obligatorio'],
+  faqs:[
+   {q:'¿Cómo apruebo o rechazo un gasto de mi equipo?',a:'Entra a «Gastos por aprobar», abre el gasto y revisa sus recibos. Pulsa «Aprobar», «Devolver» o «Rechazar». Para devolver o rechazar debes escribir el motivo.'},
+   {q:'¿Qué gastos puede ver un team leader?',a:'Los que envió su equipo directo. Las personas administradoras ven los de toda la empresa en «Empresa». Los borradores solo los ve quien los creó.'},
+   {q:'¿Cómo hago obligatorio el recibo en los gastos?',a:'Si administras la empresa, abre «Categorías y recibos» dentro de Gastos y enciende «Pedir al menos un recibo para enviar un gasto».'},
+   {q:'¿Cómo agrego o apago una categoría de gastos?',a:'En «Categorías y recibos» escribe el nombre y pulsa «Agregar categoría». Para dejar de ofrecer una, apaga su interruptor; los gastos que ya la usan la conservan.'},
+   {q:'¿Los totales de gastos convierten monedas?',a:'No. «Totales por moneda» muestra cada moneda por separado, sin convertir ni sumar unas con otras.'}
+  ],
+  sections:[
+   {heading:'Antes de decidir',steps:['Comprueba que el recibo corresponda al monto y a la fecha.','Aprobar autoriza el gasto; no hace ningún pago.','No puedes decidir sobre tus propios gastos: los revisa otra persona.']}
   ]}
 ];

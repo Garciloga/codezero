@@ -406,5 +406,19 @@ export const employeeGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Recibir kudos',steps:['Abre «Reconocimientos» y busca «Mi privacidad».','Marca que aceptas recibir reconocimientos y pulsa «Guardar consentimiento».','Consulta lo que te envíen en «Kudos que recibí».']}
+  ]},
+ {slug:'gastos-y-recibos',audience:'empleado',title:'Cómo registrar gastos y recibos de trabajo',
+  summary:'Registra un gasto de trabajo, agrega el recibo, envíalo a aprobación y sigue su estado.',
+  keywords:['gastos','gasto','recibo','comprobante de gasto','viáticos'],
+  faqs:[
+   {q:'¿Cómo registro un gasto de trabajo?',a:'Abre «Mis gastos» y pulsa «Nuevo gasto». Escribe concepto, monto, moneda, fecha y categoría, agrega tus recibos y elige «Guardar borrador» o «Enviar a aprobación».'},
+   {q:'¿En qué formatos puedo subir el recibo de un gasto?',a:'JPG, PNG, HEIC, PDF o XML, hasta 10 MB cada uno y 10 por gasto. En el celular también puedes usar «Tomar foto».'},
+   {q:'¿Puedo editar, borrar o cancelar un gasto?',a:'Puedes editarlo mientras esté en borrador o devuelto. Solo un borrador se puede borrar. Si ya lo enviaste, puedes pulsar «Cancelar solicitud» mientras no haya decisión.'},
+   {q:'¿Quién aprueba mis gastos?',a:'Tu líder directo o una persona administradora de tu empresa. Si no tienes líder, decide administración. Nadie puede aprobar sus propios gastos.'},
+   {q:'¿Un gasto aprobado ya está pagado?',a:'No. Aprobado significa autorizado. Garciloga no paga ni reembolsa; el siguiente paso depende de la política de tu empresa.'},
+   {q:'¿Por qué dice que mi recibo ya se usó en otro gasto?',a:'Porque el mismo archivo ya respalda otro gasto de tu empresa. Es un aviso: revisa que no lo estés registrando dos veces. No muestra de quién es el otro gasto.'}
+  ],
+  sections:[
+   {heading:'Seguir un gasto',steps:['Abre «Mis gastos» y elige el gasto.','Revisa su estado: borrador, enviado, devuelto, aprobado, rechazado o cancelado.','Si fue devuelto, lee el motivo, corrígelo y pulsa «Guardar y enviar a aprobación».']}
   ]}
 ];

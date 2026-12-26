@@ -1395,6 +1395,22 @@
     {
       "question": "¿Quién puede ver un kudo?",
       "guide": "kudos-entre-personas"
+    },
+    {
+      "question": "¿Cómo registro un gasto de trabajo?",
+      "guide": "gastos-y-recibos"
+    },
+    {
+      "question": "¿En qué formatos puedo subir el recibo de un gasto?",
+      "guide": "gastos-y-recibos"
+    },
+    {
+      "question": "¿Cómo apruebo o rechazo un gasto de mi equipo?",
+      "guide": "aprobar-gastos-equipo"
+    },
+    {
+      "question": "¿Cómo hago obligatorio el recibo en los gastos?",
+      "guide": "aprobar-gastos-equipo"
     }
   ],
   "mustAbstain": [

@@ -1,0 +1,30 @@
+import LocalizedServer from "../../components/localization/server";
+import type {Metadata} from "next";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {documentsActor} from "../../../lib/employee-documents/server";
+import {documentsPageContext} from "../../../lib/employee-documents/page-context";
+import {expenseConfig, todayMx} from "../../../lib/expenses/server";
+import {ExpenseForm} from "../expense-form";
+import {Unavailable} from "../parts";
+import s from "../../documentos/documentos.module.css";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {title: "Nuevo gasto", robots: {index: false, follow: false}};
+
+export default async function NuevoGastoPage({searchParams}: {searchParams: Promise<{empresa?: string}>}) {
+  const {empresa} = await searchParams, ctx = await documentsPageContext(empresa);
+  if (!ctx) notFound();
+  const actor = await documentsActor(null, ctx.organizationId, {mutating: false});
+  if ("error" in actor) notFound();
+  const config = await expenseConfig(actor);
+  return <LocalizedServer><main className={s.page} data-hz-clean="secciones">
+    <section className={s.hero} data-hz-head>
+      <p className={s.eyebrow}>GARCILOGA · GASTOS</p><h1>Nuevo gasto</h1>
+      <p className={s.lead}>Guárdalo como borrador para seguir después, o envíalo a aprobación de una vez.</p>
+      <div className={s.heroActions}><Link className={s.ghostOnDark} href={"/gastos?empresa=" + encodeURIComponent(ctx.organizationId)}>Volver a Gastos</Link></div>
+    </section>
+    {config ? <ExpenseForm org={ctx.organizationId} categories={config.categories.filter(c => c.active)} receiptRequired={config.receiptRequired} trips={[]}
+      initial={{concept: "", categoryId: "", spentOn: todayMx(), amount: "", currency: "MXN", merchant: "", note: "", tripId: ""}}/> : <Unavailable title="No pudimos preparar el formulario"/>}
+  </main></LocalizedServer>;
+}

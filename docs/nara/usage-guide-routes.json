@@ -7,7 +7,8 @@
   "business/intelligence/[organizationId]/[module]": "business-intelligence",
   "business/operations/[organizationId]/knowledge": "nara-y-knowledge",
   "teams/[organizationId]/company-courses": "abrir-inscripcion-formacion-propia",
-  "teams/[organizationId]/endorsements": "kudos-entre-personas"
+  "teams/[organizationId]/endorsements": "kudos-entre-personas",
+  "gastos/configuracion": "aprobar-gastos-equipo"
  },
  "guided": {
   "service-360": "garciloga-service-360-tickets",
@@ -71,7 +72,8 @@
   "weekly-cases": "casos-semanales",
   "desempeno": "ciclos-de-evaluacion-90-180-360",
   "retro": "evaluadores-externos",
-  "courses": "inscribirme-a-cursos"
+  "courses": "inscribirme-a-cursos",
+  "gastos": "gastos-y-recibos"
  },
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
