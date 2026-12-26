@@ -72,6 +72,47 @@
         "Separate extraction PR reviewed and approved"
       ],
       "notes": "Not certified and not authorized for production."
+    },
+    {
+      "id": "BUSINESS_EXPANSION_PENDING",
+      "name": "Business Expansion — pendientes de Operaciones e Inteligencia empresarial",
+      "category": "business-operations",
+      "status": "BACKLOG",
+      "ownerPR": 423,
+      "ownerPRTitle": "Fábrica de Willy",
+      "sourceBranch": "main",
+      "sourceBranchHistorical": "integration/zona-all-modules-20261102-qa",
+      "sourceHeadShaHistorical": "43073dfbb17f36639aa6465aec497cadca30170d",
+      "legacyClosedPR": [
+        420,
+        396
+      ],
+      "registeredAt": "2026-12-25",
+      "implementationInFactory": false,
+      "implementationInMain": true,
+      "integratedBy": {
+        "pr": 549,
+        "commit": "be38a281"
+      },
+      "docs": "docs/fabrica-de-willy/business-expansion/README.md",
+      "scope": [
+        "tests/e2e/business-operations.spec.mjs",
+        "tests/e2e/business-intelligence.spec.mjs",
+        "playwright.business-ops.config.mjs"
+      ],
+      "currentLimitations": [
+        "No authenticated E2E evidence for lead, member and two organizations",
+        "Deadline alerts run only on demand; no cron",
+        "30/60/90 onboarding still to be reconciled with People Development",
+        "Knowledge adapter to Nara and Operations to Intelligence events pending confirmation",
+        "Pricing provisional; no Stripe"
+      ],
+      "releaseCriteria": [
+        "Real browser E2E per role and tenant",
+        "Each pending item extracted to its own PR from main",
+        "Owner approval before pricing or Stripe"
+      ],
+      "notes": "Module code already lives in main and is newer than PR #420. Do not merge PR #420: it would revert later work."
     }
   ]
 }
