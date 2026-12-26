@@ -216,6 +216,20 @@ export default async function ScreeningCasePage({ params }: { params: Promise<{ 
         </section>
       )}
 
+      {/* Official portals (Mexico): plain links for a person to consult by hand. No candidate data travels in the URL. */}
+      {editable && can("check.update") && c.country === "MX" && (
+        <section className={s.panel} aria-labelledby="screening-official-sources">
+          <h2 id="screening-official-sources">{t("Fuentes oficiales de consulta")}</h2>
+          <p className={s.muted}>{t("Se abren en otra pestaña. Garciloga no consulta ni verifica estos datos automáticamente: registra tú el resultado, la fuente y la fecha. Nunca pidas contraseñas ni la e.firma de la persona.")}</p>
+          <nav className={s.rowActions} aria-label={t("Fuentes oficiales de consulta")}>
+            <a className={s.link} href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Consultar CURP")}</a>
+            <a className={s.link} href="https://cedulaprofesional.sep.gob.mx/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Cédula profesional (SEP)")}</a>
+            <a className={s.link} href="https://www.imss.gob.mx/tramites/imss02025a" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t("Semanas cotizadas (IMSS)")}</a>
+          </nav>
+          <p className={s.muted}>{t("La constancia del IMSS la descarga la propia persona: pídesela como documento en lugar de solicitarla a su nombre.")}</p>
+        </section>
+      )}
+
       {/* Dossier */}
       <section className={s.panel}>
         <h2>{t("Información declarada")}</h2>

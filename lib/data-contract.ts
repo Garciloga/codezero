@@ -103,6 +103,7 @@ const RULES:Rule[]=[
  {match:/^public\.perf_(plan_checkins|plan_comments|plan_evidence|career_recommendations)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.perf_audit_log$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.company}},
  {match:/^public\.perf_360_credit_(ledger|orders)$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
+ {match:/^public\.perf_360_purchased_cycle_credits$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
  {match:/^public\.perf_360_included_cycle_claims$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.fiscal}},
  {match:/^public\.screening_audit_events$/,c:{domain:'assessment',pii:'sensitive',role:'log',retention:R.audit}},
  {match:/^public\.suite_lead_receipts$/,c:{domain:'crm',pii:'personal',role:'log',retention:R.audit}},
