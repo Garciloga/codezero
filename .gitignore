@@ -24,3 +24,19 @@ lib/localization/sections/
 
 # Local evidence for the prepared public-content release (not deployment input).
 reports/content-release/
+
+# Disposable QA browser run (sanitized evidence is copied to docs/maestro2/qa-228).
+reports/qa-academy/
+
+# Remote QA screenshots and runtime artifacts; only sanitized evidence is committed.
+reports/qa-academy-remote/
+
+# Local PowerShell E2E master: logs, screenshots and synthetic test evidence.
+reports/local-e2e/
+
+# Locally extracted public-site knowledge, regenerated on demand
+.cache/nara-site-snapshot.json
+.cache/nara-learning/
+.cache/nara-neural/
+.cache/nara-neural-candidate.json
+.cache/

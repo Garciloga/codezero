@@ -7,9 +7,9 @@ import {monthlyPriceBinding} from './billing-currency';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
 export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Subscription,deleted=false){
  const admin=createAdminSupabase();
- let {data:order,error}=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id').eq('stripe_subscription_id',subscription.id).maybeSingle();if(error)throw error;
+ let {data:order,error}=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id,free_organization_id,free_upgrade_currency').eq('stripe_subscription_id',subscription.id).maybeSingle();if(error)throw error;
  if(!order&&subscription.metadata?.garciloga_seat_order){
-  const lookup=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id').eq('id',subscription.metadata.garciloga_seat_order).maybeSingle();if(lookup.error)throw lookup.error;order=lookup.data;
+  const lookup=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id,free_organization_id,free_upgrade_currency').eq('id',subscription.metadata.garciloga_seat_order).maybeSingle();if(lookup.error)throw lookup.error;order=lookup.data;
  }
  if(!order)return false;
  const customer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
@@ -18,6 +18,14 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  if(subscription.pending_update)return true;
  const base=subscription.items.data.find(item=>monthlyPriceBinding(item.price.id));
  const binding=base&&monthlyPriceBinding(base.price.id);
+ // A Free upgrade may only consume the Stripe subscription bound to the same
+ // owner-authorized order, currency and Free tenant. Metadata alone grants nothing.
+ if(order.free_organization_id){
+  if(subscription.metadata?.free_organization_upgrade!==order.free_organization_id||
+   subscription.metadata?.garciloga_seat_order!==order.id||
+   (binding&&order.free_upgrade_currency!==binding.currency))
+   throw Error('FREE_UPGRADE_STRIPE_BINDING_MISMATCH');
+ }
  const plan=binding?.plan??'pro';
  if(!base||!binding||!validSeatQuantity(base.quantity)||!validSeatPrice(base.price,binding.cents,binding.currency)){
   // A metadata-only event during first migration still has the personal quantity.

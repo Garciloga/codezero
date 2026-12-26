@@ -1,0 +1,37 @@
+/* Public catalog finalization: discoverable, responsive and keyboard-friendly. */
+.public-program-explorer { margin-block: clamp(1.5rem, 4vw, 3rem); min-width: 0; }
+.public-program-explorer__toolbar {
+ display:flex;align-items:end;flex-wrap:wrap;gap:1rem;
+ padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--linea,var(--borde));
+ border-radius:1.25rem;background:var(--vivo-surface,var(--superficie));
+}
+.public-program-explorer__search {flex:1 1 16rem;min-width:0;}
+.public-program-explorer__search h2 {font-size:clamp(1.25rem,2.6vw,1.75rem);margin:0 0 1rem;}
+.public-program-explorer__search label {display:block;font-weight:650;margin-bottom:.5rem;}
+.public-site .public-program-explorer input[type="search"] {min-width:0;width:100%;min-height:48px;}
+.public-program-explorer__clear {
+ min-height:48px;padding:.65rem 1rem;font:inherit;cursor:pointer;border-radius:.75rem;
+ border:1px solid var(--linea,var(--borde-fuerte));
+ color:var(--vivo-text,var(--tinta));background:var(--vivo-surface,var(--superficie));
+}
+.public-program-explorer__clear:hover {background:var(--vivo-soft,var(--primario-tinte));}
+.public-program-explorer__clear:focus-visible {outline:3px solid var(--vivo-primary,var(--primario));outline-offset:2px;}
+.public-program-explorer__summary {margin:1rem 0 1.5rem;color:var(--vivo-muted,var(--texto-2));}
+.public-program-explorer__empty {text-align:center;max-width:42rem;margin-inline:auto;}
+.public-program-explorer__empty h3 {margin-top:0;}
+.public-program-explorer__empty .btn {margin-top:1rem;}
+@media (max-width: 639px) {
+ .public-program-explorer__toolbar {align-items:stretch;}
+ .public-program-explorer__search,.public-program-explorer__clear {flex-basis:100%;width:100%;}
+ .public-program-explorer__summary {line-height:1.5;}
+}
+@media (prefers-reduced-motion: reduce) {.public-program-explorer__clear {transition:none;}}
+
+/* Fifteen-level syllabi: touch-sized jump links and visible keyboard target. */
+.program-level-jump {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;max-width:50rem;margin:20px 0 26px;}
+.program-level-jump a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;
+ border-radius:12px;border:1px solid var(--linea,var(--borde-fuerte));background:var(--vivo-surface,var(--superficie));font-weight:700;}
+.program-level-jump a:hover {background:var(--vivo-soft,var(--primario-tinte));}
+.program-level-jump a:focus-visible {outline:3px solid var(--vivo-primary,var(--primario));outline-offset:2px;}
+.program-syllabus .card[id^="nivel-"] {scroll-margin-top:10rem;}
+.program-syllabus .card[id^="nivel-"]:target {outline:2px solid var(--vivo-primary,var(--primario));outline-offset:3px;}

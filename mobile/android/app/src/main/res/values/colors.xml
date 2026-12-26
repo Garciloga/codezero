@@ -7,6 +7,8 @@
     <color name="garciloga_coral">#DCA778</color>
     <color name="garciloga_surface_day">#FFFEFB</color>
     <color name="garciloga_surface_night">#15231E</color>
+    <!-- Fondo del logo original; igual en claro y oscuro para que la G conserve su luz. -->
+    <color name="garciloga_brand_ground">#022B2A</color>
     <color name="garciloga_canvas">#F6F5F0</color>
     <color name="garciloga_canvas_end">#EEEDE7</color>
     <color name="garciloga_text">#142B24</color>

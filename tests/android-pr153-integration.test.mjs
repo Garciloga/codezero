@@ -39,7 +39,10 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
  for(const file of files){
   const content=read("mobile/android/app/src/main/res/drawable/"+file);
   assert.match(content,/<vector/);
-  assert.match(content,/#65D9B1/);
+  assert.match(content,/android:pathData="[^"]+"/);
+  // Las G antiguas (geométrica y de líneas rectas) ya no se usan: solo la original, con sus luces.
+  assert.doesNotMatch(content,/M78\.64 19\.86|M216,1/);
+  assert.match(content,/#FF8FF0DC[\s\S]*#FF0AE9C0[\s\S]*#FF01D873/);
  }
  for(const locale of ["values","values-en","values-fr","values-pt"]){
   const xml=read("mobile/android/app/src/main/res/"+locale+"/strings.xml");

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Employee document visibility/upload UI evidence, not access certification.",
+  "totalCases": 2,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 241,
+      "question": "¿Dónde subo documentos personales o laborales?",
+      "sourceGuideUrl": "https://garciloga.com/guias/mis-documentos",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "El archivero individual y el botón de carga están implementados; sin verificación de almacenamiento, tipos ni permisos reales.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/page.tsx",
+          "blobSha": "c0681bedabcd01ceabb4d3dd52c9b2108149f39e",
+          "matchedLine": 26,
+          "needle": "<h1>Mi archivero</h1>",
+          "sourceExcerpt": "<h1>Mi archivero</h1>"
+        },
+        {
+          "path": "app/documentos/page.tsx",
+          "blobSha": "c0681bedabcd01ceabb4d3dd52c9b2108149f39e",
+          "matchedLine": 27,
+          "needle": "<p className={s.lead}>Tus documentos de trabajo en un solo lugar, con acceso privado. Puedes subir l",
+          "sourceExcerpt": "<p className={s.lead}>Tus documentos de trabajo en un solo lugar, con acceso privado. Puedes subir los tuyos; los que tu equipo publique para ti aparecen aquí.</p>"
+        },
+        {
+          "path": "app/documentos/page.tsx",
+          "blobSha": "c0681bedabcd01ceabb4d3dd52c9b2108149f39e",
+          "matchedLine": 45,
+          "needle": "<ArchiveClient org={ctx.organizationId} archive={archive}/>",
+          "sourceExcerpt": "<ArchiveClient org={ctx.organizationId} archive={archive}/>"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 27,
+          "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
+          "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 55,
+          "needle": "const upload = (list: FileList | null) => run(async () => {",
+          "sourceExcerpt": "const upload = (list: FileList | null) => run(async () => {"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 193,
+          "needle": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ?",
+          "sourceExcerpt": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? \"Subiendo…\" : \"Subir documentos\"}</label>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 247,
+      "question": "¿Quién puede ver un documento que acabo de subir?",
+      "sourceGuideUrl": "https://garciloga.com/guias/mis-documentos",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Archivero de equipo segmenta roles en UI y accede a autorización documentsActor/resolveAccess. No prueba multitenancy ni que cada documento individual sea visible únicamente para los roles correctos.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "matchedLine": 13,
+          "needle": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */",
+          "sourceExcerpt": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */"
+        },
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "matchedLine": 27,
+          "needle": "<h1>Archiveros del equipo</h1>",
+          "sourceExcerpt": "<h1>Archiveros del equipo</h1>"
+        },
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "matchedLine": 28,
+          "needle": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de",
+          "sourceExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "matchedLine": 27,
+          "needle": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});",
+          "sourceExcerpt": "const actor = await documentsActor(null, ctx.organizationId, {mutating: false});"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "matchedLine": 29,
+          "needle": "const access = await resolveAccess(actor, userId);",
+          "sourceExcerpt": "const access = await resolveAccess(actor, userId);"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "matchedLine": 37,
+          "needle": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>",
+          "sourceExcerpt": "<h1>{own ? \"Mi archivero\" : \"Archivero de \" + access.target.displayName}</h1>"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "matchedLine": 38,
+          "needle": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. ",
+          "sourceExcerpt": "<p className={s.lead}>{own ? \"Tus documentos de trabajo.\" : \"Ves todo el archivero de esta persona. Tú eliges qué documentos ve ella.\"}</p>"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 27,
+          "needle": "const {owner, scope, folders, files, contracts, can} = archive;",
+          "sourceExcerpt": "const {owner, scope, folders, files, contracts, can} = archive;"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 29,
+          "needle": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";",
+          "sourceExcerpt": "const management = scope === \"ADMIN\" || scope === \"MANAGER\";"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "matchedLine": 182,
+          "needle": "aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar par",
+          "sourceExcerpt": "{can.setVisibility && <Button onClick={() => patch(f.id, {visibility: f.visibility === \"EMPLOYEE_VISIBLE\" ? \"MANAGEMENT_ONLY\" : \"EMPLOYEE_VISIBLE\"})} disabled={busy} aria-label={f.visibility === \"EMPLOYEE_VISIBLE\" ? \"Dejar solo gestión \" + f.filename : \"Publicar para la persona \" + f.filename}>{f.visibility === \"EMPLOYEE_VISIBLE\" ? <EyeOff size={16"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

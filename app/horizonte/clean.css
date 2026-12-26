@@ -1,0 +1,72 @@
+/* Horizonte · pantallas limpias en el teléfono: marca una página con data-hz-clean en su <main>. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px!important;color:var(--hz-ink)}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean]::before{display:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(p,label,small,li,b,strong,a,button,input,select,textarea,summary,time,.pill){font-family:var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.gx-eyebrow,header>p:first-child:not(:last-child)){display:none}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] h1{margin:0 0 4px!important;color:var(--hz-ink)!important;font:700 34px/1.1 var(--hz-font)!important;letter-spacing:-.035em!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] h2{margin:0 0 8px!important;color:var(--hz-ink)!important;font:700 19px/1.25 var(--hz-font)!important;letter-spacing:-.01em!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] h3{margin:0!important;color:var(--hz-ink)!important;font:700 16px/1.35 var(--hz-font)!important;letter-spacing:0!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] header{padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(header p,.muted,time){color:var(--hz-muted)!important;font:500 15px/1.45 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.grid,.grid2){display:grid;grid-template-columns:minmax(0,1fr)!important;gap:16px;margin:0}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.card,.gx-panel){box-sizing:border-box;margin:0!important;padding:20px!important;border:0!important;border-radius:24px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important;backdrop-filter:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.card,.gx-panel)::before,
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.card,.gx-panel)::after{display:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.card,.gx-panel) :is(.card,.gx-panel){padding:0!important;background:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px!important;border:0!important;border-radius:18px!important;background:var(--hz-primary)!important;color:var(--hz-on-primary)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;font:700 15px/1.25 var(--hz-font)!important;text-align:center;text-decoration:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .btn.secondary{background:var(--hz-pale)!important;color:var(--hz-ink)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(input:not([type="checkbox"],[type="radio"],[type="file"]),select,textarea){box-sizing:border-box;width:100%;min-height:52px;padding:12px 16px!important;border:1px solid var(--hz-line)!important;border-radius:16px!important;background:var(--hz-panel)!important;color:var(--hz-ink)!important;box-shadow:none!important;font-size:16px!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--hz-coral)!important;outline-offset:2px!important}
+ html:not(#hz)[data-design="vivo"] body :is(main[data-hz-clean],main[data-hz-page] .mobile-lab) .gui-btn{min-height:48px;border:0!important;border-radius:18px!important;box-shadow:none!important;font:700 15px/1.25 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body :is(main[data-hz-clean],main[data-hz-page] .mobile-lab) .gui-btn--secondary:not([aria-pressed]){background:var(--hz-pale)!important;color:var(--hz-ink)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] form[action="/api/auth/signout"] button{min-height:48px;border:0!important;border-radius:18px!important;background:var(--hz-pale)!important;color:var(--hz-ink)!important;box-shadow:none!important;font:700 15px/1.25 var(--hz-font)!important}
+
+ /* Herramientas del teléfono (Pocket): escanear, foto, voz y práctica. */
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-lab-hero{display:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] :is(.mobile-pocket-auxiliary,.mobile-pocket-more){margin:28px 0 0!important;padding:0!important;border:0!important;border-radius:24px!important;background:var(--hz-tint)!important;box-shadow:none!important;color:var(--hz-ink)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-more{margin-top:10px!important;background:var(--hz-panel)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] :is(.mobile-pocket-auxiliary,.mobile-pocket-more)>summary{min-height:56px;padding:14px 18px!important;border:0!important;background:none!important;color:var(--hz-ink)!important;font:700 16px/1.3 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-auxiliary>summary small{display:block;margin-top:3px;color:var(--hz-muted)!important;font:500 14px/1.35 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-auxiliary-body{padding:0 12px 14px!important;border:0!important;background:none!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-lab{gap:12px;margin:0!important;padding:0!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:4px!important;border:0!important;border-radius:22px!important;background:var(--hz-panel)!important;box-shadow:none!important;scroll-margin-top:84px}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-actions .gui-btn{display:grid!important;place-content:center;min-width:0!important;width:auto!important;min-height:54px;margin:0!important;padding:6px 0!important;background:transparent!important;color:var(--hz-ink)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-actions .gui-btn[aria-pressed="true"]{background:var(--hz-pale)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-actions strong{overflow-wrap:normal!important;word-break:normal!important;white-space:nowrap;color:inherit!important;font:700 clamp(12px,3.6vw,14px)/1.2 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-pocket-actions small{color:var(--hz-muted)!important;font:500 12px/1.3 var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-lab-card{padding:18px!important;border:0!important;border-radius:22px!important;background:var(--hz-panel)!important;color:var(--hz-ink)!important;box-shadow:none!important;font-family:var(--hz-font)}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-page] .mobile-lab-head span{border:0!important;background:none!important;color:var(--hz-muted)!important;font:600 14px/1.3 var(--hz-font)!important}
+
+ /* Avisos: filtros en una fila y lista plana. */
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .gds-toolbar{display:grid;gap:12px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .action-center-views{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:4px;border-radius:22px;background:var(--hz-tint)}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .action-center-views .btn{padding:8px 4px!important;font-size:14px!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .action-center-views .btn.secondary{background:transparent!important;color:var(--hz-muted)!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] :is(.ox21-notice-groups,.ox21-notice-group){display:grid;gap:10px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-groups{gap:26px}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-card{display:grid;gap:8px;padding:16px 18px!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-card>header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-card .pill{min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;color:var(--hz-muted)!important;font:600 14px/1.3 var(--hz-font)!important;text-transform:none!important;letter-spacing:0!important}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-card>footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:0;border:0}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .ox21-notice-card>footer>a{display:inline-flex;align-items:center;min-height:44px;color:var(--hz-primary)!important;font:700 15px/1.3 var(--hz-font)!important;text-decoration:none}
+ html:not(#hz)[data-design="vivo"] body main[data-hz-clean] .gds-app-actions{display:grid;gap:10px;margin:0}
+
+ /* Hoja de acciones rápidas (Pocket): sube desde abajo, sobre la barra. */
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions]{inset:auto 0 0!important;width:100%!important;max-width:none!important;max-height:88dvh!important;margin:0!important;padding:24px 22px calc(28px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:32px 32px 0 0!important;background:var(--hz-panel)!important;color:var(--hz-ink)!important;box-shadow:none!important;font-family:var(--hz-font)}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions]::before,
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions]::after{display:none!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions]::backdrop{background:rgba(18,41,31,.5)}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] :is(h2,h3){margin:0;color:var(--hz-ink)!important;-webkit-text-fill-color:currentColor!important;font:700 24px/1.2 var(--hz-font)!important;letter-spacing:-.02em!important;text-shadow:none!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] h3{font-size:19px!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] :is(p,small,.gx-support-section-label){color:var(--hz-muted)!important;-webkit-text-fill-color:currentColor!important;font-family:var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] .gx-support-intro{margin:4px 0 14px}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] .gx-support-close{width:46px;height:46px;border:0!important;border-radius:50%!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] :is(.gx-support-action,.gx-support-channel){border:0!important;border-radius:20px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] :is(.gx-support-action,.gx-support-channel) :is(strong,.gx-support-action-arrow){color:var(--hz-ink)!important;-webkit-text-fill-color:currentColor!important;font-family:var(--hz-font)!important}
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions] :is(.gx-support-action-icon,.gx-support-channel-icon){border:0!important;background:none!important;color:var(--hz-ink)!important;box-shadow:none!important}
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+ html:not(#hz)[data-design="vivo"] body .gx-support-panel[data-quick-actions][open]{animation:hz-sheet .42s cubic-bezier(.22,1,.36,1)}
+ @keyframes hz-sheet{from{transform:translateY(100%)}}
+}

@@ -1,0 +1,212 @@
+{
+  "id": "nara-v62-frozen-integration",
+  "schema": 1,
+  "origin": "assistant_authored_from_existing_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "already_conditionally_supported",
+      "inquiry": "no_unresolved_effects"
+    },
+    {
+      "id": "a2",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "rehire_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate"
+    },
+    {
+      "id": "a3",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "tied_question_candidates"
+    },
+    {
+      "id": "a4",
+      "request": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate"
+    },
+    {
+      "id": "a5",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": false
+        },
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "no_unresolved_effects"
+    },
+    {
+      "id": "a6",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed",
+          "entryWithoutValidatedPresence"
+        ],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "protected_premise_hold",
+      "inquiry": "protected_unknowns_hold"
+    },
+    {
+      "id": "a7",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 1,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "change_limit_exceeded",
+      "inquiry": "tied_question_candidates"
+    },
+    {
+      "id": "a8",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 3
+      },
+      "status": "budget_hold",
+      "comparison": null,
+      "inquiry": null
+    },
+    {
+      "id": "a9",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 4
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "budget_hold"
+    },
+    {
+      "id": "a10",
+      "request": {
+        "effects": [
+          "request_hr_attendance_reconciliation",
+          "center_presence_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "change_limit_exceeded",
+      "inquiry": "tied_question_candidates"
+    },
+    {
+      "id": "a11",
+      "request": {
+        "effects": [
+          "employee_self_switch_to_classic_blocked"
+        ],
+        "assumptions": {
+          "employeeRole": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 3,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "hypothetical_candidate",
+      "inquiry": "question_candidate"
+    },
+    {
+      "id": "a12",
+      "request": {
+        "effects": [
+          "actual_clock_in_out_still_required",
+          "receipt_control_documented"
+        ],
+        "assumptions": {
+          "overtimeApproved": true,
+          "signatureDocumentCompleted": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 0,
+        "budget": 256
+      },
+      "status": "consistent_conditional_review",
+      "comparison": "already_conditionally_supported",
+      "inquiry": "no_unresolved_effects"
+    }
+  ],
+  "faults": [
+    "proof_evidence",
+    "comparison_count",
+    "uncertainty_count",
+    "inquiry_rank",
+    "unsafe_result",
+    "exception"
+  ],
+  "productionApproved": false
+}

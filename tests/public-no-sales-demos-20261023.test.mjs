@@ -33,7 +33,7 @@ test('Para empresas informa sin presentar demos comerciales', () => {
   assert.doesNotMatch(companies, /CompanyDemo|Esta demostraci[oó]n/i);
   assert.match(companies, /Explorar programas/);
   assert.match(companies, /Conocer c[oó]mo funciona/);
-  assert.match(companies, /href="\/pricing"/);
+  assert.match(companies, /href="\/planes#planes-empresariales"/);
   assert.match(companies, /href="\/contact"/);
 });
 

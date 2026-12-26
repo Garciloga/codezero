@@ -1,0 +1,235 @@
+{
+  "id": "nara-v23-executed-diagnostic",
+  "schema": 1,
+  "method": "V23 functions executed in JavaScript isolate against a V22 projection reconstructed from repository V21/V22 catalogs and V9/V11/V12 evidence; projection matched 17 stored V22 scenarios. Tradeoff conflict is synthetic, not evidence of a real product conflict. Node suite not executed.",
+  "sources": {
+    "v22": "40d51833488b2902deadb2fe47c9e716e45f8584",
+    "v21": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "c19e597dc5bc44ab06d4384a93de81266c881fc0",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c"
+  },
+  "diagnostics": {
+    "passed": 23,
+    "total": 23,
+    "scenarioCases": 12,
+    "otherCases": 11
+  },
+  "cases": [
+    {
+      "name": "shared capacity",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "rehire"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": []
+      },
+      "expected": "conditional_recommendation",
+      "options": 1,
+      "gains": 2,
+      "passed": true
+    },
+    {
+      "name": "protected capacity",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "rehire"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": [
+          "licenseAvailable"
+        ]
+      },
+      "expected": "no_unconflicted_candidate",
+      "options": 1,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "capacity unknown",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "rehire"
+        ],
+        "assumptions": {},
+        "protectedKeys": []
+      },
+      "expected": "no_documented_alternative",
+      "options": 0,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "already available",
+      "request": {
+        "goals": [
+          "bulk_import"
+        ],
+        "assumptions": {
+          "licenseAvailable": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "no_documented_alternative",
+      "options": 0,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "equal alternatives",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "bulk_offboarding"
+        ],
+        "assumptions": {
+          "licenseAvailable": false,
+          "bulkOffboarding": true,
+          "openShift": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "tied_candidates_require_human_choice",
+      "options": 2,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "shared improvement ranks first",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "rehire",
+          "bulk_offboarding"
+        ],
+        "assumptions": {
+          "licenseAvailable": false,
+          "bulkOffboarding": true,
+          "openShift": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "conditional_recommendation",
+      "options": 2,
+      "gains": 2,
+      "passed": true
+    },
+    {
+      "name": "missing role defers",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "switch_classic"
+        ],
+        "assumptions": {
+          "licenseAvailable": false,
+          "pocketAssigned": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "no_unconflicted_candidate",
+      "options": 1,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "no role bypass",
+      "request": {
+        "goals": [
+          "switch_classic"
+        ],
+        "assumptions": {
+          "pocketAssigned": true,
+          "employeeRole": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "no_documented_alternative",
+      "options": 0,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "signature effect",
+      "request": {
+        "goals": [
+          "signature_receipt"
+        ],
+        "assumptions": {
+          "signatureDocumentCompleted": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "no_documented_alternative",
+      "options": 0,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "center",
+      "request": {
+        "goals": [
+          "center_presence"
+        ],
+        "assumptions": {
+          "requireCenterPresence": true,
+          "centerPresenceShieldActive": false
+        },
+        "protectedKeys": []
+      },
+      "expected": "conditional_recommendation",
+      "options": 1,
+      "gains": 1,
+      "passed": true
+    },
+    {
+      "name": "review chain",
+      "request": {
+        "goals": [
+          "provisional_review"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": true,
+          "connectionFailed": true
+        },
+        "protectedKeys": []
+      },
+      "expected": "no_documented_alternative",
+      "options": 0,
+      "gains": 0,
+      "passed": true
+    },
+    {
+      "name": "protected unrelated",
+      "request": {
+        "goals": [
+          "bulk_import",
+          "signature_receipt"
+        ],
+        "assumptions": {
+          "licenseAvailable": false,
+          "signatureDocumentCompleted": true
+        },
+        "protectedKeys": [
+          "signatureDocumentCompleted"
+        ]
+      },
+      "expected": "conditional_recommendation",
+      "options": 1,
+      "gains": 1,
+      "passed": true
+    }
+  ],
+  "liveVerified": false,
+  "productionApproved": false,
+  "automaticExecution": false,
+  "neuralWeightsChanged": false
+}

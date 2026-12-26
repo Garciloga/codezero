@@ -47,6 +47,11 @@ async function handlePOST(req: Request) {
   }
   const file = form.get("evidence");
   const hasEvidence = file instanceof File && file.size > 0;
+  // Privacy/ARCO cases must never ingest screenshots or identifying documents in
+  // the general support-evidence bucket. Identity verification uses a separate channel.
+  if (category === "privacidad" && hasEvidence) {
+    return NextResponse.redirect(new URL("/privacy-requests?error=attachments", req.url), 303);
+  }
   if (hasEvidence && (file.size > MAX_SUPPORT_EVIDENCE_BYTES || !["image/jpeg","image/png","image/webp"].includes(file.type))) {
     return NextResponse.redirect(new URL("/help/tickets?created=image",req.url),303);
   }
@@ -66,7 +71,7 @@ async function handlePOST(req: Request) {
     imageHash = createHash("sha256").update(image).digest("hex");
     evidenceId = randomUUID();
     evidencePath = `${user.id}/${evidenceId}.webp`;
-    // An opt-in, support-only durable journal is registered BEFORE Storage upload.
+    // The mandatory private registry is written BEFORE Storage upload.
     // This makes crashes discoverable; journal failures must never trigger uploads.
     {
       try {
@@ -77,6 +82,19 @@ async function handlePOST(req: Request) {
         if (journalError || registered !== staged.storagePath || registered !== evidencePath) {
           return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
         }
+      } catch {
+        return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
+      }
+    }
+    // Preserve Zona's opt-in diagnostic journal separately from the required private registry.
+    if (process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+        process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL === "1") {
+      try {
+        const staged = prepareSupportEvidenceJournal(user.id, evidenceId, imageHash);
+        const {data:registered,error:journalError}=await admin.rpc("register_support_evidence_upload",{
+          p_actor:staged.ownerId,p_evidence_id:staged.evidenceId,p_sha256:staged.sha256
+        });
+        if(journalError||registered!==evidencePath)return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
       } catch {
         return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
       }

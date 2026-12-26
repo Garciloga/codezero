@@ -1,0 +1,20 @@
+{
+  "id": "nara-v38-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V38 with repository V19/V20/V36/V37 functions and five historical artifacts in JS isolate; native Node suite not run.",
+  "diagnostics": {
+    "passed": 28,
+    "total": 28
+  },
+  "comparison": {
+    "leftTargets": 11,
+    "rightTargets": 6,
+    "preferred": null
+  },
+  "reference": "same_v37_reference_not_independent_validation",
+  "realWorldRiskQuantified": false,
+  "automaticExecution": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

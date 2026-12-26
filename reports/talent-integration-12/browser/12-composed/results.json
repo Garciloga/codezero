@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "certified": false,
+  "scope": "real-components-handlers-all-schema-fixtures",
+  "checks": [
+    "mobile portal → published vacancy → explicit consent → scoped application",
+    "same portal → reused offer workbench → accepted outbox",
+    "owner finance UI → confirmed start → placement + durable acknowledgment → contextual onboarding link; no charge"
+  ],
+  "errors": []
+}

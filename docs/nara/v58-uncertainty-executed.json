@@ -1,0 +1,317 @@
+{
+  "id": "nara-v58-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56/V57/V58 modules with export transformation in isolated JS; authored structured scenarios based on known rules and a separately labeled synthetic conflict fixture. First harness invocation passed an extra budget field to V57; rejected; corrected harness, no model changes.",
+  "metrics": {
+    "documented": 12,
+    "matched": 12,
+    "completed": 11,
+    "budgetHeld": 1,
+    "completionsExamined": 40,
+    "syntheticFixtures": 1,
+    "syntheticCompletions": 2
+  },
+  "checks": [
+    [
+      "12 documented scenarios",
+      true
+    ],
+    [
+      "expected counts",
+      true
+    ],
+    [
+      "no mutation",
+      true
+    ],
+    [
+      "no actions or probabilities",
+      true
+    ],
+    [
+      "budget held without partial inference",
+      true
+    ],
+    [
+      "synthetic conflict",
+      true
+    ],
+    [
+      "V57 conflict branch",
+      true
+    ],
+    [
+      "individual possible jointly impossible",
+      true
+    ],
+    [
+      "synthetic counts",
+      true
+    ],
+    [
+      "determinism",
+      true
+    ],
+    [
+      "unknown effect",
+      true
+    ],
+    [
+      "unknown premise",
+      true
+    ],
+    [
+      "invalid budget",
+      true
+    ],
+    [
+      "unsafe proof",
+      true
+    ],
+    [
+      "unsafe comparator",
+      true
+    ]
+  ],
+  "diagnostics": {
+    "passed": 15,
+    "total": 15
+  },
+  "rows": [
+    {
+      "id": "a1",
+      "total": 2,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1,
+      "status": "completed",
+      "examined": 2,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a2",
+      "total": 2,
+      "counts": [
+        1,
+        1
+      ],
+      "all": 1,
+      "any": 1,
+      "status": "completed",
+      "examined": 2,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a3",
+      "total": 4,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1,
+      "status": "completed",
+      "examined": 4,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a4",
+      "total": 4,
+      "counts": [
+        2,
+        1
+      ],
+      "all": 1,
+      "any": 2,
+      "status": "completed",
+      "examined": 4,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a5",
+      "total": 2,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0,
+      "status": "completed",
+      "examined": 2,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a6",
+      "total": 1,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1,
+      "status": "completed",
+      "examined": 1,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a7",
+      "total": 4,
+      "counts": [
+        2,
+        2
+      ],
+      "all": 1,
+      "any": 3,
+      "status": "completed",
+      "examined": 4,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a8",
+      "total": 2,
+      "counts": [
+        1
+      ],
+      "all": 1,
+      "any": 1,
+      "status": "completed",
+      "examined": 2,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a9",
+      "total": 2,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0,
+      "status": "completed",
+      "examined": 2,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a10",
+      "total": 16,
+      "counts": [
+        4,
+        4
+      ],
+      "all": 1,
+      "any": 7,
+      "status": "completed",
+      "examined": 16,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a11",
+      "total": 4,
+      "counts": null,
+      "all": null,
+      "any": null,
+      "status": "budget_hold",
+      "examined": 0,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    },
+    {
+      "id": "a12",
+      "total": 1,
+      "counts": [
+        0
+      ],
+      "all": 0,
+      "any": 0,
+      "status": "completed",
+      "examined": 1,
+      "ok": true,
+      "unchanged": true,
+      "safe": true
+    }
+  ],
+  "synthetic": {
+    "result": {
+      "id": "nara-uncertainty-v58",
+      "schema": 1,
+      "status": "completed",
+      "fixture": true,
+      "unknown": [
+        "syntheticFlag"
+      ],
+      "possibleCompletions": 2,
+      "examined": 2,
+      "complete": true,
+      "effects": [
+        {
+          "effect": "fixture_true",
+          "supportedCompletions": 1,
+          "classification": "depends_on_unknown_premises"
+        },
+        {
+          "effect": "fixture_false",
+          "supportedCompletions": 1,
+          "classification": "depends_on_unknown_premises"
+        }
+      ],
+      "joint": {
+        "allSupportedCompletions": 0,
+        "anySupportedCompletions": 2,
+        "classification": "unsupported_in_all_completions"
+      },
+      "conflict": {
+        "requirementsConflict": true,
+        "keys": [
+          "syntheticFlag"
+        ],
+        "jointImpossibleGivenAssumptions": true,
+        "individualPossibility": true
+      },
+      "probability": null,
+      "liveFactEstablished": false,
+      "oppositeEstablished": false,
+      "assumptionsChanged": false,
+      "productionApproved": false,
+      "requiresIndependentReview": true,
+      "requiresLiveSourceCheck": true,
+      "permissionDecision": null,
+      "actions": [],
+      "answer": null,
+      "subjectiveConsciousness": "not_demonstrated"
+    },
+    "comparisonStatus": "conflicting_requirements"
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "f5f142291f3c584873015a2e3a765f464a994aa3",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

@@ -1,0 +1,33 @@
+begin;
+do $$
+declare o uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); l uuid:=gen_random_uuid(); src uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); p uuid:=gen_random_uuid(); expired uuid:=gen_random_uuid(); fresh uuid:=gen_random_uuid(); d jsonb; item jsonb; today date:=(now() at time zone 'America/Mexico_City')::date; n int:=0;
+begin
+ insert into auth.users(id,email) values(a,a::text||'@example.invalid'),(w,w::text||'@example.invalid');
+ insert into public.organizations(id,name,active) values(o,'QA inventory audit rollback',true);
+ insert into public.organization_memberships(organization_id,user_id,display_name,role) values(o,a,'QA approver','admin'),(o,w,'QA operator','learner');
+ insert into public.tt_branches(id,organization_id,code,name,timezone,currency) values(b,o,'QA','QA','America/Mexico_City','MXN');
+ insert into public.inventory_locations(organization_id,id,branch_id,code,name,kind) values(o,l,b,'DEST','Destination','warehouse'),(o,src,b,'SRC','Source','warehouse');
+ insert into public.inventory_categories(organization_id,id,scope,name) values(o,c,'operations','QA');
+ insert into public.inventory_products(organization_id,id,scope,sku,name,category_id,unit,tracks_lots) values(o,p,'operations','P','QA lot product',c,'piece',true);
+ insert into public.inventory_lots(organization_id,id,product_id,lot_code,expires_on) values(o,expired,p,'expired',today-1),(o,fresh,p,'fresh',today+10);
+ insert into public.inventory_reorder_policies(organization_id,product_id,location_id,minimum_units,target_units,safety_units,lead_days) values(o,p,l,5,30,0,2);
+ insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values(o,'inventory_operations',2,now()+interval '1 day',array['qa']);
+ insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by) values(o,'inventory_operations',a,a),(o,'inventory_operations',w,a);
+ insert into public.inventory_location_grants(organization_id,user_id,location_id,scope,can_view,can_operate) values(o,w,l,'operations',true,true);
+ insert into public.inventory_stock_events(organization_id,product_id,location_id,lot_id,kind,quantity,actor_id,reason) values(o,p,src,expired,'receive',20,a,'QA'),(o,p,src,fresh,'receive',10,a,'QA');
+ insert into public.inventory_stock_events(organization_id,product_id,location_id,lot_id,kind,quantity,actor_id,reason,reference_id,destination_id) values(o,p,src,expired,'dispatch',20,a,'QA',gen_random_uuid(),l),(o,p,src,fresh,'dispatch',10,a,'QA',gen_random_uuid(),l);
+ insert into public.inventory_count_sessions(organization_id,product_id,location_id,lot_id,snapshot_physical,snapshot_revision,counted_by,counted_physical,status,reason) values(o,p,l,fresh,5,0,w,3,'submitted','QA'),(o,p,l,expired,4,0,a,2,'submitted','QA');
+ perform set_config('request.jwt.claim.sub',w::text,true);execute 'set local role authenticated';
+ d:=public.inventory_replenishment(o,l,'operations');
+ select e into item from jsonb_array_elements(d->'products') e where e->>'id'=p::text;
+ if (item->>'inbound_transfer')::bigint is distinct from 10::bigint then raise exception 'expired transfer wrongly counted: %',item->>'inbound_transfer';end if;n:=n+1;
+ if (item->>'need_units')::bigint is distinct from 20::bigint then raise exception 'replenishment need mismatch';end if;n:=n+1;
+ if jsonb_array_length(d->'count_differences') is distinct from 0 then raise exception 'operator sees count differences';end if;n:=n+1;
+ if jsonb_array_length(d->'transfers_pending') is distinct from 2 then raise exception 'physical transfer visibility lost';end if;n:=n+1;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ d:=public.inventory_replenishment(o,l,'operations');
+ if jsonb_array_length(d->'count_differences') is distinct from 1 or (d->'count_differences'->0->>'expected')::bigint is distinct from 5::bigint then raise exception 'approver count visibility mismatch';end if;n:=n+1;
+ execute 'reset role';
+ if n<>5 then raise exception 'unexpected assertion count %',n;end if;
+end $$;
+rollback;

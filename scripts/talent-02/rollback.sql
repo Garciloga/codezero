@@ -1,0 +1,24 @@
+-- Disposable QA ONLY. Removes extension; preserves foundation/CRM records and pipeline history.
+begin;
+drop function public.talent02_client_v1(uuid,uuid,uuid);
+drop function public.talent02_vacancy_v1(uuid,uuid,uuid,integer,uuid,text,jsonb);
+drop function public.talent02_followup_v1(uuid,uuid,uuid,text,text,timestamptz);
+drop function public.talent02_grant_account_v1(uuid,uuid,uuid,uuid,boolean,boolean,uuid,text);
+drop view public.talent02_candidate_scope;
+drop view public.talent02_crm_accounts,public.talent02_crm_contacts,public.talent02_permissions;
+drop index public.talent02_followup_request_idx;
+drop policy talent02_crm_contacts_read on public.crm_contacts;
+drop policy talent02_crm_activities_read on public.crm_activities;
+drop policy talent02_crm_contact_boundary on public.crm_contacts;
+drop policy talent02_crm_activity_boundary on public.crm_activities;
+drop policy talent02_warranty_scope on public.talent_warranties;
+drop policy talent02_outcome_scope on public.talent_outcomes;
+drop policy talent02_billing_scope on public.talent_billing_events;
+drop schema talent02_private cascade;
+drop table public.talent02_audit,public.talent02_brief_versions,public.talent02_briefs;
+alter table public.talent_clients drop column crm_contact_id,drop column crm_account_id;
+alter table public.crm_contacts drop constraint talent02_contact_account_key;
+revoke select on public.crm_accounts,public.crm_contacts,public.crm_activities from authenticated;
+revoke update(next_step,next_step_at,updated_at) on public.crm_accounts from authenticated;
+revoke insert(account_id,actor_id,kind,body,metadata) on public.crm_activities from authenticated;
+commit;

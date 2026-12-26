@@ -10,6 +10,7 @@ import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 import {careerGpsSnapshot,DIFFERENTIATORS,missionList,skillProofBreakdown,skillProofSnapshot} from '../../lib/differentiators-core.mjs';
 import LocalizedContent from '../components/localization/server';
 import './diferenciadores.css';
+import { Button, Select } from "../ui";
 
 export const metadata={title:'Diferenciadores · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
@@ -40,7 +41,7 @@ export default async function DifferentiatorsPage({searchParams}:{searchParams:P
  const withOrg=(href:string)=>org?href+(href.includes('?')?'&':'?')+'organization_id='+encodeURIComponent(org):href;
  const title=(key:string)=>findTrainingActivity(key)?.title??key;
  return <LocalizedContent><main className="wrap d4-page">
-  <header className="d4-heading"><p className="muted">GARCILOGA 360° · BLOQUE 4 · VISTA PREVIA</p><h1>Misiones, evidencia y carrera</h1><p>Un solo punto de partida para transformar práctica revisada en un siguiente paso concreto. Tus resultados son privados y no equivalen a un título, certificado ni evaluación de desempeño.</p></header>
+  <header className="d4-heading"><p className="muted">GARCILOGA 360° · BLOQUE 4 · VISTA PREVIA</p><header className="gx-heading"><h1>Misiones, evidencia y carrera</h1></header><p>Un solo punto de partida para transformar práctica revisada en un siguiente paso concreto. Tus resultados son privados y no equivalen a un título, certificado ni evaluación de desempeño.</p></header>
   <nav className="d4-quick" aria-label="Accesos a tus herramientas"><Link className="btn secondary" href="/pasaporte">Pasaporte</Link><Link className="btn secondary" href="/competencies">Competencias</Link><Link className="btn secondary" href={withOrg('/growth')}>Desarrollo profesional</Link><Link className="btn secondary" href="/diferenciadores/escenarios">Scenario Studio</Link></nav>
 
   <section className="card d4-card" id="mission-control" aria-labelledby="mission-title"><p className="muted">MISSION CONTROL</p><h2 id="mission-title">Tus misiones</h2>
@@ -67,9 +68,9 @@ export default async function DifferentiatorsPage({searchParams}:{searchParams:P
       {suggestedUnits(g.key as CompetencyKey).length>0&&<span> · Practica: {suggestedUnits(g.key as CompetencyKey).map((u,i)=><span key={u.key}>{i?', ':''}<Link prefetch={false} href={withOrg(`/role-training?route=${u.route==='common'?'customer_success':u.route}&activity=${u.key}`)}>{u.title}</Link></span>)}</span>}</li>)}</ol>
       :<p>Las competencias del perfil cumplen los criterios técnicos actuales.</p>}
     </>:<p>Elige un puesto en tu ruta para definir niveles esperados y obtener recomendaciones basadas en competencias.</p>}
-    <form method="get" action="/diferenciadores"><label>Comparar con otro puesto<select name="compare" defaultValue={compare??''}><option value="">Elegir puesto</option>{training.profiles.filter((p,i,all)=>all.findIndex(x=>x.position_key===p.position_key)===i&&p.position_key!==training.position).map(p=><option key={p.position_key} value={p.position_key}>{ROLE_WORKFLOWS[p.position_key as keyof typeof ROLE_WORKFLOWS]?.title??p.position_key}</option>)}</select></label> <button className="btn secondary">Comparar</button></form>
+    <form method="get" action="/diferenciadores"><Select label="Comparar con otro puesto" name="compare" defaultValue={compare??''} options={[{ id: "", label: "Elegir puesto" }, ...training.profiles.filter((p,i,all)=>all.findIndex(x=>x.position_key===p.position_key)===i&&p.position_key!==training.position).map((p) => ({ id: String(p.position_key), label: String(ROLE_WORKFLOWS[p.position_key as keyof typeof ROLE_WORKFLOWS]?.title??p.position_key) }))]} /> <Button variant="secondary" type="submit">Comparar</Button></form>
     {alt&&altProfile&&<div><h3>Si apuntaras a {ROLE_WORKFLOWS[altProfile.position_key as keyof typeof ROLE_WORKFLOWS]?.title??altProfile.position_key}</h3><p>{alt.covered} de {alt.considered} competencias ya cumplen.</p>
-     {alt.topPriorities.length?<ol className="d4-gaps">{alt.topPriorities.map(g=><li key={g.key}><strong>{g.name}</strong><span> Nivel {g.level}/4 · Meta {g.expected}/4</span></li>)}</ol>:<p>Sin brechas frente a ese perfil.</p>}<p className="muted">Comparar no cambia tu puesto guardado.</p></div>}
+     {alt.topPriorities.length?<ol className="d4-gaps">{alt.topPriorities.map(g=><li key={g.key}><strong>{g.name}</strong><span> Nivel {g.level}/4 · Meta {g.expected}/4</span></li>)}</ol>:<p className="gds-empty-inline">Sin brechas frente a ese perfil.</p>}<p className="muted">Comparar no cambia tu puesto guardado.</p></div>}
     <p className="muted">Este comparativo orienta tu aprendizaje; no es un indicador de contratación, desempeño laboral ni promoción.</p>
     <Link className="btn secondary" href={withOrg('/role-training/career-map')}>Ver mapa de carrera →</Link>
    </section>

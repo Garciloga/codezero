@@ -11,6 +11,7 @@ final class BrowserState: ObservableObject {
     @Published var failed = false
 
     weak var webView: WKWebView?
+    private var pendingWidgetURL: URL?
     @Published var pageIsDark: Bool? = nil
     // Optional privacy barrier, not a substitute for the web's authenticated session.
     @Published var locked = false
@@ -213,6 +214,24 @@ final class BrowserState: ObservableObject {
         loading = true
         webView?.load(URLRequest(url: WebOrigin.home, cachePolicy: .reloadIgnoringLocalCacheData))
     }
+
+    /// Fixed, opt-in navigation only. Keep the destination on a cold start
+    /// until the WebView exists; web authentication still runs at the target.
+    func openPrismaWidget(_ url: URL) -> Bool {
+        guard let path = PrismaWidgetRoute.path(for: url),
+              let target = URL(string: path, relativeTo: WebOrigin.home)?.absoluteURL,
+              WebOrigin.isTrusted(target) else { return false }
+        failed = false
+        loading = true
+        if let view = webView { view.load(URLRequest(url: target)) }
+        else { pendingWidgetURL = target }
+        return true
+    }
+
+    func takePendingWidgetURL() -> URL? {
+        defer { pendingWidgetURL = nil }
+        return pendingWidgetURL
+    }
 }
 
 struct BrowserContainer: UIViewRepresentable {
@@ -235,7 +254,7 @@ struct BrowserContainer: UIViewRepresentable {
         view.backgroundColor = ExecutiveTheme.uiColor(dark: false)
         view.scrollView.contentInsetAdjustmentBehavior = .automatic
         state.webView = view
-        view.load(URLRequest(url: WebOrigin.home))
+        view.load(URLRequest(url: state.takePendingWidgetURL() ?? WebOrigin.home))
         return view
     }
 
@@ -268,7 +287,10 @@ struct BrowserContainer: UIViewRepresentable {
                   WebOrigin.isTrusted(visible),
                   visible.path == "/mobile",
                   origin.protocol == "https",
-                  origin.host == WebOrigin.home.host else {
+                  origin.host == WebOrigin.home.host,
+                  (origin.port == 0 || origin.port == 443),
+                  WebOrigin.isTrusted(frame.request.url ?? WebOrigin.home),
+                  frame.request.url?.path == "/mobile" else {
                 decisionHandler(.deny)
                 return
             }
@@ -290,7 +312,12 @@ struct BrowserContainer: UIViewRepresentable {
                 decisionHandler(.cancel)
                 return
             }
-            if state.mobileSecurityAction(url, from: webView, userTap: navigationAction.navigationType == .linkActivated) {
+            // Native actions require the actual initiating main frame, not just a trusted visible page.
+            // A tapped iframe must never acquire device permissions through its parent.
+            let trustedInitiator = WebOrigin.mayInvokeNativeAction(
+                source: navigationAction.sourceFrame.request.url,
+                isMainFrame: navigationAction.sourceFrame.isMainFrame)
+            if state.mobileSecurityAction(url, from: webView, userTap: trustedInitiator && navigationAction.navigationType == .linkActivated) {
                 decisionHandler(.cancel)
                 return
             }

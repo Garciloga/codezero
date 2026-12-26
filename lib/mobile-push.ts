@@ -4,8 +4,9 @@
  * El aviso remoto solo dice que hay algo nuevo y abre la bandeja: nada de nombres, títulos ni notas.
  */
 import {createSign,createPrivateKey} from "node:crypto";
+import {studyKind} from './mobile-study.ts';
 
-export const PUSH_CATEGORIES=["assignment","review","weekly","invitation","ticket","message","mentoring","news","operations","workshop"] as const;
+export const PUSH_CATEGORIES=["assignment","review","weekly","invitation","ticket","message","mentoring","news","operations","workshop","study"] as const;
 export type PushCategory=typeof PUSH_CATEGORIES[number];
 export type PushPlatform="android"|"ios";
 export const isPushCategory=(v:unknown):v is PushCategory=>typeof v==="string"&&(PUSH_CATEGORIES as readonly string[]).includes(v);
@@ -14,13 +15,14 @@ export const validInstallationId=(v:unknown):v is string=>typeof v==="string"&&/
 export const validPushToken=(v:unknown):v is string=>typeof v==="string"&&v.length>=32&&v.length<=4096&&!/\s/.test(v);
 
 export const mobilePushEnabled=(env:Record<string,string|undefined>=process.env)=>env.GARCILOGA_MOBILE_PUSH==="1";
-export const fcmConfigured=(env:Record<string,string|undefined>=process.env)=>Boolean(env.FCM_SERVICE_ACCOUNT_JSON);
+export const fcmConfigured=(env:Record<string,string|undefined>=process.env)=>parseServiceAccount(env.FCM_SERVICE_ACCOUNT_JSON)!==null;
 export const apnsConfigured=(env:Record<string,string|undefined>=process.env)=>Boolean(env.APNS_KEY_P8&&env.APNS_KEY_ID&&env.APNS_TEAM_ID&&env.APNS_BUNDLE_ID);
 
 const GENERIC:Record<PushCategory,string>={
  assignment:"Tienes una asignación nueva",review:"Hay una revisión nueva",weekly:"Ya está el caso de la semana",
  invitation:"Tienes una invitación",ticket:"Respondieron tu ticket de soporte",message:"Hay un mensaje nuevo en tu compañía",
  mentoring:"Tu mentoría tiene novedades",news:"Hay novedades en Garciloga",operations:"Hay un aviso operativo",workshop:"Tu taller empieza pronto",
+ study:"Continúa tu aprendizaje y alcanza tu meta diaria",
 };
 /** Only internal relative routes reach the device; anything else opens the inbox. */
 export function safeHref(href:unknown){
@@ -30,8 +32,10 @@ export function pushText(category:string){return {title:"Garciloga",body:isPushC
 
 export function fcmMessage(token:string,category:string,href:string){
  const t=pushText(category);
- return {message:{token,notification:t,data:{href:safeHref(href),category:isPushCategory(category)?category:"news"},
-  android:{priority:"NORMAL",notification:{channel_id:"garciloga_notices",visibility:"PRIVATE",tag:category}}}};
+ const kind=category==='study'?studyKind(href):null;
+ // Data-only: background notification payloads bypass onMessageReceived and therefore local mute/opt-out.
+ return {message:{token,data:{href:safeHref(href),category:isPushCategory(category)?category:"news",title:t.title,body:t.body,...(kind?{studyKind:kind}:{})},
+  android:{priority:"NORMAL",...(kind?{ttl:'900s',collapse_key:'study-'+kind}:{})}}};
 }
 export function apnsPayload(category:string,href:string){
  const t=pushText(category);
@@ -54,7 +58,10 @@ export function apnsJwt(p8:string,keyId:string,teamId:string,nowSec:number){
  return head+"."+body+"."+b64url(sig);
 }
 export function parseServiceAccount(raw:string|undefined){
- try{const sa=JSON.parse(raw??"");return typeof sa?.client_email==="string"&&typeof sa?.private_key==="string"&&typeof sa?.project_id==="string"?sa as {client_email:string;private_key:string;project_id:string}:null;}catch{return null;}
+ try{const sa=JSON.parse(raw??"");if(typeof sa?.client_email!=="string"||!sa.client_email.includes('@')||typeof sa?.private_key!=="string"||typeof sa?.project_id!=="string"||!sa.project_id.trim())return null;
+  // Validate the real private-key format before any queued notification is claimed.
+  createPrivateKey(sa.private_key);
+  return sa as {client_email:string;private_key:string;project_id:string};}catch{return null;}
 }
 
 export type ProviderOutcome={ok:boolean;retryable:boolean;invalidToken:boolean;error:string|null};

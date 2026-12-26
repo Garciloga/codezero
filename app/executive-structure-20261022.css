@@ -25,7 +25,7 @@ html[data-design="vivo"] .vivo-content main.wrap,
 html[data-design="vivo"] .vivo-content main.wrap.gx-page { max-width: 1440px; margin-inline: auto; padding: 22px clamp(16px, 2.4vw, 36px) 32px; }
 html[data-design="vivo"] :is(.gx-home, .gx-page) { gap: 18px; }
 html[data-design="vivo"] .gx-heading { gap: 6px; max-width: none; }
-html[data-design="vivo"] .gx-mission { padding: clamp(18px, 2.4vw, 28px); gap: 12px; border-radius: var(--radio-bloque); }
+html[data-design="vivo"] .gx-mission { padding: clamp(18px, 2.4vw, 28px); gap: 12px; }
 html[data-design="vivo"] .gx-home-layout { gap: 16px; }
 html[data-design="vivo"] .gx-destinations { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 html[data-design="vivo"] .gx-destinations > a { padding: 16px; border-radius: var(--radio-tarjeta); }
@@ -34,7 +34,7 @@ html[data-design="vivo"] .vivo-content .grid { gap: 14px; }
 
 /* KPI strip (Inicio). */
 .gx-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-html[data-design="vivo"] .gx-kpi { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--vivo-surface); border: 1px solid var(--gx-line, var(--vivo-soft)); border-radius: var(--radio-tarjeta); min-width: 0; }
+html[data-design="vivo"] .gx-kpi { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--vivo-surface); border: 1px solid var(--gx-line, var(--vivo-soft)); min-width: 0; }
 .gx-kpi > div { display: grid; gap: 4px; min-width: 0; flex: 1; }
 html[data-design="vivo"] .gx-kpi h2 { font-family: var(--fuente-cuerpo); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; color: var(--vivo-text); }
 .gx-kpi strong { font-family: var(--exec-serif); font-size: 1.9rem; font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -47,7 +47,9 @@ html[data-design="vivo"] .gx-kpi h2 { font-family: var(--fuente-cuerpo); font-si
 
 /* Sidebar: denser items, clear active state as in the Executive mockup. */
 html[data-design="vivo"] .vivo-sidebar nav a { min-height: 44px; padding-block: 8px; border-radius: var(--ds-radius-sm); }
-html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] { background: var(--vivo-sidebar-card); box-shadow: inset 3px 0 0 #73d5bf; color: #fff; }
+/* Active navigation foreground is configured earlier in custom-appearance.css;
+ * its default is the readable sidebar text rather than a dark background token. */
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] { background: var(--vivo-sidebar-card); box-shadow: inset 3px 0 0 #73d5bf; }
 
 @media (max-width: 1100px) { .gx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .gx-kpis { grid-template-columns: minmax(0, 1fr); } }

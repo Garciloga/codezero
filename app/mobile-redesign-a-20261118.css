@@ -1,0 +1,147 @@
+/* Rediseño móvil — Propuesta A (18 nov 2026).
+   Capa final para pantallas táctiles: barra inferior con Inicio · Aprender · Mi trabajo · Más · Soporte,
+   foto de perfil visible en el encabezado y más aire entre bloques. Mantiene logo, verde Garciloga y coral de acción.
+   Solo cambia presentación; no oculta funciones: todo lo que sale de la barra sigue en "Más" (menú del shell). */
+.gx-learn-switcher{display:none}
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  html[data-design="vivo"]{
+    --gxa-forest:#003629;--gxa-green:#09634d;--gxa-mint:#81f3bd;--gxa-mint-soft:#d9f9ea;
+    --gxa-coral:#e8693a;--gxa-ink:#142c26;--gxa-muted:#52665d;--gxa-line:#e3ebe6;
+  }
+
+  /* Barra inferior */
+  html[data-design="vivo"] body .garciloga-mobile-tabs{
+    display:grid!important;grid-template-columns:none!important;grid-auto-columns:minmax(0,1fr)!important;grid-auto-flow:column!important;align-items:stretch;gap:2px!important;
+    background:var(--vivo-surface,#fff)!important;border-top:1px solid var(--gxa-line)!important;box-shadow:0 -6px 24px rgba(0,54,41,.06)!important;
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important;
+    backdrop-filter:none!important;border-radius:0!important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a,
+  html[data-design="vivo"] body .garciloga-mobile-tabs>.gx-mobile-more{
+    display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;
+    min-height:52px!important;min-width:0;padding:4px 2px!important;margin:0!important;border:0!important;border-radius:12px!important;
+    background:transparent!important;box-shadow:none!important;color:var(--gxa-muted)!important;
+    font:600 11px/1.15 var(--font-inter,Inter),system-ui,sans-serif!important;text-decoration:none!important;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a>span,
+  html[data-design="vivo"] body .garciloga-mobile-tabs>.gx-mobile-more>span{
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a>svg,
+  html[data-design="vivo"] body .garciloga-mobile-tabs>.gx-mobile-more>svg{
+    width:56px!important;height:30px!important;padding:4px 17px;box-sizing:border-box;border-radius:999px;transition:background-color .18s ease;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a[aria-current="page"]{color:var(--gxa-forest)!important;font-weight:700!important}
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a[aria-current="page"]>svg{background:var(--gxa-mint-soft)!important}
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a[aria-current="page"]::before,
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a[aria-current="page"]::after{display:none!important}
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a:focus-visible,
+  html[data-design="vivo"] body .garciloga-mobile-tabs>.gx-mobile-more:focus-visible{outline:2px solid var(--gxa-coral)!important;outline-offset:2px}
+  /* En Pocket la barra ya tiene sus propios destinos: "Más" no se agrega para no pasar de 5 lugares. */
+  html[data-mobile-experience="pocket"] body .garciloga-mobile-tabs>.gx-mobile-more{display:none!important}
+  html[data-design="vivo"] body .garciloga-mobile-tabs>.gx-support-dock-slot{min-width:0;display:flex;align-items:center;justify-content:center}
+
+  /* Encabezado: logo, notificaciones y foto de perfil siempre visible */
+  html[data-design="vivo"] body .vivo-shell .vivo-mobile-header-actions{display:flex!important;align-items:center;gap:8px!important}
+  html[data-design="vivo"] body .gx-mobile-header-avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;flex:none;text-decoration:none}
+  html[data-design="vivo"] body .gx-mobile-header-avatar .vivo-avatar{
+    position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:40px!important;height:40px!important;
+    border-radius:999px!important;overflow:visible!important;background:linear-gradient(145deg,var(--gxa-green),#45d99b)!important;color:#fff!important;
+    font:800 14px var(--font-inter,Inter),system-ui,sans-serif!important;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gxa-mint)!important;
+  }
+  html[data-design="vivo"] body .gx-mobile-header-avatar .vivo-avatar img{width:100%!important;height:100%!important;border-radius:999px;object-fit:cover}
+  html[data-design="vivo"] body .gx-mobile-header-avatar .vivo-avatar-presence{
+    position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:999px;background:var(--vivo-primary);border:2px solid var(--g-border);
+  }
+  html[data-design="vivo"] body .gx-mobile-header-avatar:focus-visible{outline:2px solid var(--gxa-coral);outline-offset:3px}
+  /* La foto ya está en el encabezado: el botón de menú queda como texto para no duplicarla. */
+  html[data-design="vivo"] body .vivo-shell .vivo-mobile-navigation>summary .vivo-mobile-menu-avatar{display:none!important}
+
+  /* Aire y orden en el contenido */
+  html[data-design="vivo"] body .vivo-shell main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+
+  /* Inicio móvil: "Tu siguiente paso" como tarjeta principal y accesos en mosaico */
+  html[data-design="vivo"] body .garciloga-mobile-home{display:flex!important;flex-direction:column;gap:20px!important;padding:4px 0 0!important;background:none!important}
+  html[data-design="vivo"] body .garciloga-mobile-hero{padding:0!important;background:none!important;box-shadow:none!important}
+  html[data-design="vivo"] body .garciloga-mobile-hero h2{font-size:1.5rem!important;letter-spacing:-.01em;margin:2px 0 4px!important}
+  html[data-design="vivo"] body .garciloga-mobile-hero p{color:var(--gxa-muted)!important;margin:0!important}
+  html[data-design="vivo"] body .garciloga-mobile-next{
+    display:flex!important;flex-direction:column;gap:14px!important;padding:20px!important;border-radius:12px!important;border:0!important;
+    background:linear-gradient(145deg,#003629 0%,#005a46 55%,#09634d 100%)!important;color:#fff!important;box-shadow:0 10px 28px rgba(0,54,41,.18)!important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-next h3{color:#fff!important;font-size:1.15rem!important;line-height:1.25;margin:4px 0 0!important}
+  html[data-design="vivo"] body .garciloga-mobile-kicker{color:var(--gxa-mint)!important;font-size:.72rem!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase}
+  html[data-design="vivo"] body .garciloga-mobile-progress{display:flex!important;justify-content:space-between;align-items:baseline;color:#b6ffdf!important}
+  html[data-design="vivo"] body .garciloga-mobile-progress strong{color:#fff!important;font-size:1.6rem!important;font-weight:800}
+  html[data-design="vivo"] body .garciloga-mobile-track{height:8px!important;border-radius:99px!important;background:rgba(255,255,255,.16)!important;overflow:hidden}
+  html[data-design="vivo"] body .garciloga-mobile-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#81f3bd,#45d99b)!important}
+  html[data-design="vivo"] body .garciloga-mobile-cta{
+    display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:48px!important;border-radius:999px!important;
+    background:var(--gxa-coral)!important;color:var(--vivo-text)!important;font-weight:700!important;text-decoration:none!important;border:0!important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  html[data-design="vivo"] body .garciloga-mobile-shortcuts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;background:none!important;padding:0!important}
+  html[data-design="vivo"] body .garciloga-mobile-shortcuts>a{
+    display:flex!important;flex-direction:column;align-items:center;gap:8px!important;padding:14px 6px!important;min-height:96px;border-radius:12px!important;
+    background:var(--vivo-surface,#fff)!important;color:var(--gxa-ink)!important;text-decoration:none!important;text-align:center;font-size:.8rem!important;font-weight:600!important;
+    box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important;border:0!important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-shortcuts>a>svg{width:48px!important;height:48px!important;padding:12px;box-sizing:border-box;border-radius:12px;background:var(--g-surface-3);color:var(--gxa-green)}
+  html[data-design="vivo"][data-appearance="dark"] body .garciloga-mobile-shortcuts>a{color:#eafff5!important}
+  html[data-design="vivo"][data-appearance="dark"] body .garciloga-mobile-shortcuts>a>svg{background:var(--vivo-sidebar);color:#81f3bd}
+
+  /* Páginas de la app con la plantilla común (.gx-page.gds-app): Competencias, Certificados, Prisma, Pasaporte,
+     Practicar, vistas de equipo y más. Solo espaciado, tarjetas y botones; no cambia contenido ni orden. */
+  html[data-design="vivo"] body main.gx-page.gds-app{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))!important;gap:20px}
+  html[data-design="vivo"] body main.gx-page.gds-app .gx-heading h1{font-size:1.85rem!important;letter-spacing:-.02em;line-height:1.15;margin:2px 0 6px}
+  html[data-design="vivo"] body main.gx-page.gds-app .gx-eyebrow{color:var(--gxa-green)!important;font-weight:700;letter-spacing:.06em}
+  html[data-design="vivo"] body main.gx-page.gds-app .card{border:0!important;border-radius:12px!important;padding:16px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn{min-height:48px;border-radius:10px!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn:not(.secondary){background:var(--gxa-coral)!important;color:var(--vivo-text)!important;border:0!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .btn.secondary{background:color-mix(in srgb,var(--gxa-ink) 7%,transparent)!important;border:0!important;color:var(--gxa-ink)!important}
+  html[data-design="vivo"][data-appearance="dark"] body main.gx-page.gds-app .btn.secondary{color:#eafff5!important;background:rgba(129,243,189,.1)!important}
+  html[data-design="vivo"] body main.gx-page.gds-app .g26-certificates-grid{grid-template-columns:1fr!important;gap:12px!important}
+
+  /* Resto de la app con la plantilla base (main.wrap): administración, CRM, analítica, BI, comunidad,
+     comunicados, ajustes y demás módulos. Mismo lenguaje visual; contenido, orden y permisos intactos. */
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page){padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))!important}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page)>h1,
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .nav h1{font-size:1.85rem!important;letter-spacing:-.02em;line-height:1.15}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .card{border:0!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .card+.card{margin-top:14px}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .btn{min-height:48px;border-radius:10px!important}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .btn:not(.secondary):not(.danger){background:var(--gxa-coral)!important;color:var(--vivo-text)!important;border:0!important}
+  html[data-design="vivo"] body .vivo-shell main.wrap:not(.gx-page) .btn.secondary{background:color-mix(in srgb,var(--gxa-ink) 7%,transparent)!important;border:0!important;color:var(--gxa-ink)!important}
+  html[data-design="vivo"][data-appearance="dark"] body .vivo-shell main.wrap:not(.gx-page) .btn.secondary{color:#eafff5!important;background:rgba(129,243,189,.1)!important}
+  /* Tablas de administración: se desplazan dentro de su tarjeta en lugar de empujar la pantalla. */
+  html[data-design="vivo"] body .vivo-shell main.wrap table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html[data-design="vivo"] body .vivo-shell main.wrap :is(input,select,textarea){min-height:44px;border-radius:12px;font-size:16px}
+
+  /* Aprender: selector de secciones y ruta como línea de pasos */
+  html[data-design="vivo"] body .gx-learn-switcher{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--gxa-line);border-radius:999px;padding:4px;margin:0 0 18px}
+  html[data-design="vivo"] body .gx-learn-switcher>a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;font:600 13px var(--font-inter,Inter),system-ui,sans-serif;color:var(--gxa-muted);text-decoration:none}
+  html[data-design="vivo"] body .gx-learn-switcher>a[aria-current="page"]{background:var(--vivo-surface,#fff);color:var(--gxa-forest);box-shadow:0 1px 3px rgba(0,54,41,.12)}
+  html[data-design="vivo"] body .gx-learn-switcher>a:focus-visible{outline:2px solid var(--gxa-coral);outline-offset:2px}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes{list-style:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column;gap:0!important}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li{position:relative;padding:0 0 12px 46px!important;margin:0!important;transform:none!important}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li::before{content:"";position:absolute;left:0;top:8px;width:30px;height:30px;box-sizing:border-box;border-radius:999px;border:2px dashed var(--g-border);background:transparent}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li::after{content:"";position:absolute;left:14px;top:42px;bottom:0;width:2px;background:#d4e0d9}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li:last-child::after{display:none}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="completed"]::before{border:0;background:var(--gxa-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/16px no-repeat}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="in-progress"]::before,
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="pending-review"]::before{border:0;background:var(--gxa-coral);box-shadow:0 0 0 6px #ffe8dc}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="available"]::before{border:2px solid var(--gxa-green)}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-node{
+    display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;text-align:left;
+    padding:10px 14px!important;border-radius:12px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--gxa-ink)!important;
+  }
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="in-progress"] .gx-route-node{background:var(--vivo-surface,#fff)!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-nodes>li[data-state="completed"] .gx-route-node strong{color:var(--gxa-muted)}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-node[aria-pressed="true"]{outline:2px solid var(--gxa-mint);outline-offset:0}
+  html[data-design="vivo"] body .gx-route-stage[data-mode="list"] .gx-route-kind{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gxa-green)}
+  html[data-design="vivo"][data-appearance="dark"] body .gx-route-stage[data-mode="list"] .gx-route-node{color:#eafff5!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] body .garciloga-mobile-tabs>a>svg{transition:none}
+}

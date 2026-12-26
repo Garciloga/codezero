@@ -1,0 +1,39 @@
+name: Talent 02 contract and operations policy
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/talent/operations/**'
+      - 'tests/talent-operations.test.mjs'
+      - 'tests/talent-operations-http.test.mjs'
+      - 'app/talent/operaciones/**'
+      - 'app/api/talent/operations/**'
+      - 'scripts/talent-02/**'
+      - '.github/workflows/talent-02.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: node --experimental-strip-types tests/talent-core-contract.test.mjs
+      - run: npm run test:talent:02
+      - run: npm run test:talent:02:db
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:talent:02:browser
+      - run: npm run test:talent:02:concurrency
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent02-local-qa
+          path: |
+            docs/talent/operations-02/executed/*.json
+            docs/talent/operations-02/executed/browser/*.png
+            docs/talent/operations-02/executed/browser/summary.json
+      # Disposable fixtures only; no Nara, secrets, remote SQL, deployment or hosted certification.

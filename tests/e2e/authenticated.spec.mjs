@@ -128,3 +128,49 @@ for (const width of widths) {
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
   });
 }
+
+
+/** First-tap release gates exercise the actual Next client navigation with disposable Auth.
+ * Android and iPhone projects are browser emulation, NOT a physical WebView certification. */
+test('A12 first tap opens profile through the actual authenticated navigation', async ({ page }, info) => {
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
+  else await page.setViewportSize({ width: 390, height: 844 });
+  expect(await signIn(page, 'learner')).toBe(200);
+  await expect(page).toHaveURL(/\/inicio(?:\?|$)/);
+
+  if (info.project.name === 'desktop') {
+    const profile = page.locator('.vivo-toolbar a.ox22-desktop-account[href="/profile"]');
+    await expect(profile).toBeVisible();
+    await profile.click(); // One user action; a second click is never issued.
+  } else {
+    const menu = page.locator('details.vivo-mobile-navigation');
+    const toggle = menu.locator(':scope > summary');
+    await expect(menu).not.toHaveAttribute('open', '');
+    await expect(toggle).toBeVisible();
+    await toggle.click(); // One touch must open the actual mobile disclosure.
+    await expect(menu).toHaveAttribute('open', '');
+    const profile = menu.locator('a.vivo-mobile-profile-shortcut[href="/profile"]');
+    await expect(profile).toBeVisible();
+    await profile.click(); // One touch must navigate, even though the menu closes.
+  }
+
+  await expect(page).toHaveURL(/\/profile(?:\?|$)/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav-pending', 'true');
+  await expect(page.locator('#main-content')).toBeVisible();
+});
+
+test('A13 desktop duplicate bells issue only one in-flight notifications read', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Two simultaneous bell instances are desktop-only');
+  const requests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/notifications') requests.push(request.url());
+  });
+  expect(await signIn(page, 'learner')).toBe(200);
+  await expect(page).toHaveURL(/\/inicio(?:\?|$)/);
+  requests.length = 0;
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.vivo-toolbar .notification-bell')).toBeVisible();
+  await expect.poll(() => requests.length, { timeout: 10000 }).toBeGreaterThanOrEqual(1);
+  await page.waitForTimeout(250);
+  expect(requests.length, 'Both bells must share a pending request on the same route').toBe(1);
+});

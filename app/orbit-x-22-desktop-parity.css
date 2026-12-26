@@ -1,0 +1,420 @@
+/*
+ * GARCILOGA · ORBIT X 2.2 — desktop parity
+ * Opt-in for authenticated PC widths only. Preserve native mobile layouts,
+ * organization permissions, complete tables, certification and decision trees.
+ * Colors derive from the user's Garciloga theme; the brand mark is untouched.
+ */
+@media screen and (min-width:901px) {
+  html[data-design="vivo"] .vivo-content {
+    --ox22-line:color-mix(in srgb,var(--vivo-text) 17%,var(--vivo-surface));
+    --ox22-muted:var(--user-muted,var(--vivo-muted));
+    --ox22-accent:var(--user-accent,var(--vivo-primary));
+    --ox22-card:var(--user-surface,var(--vivo-surface));
+    --ox22-shadow:0 3px 10px color-mix(in srgb,var(--vivo-text) 5%,transparent),
+      0 19px 34px -28px color-mix(in srgb,var(--vivo-text) 28%,transparent);
+    line-height:1.55;
+  }
+  /* Consistent desktop canvas: generous but not wasteful gutters. */
+  html[data-design="vivo"] .vivo-shell > .vivo-content {min-width:0;}
+  html[data-design="vivo"] .vivo-content :is(main.wrap,.gx-page,.inicio-page) {
+    box-sizing:border-box;width:100%;max-width:1700px;
+    margin-inline:auto;padding-inline:clamp(20px,2.5vw,44px);
+  }
+  html[data-design="vivo"] .vivo-content .page-motion {min-width:0;}
+  html[data-design="vivo"] .vivo-content main.wrap > :is(h1,h2) {
+    font-family:var(--font-orbit-heading,var(--fuente-titulo));
+    letter-spacing:-.025em;line-height:1.15;
+    text-wrap:balance;
+  }
+  /* Compact, always reachable desktop toolbar, no additional search instance. */
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:flex-end;gap:12px;
+    width:100%;max-width:none;min-height:66px;
+    margin:0;padding:8px clamp(20px,2.5vw,44px);
+    background:color-mix(in srgb,var(--vivo-bg) 93%,transparent);
+    border-bottom:1px solid var(--ox22-line);
+    backdrop-filter:blur(15px);
+  }
+  html[data-design="vivo"] .ox22-desktop-toolbar-label {
+    display:inline-flex;align-items:center;gap:10px;margin-right:auto;
+    color:var(--ox22-muted);font-size:.73rem;font-weight:750;
+    letter-spacing:.13em;
+  }
+  html[data-design="vivo"] .ox22-desktop-toolbar-label::before {
+    content:"";height:8px;width:8px;border-radius:50%;
+    background:var(--ox22-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ox22-accent) 12%,transparent);
+  }
+  html[data-design="vivo"] .ox22-desktop-account {
+    display:inline-flex;align-items:center;gap:10px;min-height:45px;
+    padding:5px 11px 5px 5px;border-radius:999px;
+    border:1px solid var(--ox22-line);
+    background:var(--ox22-card);color:var(--vivo-text);
+    text-decoration:none;font-size:.85rem;font-weight:700;
+    transition:border-color .18s,box-shadow .18s;
+  }
+  html[data-design="vivo"] .ox22-desktop-account .vivo-avatar {
+    display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+    border-radius:50%;overflow:hidden;
+  }
+  html[data-design="vivo"] .ox22-desktop-account .vivo-avatar img {
+    height:100%;width:100%;object-fit:cover;
+  }
+  html[data-design="vivo"] .ox22-desktop-account:hover {
+    border-color:var(--ox22-accent);
+    box-shadow:0 5px 20px -15px var(--ox22-accent);
+  }
+  html[data-design="vivo"] .ox22-desktop-account:focus-visible {
+    outline:3px solid var(--ox22-accent);outline-offset:2px;
+  }
+  /* The sidebar remains the sole search and module navigation. */
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a {
+    border-radius:11px;min-height:39px;
+    transition:background-color .16s,border-color .16s;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-search-slot .gx-search-trigger {
+    min-height:45px;border-radius:12px;
+  }
+
+  /* Apply the first approved card/button language to all desktop modules. */
+  html[data-design="vivo"] .vivo-content :is(
+     .card,.gx-panel,.gx-kpi,.inicio-card,.inicio-kpi,
+     .gx-dashboard-widget,.gx-dashboard-settings,.orbit-panel,
+     .gx-mission,.published-course-card,.g26-certificate-card
+  ) {
+    border:1px solid var(--ox22-line);
+    border-radius:12px;
+    box-shadow:var(--ox22-shadow);
+    min-width:0;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi) {
+    padding:clamp(16px,1.5vw,25px);
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-panel,.inicio-card,.gx-dashboard-widget,.published-course-card) {
+    min-width:0;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-panel,.inicio-card,.card) > :is(h2,h3) {
+    letter-spacing:-.015em;line-height:1.25;text-wrap:balance;
+  }
+  html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn) {
+    border-radius:12px;min-height:44px;padding-inline:17px;
+    font-weight:700;letter-spacing:-.005em;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,select
+  ) {
+    min-height:44px;max-width:100%;min-width:0;
+    border-radius:12px;line-height:1.45;
+    border:1px solid var(--ox22-line);
+    background:var(--ox22-card);color:var(--vivo-text);
+  }
+  html[data-design="vivo"] .vivo-content :is(input,textarea,select,button,a,summary):focus-visible {
+    outline:3px solid var(--ox22-accent);outline-offset:3px;
+  }
+  html[data-design="vivo"] .vivo-content textarea {
+    line-height:1.65;resize:vertical;
+  }
+  html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro) {
+    border-radius:12px;max-width:100%;
+  }
+  html[data-design="vivo"] .vivo-content .oxp-summary {max-width:78ch;font-size:.95rem;line-height:1.65;}
+  /* Keep all table data available with clear sticky headers when horizontally scrolling. */
+  html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table) {
+    max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;
+  }
+  html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table) table th {
+    font-size:.83rem;font-weight:700;line-height:1.35;
+  }
+  html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table) table td {
+    line-height:1.5;vertical-align:middle;
+  }
+
+  /* The data-rich mobile competence view becomes a PC dashboard.
+     The complete analytic table is accessible on demand. */
+  html[data-design="vivo"] .vivo-content .training-competency-panel .orbit-competency-mobile {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;min-width:0;margin:18px 0 22px;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-mobile > :is(h3,p,.orbit-competency-stats,.orbit-competency-overview,.orbit-competency-no-gap) {
+    grid-column:1/-1;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-mobile > h3 {
+    font-size:1.32rem;line-height:1.2;letter-spacing:-.018em;margin:8px 0 0;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-stats {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-stats > div {
+    min-width:0;display:grid;align-content:start;gap:7px;
+    padding:17px;border:1px solid var(--ox22-line);border-radius:12px;
+    background:color-mix(in srgb,var(--ox22-accent) 5%,var(--ox22-card));
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-stats span {
+    color:var(--ox22-muted);font-size:.82rem;line-height:1.4;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-stats strong {
+    font:750 clamp(1.55rem,2.2vw,2rem)/1.1 var(--font-orbit-heading),sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-help {
+    margin:0;color:var(--ox22-muted);font-size:.85rem;line-height:1.55;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-card {
+    display:grid;align-content:start;gap:13px;min-width:0;
+    padding:clamp(18px,1.75vw,26px);border-radius:12px;
+    border:1px solid color-mix(in srgb,var(--ox22-accent) 28%,var(--ox22-line));
+    background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--ox22-accent) 9%,transparent),transparent 68%),var(--ox22-card);
+    box-shadow:var(--ox22-shadow);
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-card-head {
+    display:flex;align-items:flex-start;gap:12px;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-card-head > div {min-width:0;flex:1;}
+  html[data-design="vivo"] .vivo-content .orbit-competency-card-head h4 {
+    margin:1px 0 9px;font-size:1.1rem;line-height:1.3;letter-spacing:-.01em;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-card-icon {
+    display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+    border-radius:12px;color:var(--ox22-accent);
+    background:color-mix(in srgb,var(--ox22-accent) 12%,var(--ox22-card));
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-state {
+    display:inline-flex;padding:4px 9px;border-radius:999px;
+    font-size:.77rem;font-weight:700;
+    background:color-mix(in srgb,#f08f75 15%,var(--ox22-card));
+    border:1px solid color-mix(in srgb,#f08f75 32%,var(--ox22-line));
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-numbers {
+    display:flex;gap:12px;justify-content:space-between;align-items:baseline;
+    flex-wrap:wrap;font-size:.83rem;color:var(--ox22-muted);
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-numbers strong {
+    font-size:1.35rem;color:var(--vivo-text);font-variant-numeric:tabular-nums;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-card > progress {
+    display:block;width:100%;height:8px;border-radius:99px;accent-color:var(--ox22-accent);
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-expander,
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview,
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > details {
+    min-width:0;border:1px solid var(--ox22-line);
+    border-radius:12px;background:var(--ox22-card);
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-expander > summary,
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview > summary,
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > details > summary {
+    display:flex;align-items:center;gap:9px;min-height:44px;
+    padding:9px 12px;cursor:pointer;
+    font-weight:650;font-size:.88rem;line-height:1.3;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-expander > summary svg {color:var(--ox22-accent);flex:none;}
+  html[data-design="vivo"] .vivo-content .orbit-competency-expander :is(p,ul),
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > details :is(p,ul) {
+    margin:6px 14px 13px;padding-inline-start:0;
+    font-size:.85rem;line-height:1.55;color:var(--ox22-muted);
+    overflow-wrap:break-word;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+    align-items:start;margin-top:5px;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > a {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;border-radius:12px;padding:9px 12px;
+    background:var(--vivo-positive,var(--ox22-accent));
+    color:var(--g-primary-text);text-decoration:none;font-weight:700;
+    font-size:.88rem;line-height:1.35;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > a:only-child {
+    grid-column:1/-1;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-actions > details[open] {
+    grid-column:1/-1;grid-row:2;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview {padding:7px 12px;}
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview ul {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+    padding:0;margin:0 0 8px;list-style:none;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview li {
+    min-width:0;display:grid;gap:4px;padding:11px;
+    border:1px solid var(--ox22-line);border-radius:10px;font-size:.85rem;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview li span {color:var(--ox22-muted);font-size:.81rem;}
+  html[data-design="vivo"] .vivo-content .orbit-competency-desktop-table {
+    display:block;min-width:0;padding:5px 15px;margin:12px 0;
+    border:1px solid var(--ox22-line);border-radius:12px;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-desktop-table > summary {
+    display:flex;align-items:center;min-height:48px;cursor:pointer;
+    color:var(--vivo-text);font-weight:700;
+  }
+  html[data-design="vivo"] .vivo-content .orbit-competency-desktop-table > p {
+    font-size:.83rem;color:var(--ox22-muted);line-height:1.55;
+  }
+  /* Avoid two copies of the same gap narrative; keep leader's write forms. */
+  html[data-design="vivo"] .vivo-content .orbit-competency-desktop-gaps:not(.orbit-competency-assignable) {display:none;}
+  html[data-design="vivo"] .vivo-content .orbit-competency-desktop-gaps.orbit-competency-assignable > div {
+    margin:12px 0;padding:18px;
+    border:1px solid var(--ox22-line);border-radius:12px;
+  }
+  html[data-design="vivo"] .vivo-content .training-competency-panel > p {
+    max-width:85ch;line-height:1.6;
+  }
+  /* Approved PC Prisma entrance, no changes to decisions or scoring. */
+  html[data-design="vivo"] .vivo-content .detroid-player .detroid-start-header {
+    max-width:70ch;
+  }
+  html[data-design="vivo"] .vivo-content .detroid-player .detroid-start-form,
+  html[data-design="vivo"] .vivo-content .detroid-player .detroid-attempts {
+    max-width:min(100%,930px);
+  }
+  html[data-design="vivo"] .vivo-content .detroid-player .detroid-start-form fieldset {
+    padding:clamp(22px,2.2vw,34px);
+    border-radius:12px;
+    border-color:color-mix(in srgb,var(--ox22-accent) 30%,var(--ox22-line));
+  }
+  html[data-design="vivo"] .vivo-content .detroid-player .detroid-start-form input {
+    max-width:780px;
+  }
+  /* PC role dashboards: concise visible KPIs, optional detailed data. */
+  html[data-design="vivo"] .vivo-content .ox21-team-metrics {
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+  }
+  html[data-design="vivo"] .vivo-content .ox21-team-metric {
+    padding:23px;border-radius:12px;box-shadow:var(--ox22-shadow);
+  }
+  html[data-design="vivo"] .vivo-content .ox21-team-metric strong {font-size:clamp(1.65rem,2vw,2.2rem);}
+  html[data-design="vivo"] .vivo-content .ox21-team-links {gap:12px;}
+  html[data-design="vivo"] .vivo-content .ox21-team-links a {
+    border-radius:12px;background:var(--ox22-card);padding-inline:17px;
+  }
+  html[data-design="vivo"] .vivo-content .ox21-notice-groups {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;
+  }
+  html[data-design="vivo"] .vivo-content .ox21-notice-card {padding:19px;gap:10px;}
+  html[data-design="vivo"] .vivo-content .ox21-notice-group > h2 {
+    font-size:1.15rem;margin:0 0 3px;
+  }
+  html[data-design="vivo"] .vivo-content .ox21-draft-recovery {
+    max-width:760px;grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;gap:10px;
+    padding:9px 12px;border:1px solid var(--ox22-line);
+    border-radius:12px;background:var(--ox22-card);
+  }
+  /* Less intrusive, functional support and quick search on PC. */
+  .gx-support {--support-size:45px;--support-gap:14px;}
+  .gx-support-trigger {border-radius:12px;box-shadow:0 5px 22px #062b2035;}
+  .gx-support-trigger svg {height:21px;width:21px;}
+  html[data-design="vivo"] .gx-search-modal {width:min(100%,720px);}
+  html[data-design="vivo"] .gx-search-modal nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+}
+@media screen and (min-width:901px) and (max-width:1199px) {
+  html[data-design="vivo"] .vivo-content .training-competency-panel .orbit-competency-mobile {grid-template-columns:minmax(0,1fr);}
+  html[data-design="vivo"] .vivo-content .ox21-notice-groups {grid-template-columns:minmax(0,1fr);}
+  html[data-design="vivo"] .vivo-content .orbit-competency-overview ul {grid-template-columns:minmax(0,1fr);}
+}
+@media screen and (max-width:900px) {
+  /* The complete desktop table is available on PC; the mobile summary stays on phone. */
+  html[data-design="vivo"] .vivo-content .training-competency-panel > .orbit-competency-desktop-table {display:none;}
+  html[data-design="vivo"] .ox22-desktop-account,
+  html[data-design="vivo"] .ox22-desktop-toolbar-label {display:none;}
+}
+@media screen and (min-width:901px) and (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .ox22-desktop-account,
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar nav a {transition:none;}
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {backdrop-filter:none;}
+}
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] .vivo-content {--ox22-line:color-mix(in srgb,var(--vivo-text) 35%,var(--vivo-surface));}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content :is(.orbit-competency-card,.ox21-team-metric,.orbit-competency-desktop-table) {
+    border:1px solid CanvasText;box-shadow:none;
+  }
+}
+@media print {
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {position:static;backdrop-filter:none;}
+  html[data-design="vivo"] .vivo-content :is(.orbit-competency-card,.gx-dashboard-widget,.ox21-team-metric) {box-shadow:none;}
+}
+
+/* Orbit X PC correction — target the actual Academia route, not generic .card alone. */
+html[data-design="vivo"] .published-courses .ox23-academy-hero {
+ display:block;
+ min-width:0;
+ margin-bottom:clamp(20px,2vw,32px);
+ padding:clamp(21px,3vw,38px);
+ border:1px solid color-mix(in srgb,var(--vivo-primary) 28%,var(--vivo-surface));
+ border-radius:12px;
+ background:linear-gradient(118deg,color-mix(in srgb,var(--vivo-primary) 10%,var(--vivo-surface)),var(--vivo-surface) 72%);
+}
+html[data-design="vivo"] .ox23-academy-copy{min-width:0;}
+html[data-design="vivo"] .ox23-academy-copy>.pill{font-weight:750;letter-spacing:.09em;}
+html[data-design="vivo"] .ox23-academy-copy h1{
+ font:700 clamp(1.9rem,3.3vw,3.3rem)/1.14 var(--font-orbit-heading),var(--fuente-titulo),sans-serif;
+ letter-spacing:-.04em;margin:13px 0;
+}
+html[data-design="vivo"] .ox23-academy-overview{display:none}
+@media screen and (min-width:901px) {
+ html[data-design="vivo"] .published-courses .ox23-academy-hero{
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.65fr);
+  align-items:stretch;gap:clamp(18px,2.6vw,40px);
+  min-height:245px;
+ }
+ html[data-design="vivo"] .ox23-academy-copy{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ }
+ html[data-design="vivo"] .ox23-academy-copy .oxp-summary{font-size:1rem;max-width:58ch;}
+ html[data-design="vivo"] .ox23-academy-copy .oxp-intro{max-width:52ch;}
+ html[data-design="vivo"] .ox23-academy-overview{
+  display:grid;align-content:center;justify-items:start;gap:10px;min-width:0;
+  padding:24px;border:1px solid color-mix(in srgb,var(--vivo-primary) 25%,var(--vivo-surface));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--vivo-primary) 10%,var(--vivo-surface));
+ }
+ html[data-design="vivo"] .ox23-academy-overview svg{color:var(--vivo-primary);}
+ html[data-design="vivo"] .ox23-academy-overview>span{font-size:.75rem;font-weight:750;letter-spacing:.13em;color:var(--vivo-muted);}
+ html[data-design="vivo"] .ox23-academy-overview>strong{
+  font:750 clamp(2.7rem,4vw,4.4rem)/1 var(--font-orbit-heading),sans-serif;
+  font-variant-numeric:tabular-nums;letter-spacing:-.055em;
+ }
+ html[data-design="vivo"] .ox23-academy-overview>p{font-size:.88rem;line-height:1.5;max-width:29ch;margin:0;color:var(--vivo-muted);}
+ html[data-design="vivo"] .published-courses-list{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));
+  gap:18px;
+ }
+ html[data-design="vivo"] .published-courses-list>.published-course-card {
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;
+  padding:clamp(20px,2vw,28px);
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 19%,var(--vivo-surface));
+  border-radius:12px;
+  background:var(--vivo-surface);
+  box-shadow:0 14px 34px -29px color-mix(in srgb,var(--vivo-text) 35%,transparent);
+ }
+ html[data-design="vivo"] .published-courses-list .garciloga-course-art {
+  width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:12px;
+  background:color-mix(in srgb,var(--vivo-primary) 12%,var(--vivo-surface));
+  color:var(--vivo-primary);
+ }
+ html[data-design="vivo"] .published-course-card h2{font:700 1.17rem/1.3 var(--font-orbit-heading),sans-serif;letter-spacing:-.015em;margin:2px 0;}
+ html[data-design="vivo"] .published-course-card .published-course-progress{width:100%;margin-top:auto;}
+ html[data-design="vivo"] .published-course-card>.btn{margin-top:10px;}
+ /* Sidebar module remains discoverable; the active module is visibly accented. */
+ html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group[open]>summary{
+  border-inline-start:3px solid color-mix(in srgb,var(--vivo-positive) 80%,transparent);
+  padding-inline-start:11px;
+  background:color-mix(in srgb,#fff 7%,transparent);
+  border-radius:10px;
+ }
+}
+@media(max-width:900px){
+ html[data-design="vivo"] .published-courses .ox23-academy-hero{
+  padding:16px;border-radius:12px;
+ }
+ html[data-design="vivo"] .ox23-academy-overview{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-design="vivo"] .published-course-card,
+ html[data-design="vivo"] .published-courses-list>.published-course-card{transition:none;transform:none}
+}

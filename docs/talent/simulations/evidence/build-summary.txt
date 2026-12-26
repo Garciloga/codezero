@@ -1,0 +1,15 @@
+PASS: GARCILOGA_BUILD_CPUS=2 npm run build (including repository prebuild), exit 0.
+PASS: final GARCILOGA_BUILD_CPUS=2 node node_modules/next/dist/bin/next build, exit 0.
+Final production build highlights:
+▲ Next.js 16.4.3 (Turbopack)
+✓ Compiled successfully in 3.2s
+  Finished TypeScript in 56s ...
+  Generating static pages using 2 workers (0/254) ...
+  Generating static pages using 2 workers (63/254)
+  Generating static pages using 2 workers (126/254)
+  Generating static pages using 2 workers (190/254)
+✓ Generating static pages using 2 workers (254/254) in 830ms
+├ ƒ /api/talent/simulations
+├ ƒ /talent/simulaciones
+Prebuild passed; generated Android download and localization size report were removed/restored to keep this PR scoped.
+Subsequent formatting-only changes verified with typecheck, unit/HTTP and browser/PostgreSQL checks.

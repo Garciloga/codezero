@@ -12,6 +12,8 @@ export const OFFBOARDING_STEPS=[
  'Se desactiva la membresía y el asiento queda libre de inmediato.',
  'Sus reportes directos pasan a la persona sucesora o a su propio jefe.',
  'Se retiran sus equipos, permisos de equipo y permiso de marca.',
+ 'Si tiene una jornada de asistencia abierta, se detiene la baja hasta que Recursos Humanos la revise y cierre.',
+ 'Su ficha de asistencia vinculada queda inactiva; las jornadas anteriores se conservan.',
  'Su historial de aprendizaje y certificados se conserva; no se borra ninguna evidencia.',
  'La acción queda en la bitácora de la compañía.',
 ] as const;
@@ -28,4 +30,5 @@ export function canOffboard(actor:{user_id:string;role:string},target:OffboardTa
 export const SEAT_ERROR_LABELS:Record<string,string>={
  SELF:'No puedes darte de baja a ti mismo.',OWNER:'La persona responsable de la compañía no se puede dar de baja desde aquí.',INACTIVE:'Esa persona ya no está activa.',
  SUCCESSOR_INVALID:'La persona sucesora debe estar activa y tener rol de supervisión.',NO_CAPACITY:'No hay asientos disponibles para reasignar.',FAILED:'No se pudo completar. Revisa permisos y datos.',
+ ATTENDANCE_SESSION_OPEN:'La persona tiene una jornada abierta. Recursos Humanos debe revisarla y cerrarla antes de la baja.',
 };

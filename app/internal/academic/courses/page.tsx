@@ -3,6 +3,7 @@ import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../components/localization/server';
 import {courseEditorEnabled,editorialSession} from '../../../../lib/course-editorial-access';
 import {STATE_LABELS,isCourseState} from '../../../../lib/course-editorial';
+import { Button, TextField } from "../../../ui";
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_SLUG:'Usa de 3 a 60 letras minúsculas, números y guiones.',SLUG_TAKEN:'Ya existe un curso con ese identificador.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 
@@ -24,19 +25,19 @@ export default async function CourseQueue({searchParams}:{searchParams:Promise<{
  const slug=new Map((courses.data??[]).map(c=>[c.id,c.slug]));
  const label=(state:string)=>isCourseState(state)?STATE_LABELS[state]:state;
  const canEdit=s.access.permissions.has('academic.edit');
- return <LocalizedContent><main className="wrap">
-  <span className="pill">Administración de Garciloga · Calidad académica</span><h1>Editor de cursos</h1>
+ return <LocalizedContent><main className="wrap academic-editor-page">
+  <header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Calidad académica</p><h1>Editor de cursos</h1></header>
   <p>Cada curso pasa por borrador, revisión y aprobación antes de publicarse. Quien escribe una versión no puede aprobarla. Publicar aquí aún no muestra el curso a alumnos.</p>
   {problem&&<p role="alert">{ERRORS[problem]??ERRORS.SAVE_FAILED}</p>}
   <section className="card"><h2>Cola editorial · {queue.length}</h2>
-   {queue.length?<ol>{queue.map(v=><li key={v.id}><Link prefetch={false} href={'/internal/academic/courses/'+v.course_id}>{v.title||slug.get(v.course_id)}</Link> · versión {v.version} · en revisión desde {v.updated_at.slice(0,10)}</li>)}</ol>:<p>No hay versiones esperando revisión.</p>}
+   {queue.length?<ol>{queue.map(v=><li key={v.id}><Link prefetch={false} href={'/internal/academic/courses/'+v.course_id}>{v.title||slug.get(v.course_id)}</Link> · versión {v.version} · en revisión desde {v.updated_at.slice(0,10)}</li>)}</ol>:<p className="gds-empty-inline">No hay versiones esperando revisión.</p>}
   </section>
   {canEdit&&<section className="card"><h2>Nuevo curso</h2><form method="post" action="/api/internal/academic/courses"><input type="hidden" name="action" value="create"/>
-   <label>Identificador<input name="slug" required minLength={3} maxLength={60} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="onboarding-clientes"/></label> <button className="btn">Crear borrador</button></form></section>}
+   <TextField label="Identificador" name="slug" maxLength={60} minLength={3} placeholder="onboarding-clientes" isRequired /> <Button type="submit">Crear borrador</Button></form></section>}
   <section className="card"><h2>Cursos · {(courses.data??[]).length}</h2>
    {(courses.data??[]).length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Curso</th><th scope="col">Versión en curso</th><th scope="col">Publicada</th></tr></thead><tbody>
     {(courses.data??[]).map(c=>{const l=latest.get(c.id),p=published.get(c.id);return <tr key={c.id}><td><Link prefetch={false} href={'/internal/academic/courses/'+c.id}>{l?.title||c.slug}</Link></td><td>{l&&l.state!=='published'?`v${l.version} · ${label(l.state)}`:'—'}</td><td>{p?`v${p.version}`:'—'}</td></tr>;})}
-   </tbody></table></div>:<p>Aún no hay cursos.</p>}
+   </tbody></table></div>:<p className="gds-empty-inline">Aún no hay cursos.</p>}
   </section>
   <p><Link className="btn secondary" href="/internal">Centro interno</Link></p>
  </main></LocalizedContent>;

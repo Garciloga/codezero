@@ -1,0 +1,212 @@
+/* Garciloga Vision 3.0 / Phase 2 · admin mission control.
+   Opt-in, server-authorized classes: do not affect ordinary customers. */
+.workspace{
+  --v3-admin-ink:var(--user-text,var(--vivo-text,#16251e));
+  --v3-admin-muted:var(--user-muted,var(--vivo-muted,#52655c));
+  --v3-admin-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --v3-admin-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --v3-admin-line:color-mix(in srgb,var(--v3-admin-ink) 14%,var(--v3-admin-paper));
+  --v3-admin-soft:color-mix(in srgb,var(--v3-admin-accent) 6%,var(--v3-admin-paper));
+  --v3-admin-shadow:0 0 0 1px var(--v3-admin-line),
+    0 22px 42px -30px color-mix(in srgb,var(--v3-admin-ink) 32%,transparent);
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+.workspace > *{min-width:0;max-width:100%}
+.hero{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:clamp(20px,3vw,36px);
+  border:1px solid var(--v3-admin-line);
+  border-radius:clamp(20px,2.2vw,28px);
+  background:
+    radial-gradient(ellipse at 94% 8%,color-mix(in srgb,var(--v3-admin-accent) 20%,transparent),transparent 50%),
+    linear-gradient(120deg,var(--v3-admin-soft),var(--v3-admin-paper) 72%);
+  box-shadow:var(--v3-admin-shadow);
+}
+.hero h1{
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  font-size:clamp(1.9rem,3.4vw,3.25rem);
+  line-height:1.12;
+  letter-spacing:-.047em;
+  margin:10px 0 9px;
+  color:var(--v3-admin-ink);
+  text-wrap:balance;
+}
+.hero p{line-height:1.5;margin:0;color:var(--v3-admin-muted)}
+.hero :global(.pill){
+  color:var(--v3-admin-ink);
+  border:1px solid var(--v3-admin-line);
+  background:var(--v3-admin-soft);
+}
+.command{
+  display:grid;
+  grid-template-columns:minmax(240px,.85fr) minmax(0,1.6fr);
+  gap:clamp(16px,2vw,26px);
+  align-items:stretch;
+  padding:clamp(18px,2.2vw,28px);
+  border:1px solid var(--v3-admin-line);
+  border-radius:12px;
+  background:var(--v3-admin-paper);
+  box-shadow:var(--v3-admin-shadow);
+  margin-block-end:20px;
+}
+.commandIntro{display:flex;flex-direction:column;gap:7px;justify-content:center;min-width:0}
+.kicker{
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:var(--v3-admin-accent);
+  text-transform:uppercase;
+}
+.commandIntro h2{
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  letter-spacing:-.035em;
+  line-height:1.18;
+  font-size:clamp(1.2rem,1.8vw,1.65rem);
+  color:var(--v3-admin-ink);
+  margin:0;
+}
+.commandIntro p{margin:0;line-height:1.55;color:var(--v3-admin-muted);font-size:.91rem}
+.commandNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:stretch;min-width:0}
+.commandLink{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-height:127px;
+  padding:16px;
+  border:1px solid var(--v3-admin-line);
+  border-radius:12px;
+  background:var(--v3-admin-soft);
+  color:var(--v3-admin-ink);
+  text-decoration:none;
+  min-width:0;
+  transition:border-color 180ms ease,box-shadow 180ms ease;
+}
+.commandLink span{font-variant-numeric:tabular-nums;font-size:.7rem;letter-spacing:.1em;font-weight:800;color:var(--v3-admin-accent)}
+.commandLink strong{font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));font-size:1.04rem;line-height:1.3;overflow-wrap:break-word}
+.commandLink small{font-size:.79rem;line-height:1.45;color:var(--v3-admin-muted);overflow-wrap:break-word}
+.quickLinks{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  padding:clamp(14px,1.5vw,22px);
+  margin-block-end:20px;
+  border:1px solid var(--v3-admin-line);
+  border-radius:12px;
+  background:var(--v3-admin-paper);
+  box-shadow:var(--v3-admin-shadow);
+}
+.quickLinks :global(a.btn){
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:10px 13px;
+  border:1px solid var(--v3-admin-line);
+  border-radius:12px;
+  font-weight:680;
+  font-size:.84rem;
+  background:var(--v3-admin-soft);
+  color:var(--v3-admin-ink);
+  box-shadow:none;
+  text-decoration:none;
+  line-height:1.4;
+  overflow-wrap:break-word;
+}
+.quickLinks :global(a.btn.secondary){
+  background:var(--v3-admin-paper);
+  color:var(--v3-admin-ink);
+}
+.metricGrid{gap:clamp(12px,1.4vw,22px);margin-block:20px}
+.metricGrid > :global(.card){
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+  min-height:145px;
+  overflow:hidden;
+  border:1px solid var(--v3-admin-line);
+  border-radius:12px;
+  padding:clamp(16px,1.5vw,24px);
+  background:var(--v3-admin-paper);
+  box-shadow:var(--v3-admin-shadow);
+}
+.metricGrid > :global(.card)::before{
+  content:"";position:absolute;inset-block-start:0;inset-inline:0;height:3px;
+  background:linear-gradient(90deg,var(--v3-admin-accent),transparent);
+}
+.metricGrid :global(.stat){
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  font-size:clamp(1.85rem,2.7vw,3rem);
+  letter-spacing:-.046em;
+  line-height:1.1;
+  color:var(--v3-admin-ink);
+  font-variant-numeric:tabular-nums;
+}
+.metricGrid :global(.muted){color:var(--v3-admin-muted);line-height:1.5}
+.accountAnchor{min-width:0;scroll-margin-top:24px}
+.workspace :is(.commandLink,.quickLinks :global(a.btn)):focus-visible{
+  outline:3px solid var(--v3-admin-accent);
+  outline-offset:3px;
+}
+@media screen and (min-width:1050px) and (hover:hover) and (pointer:fine){
+  .commandLink:hover,.quickLinks :global(a.btn):hover{
+    border-color:color-mix(in srgb,var(--v3-admin-accent) 42%,var(--v3-admin-paper));
+    box-shadow:0 14px 28px -21px color-mix(in srgb,var(--v3-admin-ink) 35%,transparent);
+  }
+}
+@media screen and (max-width:1050px){
+  .command{grid-template-columns:minmax(0,1fr)}
+  .metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:650px){
+  .hero{padding:20px 16px}
+  .command{padding:16px;gap:14px}
+  .commandNav{grid-template-columns:minmax(0,1fr)}
+  .commandLink{min-height:76px;padding:14px}
+  .quickLinks{padding:13px;gap:8px}
+  .quickLinks :global(a.btn){flex:1 1 150px;justify-content:center;min-height:48px}
+  .metricGrid > :global(.card){min-height:124px;padding:15px}
+}
+@media screen and (max-width:380px){
+  .metricGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .commandLink,.quickLinks :global(a.btn){transition:none;transform:none}
+}
+@media (forced-colors:active){
+  .hero,.command,.commandLink,.quickLinks,.metricGrid > :global(.card){
+    border:1px solid CanvasText;box-shadow:none;background:Canvas;color:CanvasText;
+  }
+  .metricGrid > :global(.card)::before{background:CanvasText}
+}
+/* Garciloga Vision 3.0 · Mobile refinement: admin KPI readability. */
+.metricGrid :global(.stat){max-width:100%;overflow-wrap:anywhere}
+@media screen and (max-width:420px){
+ .metricGrid{grid-template-columns:minmax(0,1fr)}
+ .metricGrid > :global(.card){min-height:110px;padding:16px}
+ .metricGrid :global(.stat){font-size:clamp(1.8rem,8vw,2.3rem)}
+ .commandLink{min-height:74px}
+}
+
+/* Mobile HR option 2: classic administration. */
+@media screen and (max-width:767px) and (forced-colors:none){
+
+ :global(html[data-mobile-experience="classic"]) .workspace{min-width:0;box-sizing:border-box;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .hero{padding:14px;gap:10px;border-radius:16px}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .command{padding:12px;gap:10px}
+ :global(html[data-mobile-experience="classic"]) .commandNav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .commandLink{padding:10px;min-height:80px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .commandLink strong{font-size:.88rem}
+ :global(html[data-mobile-experience="classic"]) .metricGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metricGrid > :global(.card){padding:12px;min-height:92px}
+ :global(html[data-mobile-experience="classic"]) .metricGrid :global(.stat){font-size:clamp(1.35rem,6vw,2rem)}
+ :global(html[data-mobile-experience="classic"]) .accountAnchor{scroll-margin-top:90px}
+}

@@ -1,0 +1,38 @@
+name: Talent 05 Assessment QA
+on:
+  pull_request:
+    paths:
+      - 'app/talent/**'
+      - 'app/api/talent/**'
+      - 'lib/talent/**'
+      - 'lib/position-curricula/**'
+      - 'lib/role-training-content.ts'
+      - 'scripts/talent-05*'
+      - 'scripts/talent-05/**'
+      - 'tests/talent-05*'
+      - '.github/workflows/talent-05.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assessment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:talent && npm run test:talent:db
+      - run: npm run test:talent:05
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: React interaction and mobile QA
+        run: CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" npm run test:talent:05:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-05-browser
+          path: docs/talent/evidence/talent-05/

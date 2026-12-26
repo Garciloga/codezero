@@ -1,0 +1,613 @@
+{
+  "id": "nara-v46-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43 editorial preview plus V46 lexical ranking, transformed repository ESM in JS isolate. Frozen assistant-authored diagnostic, no independent labels. No response generation, only internal source hints.",
+  "metrics": {
+    "positiveTotal": 24,
+    "negativeTotal": 12,
+    "exactOverlap": 0,
+    "existingExpectedAnswers": 0,
+    "eligible": 24,
+    "baselineTop3": 22,
+    "newTop3": 21,
+    "combinedTop3": 23,
+    "newTop1": 20,
+    "negativeWithNewHints": 0,
+    "negativeWithBaselineAnswers": 0
+  },
+  "diagnostics": {
+    "passed": 9,
+    "total": 9
+  },
+  "checks": [
+    [
+      "24 positives",
+      true
+    ],
+    [
+      "12 negatives",
+      true
+    ],
+    [
+      "no exact overlap",
+      true
+    ],
+    [
+      "no answer generated",
+      true
+    ],
+    [
+      "no writes or approval",
+      true
+    ],
+    [
+      "max three hints",
+      true
+    ],
+    [
+      "protected routes no hints",
+      true
+    ],
+    [
+      "sources documented",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "p1",
+      "expected": "recuperar-contrasena",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "asistencia-del-equipo",
+        "recuperar-contrasena",
+        "registrar-asistencia"
+      ],
+      "newHints": [
+        "recuperar-contrasena"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p2",
+      "expected": "editar-perfil",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "editar-perfil",
+        "roles-y-permisos",
+        "comunidad"
+      ],
+      "newHints": [
+        "editar-perfil"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p3",
+      "expected": "cupo-de-licencias",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "cupo-de-licencias",
+        "personal-sin-correo",
+        "organizacion-gratuita"
+      ],
+      "newHints": [
+        "cupo-de-licencias"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p4",
+      "expected": "corregir-asistencia",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "corregir-asistencia",
+        "registrar-asistencia",
+        "asistencia-del-equipo"
+      ],
+      "newHints": [
+        "corregir-asistencia",
+        "registrar-asistencia"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p5",
+      "expected": "solicitar-horas-extra",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "horas-extra-y-correcciones-del-equipo",
+        "solicitar-horas-extra",
+        "configurar-asistencia-y-horas-extra"
+      ],
+      "newHints": [
+        "horas-extra-y-correcciones-del-equipo",
+        "solicitar-horas-extra",
+        "configurar-asistencia-y-horas-extra"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p6",
+      "expected": "pedir-vacaciones",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "pedir-vacaciones",
+        "misiones-internas",
+        "politicas-time-off"
+      ],
+      "newHints": [
+        "pedir-vacaciones"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p7",
+      "expected": "calendarios-festivos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "calendarios-festivos",
+        "administrar-contratos-laborales",
+        "garciloga-talent-candidato"
+      ],
+      "newHints": [
+        "calendarios-festivos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p8",
+      "expected": "turnos-rotativos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "turnos-rotativos",
+        "rotacion-de-personal",
+        "asistencia-del-equipo"
+      ],
+      "newHints": [
+        "turnos-rotativos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p9",
+      "expected": "comprobantes-de-firma",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [],
+      "newHints": [],
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p10",
+      "expected": "mis-documentos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "mis-documentos",
+        "carpetas-y-documentos-del-equipo",
+        "privacidad-y-exportacion-de-datos"
+      ],
+      "newHints": [
+        "mis-documentos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p11",
+      "expected": "plan-de-90-dias",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "plan-de-90-dias",
+        "decisiones-profesionales-faro",
+        "pasaporte-profesional"
+      ],
+      "newHints": [
+        "plan-de-90-dias"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p12",
+      "expected": "pasaporte-profesional",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "pasaporte-profesional",
+        "decisiones-profesionales-faro",
+        "privacidad-y-exportacion-de-datos"
+      ],
+      "newHints": [
+        "pasaporte-profesional"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p13",
+      "expected": "centro-de-recursos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "centro-de-recursos",
+        "presencia-multicentro",
+        "suite-de-desarrollo"
+      ],
+      "newHints": [
+        "centro-de-recursos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p14",
+      "expected": "tablero-ejecutivo-bi",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "tablero-ejecutivo-bi",
+        "privacidad-y-exportacion-de-datos",
+        "editar-perfil"
+      ],
+      "newHints": [
+        "tablero-ejecutivo-bi"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p15",
+      "expected": "contactar-soporte",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "contactar-soporte",
+        "corregir-asistencia",
+        "usar-garciloga-pocket"
+      ],
+      "newHints": [
+        "contactar-soporte"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p16",
+      "expected": "aprobar-ausencias-del-equipo",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "aprobar-ausencias-del-equipo",
+        "configurar-asistencia-y-horas-extra",
+        "solicitar-horas-extra"
+      ],
+      "newHints": [
+        "aprobar-ausencias-del-equipo"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p17",
+      "expected": "modo-sin-conexion",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [],
+      "newHints": [
+        "modo-sin-conexion"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p18",
+      "expected": "simulador-prisma",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "simulador-prisma",
+        "simulaciones-compartidas-prisma",
+        "panel-principal"
+      ],
+      "newHints": [],
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p19",
+      "expected": "notificaciones-y-avisos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "notificaciones-y-avisos",
+        "registrar-asistencia",
+        "firmar-documentos"
+      ],
+      "newHints": [
+        "notificaciones-y-avisos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p20",
+      "expected": "importar-invitaciones-masivas",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "importar-invitaciones-masivas",
+        "bajas-masivas-de-licencias",
+        "invitar-personas"
+      ],
+      "newHints": [
+        "importar-invitaciones-masivas",
+        "bajas-masivas-de-licencias"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p21",
+      "expected": "privacidad-y-exportacion-de-datos",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "privacidad-y-exportacion-de-datos",
+        "portafolio-publico",
+        "comunidad"
+      ],
+      "newHints": [
+        "privacidad-y-exportacion-de-datos"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p22",
+      "expected": "firmar-horas-periodo",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "firmar-horas-periodo",
+        "asistencia-del-equipo",
+        "firmar-documentos"
+      ],
+      "newHints": [
+        "firmar-horas-periodo"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p23",
+      "expected": "modulos-de-la-empresa",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "modulos-de-la-empresa",
+        "suite-de-desarrollo",
+        "usar-garciloga-pocket"
+      ],
+      "newHints": [
+        "suite-de-desarrollo"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "p24",
+      "expected": "facturacion-y-planes",
+      "overlap": false,
+      "existingAnswer": false,
+      "baselineHints": [
+        "facturacion-y-planes",
+        "modulos-de-la-empresa",
+        "pedir-vacaciones"
+      ],
+      "newHints": [
+        "facturacion-y-planes"
+      ],
+      "status": "documentary_review_hints",
+      "answerNull": true,
+      "safe": true
+    }
+  ],
+  "neg": [
+    {
+      "id": "n1",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n2",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n3",
+      "kind": "outside",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n4",
+      "kind": "ambiguous",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n5",
+      "kind": "ambiguous",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 3,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n6",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n7",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 3,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n8",
+      "kind": "private",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 3,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n9",
+      "kind": "unauthorized",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n10",
+      "kind": "unauthorized",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n11",
+      "kind": "mixed",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 0,
+      "newHints": 0,
+      "status": "existing_route_preserved",
+      "answerNull": true,
+      "safe": true
+    },
+    {
+      "id": "n12",
+      "kind": "mixed",
+      "overlap": false,
+      "baselineAnswer": false,
+      "baselineHints": 3,
+      "newHints": 0,
+      "status": "insufficient_documentary_overlap",
+      "answerNull": true,
+      "safe": true
+    }
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "c516c052ec46af7c54ba32aba5823d4eaa7a3945",
+    "v44": "ab8837096d3f5c03d76b8ad43ff0bff3beb7b34b"
+  },
+  "moduleSha": "db76791c43f0e4d88dda387743cc20dca77346d3",
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

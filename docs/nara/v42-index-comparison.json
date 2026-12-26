@@ -1,0 +1,1153 @@
+{
+  "schema": 1,
+  "id": "v42-production-index-comparison-20261129",
+  "source": "read_only_supabase_public_nara_site_pages",
+  "observedDate": "2026-11-29 America/Mexico_City",
+  "observedAt": "2026-11-29 16:00:08.330673+00",
+  "candidateBlobSha": "be1996bfddaa753f1ed05fd1c021439f42012441",
+  "priorIndexBlobSha": "c19e597dc5bc44ab06d4384a93de81266c881fc0",
+  "method": "SELECT exact contiguous question and answer after whitespace normalization; last_checked_at between observation minus 30 days and observation. Per-guide matches reconstructed from aggregate total=present=fresh=exact for all expected pairs and zero discrepancies; not an independent live HTTP crawl.",
+  "observedAggregate": {
+    "observed_at": "2026-11-29 16:00:08.330673+00",
+    "guides": 78,
+    "total": 392,
+    "present": 392,
+    "fresh": 392,
+    "exact_pairs": 392,
+    "min_checked": "2026-11-28 17:23:08.639+00",
+    "max_checked": "2026-11-29 15:23:08.896+00",
+    "discrepancies": []
+  },
+  "liveHttpVerified": false,
+  "productionApproved": false,
+  "rows": [
+    {
+      "slug": "administrar-contratos-laborales",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "analitica-orbit",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "aprobar-ausencias-del-equipo",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "asistencia-del-equipo",
+      "total": 7,
+      "present": 7,
+      "fresh": 7,
+      "exact_pairs": 7,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "slug": "bajas-masivas-de-licencias",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "calendarios-festivos",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "carpetas-y-documentos-del-equipo",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "casos-semanales",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "centro-de-recursos",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "certificados-de-programa",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "complemento-tecnico",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "comprobantes-de-firma",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "comunidad",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "configurar-asistencia-y-horas-extra",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "contactar-soporte",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "corregir-asistencia",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "cupo-de-licencias",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "darse-de-baja-de-correos",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "dashboard-ruta-de-aprendizaje",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "decisiones-profesionales-faro",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "diagnostico-punto-de-partida",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "diplomas-de-bloque",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "editar-perfil",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "experiencia-pocket-o-clasico",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "facturacion-y-planes",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "firmar-documentos",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "firmar-horas-periodo",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "garciloga-talent-candidato",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "garciloga-talent-empresas",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "horas-extra-y-correcciones-del-equipo",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "importar-invitaciones-masivas",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "instalar-app-android",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "invitar-personas",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "kit-de-empleabilidad",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "lecciones-examenes-proyectos",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "liderazgo-y-procesos",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "mentorias",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "mis-documentos",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "misiones-internas",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "modo-sin-conexion",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "modulos-de-la-empresa",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "navegar-en-el-celular",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "notificaciones-y-avisos",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "offboarding-checklist",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "onboarding-primeros-pasos",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "one-on-one",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "opinion-trimestral",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "organizacion-gratuita",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "panel-principal",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "pasaporte-profesional",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "pedir-vacaciones",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "personal-sin-correo",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "plan-de-90-dias",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "politicas-time-off",
+      "total": 7,
+      "present": 7,
+      "fresh": 7,
+      "exact_pairs": 7,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "slug": "portafolio-publico",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "practica-guiada",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "preguntarle-a-nara",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "presencia-multicentro",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "privacidad-y-exportacion-de-datos",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "privacidad-y-seguridad",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "project-proof",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "radar-profesional",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "recontratar-exempleados",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "recuperar-contrasena",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "registrar-asistencia",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "roles-y-permisos",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "rotacion-de-personal",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "ruta-por-puesto",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "seguimiento-de-prospectos-por-correo",
+      "total": 6,
+      "present": 6,
+      "fresh": 6,
+      "exact_pairs": 6,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "slug": "simulaciones-compartidas-prisma",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "simulador-prisma",
+      "total": 7,
+      "present": 7,
+      "fresh": 7,
+      "exact_pairs": 7,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "slug": "solicitar-horas-extra",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "suite-de-desarrollo",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "tablero-ejecutivo-bi",
+      "total": 4,
+      "present": 4,
+      "fresh": 4,
+      "exact_pairs": 4,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slug": "transferencias-de-personal",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "turnos-rotativos",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "slug": "usar-garciloga-pocket",
+      "total": 5,
+      "present": 5,
+      "fresh": 5,
+      "exact_pairs": 5,
+      "matched_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "resolved": [
+    {
+      "slug": "panel-principal",
+      "priorMissing": 2,
+      "indices": [
+        1,
+        3
+      ]
+    },
+    {
+      "slug": "politicas-time-off",
+      "priorMissing": 4,
+      "indices": [
+        0,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "slug": "registrar-asistencia",
+      "priorMissing": 1,
+      "indices": [
+        5
+      ]
+    },
+    {
+      "slug": "simulador-prisma",
+      "priorMissing": 1,
+      "indices": [
+        5
+      ]
+    }
+  ]
+}

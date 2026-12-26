@@ -116,3 +116,25 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 ## Estado del Bloque 2
 
 AC-01 a AC-08 con código, pruebas y build en esta rama. Nada aplicado en Supabase ni desplegado.
+
+## Cierre de pendientes AC-07 y AC-08 (código, sin aplicar, sin diseño)
+
+- **AC-07 · Cursos publicados para alumnos.** Decisión: el catálogo editorial publicado convive *aparte* del catálogo en código. `/courses` y `/courses/[slug]` leen solo la versión `published` de cursos no archivados (servidor, `service_role`) y revalidan el contenido al leer. Avance de lectura propio en `course_lesson_reads` (migración `20261025110000_published_course_reads.sql`): el alumno solo lee/borra sus filas; marcar como leída pasa por `mark_course_lesson_read`, que comprueba versión publicada y lección existente. Leer no acredita competencias. Apagado salvo `GARCILOGA_PUBLISHED_COURSES=1`.
+- **AC-08 · Recordatorios de talleres (Lote 2 de avisos).** Migración `20261025100000_workshop_reminders.sql`: nueva categoría de aviso `workshop`, función `workshop_reminders` y trabajo `workshops.reminders` (cada 60 min) en la cola de operación. Aviso en la app y correo por `notification_outbox` dentro de las 24 h previas; deduplicado por taller y persona, respeta preferencias y supresiones, nunca incluye el enlace de la sesión. Remitente: `CODEZERO_NOTIFY_FROM` (o `CODEZERO_INVITATION_FROM`). La misma migración corrige la restricción de `notice_preferences`, que no permitía apagar «operations».
+- **Menú.** «Cursos publicados» y «Talleres guiados» aparecen en *YO APRENDO* solo con su bandera activa (`academyLinks` en `VivoShell`).
+- Pendiente: aplicar ambas migraciones en QA, QA autenticado y **diseño visual**.
+
+### Contrato para el diseño (sin estilos todavía)
+
+Las pantallas usan solo clases existentes (`wrap`, `card`, `pill`, `btn`, `btn secondary`, `muted`, `grid grid2`) y estos ganchos nuevos sin CSS: `published-courses`, `published-courses-list`, `published-courses-empty`, `published-course-card`, `published-course-meta`, `published-course-progress` (con `data-percent`), `published-course`, `published-course-header`, `published-course-layout`, `published-course-index` (cada `li` leído lleva `data-read="true"`; la lección actual `aria-current="page"`), `published-course-lesson`, `published-course-body`, `published-course-pager`.
+
+## Asignar cursos completos por competencia y equipo (producción, sin aplicar, sin diseño)
+
+- Sustituye en producción al borrador de sandbox (`organization_course_assignment_drafts`, que se conserva para el laboratorio de decisiones) usando los **cursos publicados** de AC-07.
+- Migración `20261025120000_course_assignments.sql`: `organization_course_assignments` (una asignación activa por persona y curso; revocar conserva historial), `assign_published_course` y `revoke_course_assignment`. Solo owner/admin/manager/supervisor; cada persona debe ser gestionable (`organization_access.can_manage`), comprobado en SQL. Con un equipo se incluyen sus integrantes. Repetir no duplica y conserva el plazo más cercano. Aviso en la app a cada persona y registro en la bitácora.
+- `/teams/[org]/courses`: formulario (curso, competencia, intensidad, fecha, equipo o personas) y tabla de asignaciones con lecciones leídas y estado. El avance son solo conteos de lectura: no evalúa desempeño ni certifica.
+- `/courses` destaca primero los cursos asignados con su fecha objetivo. Menú *MI EQUIPO* → «Asignar cursos». `/roadmap` deja de anunciarlo como «próximamente» cuando está activo.
+- Apagado salvo `GARCILOGA_COURSE_ASSIGNMENTS=1` (requiere también `GARCILOGA_PUBLISHED_COURSES=1`).
+- Prueba de base de datos real (PGlite) de las tres migraciones nuevas: `scripts/academy-assignments-db-check.mjs`, incluida en `npm run test:database`.
+- Team Radar excluye a partners externos (B3.7), igual que movilidad interna.
+- Ganchos de clase sin CSS para diseño: `team-courses`, `team-courses-form`, `team-courses-people`, `team-courses-list` (filas con `data-status`), `published-course-assigned` y `data-assigned="true"` en la tarjeta del curso.

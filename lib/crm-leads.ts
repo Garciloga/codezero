@@ -1,0 +1,29 @@
+/** CRM-03: pure helpers for inbound prospect requests and owner notifications.
+ * Shared by the public intake adapter, the staff inbox and tests. No I/O. */
+export type LeadCapture={channel:string;origin:string|null;company:string|null;name:string|null;email:string|null;phone:string|null;product:string|null;detail:Record<string,unknown>};
+export const LEAD_CHANNEL_LABELS:Record<string,string>={talent_commercial:'Formulario Garciloga Talent',web:'Sitio web'};
+export const LEAD_PRODUCT_LABELS:Record<string,string>={search:'Búsqueda de talento',assessment:'Evaluación',intelligence:'Inteligencia de talento',development:'Desarrollo',advisory:'Consultoría',success:'Customer Success','employer-brand':'Marca empleadora'};
+/** Dedupe key: never contains raw PII; callers pass an HMAC of the request token. */
+export const leadDedupeKey=(channel:string,digest:string)=>{
+ const key=`${channel}:${digest}`.toLowerCase().slice(0,160);
+ if(!/^[a-z0-9:_-]{8,160}$/.test(key))throw Error('INVALID_DEDUPE');
+ return key;
+};
+export function captureArgs(actor:string,dedupe:string,l:LeadCapture){
+ return {p_actor:actor,p_dedupe:dedupe,p_channel:l.channel,p_origin:l.origin,p_company:l.company,p_name:l.name,
+  p_email:l.email,p_phone:l.phone,p_product:l.product,p_detail:l.detail};
+}
+export type IntakeRow={id:string;account_id:string;channel:string;origin:string|null;company:string|null;contact_name:string|null;contact_email:string|null;contact_phone:string|null;product:string|null;created_at:string;repeat_count:number;account_created:boolean};
+export const contactMethod=(r:Pick<IntakeRow,'contact_email'|'contact_phone'>)=>[r.contact_email&&'Correo',r.contact_phone&&'Teléfono'].filter(Boolean).join(' · ')||'—';
+export const productLabel=(p:string|null)=>p?LEAD_PRODUCT_LABELS[p]??p:'—';
+export const channelLabel=(c:string)=>LEAD_CHANNEL_LABELS[c]??c;
+export const accountHref=(accountId:string)=>`/admin/crm?view=cuentas&account=${encodeURIComponent(accountId)}#detalle`;
+/** Plain-text email for owners only; header-safe subject. */
+export function leadEmail(r:Pick<IntakeRow,'id'|'company'|'contact_name'|'contact_email'|'contact_phone'|'product'|'channel'|'origin'|'created_at'>,appUrl:string){
+ const clean=(v:string|null)=>(v??'—').replace(/[\r\n]+/g,' ').slice(0,160);
+ const when=new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(r.created_at));
+ return {subject:`Nuevo prospecto: ${clean(r.company??r.contact_name)}`.slice(0,200),
+  text:[`Nombre: ${clean(r.contact_name)}`,`Empresa: ${clean(r.company)}`,`Contacto: ${clean(r.contact_email)}${r.contact_phone?' · '+clean(r.contact_phone):''}`,
+   `Producto de interés: ${productLabel(r.product)}`,`Fecha: ${when}`,`Origen: ${channelLabel(r.channel)}${r.origin?' ('+clean(r.origin)+')':''}`,'',
+   `Abrir solicitud: ${appUrl.replace(/\/$/,'')}/admin/crm/solicitudes?id=${r.id}`].join('\n')};
+}

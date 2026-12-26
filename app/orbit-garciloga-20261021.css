@@ -175,8 +175,8 @@ html[data-design="vivo"] .vivo-content :is(a,button,select,input,summary):focus-
   }
 }
 @media (max-width:480px) {
-  html[data-design="vivo"] .inicio-hero { border-radius: 20px; padding: 17px; }
-  html[data-design="vivo"] .inicio :is(.inicio-next,.inicio-card) { border-radius: 17px; }
+  html[data-design="vivo"] .inicio-hero { border-radius: 12px; padding: 17px; }
+  html[data-design="vivo"] .inicio :is(.inicio-next,.inicio-card) { border-radius: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-design="vivo"] :is(.vivo-sidebar nav a,.garciloga-mobile-tabs a,.btn,.inicio-btn,.inicio-card) {

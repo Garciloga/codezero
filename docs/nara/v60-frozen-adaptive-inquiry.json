@@ -1,0 +1,269 @@
+{
+  "id": "nara-v60-frozen-adaptive-inquiry",
+  "schema": 1,
+  "origin": "assistant_authored_from_existing_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        },
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": true
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 2
+    },
+    {
+      "id": "a2",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 1
+    },
+    {
+      "id": "a3",
+      "config": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": true
+        },
+        {
+          "key": "connectionFailed",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 2
+    },
+    {
+      "id": "a4",
+      "config": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 1
+    },
+    {
+      "id": "a5",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed"
+        ],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "value": true
+        }
+      ],
+      "status": "protected_unknowns_hold",
+      "rounds": 1
+    },
+    {
+      "id": "a6",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 1,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        }
+      ],
+      "status": "round_limit",
+      "rounds": 1
+    },
+    {
+      "id": "a7",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 12,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        }
+      ],
+      "status": "budget_hold",
+      "rounds": 1
+    },
+    {
+      "id": "a8",
+      "config": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "no_unresolved_effects",
+      "rounds": 0
+    },
+    {
+      "id": "a9",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 2,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "budget_hold",
+      "rounds": 0
+    },
+    {
+      "id": "a10",
+      "config": {
+        "effects": [
+          "bulk_import_blocked",
+          "rehire_prerequisite_missing",
+          "actual_clock_in_out_still_required"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "licenseAvailable",
+          "value": true
+        },
+        {
+          "key": "overtimeApproved",
+          "value": true
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 2
+    },
+    {
+      "id": "a11",
+      "config": {
+        "effects": [
+          "receipt_control_documented"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "signatureDocumentCompleted"
+        ],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [],
+      "status": "protected_unknowns_hold",
+      "rounds": 0
+    },
+    {
+      "id": "a12",
+      "config": {
+        "effects": [
+          "employee_self_switch_to_classic_blocked"
+        ],
+        "assumptions": {
+          "employeeRole": true
+        },
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 300000
+      },
+      "replies": [
+        {
+          "key": "pocketAssigned",
+          "value": true
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "rounds": 1
+    }
+  ],
+  "productionApproved": false
+}

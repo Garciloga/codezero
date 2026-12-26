@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
+const {load,React,dom,override,vendor}=require('./source-runtime.cjs');const root=path.resolve(__dirname,'../../..');
+const checks=[];const check=async(name,fn)=>{await fn();checks.push({name,status:'PASS'});};
+(async()=>{
+const Hub=load(root+'/app/components/experience/orbit-team-hub.tsx').default;
+const org='00000000-0000-4000-8000-000000000001',props={organizationId:org,organizationName:'Fixture',role:'learner',own:null,peers:null,controls:null};
+const render=p=>dom.renderToStaticMarkup(React.createElement(Hub,{...props,...p}));
+await check('Personal hub preserves missing progress and hides management for learners',()=>{const html=render({});assert.equal((html.match(/<strong>Sin datos<\/strong>/g)||[]).length,4);assert.ok(!html.includes('Asignar aprendizaje'));assert.ok(!html.includes('permissions'));});
+await check('Leaders have separate personal and operational areas without tenant administration',()=>{const html=render({role:'manager',own:{total:2,completed:1,pending:1,percent:50}});assert.match(html,/Mi progreso como integrante/);assert.match(html,/Gestión de mi alcance/);assert.match(html,/50%/);assert.ok(!html.includes('Administración empresarial'));});
+await check('Result query is not echoed as arbitrary user-controlled text',()=>{const html=render({result:'PRIVATE_QUERY'});assert.ok(!html.includes('PRIVATE_QUERY'));assert.match(html,/No se pudo completar el cambio/);});
+let mobilePath='/teams/'+org;
+override('next/navigation',{usePathname:()=>mobilePath});
+override('./localization/provider',{useLanguage:()=>({locale:'es'})});
+override('../../lib/localization/mobile-experience',{mobileNavigationLabels:{es:'Navegación móvil'}});
+const Tabs=load(root+'/app/components/mobile-tabs.tsx').default;
+await check('Mobile navigation opens the selected organization module and marks its nested routes',()=>{
+ const html=dom.renderToStaticMarkup(React.createElement(Tabs,{orgId:org,roleTrainingActive:true,prismaActive:true}));
+ assert.match(html,/Equipos/);assert.match(html,new RegExp('href="/teams/'+org+'"'));assert.match(html,/aria-current="page"/);
+ mobilePath='/teams/'+org+'/progress';const nested=dom.renderToStaticMarkup(React.createElement(Tabs,{orgId:org,roleTrainingActive:true}));assert.match(nested,/aria-current="page"/);
+});
+await check('Individual account retains personal route instead of a tenant destination',()=>{
+ mobilePath='/pasaporte';const html=dom.renderToStaticMarkup(React.createElement(Tabs,{orgId:null,roleTrainingActive:false}));
+ assert.match(html,/Mi ruta/);assert.match(html,/href="\/pasaporte"/);assert.ok(!html.includes('/teams/'));
+});
+let role='learner',reads=0,denied=false;
+override('../../../lib/organization-server',{requireOrganization:async(id,roles)=>{assert.equal(id,org);assert.ok(roles.includes('learner'));if(denied)throw Error('DENIED');return {user:{id:'actor'},own:{role},organization:{name:'Fixture'},people:[{user_id:'other',display_name:'PRIVATE_OTHER',percent:90,total:4,completed:3,pending:1},{user_id:'actor',percent:25,total:4,completed:1,pending:3}]};}});
+override('../../../lib/team-peer-visibility-server',{controllablePeerTeams:async()=>{reads++;return [{id:'team',name:'Equipo fixture',enabled:false}];}});
+override('../../components/localization/server',({children})=>children);
+override('../../components/experience/peer-progress-section',()=>null);
+const Page=load(root+'/app/teams/[organizationId]/page.tsx').default;
+const page=async()=>dom.renderToStaticMarkup(await Page({params:Promise.resolve({organizationId:org}),searchParams:Promise.resolve({})}));
+await check('Server page renders only own progress and avoids controls read for learner',async()=>{const html=await page();assert.match(html,/25%/);assert.ok(!html.includes('PRIVATE_OTHER'));assert.equal(reads,0);});
+await check('Server page uses authorized visibility options for leader without enabling them',async()=>{role='manager';const html=await page();assert.equal(reads,1);assert.match(html,/Equipo fixture/);assert.match(html,/aria-pressed="false"/);assert.match(html,/Privado/);});
+await check('Access denial stops module rendering and control queries',async()=>{denied=true;const before=reads;await assert.rejects(page(),/DENIED/);assert.equal(reads,before);});
+const {parseHTML}=await import(require('node:url').pathToFileURL(path.resolve(process.env.ORBIT_QA_VENDOR_DIR,'linkedom.mjs')).href);
+const {window}=parseHTML('<html><body><main id="root"></main></body></html>');Object.assign(global,{window,document:window.document,HTMLElement:window.HTMLElement,Element:window.Element,Node:window.Node});
+const Control=load(root+'/app/components/experience/team-peer-visibility-control.tsx').default;
+let requests=[];global.fetch=async(url,options)=>{requests.push({url,options});return {ok:true,json:async()=>({enabled:true})};};
+const client=vendor('client'),target=document.getElementById('root'),ui=client.createRoot(target),flush=()=>new Promise(r=>setTimeout(r,10));
+await check('Visibility control performs no write on mount, only after explicit activation',async()=>{ui.render(React.createElement(Control,{organizationId:org,options:[{id:'team',name:'Equipo fixture',enabled:false}]}));await flush();await flush();assert.equal(requests.length,0);target.querySelector('button').dispatchEvent(new window.Event('click',{bubbles:true}));await flush();assert.equal(requests.length,1);assert.equal(requests[0].url,'/api/teams/peer-progress/visibility');assert.deepEqual(JSON.parse(requests[0].options.body),{organization_id:org,team_id:'team',enabled:true});assert.equal(target.querySelector('button').getAttribute('aria-pressed'),'true');});
+await check('Revoked server options immediately remove old team labels and controls',async()=>{ui.render(React.createElement(Control,{organizationId:org,options:[]}));await flush();assert.equal(target.querySelector('button'),null);assert.ok(!target.textContent.includes('Equipo fixture'));});
+await check('A late previous-scope response cannot change the new company controls',async()=>{
+ let complete;global.fetch=()=>new Promise(resolve=>{complete=resolve;});
+ ui.render(React.createElement(Control,{organizationId:org,options:[{id:'old',name:'OLD_SCOPE',enabled:false}]}));await flush();
+ target.querySelector('button').dispatchEvent(new window.Event('click',{bubbles:true}));await flush();assert.equal(typeof complete,'function');
+ ui.render(React.createElement(Control,{organizationId:'00000000-0000-4000-8000-000000000002',options:[{id:'new',name:'NEW_SCOPE',enabled:false}]}));await flush();
+ complete({ok:true,json:async()=>({enabled:true})});await flush();await flush();
+ assert.ok(!target.textContent.includes('OLD_SCOPE'));assert.match(target.textContent,/NEW_SCOPE/);assert.equal(target.querySelector('button').getAttribute('aria-pressed'),'false');
+});
+ui.unmount();fs.writeFileSync(path.resolve(__dirname,'../team-hub-qa.json'),JSON.stringify({scope:'Actual React SSR and ReactDOM in LinkeDOM; organization guard, peer reader, visibility options and fetch replaced. No session, RLS or remote write.',checks},null,2)+'\n');console.log(JSON.stringify({pass:checks.length,fail:0}));
+})().catch(e=>{console.error(e);process.exitCode=1;});

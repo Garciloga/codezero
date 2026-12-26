@@ -1,0 +1,11 @@
+# V61 — consistencia y reversión de actualizaciones hipotéticas
+
+V61 conserva V60 y añade un prototipo separado. Reproduce el defecto anterior: un fallo durante la reevaluación dejaba la inspección en awaiting_hypothesis aunque el intento posterior era rechazado como obsoleto. La nueva versión mantiene un checkpoint local, revierte la ronda no confirmada, conserva el contador de asignaciones confirmadas, invalida la revisión anterior, elimina las preguntas pendientes y cierra la sesión. Descarta las hipótesis locales al cerrar. Si el costo de la evaluación fallida es desconocido, reserva todo el presupuesto restante: no afirma que se haya consumido ni ofrece reintentos dentro de la instancia. Es necesario iniciar otra sesión explícitamente. No es recuperación automática ni transacción durable.
+
+Evaluación ejecutada: 6/6 fallos sintéticos controlados (excepción, resultado inseguro, costo inválido, candidato protegido, respuesta malformada y reentrada), 12/12 escenarios de regresión V60, 15/15 comprobaciones agregadas. Se probó fallo posterior a una ronda aceptada, inicio independiente y fallo de inicialización. Las fuentes reales V21/V56–V61 se ejecutaron en aislado JS con transformación de exports. No se ejecutó la suite nativa Node preparada. Total histórico 866/870 (851/855 previas más 15/15). Casos de regresión y fallos inyectados, no certificación independiente.
+
+Límites: sesión local no autenticada, sin aislamiento distribuido ni restauración persistente. Caducidad comprobada al recibir solicitudes, no durante la ejecución sincrónica de la evaluación. No existe presupuesto global compartido entre sesiones, ni se contabiliza todo trabajo interno; el costo confirmado cuenta únicamente asignaciones reportadas por V59. La protección de reentrada se verificó cuando el error se propaga. No modifica producción, no entrena pesos ni integra conversación libre. Cobertura editorial histórica 102/1000 candidatas no certificadas.
+
+Conciencia subjetiva, autoconciencia, voluntad propia y aprendizaje autónomo: no demostrados. La recuperación de errores es una propiedad computacional, no evidencia de conciencia.
+
+Reproducir: `node --test tests/nara-consistent-inquiry-v61.test.mjs`. V62: integrar los componentes de inferencia, incertidumbre y revisión bajo un contrato unificado y comprobar consistencia cruzada sin activar acciones.

@@ -1,0 +1,104 @@
+.page { display: grid; gap: 22px; padding-block: 28px 72px; color: var(--gui-ink); }
+.hero { padding: clamp(28px, 4vw, 46px); border: 1px solid var(--gui-line); border-radius: var(--gui-radius-panel); background: linear-gradient(120deg, var(--gui-primary-soft), var(--gui-surface) 76%); box-shadow: var(--gui-shadow-2); }
+.hero h1 { margin: 6px 0 12px; font: 750 clamp(2rem, 4vw, 3.3rem)/1.06 var(--gui-font-display); letter-spacing: -.04em; }
+.hero p { margin: 0; color: var(--gui-muted); }
+.eyebrow { color: var(--gui-success); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.status { padding: 14px 18px; border-inline-start: 4px solid var(--gui-success); border-radius: var(--gui-radius-control); background: var(--gui-surface); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric { padding: 20px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.metric strong { display: block; font: 750 clamp(1.7rem, 2.6vw, 2.3rem)/1 var(--gui-font-display); }
+.metric p { margin: 8px 0 0; color: var(--gui-muted); font-size: .86rem; }
+.metricAlert { border-inline-start: 4px solid var(--gui-coral); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 13px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font-weight: 650; text-decoration: none; }
+.actions a:hover, .actions a:focus-visible { border-color: var(--gui-primary); background: var(--gui-primary-soft); }
+.actions form { margin: 0; }
+.peopleGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.page > :global(.card) { min-width: 0; padding: clamp(20px, 2.6vw, 30px); border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.page > :global(.card) h2 { margin: 0 0 18px; font-family: var(--gui-font-display); }
+.page > :global(.card) form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.page > :global(.card) form > :global(.gui-btn) { justify-self: start; }
+.page > :global(.card) form label { display: grid; gap: 7px; font-weight: 650; }
+.page > :global(.card) form label:has(> input[type='checkbox']) { display: flex; align-items: center; min-height: 44px; }
+.page > :global(.card) form :is(input:not([type='hidden']):not([type='checkbox']), select, textarea) { width: 100%; min-height: 44px; }
+.page > :global(.card) form :is(input, select, textarea):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 2px; }
+.page > :global(.card) ul { padding-inline-start: 20px; }
+.page > :global(.card) li { padding-block: 8px; border-bottom: 1px solid var(--gui-line-soft); }
+.page > :global(.card) li:last-child { border-bottom: 0; }
+.page > :global(.card) li form { display: inline-flex; margin: 6px 8px; }
+.page > :global(.card) :is(table, tr, th, td) { border-color: var(--gui-line); }
+@media (max-width: 800px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { padding-block: 16px 48px; } .hero { padding: 22px; } .metrics { grid-template-columns: 1fr 1fr; } .page > :global(.card) form { grid-template-columns: 1fr; } .actions > * { width: 100%; } .actions :global(.gui-btn), .actions a { width: 100%; } }
+
+
+/* HR mobile option 2: dynamic team sections.
+ * Retain hierarchy, visibility and graph layout. Only reflow the surrounding UI. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page{
+  grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%;padding-block:12px 24px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero{
+  padding:14px;min-width:0;max-width:100%;box-sizing:border-box;border-radius:14px;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero h1{
+  font-size:clamp(1.4rem,5.8vw,2rem);line-height:1.2;margin:5px 0 8px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .hero p{font-size:.88rem;line-height:1.5}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metrics{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric{
+  padding:11px;min-width:0;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric strong{font-size:clamp(1.25rem,5vw,1.65rem)}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .metric p{font-size:.8rem;line-height:1.4}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid{grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person){
+  min-width:0;max-width:100%;padding:12px;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person-header){gap:10px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person-header) > div{min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .peopleGrid :global(.vivo-person) > a{
+  min-height:44px;max-width:100%;width:100%;box-sizing:border-box;text-align:center;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .actions{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .actions :is(a,button){
+  min-width:0;width:100%;min-height:44px;box-sizing:border-box;white-space:normal;justify-content:center;text-align:center;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card){
+  padding:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form{
+  grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){
+  max-width:100%;min-width:0;font-size:16px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > :global(.card) form > button{
+  min-height:44px;max-width:100%;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-organigram){
+  min-width:0;max-width:100%;padding-inline-start:0;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-organigram) > li{
+  margin-inline-start:min(calc(var(--depth,0px) / 2),48px)!important;
+  min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box;line-height:1.45;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page :global(.vivo-table-scroll){
+  min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+ }
+}
+
+/* Emerald Premium 2.0 · team sections (Onboarding, Prisma, people, progress…). Custom palettes keep previous look. */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero{
+ background:radial-gradient(110% 130% at 100% 0%,rgba(57,245,106,.16) 0%,transparent 48%),linear-gradient(135deg,#0B4037 0%,#062E29 58%,#031F1B 100%);
+ color:#EAF7F1;border-color:rgba(167,243,208,.18);border-radius:24px;box-shadow:0 28px 56px -30px rgba(3,31,27,.7)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(h1,p){color:#F1FAF6}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero .eyebrow{color:#39F56A;letter-spacing:.16em}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .metric{border-radius:22px;border-color:var(--ep2-line);background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .metric{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)}
+:global(html[data-design="vivo"]) .metric strong{font-variant-numeric:tabular-nums}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .actions a{border-radius:999px}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .page > :global(.card){border-radius:24px}

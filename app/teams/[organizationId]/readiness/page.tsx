@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../components/localization/server';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -9,6 +8,8 @@ import {LAB_ENTRIES,teamProgress,type ProgressRow} from '../../../../lib/activit
 import {trainingCoverage,TRAINING_COVERAGE_COPY} from '../../../../lib/enterprise-readiness';
 import {ROLE_WORKFLOWS} from '../../../../lib/career-role-workflows';
 import {serverTranslator} from '../../../../lib/localization/server';
+import {Button} from '../../../ui';
+import styles from '../development-reports.module.css';
 
 const SKILLS=LAB_ENTRIES.filter(entry=>entry.level==='skill');
 type VisibleProgress=ProgressRow&{user_id:string;display_name:string|null};
@@ -41,11 +42,11 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
   const completed=progress.filter(row=>row.user_id===person.user_id&&row.mastered).map(row=>row.activity_key);
   return {...person,position,coverage:trainingCoverage(position,completed)};
  });
- return <LocalizedContent><main className="wrap"><h1>Preparación formativa por puesto</h1>
+ return <LocalizedContent><main className={`wrap team-development-page ${styles.reportPage}`}><header className="gx-heading"><p className="gx-eyebrow">Aprendizaje · Equipos</p><h1>Preparación formativa por puesto</h1></header>
   <p>Solo práctica de esta compañía. Cobertura de habilidades prioritarias, no evaluación de desempeño, aptitud laboral, promoción ni certificación.</p>
-  <section className="card"><h2>Cobertura de formación</h2>
+  <section className={`card ${styles.card}`}><h2>Cobertura de formación</h2>
    <p>Personas con práctica visible: {view.length}. Solo aparecen personas e intentos consultables por tu rol.</p>
-   {view.length?<div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Cobertura de práctica por persona">
+   {view.length?<div className={`vivo-table-scroll ${styles.tableScroll}`} tabIndex={0} role="region" aria-label="Cobertura de práctica por persona">
     <table><caption>Habilidades prioritarias practicadas por puesto</caption>
      <thead><tr><th scope="col">Persona</th><th scope="col">Puesto de aprendizaje</th><th scope="col">Cobertura</th><th scope="col">Siguiente acción</th></tr></thead>
      <tbody>{view.map(person=><tr key={person.user_id}>
@@ -58,9 +59,9 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
       </td>
      </tr>)}</tbody>
     </table></div>
-   :<p>No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
+   :<p className={styles.empty}>No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
    <p>La cobertura completa solo abre una revisión humana; no cambia puesto, sueldo, permisos ni acceso.</p>
   </section>
-  <p><Link className="btn secondary" href={'/teams/'+org+'/skills'}>Volver a habilidades</Link> <Link className="btn secondary" href={'/role-skills?organization_id='+org}>Abrir prácticas</Link></p>
+  <nav className={styles.actions} aria-label="Acciones de formación"><Button variant="secondary" href={'/teams/'+org+'/skills'}>Volver a habilidades</Button><Button href={'/role-skills?organization_id='+org}>Abrir prácticas</Button></nav>
  </main></LocalizedContent>;
 }

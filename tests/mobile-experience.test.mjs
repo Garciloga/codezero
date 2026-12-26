@@ -9,11 +9,15 @@ test("Mobile dashboard reads actual progress and routes instead of fabricated me
   assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
-test("Mobile nav keeps practice, development and profile routes with accessible active state",()=>{
+test("Classic keeps learning tabs; Pocket adds a profile destination without removing avatar access",()=>{
   const nav=read("app/components/mobile-tabs.tsx");
   assert.match(nav,/\/weekly-cases/);
   assert.match(nav,/\/competencies/);
-  assert.match(nav,/\/profile/);
+  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
+  assert.match(nav,/href:"\/profile"/);
+  assert.match(nav,/href:"\/mobile\/jornada"/);
+  assert.match(nav,/href:"\/mobile\/modulos"/);
+  assert.match(read("app/components/vivo-shell.tsx"),/className="vivo-mobile-profile-shortcut" href="\/profile"/);
   assert.match(nav,/aria-current=/);
 });
 test("Android marker is presentation-only; share is guarded by trusted HTTPS origin",()=>{
@@ -30,3 +34,12 @@ test("Mobile CSS preserves nav safe area and keyboard focus",()=>{
   assert.match(css,/@media print/);
 });
 
+
+
+test("Pocket exposes the employee document archive by default for active organization members",()=>{
+  const modules=read("app/mobile/pocket-modules.tsx");
+  assert.match(modules,/id:"docs",name:"Documentos"/);
+  assert.match(modules,/documentsHref=organizationId\?"\/documentos\?empresa="/);
+  assert.match(modules,/href:documentsHref/);
+  assert.doesNotMatch(modules,/Pendiente de habilitación/);
+});

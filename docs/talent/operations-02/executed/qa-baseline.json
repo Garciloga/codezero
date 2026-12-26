@@ -1,0 +1,15 @@
+{
+  "project": "garciloga-qa",
+  "ref": "lfbviwinvgcydgcpfezp",
+  "access": "READ_ONLY_METADATA",
+  "foundationPresent": false,
+  "talent02Present": false,
+  "crmPresent": true,
+  "membershipPrimaryKey": [
+    "organization_id",
+    "user_id"
+  ],
+  "hostedE2E": "BLOCKED_PENDING_FOUNDATION_AND_EXTENSION_ADOPTION",
+  "remoteDDLExecuted": false,
+  "remoteRowsModified": false
+}

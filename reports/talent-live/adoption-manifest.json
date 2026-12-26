@@ -1,0 +1,55 @@
+{
+  "sourceSha": "9d373ffc5fd2cecab564b8a474a7da5be467d7c9",
+  "bundleBytes": 261438,
+  "bundleSha256": "5a11d217522163310fc6aa07bba6ecbac0c8dd1926dd15907e9f09d13610b47d",
+  "generator": "node scripts/talent-live/schema-bundle.mjs",
+  "files": [
+    {
+      "path": "supabase/migrations/20261105090000_talent_foundation.sql",
+      "sha256": "f9cf7e50a3bf0dac5168b56b886f34321c3dbedcd10c1d4886cb4572531deae7"
+    },
+    {
+      "path": "scripts/talent-02/schema.sql",
+      "sha256": "a9d2415730cf1cce233f0997115a955effcc281d844782b1382f6046fc0d745d"
+    },
+    {
+      "path": "docs/talent/schema-proposals/candidate-portal.sql",
+      "sha256": "95413dca4a3a81c3a64752e0bf6ad9045c61c9b55da0df629b61c108dd664e5f"
+    },
+    {
+      "path": "scripts/talent-05/schema.sql",
+      "sha256": "c2dd3a88e1068df61bc3297a74153ac1df0562657ef45a2fceef0f147ea51f74"
+    },
+    {
+      "path": "scripts/talent-07/schema.sql",
+      "sha256": "3901934c5c3bf225c31206444f08c781e553847b44b913a92691e43add52c9b9"
+    },
+    {
+      "path": "supabase/migrations/20261105090100_talent_recruitment_finance.sql",
+      "sha256": "fdd9323ebb6e9d266a5cde6280208c10add8512a386fef09062de805e680836b"
+    },
+    {
+      "path": "scripts/talent-09/schema.sql",
+      "sha256": "9286f668b24c5fb0bfa605130a4b79a300a4201ca937a6f2938f50bedc308bc6"
+    },
+    {
+      "path": "docs/talent/sql/posthire-proposal.sql",
+      "sha256": "990b89ec24304a3f3084ca54ffb7c77f452149f30f92780cf93b4070c4390840"
+    },
+    {
+      "path": "supabase/migrations/20261105120000_talent_network.sql",
+      "sha256": "0200eed8274b31352b11e33664c8b8241003ef78201e76e51100a9ae9db2f144"
+    },
+    {
+      "path": "scripts/talent-integration-12/schema.sql",
+      "sha256": "f89f91f7c770813ca14e07265d01a49575f0b22af9e86dfb9c0226630a15766c"
+    },
+    {
+      "path": "scripts/talent-live/schema.sql",
+      "sha256": "5f6e0aa5acb74356dc65adf37fc3ab591957b1a7834615898988330eb5c9c559"
+    }
+  ],
+  "productionApplied": false,
+  "qaApplied": true,
+  "atomicRollbackTest": "PASS on disposable minimum baseline, not production recovery certification"
+}

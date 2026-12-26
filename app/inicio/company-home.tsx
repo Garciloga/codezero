@@ -22,7 +22,7 @@ function dateLabel(iso: string | null) {
   return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('es-MX', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City'}).format(d);
 }
 
-export default function CompanyHome({data,evidence,unavailable=false,translate=(s:string)=>s}: {data: CompanyHomeData;evidence?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
+export default function CompanyHome({data,evidence,management,unavailable=false,translate=(s:string)=>s}: {data: CompanyHomeData;evidence?:React.ReactNode;management?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
   if(unavailable)return <LocalizedContent><section className="inicio-hero"><h1>Empresa</h1><p>No pudimos cargar todas las métricas de la empresa.</p></section>{evidence}</LocalizedContent>;
   const report = returnSummary(data.people.map(p=>({...p,competencies:p.competencies.map(c=>({...c,name:translate(c.name)}))})));
   const groups = progressByGroup(data.people);
@@ -38,7 +38,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
       <section className="inicio-hero" aria-label="Resumen de la empresa">
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-            <p className="inicio-eyebrow"><span translate="no">{data.organizationName}</span> · Formación de la empresa</p>
+            <p className="inicio-eyebrow"><span translate="no">{data.organizationName}</span> · Desarrollo e inteligencia de competencias</p>
             <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
             <p className="inicio-hero-lead">{used === 1 ? `1 persona activa · ${report.completed} de ${report.total} actividades completas.` : `${used} personas activas · ${report.completed} de ${report.total} actividades completas.`}</p>
           </div>
@@ -70,7 +70,6 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         </div>
       </section>
 
-      {evidence}
       <div className="inicio-kpis">
         <div className="inicio-kpi"><span className="inicio-kpi-label">Avance promedio</span><span className="inicio-kpi-value">{report.average === null ? '—' : `${report.average}%`}</span><span className="inicio-kpi-note">{report.peopleWithAssignments} con formación asignada</span></div>
         <div className="inicio-kpi"><span className="inicio-kpi-label">Actividades completas</span><span className="inicio-kpi-value">{report.completed}</span><span className="inicio-kpi-note">{`de ${report.total} asignadas`}</span></div>
@@ -78,6 +77,8 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         <div className="inicio-kpi accent"><span className="inicio-kpi-label">Participación</span><span className="inicio-kpi-value">{report.peopleWithAssignments}/{data.people.length}</span><span className="inicio-kpi-note">con formación asignada</span></div>
       </div>
 
+      {management}
+      {evidence}
       <div className="inicio-row">
         <section className="inicio-card wide gx-enterprise-role-progress" aria-labelledby="puestos-title">
           <h2 id="puestos-title">Avance por puesto</h2>
@@ -96,6 +97,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
           <ul className="inicio-list">
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/people'}><span style={{fontWeight: 600}}>Personas</span><small>Directorio y avance individual</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/skills'}><span style={{fontWeight: 600}}>Fortalezas y áreas de mejora</span><small>Competencias del equipo</small></Link></li>
+            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/organization'}><span style={{fontWeight: 600}}>Inteligencia empresarial</span><small>Fortalezas verificadas, desarrollo y evidencia</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/modules'}><span style={{fontWeight: 600}}>Módulos</span><small>Lo que incluye su plan</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/permissions'}><span style={{fontWeight: 600}}>Puestos y permisos</span><small>Quién ve y asigna qué</small></Link></li>
           </ul>
@@ -105,8 +107,8 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
       <section className="inicio-card gx-enterprise-impact" aria-labelledby="retorno-title" style={{gap: 22}}>
         <div className="inicio-card-head">
           <div className="inicio-stack">
-            <span className="inicio-next-label">Reporte de retorno</span>
-            <h2 id="retorno-title" style={{fontSize: 28}}>Lo que la empresa ha ganado con la formación</h2>
+            <span className="inicio-next-label">Evolución del aprendizaje</span>
+            <h2 id="retorno-title" style={{fontSize: 28}}>Qué está desarrollando tu empresa con la formación</h2>
           </div>
           <div className="inicio-chips">
             <Link prefetch={false} className="inicio-btn" href={data.base + '/monthly'}>Descargar reporte</Link>
@@ -134,3 +136,4 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
     </LocalizedContent>
   );
 }
+

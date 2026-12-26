@@ -1,103 +1,91 @@
-# CodeZero SaaS — base de producción
+# Garciloga
 
-Esta es la primera base de CodeZero como SaaS multiusuario. Sustituye el prototipo localStorage por:
+**Workforce Development & Skills Intelligence Suite.** Plataforma de desarrollo profesional que conecta formación por puesto, práctica de decisiones, evidencias y acompañamiento de equipos.
 
-- Supabase Auth
-- PostgreSQL
-- Row Level Security
-- roles owner/admin/user
-- planes y límites mensuales
-- consumo de cuotas en servidor/base de datos
-- Stripe webhook
-- panel administrativo inicial
-- progreso persistente por usuario
+Sirve a personas que buscan desarrollar habilidades, líderes que acompañan equipos y organizaciones que necesitan orientar su formación. Programación, datos e integraciones son una especialización complementaria; no son un requisito para comenzar.
 
-## Stack
+## Capacidades y referencias
 
-Next.js + React + TypeScript + Supabase + Stripe.
+| Área | Función | Entradas |
+| --- | --- | --- |
+| Formación por puesto | Temarios, lecciones, evaluaciones, proyectos y práctica contextual | /programas, /positions, /role-training |
+| Prisma | Decisiones, consecuencias simuladas, reflexión y trayectorias | /detroid, /detroid/temporadas |
+| Competencias y evidencias | Competencias revisadas, entregables, portafolio y logros | /competencies, /portfolio, /pasaporte |
+| Desarrollo continuo | Plan de 90 días, Radar profesional y evolución | /plan-90, /radar-profesional, /mi-evolucion |
+| Suite de desarrollo | Diez entradas a planificación, academia, conversaciones, mentoría, incorporación, 1:1, impacto, proyectos, campañas y movilidad | /suite-desarrollo |
+| Empresas | Jerarquía, personas, formación propia, asignaciones, planes, competencias y reportes | /teams, /inicio?vista=empresa |
+| Inteligencia empresarial | Mapa de talento, fortalezas observadas y recomendaciones de formación | /teams/{id}/organization, /teams/{id}/insights |
+| Operación de Garciloga | CRM, clientes, finanzas, conciliación, soporte, uso y respaldos | /admin, /admin/direccion, /internal |
+| Experiencia y acceso | Web adaptable, instalación desde navegador Android e idiomas ES/EN/PT/FR | /descargas, app/inicio/, lib/localization/ |
 
-## Arranque
+Estas referencias describen implementación. Cada ruta conserva sus controles de sesión, cuenta, plan, organización, rol y activación. La presencia de código no demuestra acceso universal ni una E2E aprobada en producción.
 
-1. Instala Node.js LTS.
-2. Crea un proyecto en Supabase.
-3. Ejecuta `supabase/migrations/001_initial.sql` en el SQL Editor.
-4. Copia `.env.example` a `.env.local` y completa las variables.
-5. Ejecuta:
+## Puestos del catálogo público
+
+La fuente es [published.json](lib/position-curricula/published.json). El corte editorial del 2 de noviembre de 2026 contiene nueve programas:
+
+- Customer Success
+- Onboarding Specialist
+- Account Manager
+- Customer Support
+- Tech Support
+- Key Account Manager
+- Product Specialist
+- Project Manager
+- Managers y Team Leads
+
+Los conteos de niveles, lecciones y proyectos se derivan con `positionProgramTotals`. La ampliación de Prisma a 16 posiciones es un catálogo diferente que sigue en QA privada; véase el [complemento por puesto](docs/prisma-evolution/COMPLEMENTO-72-POR-PUESTO-20261102.md).
+
+## Dashboards
+
+- **Personal:** ruta, siguientes actividades, competencias, evidencias, cursos, avisos y analítica propia.
+- **Team Leader:** progreso y asignaciones dentro de su alcance; acompañamiento y estructura de equipo.
+- **Empresa:** mapa de talento, desarrollo por equipos, competencias y reportes autorizados.
+- **Plataforma:** clientes, uso y operación, con autorización independiente de los datos de aprendizaje.
+
+La guía desplegable por vista utiliza `lib/platform-value.ts`. La presentación pública no enlaza herramientas internas, QA ni capítulos futuros.
+
+## Valor comercial
+
+Garciloga une responsabilidades del puesto, práctica contextual y evidencias revisadas. Una persona puede explicar sus aprendizajes y orientar próximos pasos; una organización puede estructurar su formación y preparar conversaciones de desarrollo.
+
+Los beneficios son objetivos de uso, no garantías de ingresos, empleo, retención, productividad o retorno financiero. Los resultados simulados se distinguen de los datos observados; completar actividades y obtener certificados mantienen requisitos diferentes. Precios y límites se consultan en /pricing y en el contrato vigente.
+
+## Desarrollo
+
+Stack: Next.js, React, TypeScript, Supabase y Stripe; despliegue conectado con Vercel. Usa Node compatible con las dependencias de `package-lock.json`.
 
 ```bash
-npm install
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-6. Abre `http://localhost:3000`.
+Configura las variables de `.env.example` con los servicios autorizados para tu entorno. Revisa la secuencia completa de `supabase/migrations/` y los procedimientos de despliegue; la migración inicial por sí sola no representa el esquema actual.
 
-## Primer administrador
+Nunca expongas claves secret/service role, credenciales de pago o tokens en el navegador, documentación o registros. La autorización de datos y consumo se conserva en servidor y base de datos.
 
-Después de crear tu cuenta, cambia manualmente tu `role` a `owner` en Supabase:
+## Validación
 
-```sql
-update public.profiles
-set role='owner'
-where email='TU_EMAIL';
+```bash
+npm run typecheck
+node --experimental-strip-types --test tests/platform-value.test.mjs
+npm run test:portal
+npm run test:growth-suite
+npm run test:prisma-positions
+npm run build
 ```
 
-No pongas la `SUPABASE_SECRET_KEY` en el navegador. Esa clave solo debe existir en el backend. Supabase indica que las claves secret/service role pueden saltarse RLS y nunca deben exponerse al frontend.
+El build ejecuta las comprobaciones de `prebuild`. Para recorridos autenticados, pagos y privacidad multiempresa, usa los workflows y configuraciones Playwright correspondientes con evidencia del SHA exacto.
 
-## Stripe
+## Documentación
 
-Crea un Price por plan y configura un Checkout Session en el backend. El webhook de ejemplo ya procesa:
+- [Inventario funcional y comercial](docs/platform/PLATFORM_OVERVIEW_20261102.md)
+- [Entradas de la aplicación revisadas](docs/platform/ROUTE_INVENTORY_20261102.md)
+- [Uso de la plataforma](docs/PLATFORM_USAGE.md)
+- [Currículo por posición](docs/POSITION_CURRICULUM.md)
+- [Inteligencia empresarial](docs/enterprise-intelligence-v1.md)
+- [Oportunidades de lanzamiento](docs/launch-opportunities/README.md)
 
-- checkout.session.completed
-- customer.subscription.updated
-- customer.subscription.deleted
+Los documentos históricos conservan el contexto de su entrega. El estado actual requiere contrastar código, configuración y evidencia de la versión desplegada.
 
-Para producción se debe completar el endpoint de checkout, portal de facturación, idempotencia de eventos y conciliación de estados.
-
-## Cuotas
-
-El RPC `consume_quota()` es deliberadamente server-side y transaccional. La aplicación no debe confiar en un contador enviado por el navegador.
-
-`-1` significa ilimitado.
-
-## Siguiente implementación
-
-1. Migrar los 15 niveles de CodeZero 3.0 a tablas de cursos.
-2. Editor de código y ejecución aislada.
-3. Motor de ejercicios/exámenes.
-4. Checkout Stripe + portal de cliente.
-5. Panel admin completo: búsqueda, filtros, suspender, cambiar plan, resetear cuota, métricas.
-6. Organizaciones y equipos.
-7. IA tutor.
-8. Observabilidad, backups, logs y pruebas automatizadas.
-
-
-## Sitio público
-
-La aplicación incluye una landing pública en `/`, `/about`, `/pricing`, `/login` y el dashboard autenticado.
-
-Para la primera etapa comercial recomendamos desplegar gratuitamente en Vercel. Vercel asignará una URL pública `*.vercel.app`, suficiente para validar CodeZero y configurar Stripe en modo prueba.
-
-Consulta `DEPLOY_VERCEL_SUPABASE.md` para el procedimiento completo. El dominio propio `codezero.app` puede conectarse después, sin cambiar la arquitectura.
-
-## Texto breve para Stripe / presentación comercial
-
-> CodeZero es una plataforma educativa online por suscripción que enseña programación, desarrollo web, APIs, automatización e integraciones SaaS mediante rutas progresivas, ejercicios, evaluaciones y proyectos prácticos. Está dirigida a personas que buscan desarrollar habilidades técnicas aplicables a entornos SaaS y empresariales.
-
-## Checklist antes de aceptar pagos reales
-
-- [ ] Dominio propio
-- [ ] HTTPS
-- [ ] Política de privacidad
-- [ ] Términos y condiciones
-- [ ] Política de cancelación/reembolsos
-- [ ] Aviso de contacto/soporte
-- [ ] Supabase production project
-- [ ] Stripe en live mode
-- [ ] Stripe Price IDs live
-- [ ] Stripe webhook live
-- [ ] SMTP/email de producción
-- [ ] Backups y logs
-- [ ] Pruebas de autorización/RLS
-- [ ] Pruebas de límites
-- [ ] Pruebas de pago/cancelación/fallo
-- [ ] Migración completa de los 15 niveles

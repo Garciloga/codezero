@@ -28,9 +28,11 @@ function revision() {
 const source = revision();
 // RV-4: physical Android records are reported, never inferred from emulated runs.
 const androidRows = readAndroidEvidence([]);
-const report = { schemaVersion: 1, startedAt: new Date().toISOString(), source, results: [], androidEvidence: androidRows.map(row => ({ file: row.path.slice(root.length + 1), valid: row.valid, accepted: row.accepted, errors: row.errors })), ...certification([], androidRows) };
+const report = { schemaVersion: 2, startedAt: new Date().toISOString(), source, sourceVerified: false, results: [], androidEvidence: androidRows.map(row => ({ file: row.path.slice(root.length + 1), valid: row.valid, accepted: row.accepted, errors: row.errors })), ...certification([], androidRows) };
 function save() {
-  Object.assign(report, certification(report.results, androidRows));
+  Object.assign(report, certification(report.results, androidRows, {
+    finished: Boolean(report.finishedAt), sourceStable: report.sourceVerified === true,
+  }));
   writeFileSync(resolve(output, 'certification.json'), JSON.stringify(report, null, 2) + '\n');
 }
 save(); // Immediately invalidate any prior certificate, even if interrupted.
@@ -59,12 +61,14 @@ for (const check of RELEASE_CHECKS) {
   save();
   console.log(`${status.toUpperCase()} ${check.id}`);
 }
-report.finishedAt = new Date().toISOString();
 const finalSource = revision();
 if (finalSource.commit !== source.commit || finalSource.sourceDigest !== source.sourceDigest) {
   report.sourceChangedDuringRun = true;
   report.results = report.results.map(row => row.status === 'passed' ? { ...row, status: 'stale' } : row);
 }
+report.sourceVerified = !report.sourceChangedDuringRun;
+report.finishedAt = new Date().toISOString();
 save();
 console.log(`Local: ${report.localStatus}; Android físico: ${report.androidPhysical}; production: ${report.productionStatus}. Report: reports/release/certification.json`);
 process.exitCode = report.localStatus === 'passed' ? 0 : 1;
+

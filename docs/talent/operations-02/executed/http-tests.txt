@@ -1,0 +1,19 @@
+(node:2283) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/operations/http.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ flags OFF deny before auth/data even without Supabase config (229.576926ms)
+✔ exact origin prevents forged forwarding headers from authorizing writes (1.701529ms)
+✔ bounded body rejects 96KB plus one and unknown fields without mutation (3.930604ms)
+✔ verified command has explicit org/account and response is no-store (2.825918ms)
+✔ version conflict, revocation and storage failure are stable, SQL details not disclosed (4.073725ms)
+✔ rate limit denies before data query/mutation (0.910907ms)
+✔ catalog accepts only published curriculum keys (1.09426ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.742367

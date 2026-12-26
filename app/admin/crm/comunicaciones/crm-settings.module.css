@@ -1,0 +1,33 @@
+.page { display: grid; gap: 20px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 16px; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); }
+.header :global(.gx-heading) { display: grid; gap: 8px; max-width: 80ch; }
+.header :global(.gx-heading) :is(h1, p) { margin: 0; }
+.header :global(.gx-heading) h1 { font-family: var(--gui-font-display); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; text-align: center; }
+.panel { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.panel :is(h2, h3, p) { margin-block: 0; }
+.panel :is(h2, h3) { font-family: var(--gui-font-display); font-weight: 500; }
+.panel p { line-height: 1.6; }
+.form, .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.form label:not(.checkOption), .filters label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.form :is(input:not([type=checkbox]), select, textarea), .filters :is(input, select), .inlineEditor select { width: 100%; min-width: 0; min-height: var(--gui-control-h); padding: 10px 12px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font: inherit; font-size: 16px; }
+.form textarea { min-height: 88px; resize: vertical; }
+.form .checkOption { display: flex; align-items: flex-start; gap: 10px; grid-column: 1 / -1; line-height: 1.5; }
+.checkOption input { flex: none; width: 18px; height: 18px; margin-top: 3px; }
+.form :global(.gui-btn), .filters :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metrics :global(.crm-kpi) { display: grid; gap: 8px; min-width: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.metrics :global(.crm-kpi) b { font-family: var(--gui-font-display); font-size: clamp(1.5rem, 2vw, 2rem); font-variant-numeric: tabular-nums; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px; border-bottom: 1px solid var(--gui-line-soft); vertical-align: top; overflow-wrap: anywhere; }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; white-space: nowrap; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.inlineEditor { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; min-width: 0; }
+.inlineEditor label { display: grid; gap: 6px; min-width: 0; }
+.inlineEditor :global(.gui-btn) { height: auto; min-height: var(--gui-touch); }
+.page :is(a, button, input, select, textarea, .tableScroll):focus-visible, .inlineEditor :is(button, select):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { gap: 16px; } .header, .panel { padding: 18px; } .form, .filters, .metrics { grid-template-columns: minmax(0, 1fr); } .actions :global(.gui-btn), .form :global(.gui-btn), .filters :global(.gui-btn) { width: 100%; } }

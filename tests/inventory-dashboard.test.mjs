@@ -1,0 +1,10 @@
+import test from "node:test";
+import {buildDashboard} from "../lib/inventory/dashboard.mjs";
+const row=(extra={})=>({location_id:"a",location_name:"Almacén A",branch_id:"b",asset_count:0,assigned_count:0,stored_count:0,attention_count:0,product_count:3,low_stock_count:1,out_of_stock_count:1,open_purchase_count:2,...extra});
+test("empty access is an empty dashboard", ()=>{if(!buildDashboard("assets",[]).empty)throw Error("not empty")});
+test("location counts aggregate without mixing asset scope", ()=>{const d=buildDashboard("operations",[row(),row({location_id:"z",product_count:2})]);if(d.totals.product_count!==5||d.totals.open_purchase_count!==4)throw Error("incorrect totals")});
+test("postgres bigint strings parsed", ()=>{if(buildDashboard("operations",[row({product_count:"3"})]).totals.product_count!==3)throw Error("invalid conversion")});
+test("duplicate location rejected", ()=>{let ok=false;try{buildDashboard("operations",[row(),row()])}catch{ok=true}if(!ok)throw Error("duplicate accepted")});
+test("cross scope asset values rejected", ()=>{let ok=false;try{buildDashboard("operations",[row({asset_count:1,stored_count:1})])}catch{ok=true}if(!ok)throw Error("scope leak")});
+test("asset attention may overlap stored and assigned", ()=>{const d=buildDashboard("assets",[row({asset_count:2,stored_count:1,assigned_count:1,attention_count:1})]);if(d.totals.attention_count!==1)throw Error("wrong attention")});
+test("impossible stock totals rejected", ()=>{let ok=false;try{buildDashboard("operations",[row({product_count:1})])}catch{ok=true}if(!ok)throw Error("inconsistent counts accepted")});

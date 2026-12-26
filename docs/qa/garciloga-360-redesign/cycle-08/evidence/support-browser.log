@@ -1,0 +1,27 @@
+[
+  {
+    "width": 320,
+    "status": "PASS",
+    "scope": "synthetic Chromium, support links/focus/forms/modal/dock/login and skills search/2D/3D; no ticket writes"
+  },
+  {
+    "width": 360,
+    "status": "PASS",
+    "scope": "synthetic Chromium, support links/focus/forms/modal/dock/login and skills search/2D/3D; no ticket writes"
+  },
+  {
+    "width": 390,
+    "status": "PASS",
+    "scope": "synthetic Chromium, support links/focus/forms/modal/dock/login and skills search/2D/3D; no ticket writes"
+  },
+  {
+    "width": 412,
+    "status": "PASS",
+    "scope": "synthetic Chromium, support links/focus/forms/modal/dock/login and skills search/2D/3D; no ticket writes"
+  },
+  {
+    "width": 1280,
+    "status": "PASS",
+    "scope": "synthetic Chromium, support links/focus/forms/modal/dock/login and skills search/2D/3D; no ticket writes"
+  }
+]

@@ -1,0 +1,397 @@
+{
+  "id": "nara-v43-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual repository editorial pipeline V24/V13/V16/V18 executed in JS isolate with transformed ESM, same V42 bank and index, manually selected exact FAQ mappings. Evaluation set inspected for candidate construction, not independent holdout. Trial entries failing existing guards discarded; no guards altered.",
+  "diagnostics": {
+    "passed": 13,
+    "total": 13
+  },
+  "before": {
+    "candidate": 69,
+    "abstained": 931,
+    "rejected": 0
+  },
+  "after": {
+    "candidate": 102,
+    "abstained": 898,
+    "rejected": 0
+  },
+  "proposed": 35,
+  "accepted": 33,
+  "discarded": [
+    {
+      "id": 261,
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": 266,
+      "status": "insufficient_evidence"
+    }
+  ],
+  "added": [
+    {
+      "id": 80,
+      "categoryId": 4,
+      "source": [
+        "editar-perfil"
+      ]
+    },
+    {
+      "id": 84,
+      "categoryId": 5,
+      "source": [
+        "modulos-de-la-empresa"
+      ]
+    },
+    {
+      "id": 157,
+      "categoryId": 8,
+      "source": [
+        "invitar-personas"
+      ]
+    },
+    {
+      "id": 203,
+      "categoryId": 11,
+      "source": [
+        "administrar-contratos-laborales"
+      ]
+    },
+    {
+      "id": 250,
+      "categoryId": 13,
+      "source": [
+        "mis-documentos"
+      ]
+    },
+    {
+      "id": 282,
+      "categoryId": 15,
+      "source": [
+        "panel-principal"
+      ]
+    },
+    {
+      "id": 295,
+      "categoryId": 15,
+      "source": [
+        "registrar-asistencia"
+      ]
+    },
+    {
+      "id": 346,
+      "categoryId": 18,
+      "source": [
+        "reglas-de-asistencia-qr-ubicacion-wifi"
+      ]
+    },
+    {
+      "id": 366,
+      "categoryId": 19,
+      "source": [
+        "modo-sin-conexion"
+      ]
+    },
+    {
+      "id": 426,
+      "categoryId": 22,
+      "source": [
+        "aprobar-ausencias-del-equipo"
+      ]
+    },
+    {
+      "id": 457,
+      "categoryId": 23,
+      "source": [
+        "usar-garciloga-pocket"
+      ]
+    },
+    {
+      "id": 461,
+      "categoryId": 24,
+      "source": [
+        "politicas-time-off"
+      ]
+    },
+    {
+      "id": 511,
+      "categoryId": 26,
+      "source": [
+        "politicas-time-off"
+      ]
+    },
+    {
+      "id": 564,
+      "categoryId": 29,
+      "source": [
+        "firmar-horas-periodo"
+      ]
+    },
+    {
+      "id": 567,
+      "categoryId": 29,
+      "source": [
+        "registrar-asistencia"
+      ]
+    },
+    {
+      "id": 621,
+      "categoryId": 32,
+      "source": [
+        "pasaporte-profesional"
+      ]
+    },
+    {
+      "id": 681,
+      "categoryId": 35,
+      "source": [
+        "garciloga-talent-empresas"
+      ]
+    },
+    {
+      "id": 700,
+      "categoryId": 35,
+      "source": [
+        "garciloga-talent-empresas"
+      ]
+    },
+    {
+      "id": 713,
+      "categoryId": 36,
+      "source": [
+        "seguimiento-de-prospectos-por-correo"
+      ]
+    },
+    {
+      "id": 718,
+      "categoryId": 36,
+      "source": [
+        "seguimiento-de-prospectos-por-correo"
+      ]
+    },
+    {
+      "id": 757,
+      "categoryId": 38,
+      "source": [
+        "seguimiento-de-prospectos-por-correo"
+      ]
+    },
+    {
+      "id": 783,
+      "categoryId": 40,
+      "source": [
+        "preguntarle-a-nara"
+      ]
+    },
+    {
+      "id": 789,
+      "categoryId": 40,
+      "source": [
+        "preguntarle-a-nara"
+      ]
+    },
+    {
+      "id": 796,
+      "categoryId": 40,
+      "source": [
+        "preguntarle-a-nara"
+      ]
+    },
+    {
+      "id": 801,
+      "categoryId": 41,
+      "source": [
+        "panel-principal"
+      ]
+    },
+    {
+      "id": 803,
+      "categoryId": 41,
+      "source": [
+        "asistencia-del-equipo"
+      ]
+    },
+    {
+      "id": 883,
+      "categoryId": 45,
+      "source": [
+        "importar-invitaciones-masivas"
+      ]
+    },
+    {
+      "id": 885,
+      "categoryId": 45,
+      "source": [
+        "importar-invitaciones-masivas"
+      ]
+    },
+    {
+      "id": 895,
+      "categoryId": 45,
+      "source": [
+        "importar-invitaciones-masivas"
+      ]
+    },
+    {
+      "id": 907,
+      "categoryId": 46,
+      "source": [
+        "privacidad-y-exportacion-de-datos"
+      ]
+    },
+    {
+      "id": 926,
+      "categoryId": 47,
+      "source": [
+        "facturacion-y-planes"
+      ]
+    },
+    {
+      "id": 940,
+      "categoryId": 47,
+      "source": [
+        "facturacion-y-planes"
+      ]
+    },
+    {
+      "id": 989,
+      "categoryId": 50,
+      "source": [
+        "roles-y-permisos"
+      ]
+    }
+  ],
+  "lost": [],
+  "answerChanges": [],
+  "rejected": [],
+  "candidateIds": [
+    4,
+    43,
+    44,
+    56,
+    61,
+    62,
+    76,
+    80,
+    84,
+    93,
+    122,
+    141,
+    142,
+    153,
+    157,
+    161,
+    179,
+    188,
+    203,
+    221,
+    222,
+    223,
+    224,
+    227,
+    235,
+    241,
+    243,
+    245,
+    247,
+    250,
+    267,
+    269,
+    277,
+    281,
+    282,
+    283,
+    286,
+    292,
+    295,
+    303,
+    330,
+    344,
+    346,
+    364,
+    365,
+    366,
+    367,
+    381,
+    382,
+    385,
+    426,
+    441,
+    442,
+    450,
+    457,
+    461,
+    462,
+    503,
+    511,
+    564,
+    567,
+    621,
+    681,
+    700,
+    713,
+    718,
+    757,
+    781,
+    783,
+    785,
+    786,
+    788,
+    789,
+    795,
+    796,
+    801,
+    803,
+    821,
+    825,
+    830,
+    841,
+    883,
+    885,
+    895,
+    905,
+    907,
+    908,
+    915,
+    917,
+    920,
+    921,
+    922,
+    923,
+    924,
+    926,
+    927,
+    940,
+    941,
+    950,
+    961,
+    963,
+    989
+  ],
+  "categories": {
+    "before": 27,
+    "after": 37,
+    "total": 50,
+    "new": [
+      11,
+      22,
+      29,
+      32,
+      35,
+      36,
+      38,
+      41,
+      45,
+      50
+    ]
+  },
+  "negativeDiagnostics": {
+    "passed": 4,
+    "total": 4
+  },
+  "independentCertified": 0,
+  "liveHttpVerified": false,
+  "trainingPerformed": false,
+  "productionApproved": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

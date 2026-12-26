@@ -1,0 +1,189 @@
+{
+  "id": "nara-v21-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V21 functions in JavaScript isolate against repository V9, V11 and V12 historical evidence. All scenario conditions synthetic. No Node CI, live sources or statistical causal identification.",
+  "sources": {
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "c19e597dc5bc44ab06d4384a93de81266c881fc0"
+  },
+  "relations": 12,
+  "inputs": 14,
+  "diagnostics": {
+    "passed": 24,
+    "total": 24,
+    "scenarioCases": 17,
+    "integrityAndBoundaryCases": 7
+  },
+  "cases": [
+    {
+      "name": "capacity",
+      "assumptions": {
+        "licenseAvailable": false
+      },
+      "expected": [
+        "bulk_import_blocked",
+        "rehire_prerequisite_missing"
+      ],
+      "passed": true
+    },
+    {
+      "name": "capacity does not imply success",
+      "assumptions": {
+        "licenseAvailable": true
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "bulk open shift",
+      "assumptions": {
+        "bulkOffboarding": true,
+        "openShift": true
+      },
+      "expected": [
+        "bulk_offboarding_rejected_without_partial_changes"
+      ],
+      "passed": true
+    },
+    {
+      "name": "bulk unknown",
+      "assumptions": {
+        "bulkOffboarding": true
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "bulk no open shift",
+      "assumptions": {
+        "bulkOffboarding": true,
+        "openShift": false
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "offline chain",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": true
+      },
+      "expected": [
+        "attendance_review_required",
+        "provisional_entry",
+        "hr_review_pending"
+      ],
+      "passed": true
+    },
+    {
+      "name": "no internet alone",
+      "assumptions": {
+        "connectionFailed": true
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "invalid presence online",
+      "assumptions": {
+        "entryWithoutValidatedPresence": true,
+        "connectionFailed": false
+      },
+      "expected": [
+        "attendance_review_required"
+      ],
+      "passed": true
+    },
+    {
+      "name": "pocket role",
+      "assumptions": {
+        "pocketAssigned": true,
+        "employeeRole": true
+      },
+      "expected": [
+        "employee_self_switch_to_classic_blocked"
+      ],
+      "passed": true
+    },
+    {
+      "name": "pocket role unknown",
+      "assumptions": {
+        "pocketAssigned": true
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "overtime",
+      "assumptions": {
+        "overtimeApproved": true
+      },
+      "expected": [
+        "actual_clock_in_out_still_required"
+      ],
+      "passed": true
+    },
+    {
+      "name": "completed signature",
+      "assumptions": {
+        "signatureDocumentCompleted": true
+      },
+      "expected": [
+        "receipt_control_documented"
+      ],
+      "passed": true
+    },
+    {
+      "name": "absence cancellation",
+      "assumptions": {
+        "cancelAbsence": true,
+        "absenceStarted": true
+      },
+      "expected": [
+        "request_hr_attendance_reconciliation"
+      ],
+      "passed": true
+    },
+    {
+      "name": "approval changes",
+      "assumptions": {
+        "overtimeApprovalConfigChanged": true
+      },
+      "expected": [
+        "approval_config_applies_to_new_requests_only"
+      ],
+      "passed": true
+    },
+    {
+      "name": "center",
+      "assumptions": {
+        "requireCenterPresence": true,
+        "centerPresenceShieldActive": false
+      },
+      "expected": [
+        "center_presence_prerequisite_missing"
+      ],
+      "passed": true
+    },
+    {
+      "name": "center active",
+      "assumptions": {
+        "requireCenterPresence": true,
+        "centerPresenceShieldActive": true
+      },
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "empty",
+      "assumptions": {},
+      "expected": [],
+      "passed": true
+    }
+  ],
+  "productionApproved": false,
+  "liveVerified": false,
+  "statisticalCausality": false,
+  "neuralWeightsChanged": false
+}

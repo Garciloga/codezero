@@ -1,0 +1,14 @@
+/* Keep the current mobile profile visibly unchanged when the company
+   chooses classic. The modern Pocket route itself is not a license boundary. */
+:global(html[data-mobile-experience="classic"]) .entry{display:none}
+/* One compact entry on phone. Desktop retains its complete executive home. */
+.entry{display:none}
+@media(max-width:900px){
+ .entry{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 0 12px;padding:12px 14px;border:1px solid var(--vivo-border,#d2ddd4);border-radius:12px;background:var(--vivo-surface,#fff);color:var(--vivo-text,#142b24);box-shadow:0 6px 20px rgba(8,51,35,.045)}
+ .entry>div{display:grid;gap:3px;min-width:0}
+ .eyebrow{font-size:.62rem;letter-spacing:.1em;font-weight:800;color:var(--vivo-primary,#09634d)}
+ .entry strong{font-size:.88rem;line-height:1.32;overflow-wrap:anywhere;color:inherit}
+ .entry a{display:inline-flex;flex:none;justify-content:center;align-items:center;gap:4px;min-height:44px;padding:8px 11px;border-radius:12px;background:var(--vivo-primary,#09634d);color:var(--user-accent-foreground,#fff);font-weight:750;font-size:.78rem;text-decoration:none}
+ .entry a:focus-visible{outline:3px solid var(--vivo-primary,#09634d);outline-offset:3px}
+}
+@media(max-width:350px){.entry{gap:6px;padding:10px}.entry a{font-size:.72rem;padding:8px}}

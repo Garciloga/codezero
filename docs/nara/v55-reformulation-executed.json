@@ -1,0 +1,212 @@
+{
+  "id": "nara-v55-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual repository modules with ESM transformation in JS isolate. Frozen assistant-authored cases aligned with templates and known regression; not independent.",
+  "metrics": {
+    "cases": 21,
+    "expectedReformulations": 10,
+    "eligible": 10,
+    "correctProposals": 8,
+    "alreadyAdmitted": 0,
+    "expectedButHeld": 0,
+    "negativeTotal": 10,
+    "negativeProposals": 0,
+    "negativeAdmittedBefore": 0,
+    "negativeAdmittedAfter": 0,
+    "regressionProposals": 2
+  },
+  "checks": [
+    [
+      "case count",
+      true
+    ],
+    [
+      "no responses or actions",
+      true
+    ],
+    [
+      "classification unchanged",
+      true
+    ],
+    [
+      "no negative proposals",
+      true
+    ],
+    [
+      "no additional negative admissions",
+      true
+    ],
+    [
+      "all eligible proposals correct",
+      false
+    ],
+    [
+      "both V54 regression proposals",
+      true
+    ],
+    [
+      "ambiguous consult not guessed",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ],
+    [
+      "invalid input",
+      true
+    ]
+  ],
+  "diagnostics": {
+    "passed": 9,
+    "failed": 1,
+    "total": 10
+  },
+  "rows": [
+    {
+      "id": "r1",
+      "proposal": "qr_location",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "r2",
+      "proposal": "import_branch_department",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "r3",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p1",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p2",
+      "proposal": "qr_location",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p3",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p4",
+      "proposal": "import_branch_department",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p5",
+      "proposal": "absence_request",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p6",
+      "proposal": "absence_request",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p7",
+      "proposal": "permission_balance",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "p8",
+      "proposal": "permission_balance",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n1",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n2",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n3",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n4",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n5",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n6",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n7",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n8",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    },
+    {
+      "id": "n9",
+      "proposal": null,
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n10",
+      "proposal": null,
+      "before": "held",
+      "after": "held"
+    }
+  ],
+  "residualFailure": "p1 and p3 reverse-order enumeration with leading definite article not accepted.",
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "3492bdb6e61cdd3ed63f6c676f348c2eb162830e"
+  },
+  "moduleSha": "b17f288854e2e0ed5745dc60682a2b867fd4617d",
+  "productionApproved": false,
+  "independentCertified": false,
+  "nativeNodeExecuted": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "decision": "hold_offline"
+}

@@ -1,0 +1,9 @@
+PASS schema scripts/talent-02/schema.sql
+PASS schema docs/talent/schema-proposals/candidate-portal.sql
+PASS schema scripts/talent-05/schema.sql
+PASS schema scripts/talent-07/schema.sql
+PASS schema supabase/migrations/20261105090100_talent_recruitment_finance.sql
+PASS schema scripts/talent-09/schema.sql
+PASS schema docs/talent/sql/posthire-proposal.sql
+PASS schema supabase/migrations/20261105120000_talent_network.sql
+PASS composed RLS metadata, INVOKER views and tenant B candidate scope

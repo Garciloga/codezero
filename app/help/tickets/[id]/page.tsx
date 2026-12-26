@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import {localeContext} from "../../../../lib/localization/server";
 import {supportOpsCopy,supportEventLabel} from "../../../../lib/localization/support-ops-copy";
+import {supportTicketPlanHistory} from '../../../../lib/p0/support-ticket-history.mjs';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -36,6 +37,12 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
     .maybeSingle();
 
   if (!ticket) notFound();
+  const historyEnabled=process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_P0_TICKET_HISTORY==='1';
+  const [profile,planSnapshot]=await Promise.all([
+    supabase.from('profiles').select('full_name,plan_name').eq('id',user.id).maybeSingle(),
+    historyEnabled?supabase.from('support_tickets').select('plan_at_creation').eq('id',ticketId).eq('user_id',user.id).maybeSingle():Promise.resolve(null),
+  ]);
+  const plans=supportTicketPlanHistory({historyEnabled,historyError:!!planSnapshot?.error,currentPlan:profile.data?.plan_name,planAtCreation:planSnapshot?.data?.plan_at_creation});
 
   const { data: messages } = await supabase
     .from("support_ticket_messages")
@@ -54,11 +61,12 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">TICKET #{ticket.id}</span>
-          <h1><span translate="no">{ticket.subject}</span></h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">TICKET #{ticket.id}</p><h1><span translate="no">{ticket.subject}</span></h1>
           <p className="muted">{ticket.category} · prioridad {ticket.priority} · estado {ticket.status}</p>
           <p><b>Módulo afectado:</b> {supportModuleLabel(ticket.affected_module)}</p>
+          <p className="muted" style={{overflowWrap:'anywhere'}}>{profile.data?.full_name||'Usuario'} · {user.email||'Correo no disponible'} · ID: {user.id}</p>
+          <p className="muted">Creado: <LocalizedDate value={ticket.created_at} includeTime /> · Plan actual: {plans.currentLabel}{plans.historicalLabel&&<> · Plan al crear: {plans.historicalLabel}</>}</p>
           {ticket.evidence_path && <a className="btn secondary" href={"/api/support/tickets/"+ticket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta</a>}
         </div>
         <Link prefetch={false} className="btn secondary" href="/help/tickets">Mis tickets</Link>
@@ -114,8 +122,9 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       </section>}
 
       {ticket.status !== "closed" && (
-        <section className="card" style={{marginTop:18}}>
-          <h2>Responder</h2>
+        <section className="card" aria-labelledby="support-reply-title" style={{marginTop:18,scrollMarginTop:96}}>
+          <h2 id="support-reply-title">Responder</h2>
+          {ticket.status === "waiting_user" && <p role="status" className="muted">Este caso espera tu respuesta. Puedes revisar los mensajes y continuar aquí.</p>}
           <form action={"/api/support/tickets/"+ticket.id+"/reply"} method="post" style={{display:"grid",gap:10}}>
             <input type="hidden" name="request_id" value={randomUUID()} />
             <label htmlFor="reply-body"><b>Mensaje</b></label>

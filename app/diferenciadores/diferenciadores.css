@@ -6,7 +6,7 @@
 .d4-card{display:flex;flex-direction:column;gap:10px;min-width:0}
 .d4-card .btn{align-self:flex-start;margin-top:auto}
 .d4-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:10px 12px}
-.d4-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:13px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px}
+.d4-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:13px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px}
 .d4-metrics strong{font-size:clamp(1.5rem,3vw,2rem);font-variant-numeric:tabular-nums}
 .d4-metrics span{font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
 .d4-gaps{display:grid;gap:8px;padding-inline-start:22px}

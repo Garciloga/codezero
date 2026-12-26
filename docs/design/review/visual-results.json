@@ -1,0 +1,691 @@
+{
+  "scope": "Synthetic fixtures only; authenticated routes, full translated pages and QA database not verified.",
+  "checks": 81,
+  "results": [
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "light",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "light",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "light",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "light",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "light",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "light",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "light",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "light",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "dark",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "dark",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "dark",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 320,
+      "theme": "dark",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "dark",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "dark",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "dark",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 320,
+      "theme": "dark",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "light",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "light",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "light",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "light",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "light",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "light",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "light",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "light",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "dark",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "dark",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "dark",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 360,
+      "theme": "dark",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "dark",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "dark",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "dark",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 360,
+      "theme": "dark",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "light",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "light",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "light",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "light",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "light",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "light",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "light",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "dark",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "dark",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 390,
+      "theme": "dark",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "dark",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "dark",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "dark",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 390,
+      "theme": "dark",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "light",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "light",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "light",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "light",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "light",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "light",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "light",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "light",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "dark",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "dark",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "dark",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 412,
+      "theme": "dark",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "dark",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "dark",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "dark",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 412,
+      "theme": "dark",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "light",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "light",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "light",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "light",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "light",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "light",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "light",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "es",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 59.072113037109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 101.80818176269531
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "pt",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 125.42425537109375
+    },
+    {
+      "fixture": "presentation + language selector",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "fr",
+      "overflow": false,
+      "languageWidth": 190,
+      "room": 146,
+      "textWidth": 109.28019714355469
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "dark",
+      "tab": "360",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "dark",
+      "tab": "sim",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "dark",
+      "tab": "control",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "width": 1440,
+      "theme": "dark",
+      "tab": "commercial",
+      "overflow": false
+    },
+    {
+      "fixture": "experience-center",
+      "interaction": "add synthetic person + edit hypothetical price",
+      "passed": true
+    }
+  ]
+}

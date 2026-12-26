@@ -3,6 +3,7 @@ import {createAdminSupabase} from './admin';
 import {consumeRateLimit} from './rate-limit';
 import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from './ops';
 import {runFinanceDaily} from './finance-daily';
+import {workshopsEnabled} from './workshops';
 import {dispatchMobilePush} from './mobile-push-server';
 import {purgeExpiredEvidence} from './mobile-evidence-server';
 type Admin=ReturnType<typeof createAdminSupabase>;
@@ -36,6 +37,11 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  'push.dispatch':async admin=>{const r=await dispatchMobilePush(admin);return {ok:true,result:r};},
  // PR #220 · M3/M12: expired or withdrawn mobile evidence leaves private storage.
  'evidence.retention':async admin=>{const r=await purgeExpiredEvidence(admin);return {ok:true,result:r};},
+ // AC-08: 24 h workshop reminders (in-app + email queue); idempotent per person.
+ 'workshops.reminders':async admin=>{if(!workshopsEnabled())return {ok:true,result:{skipped:'WORKSHOPS_DISABLED'}};
+  const sender=process.env.CODEZERO_NOTIFY_FROM??process.env.CODEZERO_INVITATION_FROM??null,app=process.env.NEXT_PUBLIC_APP_URL??null;
+  const r=await admin.rpc('workshop_reminders',{p_sender:sender&&!/[\r\n]/.test(sender)?sender:null,p_app_url:app});
+  return r.error?{ok:false,error:'WORKSHOP_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */
@@ -51,7 +57,27 @@ export async function runOps(admin=createAdminSupabase(),{budgetMs=240000,now=Da
   const state=fin.error?'unknown':String(fin.data);report.push({id:job.id,kind:job.kind,state});
   if(state==='dead')await notifyDeadLetter(admin,job,r.ok?'':r.error);
  }
- return {scheduled:tick.data as number,jobs:report};
+ let expiredAttendanceReports=0;
+ if(process.env.GARCILOGA_ATTENDANCE_REPORT_WORKER==="1" && now()-started+120000<=budgetMs){
+  const expired=await admin.rpc('tt_expire_report_jobs');
+  if(expired.error)throw Error('ATTENDANCE_REPORT_QUEUE_UNAVAILABLE');
+  expiredAttendanceReports=expired.data as number;
+  const claimed=await admin.rpc('ops_claim',{p_kinds:['attendance.report'],p_limit:1});
+  if(claimed.error)throw Error('ATTENDANCE_REPORT_QUEUE_UNAVAILABLE');
+  const job=(claimed.data??[])[0] as (Omit<Job,'kind'> & {kind:'attendance.report'})|undefined;
+  if(job){
+   const t0=now();
+   const {runAttendanceReportJob}=await import('./time-tracking/attendance-report-job.mjs');
+   const result=await runAttendanceReportJob(admin,job,Math.min(started+budgetMs,t0+120000),now);
+   const fin=await admin.rpc('tt_finish_report_job',{
+    p_job:job.id,p_lease:job.lease,p_ok:result.ok,p_error:result.ok?null:result.error,
+    p_retryable:result.ok?true:result.retryable,p_result:result.ok?result.result??null:null,
+    p_duration_ms:Math.max(0,Math.round(now()-t0)),
+   });
+   report.push({id:job.id,kind:job.kind,state:fin.error?'unknown':String(fin.data)});
+  }
+ }
+ return {scheduled:tick.data as number,jobs:report,...(expiredAttendanceReports>0?{expiredAttendanceReports}:{})};
 }
 /** A dead-letter job emails the operations contact once per job. */
 async function notifyDeadLetter(admin:Admin,job:Job,error:string){

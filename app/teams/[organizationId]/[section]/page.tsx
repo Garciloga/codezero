@@ -7,14 +7,16 @@ import PersonCard, {
   SkillBars,
 } from "../../../components/enterprise/person-card";
 import Organigram from "../../../components/enterprise/organigram";
+import OrganizationCommand from '../../../components/enterprise/organization-command';
 import PermissionsTable from "../../../components/enterprise/permissions-table";
 import { readWorkspacePages } from "../../../../lib/workspace-pages";
 import {roleTrainingEnabled} from '../../../../lib/role-training-server';
 import TrainingTeam from '../../../components/enterprise/training-team';
 import DraftCourseAssignment from '../../../components/enterprise/draft-course-assignment';
-import {draftCourseAssignmentsEnabled} from '../../../../lib/draft-course-assignment-policy';
-import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
+import {draftCoursesActive} from '../../../../lib/draft-course-assignment-policy';
 import {toolLabsEnabled} from '../../../../lib/tool-labs';
+import {Button,Checkbox,Select,TextField} from '../../../ui';
+import styles from './sections.module.css';
 const actions: Record<string, string> = {
   organization_created: "Organización creada",
   membership_updated: "Puesto y jerarquía actualizados",
@@ -42,7 +44,7 @@ export default async function TeamSection({
   searchParams,
 }: {
   params: Promise<{ organizationId: string; section: string }>;
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string;periodo?:string }>;
 }) {
   const { organizationId: org, section } = await params;
   if (!titles[section]) redirect("/dashboard");
@@ -88,35 +90,20 @@ export default async function TeamSection({
     </>
   );
   const roles = (value = "learner") => (
-    <label>
-      Puesto{" "}
-      <select name="role" defaultValue={value}>
-        {Object.entries(ORGANIZATION_ROLES)
-          .filter(([r]) => r !== "owner" || d.own.role === "owner")
-          .map(([r, label]) => (
-            <option key={r} value={r}>
-              {label}
-            </option>
-          ))}
-      </select>
-    </label>
+    <Select label="Rol de acceso" name="role" defaultValue={value} options={Object.entries(ORGANIZATION_ROLES)
+      .filter(([r]) => r !== "owner" || d.own.role === "owner")
+      .map(([id, label]) => ({id,label}))}/>
   );
   const reports = (value: string | null = null, exclude?: string) => (
-    <label>
-      Reporta a{" "}
-      <select name="reports_to" defaultValue={value ?? ""}>
-        <option value="">Sin jefe directo</option>
-        {d.directory
-          .filter((p) => p.role !== "learner" && p.user_id !== exclude)
-          .map((p) => (
-            <option key={p.user_id} value={p.user_id} translate="no">
-              {p.display_name}
-            </option>
-          ))}
-      </select>
-    </label>
+    <Select label="Reporta a" name="reports_to" defaultValue={value ?? ""} options={[
+      {id:'',label:'Sin jefe directo'},
+      ...d.directory.filter((p) => p.role !== "learner" && p.user_id !== exclude)
+        .map((p) => ({id:p.user_id,label:p.display_name??'Persona'}))
+    ]}/>
   );
-  const result = (await searchParams).result;
+  const query=await searchParams;
+  const result = query.result;
+  const commandPeriod=query.periodo==='30'||query.periodo==='90'?query.periodo:'all';
   let catalog: { id: number; title: string; type: string }[] = [];
   let catalogError = false;
   if (["assign", "modules"].includes(section)) {
@@ -212,8 +199,8 @@ export default async function TeamSection({
       : null;
   return (
     <LocalizedContent>
-      <main className="wrap">
-        <h1>
+      <main className={`wrap ${styles.page} ${section==="organization"?"gx-organization-page":""}`}>
+        <header className={styles.hero}><p className={styles.eyebrow}>EQUIPO · {section==='people'?'PERSONAS':titles[section]}</p><h1>
           {section === "people" ? (
             <>
               Hola, <span translate="no">{d.own.display_name}</span>
@@ -221,16 +208,15 @@ export default async function TeamSection({
           ) : (
             titles[section]
           )}
-        </h1>
-        <p>
+        </h1><p>
           {section === "people" ? (
             "Así va tu equipo."
           ) : (
             <span translate="no">{d.organization.name}</span>
           )}
-        </p>
+        </p></header>
         {result && (
-          <p role="status">
+          <p className={styles.status} role="status">
             {result === "saved"
               ? "Cambios guardados."
               : result === "mail_queued"
@@ -244,20 +230,20 @@ export default async function TeamSection({
         )}
         {["people", "progress"].includes(section) && (
           <>
-            <div className="vivo-kpis">
-              <article className="card primary">
+            <div className={styles.metrics} aria-label="Resumen del equipo">
+              <article className={styles.metric}>
                 <strong>{team.length}</strong>
                 <p>Personas a tu cargo</p>
               </article>
-              <article className="card accent">
+              <article className={styles.metric}>
                 <strong>{avg === null ? "—" : avg + "%"}</strong>
                 <p>Avance promedio</p>
               </article>
-              <article className="card">
+              <article className={`${styles.metric} ${styles.metricAlert}`}>
                 <strong>{team.filter((p) => p.alert).length}</strong>
                 <p>Con alerta</p>
               </article>
-              <article className="card positive">
+              <article className={styles.metric}>
                 <strong>{team.reduce((s, p) => s + p.pending, 0)}</strong>
                 <p>Tareas pendientes</p>
               </article>
@@ -276,17 +262,17 @@ export default async function TeamSection({
                 )}
               </section>
             ) : (
-              <div className="vivo-person-grid">
+              <div className={styles.peopleGrid}>
                 {team.map((p) => (
                   <PersonCard key={p.user_id} person={p} org={org} />
                 ))}
               </div>
             )}
-            <form action="/api/teams/manage" method="post">
+            <nav className={styles.actions} aria-label="Acciones del equipo"><form action="/api/teams/manage" method="post">
               {hidden("refresh")}
-              <button className="btn secondary">
+              <Button variant="secondary" type="submit">
                 Actualizar desde el aprendizaje registrado
-              </button>
+              </Button>
             </form>
             <Link prefetch={false} className="btn" href={`/teams/${org}/monthly`}>Reporte mensual</Link>
             {toolLabsEnabled() && <Link prefetch={false} className="btn secondary" href={`/teams/${org}/labs`}>Avance en laboratorios</Link>}
@@ -297,7 +283,7 @@ export default async function TeamSection({
             )}
             <a className="btn secondary" href={`/api/teams/${org}/report`}>
               Descargar reporte CSV de mi alcance
-            </a>
+            </a></nav>
           </>
         )}
         {section === "organization" &&
@@ -310,7 +296,8 @@ export default async function TeamSection({
               Editar puestos y jerarquía
             </Link>
           )}
-        {["people", "organization"].includes(section) && (
+        {section==='organization'&&<OrganizationCommand organization={d} period={commandPeriod}/>}
+        {section === "people" && (
           <Organigram
             members={d.directory}
             visible={d.people.map((p) => p.user_id)}
@@ -342,24 +329,9 @@ export default async function TeamSection({
                   <input type="hidden" name="user_id" value={p.user_id} />
                   {roles(p.role)}
                   {reports(p.reports_to, p.user_id)}
-                  <label>
-                    Puesto de trabajo{" "}
-                    <input
-                      name="job_title"
-                      defaultValue={p.job_title ?? ""}
-                      maxLength={120}
-                    />
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="active"
-                      value="1"
-                      defaultChecked={p.active}
-                    />{" "}
-                    Acceso activo
-                  </label>
-                  <button className="btn">Guardar rol y jefe</button>
+                  <TextField label="Puesto de trabajo" name="job_title" defaultValue={p.job_title ?? ""} maxLength={120}/>
+                  <Checkbox name="active" value="1" defaultSelected={p.active}>Acceso activo</Checkbox>
+                  <Button type="submit">Guardar rol y jefe</Button>
                 </form>
               </section>
             ))}
@@ -392,46 +364,17 @@ export default async function TeamSection({
           <section className="card">
             <form action="/api/teams/manage" method="post">
               {hidden("assign")}
-              <label>
-                Persona{" "}
-                <select name="user_id" required>
-                  {d.people.map((p) => (
-                    <option key={p.user_id} value={p.user_id} translate="no">
-                      {p.display_name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select label="Persona" name="user_id" mark="required" options={d.people.map((p) => ({id:p.user_id,label:p.display_name??'Persona'}))}/>
               {catalogError ? (
                 <p>No pudimos cargar el catálogo; recarga antes de asignar.</p>
               ) : (
-                <label>
-                  Actividad publicada{" "}
-                  <select name="activity_key" required defaultValue="">
-                    <option value="" disabled>
-                      Elige una actividad
-                    </option>
-                    {catalog.map((a) => (
-                      <option
-                        key={a.type + a.id}
-                        value={`${a.type}:${a.id}`}
-                      >
-                        {a.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select label="Actividad publicada" name="activity_key" mark="required" defaultValue="" options={[
+                  {id:'',label:'Elige una actividad',disabled:true},
+                  ...catalog.map((a) => ({id:`${a.type}:${a.id}`,label:a.title}))
+                ]}/>
               )}
-              <label>
-                Competencia a practicar{" "}
-                <input name="competency" maxLength={80} required />
-              </label>
-              <button
-                className="btn"
-                disabled={catalogError || !catalog.length}
-              >
-                Asignar actividad
-              </button>
+              <TextField label="Competencia a practicar" name="competency" maxLength={80} isRequired/>
+              <Button type="submit" disabled={catalogError || !catalog.length}>Asignar actividad</Button>
             </form>
             <p>
               Asignar una actividad no cambia el plan ni desbloquea contenido
@@ -439,7 +382,7 @@ export default async function TeamSection({
             </p>
           </section>
         )}
-        {section==='assign'&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled()&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
+        {section==='assign'&&draftCoursesActive()&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
         {section === "invite" && (
           <section className="card">
             <p>
@@ -449,14 +392,14 @@ export default async function TeamSection({
             </p>
             <form action="/api/teams/manage" method="post">
               {hidden("invite")}
-              <label>
-                Correo{" "}
-                <input name="email" type="email" required maxLength={200} />
-              </label>
+              <TextField label="Correo" name="email" type="email" inputMode="email" maxLength={200} isRequired/>
+              <TextField label="Puesto actual del empleado" name="job_title" minLength={2} maxLength={120} placeholder="Ej. Analista de cuentas" isRequired/>
+              <TextField label="Puesto objetivo de desarrollo" mark="optional" name="career_target_title" minLength={2} maxLength={120} placeholder="Ej. Account Manager"/>
+              <p className="muted">El puesto actual no equivale al rol de acceso; el objetivo es una aspiración, no un ascenso.</p>
               {['owner','admin'].includes(d.own.role)?roles():<input type="hidden" name="role" value="learner"/>}
               {reports()}
-              <label>Equipo interno<select name="team_id" required={!['owner','admin'].includes(d.own.role)}><option value="">Sin equipo interno</option>{inviteTeams?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-              <button className="btn">Preparar invitación</button>
+              <Select label="Equipo interno" name="team_id" mark={!['owner','admin'].includes(d.own.role)?'required':undefined} defaultValue="" options={[{id:'',label:'Sin equipo interno'},...(inviteTeams??[]).map(t=>({id:t.id,label:t.name}))]}/>
+              <Button type="submit">Preparar invitación</Button>
             </form>
             {invitations?.error ? (
               <p>No pudimos cargar las invitaciones.</p>
@@ -468,8 +411,8 @@ export default async function TeamSection({
                     <Link prefetch={false} href={`/teams/join?id=${i.id}`}>
                       Abrir incorporación
                     </Link>
-                    <form action="/api/company/manage" method="post"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Revocar invitación</button></form>
-                    {i.email_status!=='queued'&&<form action="/api/company/manage" method="post"><input type="hidden" name="action" value="retry_invite"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Reintentar correo</button></form>}
+                    <form action="/api/company/manage" method="post"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="invitation_id" value={i.id}/><Button variant="danger" type="submit">Revocar invitación</Button></form>
+                    {i.email_status!=='queued'&&<form action="/api/company/manage" method="post"><input type="hidden" name="action" value="retry_invite"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="invitation_id" value={i.id}/><Button variant="secondary" type="submit">Reintentar correo</Button></form>}
                   </li>
                 ))}
               </ul>

@@ -1,0 +1,69 @@
+{
+  "codeSha": "ecb497fe51fe327f7244022a8d23e75a28201d77",
+  "node": "v24.19.0",
+  "npm": "11.9.0",
+  "localArtifactDirectory": "/workspace/prisma-evidence-20261028",
+  "note": "Only documentation changed during final runs; no runtime source changes after codeSha. Integrated count overlaps regression; do not add totals. lint is typecheck alias, not ESLint. No remote certification.",
+  "results": {
+    "integrated": {
+      "status": "PASS",
+      "tests": 820,
+      "files": 62,
+      "command": "node scripts/detroid-integration-qa.mjs"
+    },
+    "regression": {
+      "status": "PASS",
+      "tests": 962,
+      "command": "node --test tests/detroid-*.test.mjs tests/competency-matrix.test.mjs app/components/detroid/experience/*.test.mjs"
+    },
+    "build": {
+      "status": "PASS",
+      "exitCode": 0,
+      "staticPages": 225,
+      "prebuildTests": 92,
+      "command": "CODEZERO_DETROID=0 GARCILOGA_BUILD_CPUS=2 NEXT_TELEMETRY_DISABLED=1 npm run build"
+    },
+    "lint": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "npm run lint"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "node node_modules/typescript/bin/tsc --noEmit"
+    }
+  },
+  "logs": [
+    {
+      "file": "integrated-tests.log",
+      "bytes": 97317,
+      "sha256": "2eb71255d3af5dce09d561bed632fa9dbed28b67763db688d8321073107c5289"
+    },
+    {
+      "file": "integration-summary.json",
+      "bytes": 521,
+      "sha256": "2dece6868a1f79b60be08c6c33e3a05b91046984ba299263c8bdbda8e4d24467"
+    },
+    {
+      "file": "regression.log",
+      "bytes": 120133,
+      "sha256": "77d38a320d36adb3f16568ece7c673758241f750facabfb03e80ad3dddd7bb0a"
+    },
+    {
+      "file": "build.log",
+      "bytes": 22801,
+      "sha256": "47eb35b17514117553c8425beb438f33142db34aed8f4af2797eadbcf7e9240c"
+    },
+    {
+      "file": "lint.log",
+      "bytes": 514,
+      "sha256": "b614664ba833854230b290520db9c1774167a8a9ad6ffe403747a1643ac39602"
+    },
+    {
+      "file": "typecheck.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

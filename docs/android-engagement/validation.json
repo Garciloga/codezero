@@ -1,0 +1,639 @@
+{
+  "scope": "F12 backend and owner-authorized APK 1.3 official direct download published",
+  "previousValidation": {
+    "codeCommit": "fac65d07 + native validation fixes in PR #258",
+    "typecheck": "PASS: npm run typecheck exited 0",
+    "newDomainTests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "httpIntegrationWithIsolatedAdapters": {
+      "passed": 1,
+      "failed": 0
+    },
+    "pushTests": {
+      "passed": 7,
+      "failed": 0
+    },
+    "fullSuiteSummary": [
+      "ℹ tests 315",
+      "ℹ suites 0",
+      "ℹ pass 301",
+      "ℹ fail 14",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 1137103.071867"
+    ],
+    "failedFiles": [
+      "tests/android-pr153-integration.test.mjs",
+      "tests/brand-polish.test.mjs",
+      "tests/desktop-readability-20261024.test.mjs",
+      "tests/downloads-support-evidence.test.mjs",
+      "tests/f6-mobile-shell.test.mjs",
+      "tests/internal-browser-contract.test.mjs",
+      "tests/internal-expanded-a11y-contract.test.mjs",
+      "tests/internal-qa-session-target-contract.test.mjs",
+      "tests/localization-quality.test.mjs",
+      "tests/mobile-nav-breathing.test.mjs",
+      "tests/mobile-toolkit-contract.test.mjs",
+      "tests/notification-email-qa-rollback.test.mjs",
+      "tests/public-editorial-refresh.test.mjs",
+      "tests/rv4-release-quality.test.mjs"
+    ],
+    "newFailingFiles": [],
+    "secretScan": {
+      "rawFindings": 2,
+      "reviewedFalsePositives": 2,
+      "unreviewed": 0,
+      "followupRawFindings": 0
+    },
+    "webBuild": "Turbopack compiled; failed capturing TypeScript --showConfig output. Standalone typecheck passed.",
+    "androidTests": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "framework": "JUnit + Robolectric API 33",
+      "result": "PASS"
+    },
+    "targetedNodeFiles": {
+      "passed": 6,
+      "failed": 0
+    },
+    "androidBuild": {
+      "result": "BUILD SUCCESSFUL",
+      "tasks": [
+        ":app:lintDebug",
+        ":app:assembleDebug",
+        ":app:testDebugUnitTest"
+      ],
+      "lint": {
+        "Error": 0,
+        "Warning": 25
+      },
+      "versionName": "1.3.0",
+      "versionCode": 11,
+      "published": false
+    }
+  },
+  "typecheck": "PASS: npm run typecheck exited 0 after account routes and push consent changes",
+  "targetedNodeFiles": {
+    "passed": 10,
+    "failed": 0,
+    "scope": "domain, HTTP, personal/enterprise bundle, PGlite account/RLS and reminders, Firebase public config, push consent and dispatcher, existing mobile integration tests"
+  },
+  "android": {
+    "result": "BUILD SUCCESSFUL",
+    "tasks": [
+      ":app:testDebugUnitTest",
+      ":app:lintDebug",
+      ":app:assembleDebug"
+    ],
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "lintErrors": 0,
+    "lintWarnings": 27,
+    "framework": "JUnit + Robolectric API 33; test-only memory keystore with real AES-GCM",
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "apkBytes": 2707660,
+    "apkSha256": "98a62038150b6dc68a206299be1c602cf8813ce5ddea422e639453fb05f146e9",
+    "published": false
+  },
+  "remoteSQLApplied": true,
+  "firebaseProjectCreated": true,
+  "physicalDeviceQA": false,
+  "fullSuite": {
+    "summary": [
+      "ℹ tests 322",
+      "ℹ suites 0",
+      "ℹ pass 308",
+      "ℹ fail 14",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 556864.249401"
+    ],
+    "failedFiles": [
+      "tests/android-pr153-integration.test.mjs",
+      "tests/brand-polish.test.mjs",
+      "tests/desktop-readability-20261024.test.mjs",
+      "tests/downloads-support-evidence.test.mjs",
+      "tests/f6-mobile-shell.test.mjs",
+      "tests/internal-browser-contract.test.mjs",
+      "tests/internal-expanded-a11y-contract.test.mjs",
+      "tests/internal-qa-session-target-contract.test.mjs",
+      "tests/localization-quality.test.mjs",
+      "tests/mobile-nav-breathing.test.mjs",
+      "tests/mobile-toolkit-contract.test.mjs",
+      "tests/notification-email-qa-rollback.test.mjs",
+      "tests/public-editorial-refresh.test.mjs",
+      "tests/rv4-release-quality.test.mjs"
+    ],
+    "newFailingFiles": [],
+    "allExistingTestsGreen": false
+  },
+  "webBuild": "PASS: npm run build with TypeScript compiler API, no ignoreBuildErrors; local and Vercel builds successful",
+  "secretScan": {
+    "tool": "detect-secrets 1.5.0",
+    "rawFindings": 2,
+    "reviewedFalsePositives": 2,
+    "unreviewed": 0,
+    "note": "Literal not-a-key sentinel in rejection test and public SHA-256 of the generated development APK. Hash-only allowlist structurally validated and excluded."
+  },
+  "firebasePluginInstalled": true,
+  "firebaseToolsAvailableInSession": true,
+  "firebaseRetry": {
+    "cliVersion": "15.34.1",
+    "nodeVersion": "24.19.0",
+    "officialMcpConnection": "PASS: stdio initialize and tools/list",
+    "googleAuthentication": "No authorized accounts",
+    "projectCreated": false,
+    "billingLinked": false,
+    "productCodeChanged": false
+  },
+  "firebaseAndroidConfiguration": {
+    "projectId": "garciloga-b6685",
+    "projectNumber": "622545767368",
+    "appId": "1:622545767368:android:104b9ef1c7408ab6eb8efd",
+    "package": "com.garciloga.android",
+    "provisionedBy": "Owner on Windows; CLI screenshots and supplied SDK config",
+    "publicConfigImportedLocally": true,
+    "configTrackedInGit": false,
+    "googleAdminCredentialsAvailableHere": false,
+    "billingChangedByThisWork": false,
+    "billingPlanVerifiedRemotely": false
+  },
+  "firebaseConfiguredBuild": {
+    "apkBytes": 2707837,
+    "apkSha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd",
+    "firebaseValuesVerifiedInApk": true,
+    "lint": {
+      "Error": 0,
+      "Warning": 27
+    },
+    "result": "BUILD SUCCESSFUL",
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "published": false,
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "nodeFilesPassed": 2,
+    "buildConfigVerified": true,
+    "apkSignatureVerified": true,
+    "realFcmDeliveryTested": false,
+    "secretScan": {
+      "rawFindings": 2,
+      "reviewedFalsePositives": 2,
+      "unreviewed": 0,
+      "scope": "Updated documentation; public SHA-256 of prior and current development APK, allowlisted by exact hash. Configuration file excluded from Git."
+    }
+  },
+  "productionRequest": {
+    "authorizedByOwner": true,
+    "candidateCommit": "c375144c143d50bebbc541e7ea632d3a29825806",
+    "vercelTeam": "codezerov1",
+    "vercelProject": "codezero",
+    "publicDomain": "codezero-nine.vercel.app",
+    "observedProductionCommit": "c375144c143d50bebbc541e7ea632d3a29825806",
+    "pr258Draft": true,
+    "productionFcmCredentialFoundInMetadata": true,
+    "environmentValuesDecrypted": false,
+    "freshWebBuild": "PASS local and Vercel; TypeScript compiler API enabled",
+    "newDeploymentCreated": true,
+    "productionAliasesChanged": true,
+    "remoteSQLExecuted": true,
+    "blockers": [
+      "APK 1.3 signature/upgrade compatibility and physical device QA pending",
+      "Owner-session/two-device E2E and actual FCM delivery pending",
+      "14 pre-existing suite failures remain; no new failing files"
+    ]
+  },
+  "productionRelease": {
+    "commit": "b3c9f19439d4d2677c4663353e6e28a34b5c6527",
+    "deploymentId": "dpl_BHDNzHdpZ6qRyXeTF6HNM4MCn7Rn",
+    "domain": "https://codezero-nine.vercel.app",
+    "deploymentUrl": "https://codezero-pdce1jkq6-codezerov1.vercel.app",
+    "status": "READY",
+    "databaseProject": "kwfzhpapvpdatdfwhouf",
+    "qaSharedSQLExecuted": false,
+    "migrations": [
+      {
+        "version": "20261025215040",
+        "name": "mobile_server_integrations"
+      },
+      {
+        "version": "20261025215047",
+        "name": "android_engagement_account_state"
+      },
+      {
+        "version": "20261025215053",
+        "name": "android_engagement_study_reminders"
+      }
+    ],
+    "rlsAndGrantsVerified": true,
+    "credentialMetadataVerified": true,
+    "credentialDecrypted": false,
+    "pushEnabled": true,
+    "studyRemindersEnabled": true,
+    "productionMobilePaused": false,
+    "previewPauseChanged": false,
+    "smoke": [
+      {
+        "path": "/descargas/android.apk",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/downloads/garciloga-1.3.0.apk",
+        "contentType": "application/vnd.android.package-archive",
+        "bytes": 2707837,
+        "sha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd"
+      },
+      {
+        "path": "/downloads/garciloga-1.2.0.apk",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/downloads/garciloga-1.2.0.apk",
+        "contentType": "application/vnd.android.package-archive",
+        "bytes": 2569108,
+        "sha256": "04a93ff636f8d2baed2d36214f1fe6a27fcc151f217734541676c652ac812d22"
+      },
+      {
+        "path": "/descargas",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/descargas",
+        "contentType": "text/html; charset=utf-8",
+        "versionAndSignatureWarningVerified": true
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/roadmap",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/roadmap",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/como-funciona",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/como-funciona",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/api/mobile/engagement",
+        "method": "GET",
+        "status": 401,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement",
+        "contentType": "application/json"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "GET",
+        "status": 401,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement/state",
+        "contentType": "application/json"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "POST",
+        "status": 403,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement/state",
+        "contentType": "application/json"
+      }
+    ],
+    "runtimeErrorScan": "One operation_telemetry_unavailable record from profile photo; unchanged route, unresolved. Official download and listed HTTP checks passed.",
+    "merged": false,
+    "newApkPublished": true,
+    "physicalDeviceQA": false,
+    "realFcmDeliveryTested": false,
+    "fullSuiteFinal": {
+      "summary": [
+        "ℹ tests 322",
+        "ℹ suites 0",
+        "ℹ pass 308",
+        "ℹ fail 14",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 556864.249401"
+      ],
+      "failedFiles": [
+        "tests/android-pr153-integration.test.mjs",
+        "tests/brand-polish.test.mjs",
+        "tests/desktop-readability-20261024.test.mjs",
+        "tests/downloads-support-evidence.test.mjs",
+        "tests/f6-mobile-shell.test.mjs",
+        "tests/internal-browser-contract.test.mjs",
+        "tests/internal-expanded-a11y-contract.test.mjs",
+        "tests/internal-qa-session-target-contract.test.mjs",
+        "tests/localization-quality.test.mjs",
+        "tests/mobile-nav-breathing.test.mjs",
+        "tests/mobile-toolkit-contract.test.mjs",
+        "tests/notification-email-qa-rollback.test.mjs",
+        "tests/public-editorial-refresh.test.mjs",
+        "tests/rv4-release-quality.test.mjs"
+      ],
+      "newFailingFiles": [],
+      "allExistingTestsGreen": false
+    },
+    "successfulPushDispatchJobsObserved": 2,
+    "fullWebBuildPassed": true,
+    "dataContractRegressionResolved": true,
+    "secretScan": {
+      "scope": "Release docs and classification code/tests",
+      "reviewedOnlyPublicEvidence": true,
+      "unreviewed": 0
+    }
+  },
+  "productionRequestPreflight": {
+    "authorizedByOwner": true,
+    "candidateCommit": "573b9d0e364b6e49603aed767bad5b794877359f",
+    "vercelTeam": "codezerov1",
+    "vercelProject": "codezero",
+    "publicDomain": "codezero-nine.vercel.app",
+    "observedProductionCommit": "2ce35ce96fade1efbcb1e9d568dc5e58cf306bba",
+    "pr258Draft": true,
+    "productionFcmCredentialFoundInMetadata": false,
+    "environmentValuesDecrypted": false,
+    "freshWebBuild": "prebuild checks PASS; Turbopack compiled successfully in 65s; TypeScript step failed: Could not parse output from TypeScript showConfig; exit 1",
+    "newDeploymentCreated": false,
+    "productionAliasesChanged": false,
+    "remoteSQLExecuted": false,
+    "blockers": [
+      "FCM sender credential missing in Vercel production; owner given private configuration steps",
+      "Account-state SQL remains draft and has not passed dedicated authenticated E2E or been applied",
+      "Web build has not passed completely; full-suite known 14 baseline failures remain unresolved",
+      "Physical-device QA and distribution signature/upgrade compatibility unverified"
+    ]
+  },
+  "qaApkDelivery": {
+    "authorizedByOwner": true,
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "package": "com.garciloga.android",
+    "driveFileId": "1-kYMKkpsN0M7e-49gX7eP2A1NRZQ94RP",
+    "url": "https://drive.google.com/file/d/1-kYMKkpsN0M7e-49gX7eP2A1NRZQ94RP/view?usp=drivesdk",
+    "bytes": 2707837,
+    "sha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd",
+    "driveMetadataVerified": true,
+    "downloadedReadbackHashVerified": true,
+    "signature": "Android Debug",
+    "certificateSha256": "6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e",
+    "compatibleUpdateOfApproved120": false,
+    "commercialRelease": false,
+    "approvedPublicApkReplaced": false
+  },
+  "officialApkRelease": {
+    "ownerAuthorizedPromotionOfExactQaArtifact": true,
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "package": "com.garciloga.android",
+    "url": "https://codezero-nine.vercel.app/descargas/android.apk",
+    "versionedUrl": "https://codezero-nine.vercel.app/downloads/garciloga-1.3.0.apk",
+    "sha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd",
+    "bytes": 2707837,
+    "buildType": "debug",
+    "certificateSha256": "6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e",
+    "compatibleUpdateOfApproved120": false,
+    "old120ArtifactPreservedAndHashVerified": true,
+    "deploymentId": "dpl_BHDNzHdpZ6qRyXeTF6HNM4MCn7Rn",
+    "deploymentUrl": "https://codezero-pdce1jkq6-codezerov1.vercel.app",
+    "commit": "b3c9f19439d4d2677c4663353e6e28a34b5c6527",
+    "status": "READY",
+    "webBuild": "PASS: prebuild and Next production build including TypeScript",
+    "targetedTestFiles": 2,
+    "publicChecks": [
+      {
+        "path": "/descargas/android.apk",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/downloads/garciloga-1.3.0.apk",
+        "contentType": "application/vnd.android.package-archive",
+        "bytes": 2707837,
+        "sha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd"
+      },
+      {
+        "path": "/downloads/garciloga-1.2.0.apk",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/downloads/garciloga-1.2.0.apk",
+        "contentType": "application/vnd.android.package-archive",
+        "bytes": 2569108,
+        "sha256": "04a93ff636f8d2baed2d36214f1fe6a27fcc151f217734541676c652ac812d22"
+      },
+      {
+        "path": "/descargas",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/descargas",
+        "contentType": "text/html; charset=utf-8",
+        "versionAndSignatureWarningVerified": true
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/roadmap",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/roadmap",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/como-funciona",
+        "method": "GET",
+        "status": 200,
+        "url": "https://codezero-nine.vercel.app/como-funciona",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/api/mobile/engagement",
+        "method": "GET",
+        "status": 401,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement",
+        "contentType": "application/json"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "GET",
+        "status": 401,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement/state",
+        "contentType": "application/json"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "POST",
+        "status": 403,
+        "url": "https://codezero-nine.vercel.app/api/mobile/engagement/state",
+        "contentType": "application/json"
+      }
+    ],
+    "apkDownloadedFromProductionAndVerified": true,
+    "newNativeBuild": false,
+    "physicalQaCompleted": false,
+    "realFcmDeliveryTested": false,
+    "storePublication": false,
+    "commercialSigning": false,
+    "newSQLChanges": false,
+    "merged": false,
+    "runtimeObservation": {
+      "path": "/api/profile/photo",
+      "type": "operation_telemetry_unavailable",
+      "routeChangedByRelease": false,
+      "resolved": false
+    },
+    "signingKeyBackup": "Private local copy outside Git; GitHub Actions Secrets access denied 403, CI backup pending",
+    "secretScan": {
+      "unreviewed": 0,
+      "reviewedFindings": "Public artifact/certificate hashes, public commit IDs and deliberate invalid-URL test fixture; exact hashes allowlisted. APK checked for embedded keystore/PEM private key material."
+    }
+  },
+  "backendReleaseFirstPublication": {
+    "commit": "c375144c143d50bebbc541e7ea632d3a29825806",
+    "deploymentId": "dpl_J89UEtXHsBAb33GUyXXsM4SagEwR",
+    "domain": "https://codezero-nine.vercel.app",
+    "deploymentUrl": "https://codezero-q54xofvzd-codezerov1.vercel.app",
+    "status": "READY",
+    "databaseProject": "kwfzhpapvpdatdfwhouf",
+    "qaSharedSQLExecuted": false,
+    "migrations": [
+      {
+        "version": "20261025215040",
+        "name": "mobile_server_integrations"
+      },
+      {
+        "version": "20261025215047",
+        "name": "android_engagement_account_state"
+      },
+      {
+        "version": "20261025215053",
+        "name": "android_engagement_study_reminders"
+      }
+    ],
+    "rlsAndGrantsVerified": true,
+    "credentialMetadataVerified": true,
+    "credentialDecrypted": false,
+    "pushEnabled": true,
+    "studyRemindersEnabled": true,
+    "productionMobilePaused": false,
+    "previewPauseChanged": false,
+    "smoke": [
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "cache": "private, no-cache, no-store, max-age=0, must-revalidate"
+      },
+      {
+        "path": "/login",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "cache": "private, no-cache, no-store, max-age=0, must-revalidate"
+      },
+      {
+        "path": "/api/mobile/engagement",
+        "method": "GET",
+        "status": 401,
+        "expected": 401,
+        "cache": "private, no-store"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "GET",
+        "status": 401,
+        "expected": 401,
+        "cache": "private, no-store"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "POST",
+        "status": 403,
+        "expected": 403,
+        "cache": "private, no-store"
+      },
+      {
+        "path": "/api/mobile/engagement/state",
+        "method": "POST",
+        "status": 401,
+        "expected": 401,
+        "cache": "private, no-store"
+      },
+      {
+        "path": "/api/mobile/push",
+        "method": "POST",
+        "status": 401,
+        "expected": 401,
+        "cache": "private, no-store"
+      },
+      {
+        "path": "/descargas/android.apk",
+        "method": "GET",
+        "status": 200,
+        "expected": 200,
+        "cache": "public, max-age=0, must-revalidate",
+        "sha256": "04a93ff636f8d2baed2d36214f1fe6a27fcc151f217734541676c652ac812d22",
+        "bytes": 2569108
+      }
+    ],
+    "runtimeErrorScan": "No error/fatal groups returned for this deployment in the queried 15-minute window",
+    "merged": false,
+    "newApkPublished": false,
+    "physicalDeviceQA": false,
+    "realFcmDeliveryTested": false,
+    "fullSuiteFinal": {
+      "summary": [
+        "ℹ tests 322",
+        "ℹ suites 0",
+        "ℹ pass 308",
+        "ℹ fail 14",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 556864.249401"
+      ],
+      "failedFiles": [
+        "tests/android-pr153-integration.test.mjs",
+        "tests/brand-polish.test.mjs",
+        "tests/desktop-readability-20261024.test.mjs",
+        "tests/downloads-support-evidence.test.mjs",
+        "tests/f6-mobile-shell.test.mjs",
+        "tests/internal-browser-contract.test.mjs",
+        "tests/internal-expanded-a11y-contract.test.mjs",
+        "tests/internal-qa-session-target-contract.test.mjs",
+        "tests/localization-quality.test.mjs",
+        "tests/mobile-nav-breathing.test.mjs",
+        "tests/mobile-toolkit-contract.test.mjs",
+        "tests/notification-email-qa-rollback.test.mjs",
+        "tests/public-editorial-refresh.test.mjs",
+        "tests/rv4-release-quality.test.mjs"
+      ],
+      "newFailingFiles": [],
+      "allExistingTestsGreen": false
+    },
+    "successfulPushDispatchJobsObserved": 2,
+    "fullWebBuildPassed": true,
+    "dataContractRegressionResolved": true,
+    "secretScan": {
+      "scope": "Release docs and classification code/tests",
+      "reviewedOnlyPublicEvidence": true,
+      "unreviewed": 0
+    }
+  }
+}

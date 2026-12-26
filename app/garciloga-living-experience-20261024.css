@@ -1,0 +1,356 @@
+/*
+ * Garciloga Living Experience · design quality release 2026-10-24.
+ * Interaction-only: no fabricated data, role changes, feature flags or backend changes.
+ * This file must load last, after Proposal F and Unified Experience.
+ *
+ * Ten deliverables: G animation, giant watermark, palette, cards, micro-motion,
+ * page changes, borders, CSS 3D, layout/readability and Android WebView touch.
+ */
+html[data-design="vivo"] {
+  --g-live-forest:#073a2d;
+  --g-live-emerald:#087c61;
+  --g-live-mint:#52dca2;
+  --g-live-blue:#477bcd;
+  --g-live-violet:#8d68cf;
+  --g-live-amber:#b77824;
+  --g-live-surface:var(--vivo-surface);
+  --g-live-foreground:var(--vivo-text);
+  --g-live-secondary:var(--vivo-muted);
+  --g-live-stroke:color-mix(in srgb,var(--vivo-text) 16%,var(--vivo-surface));
+  --g-live-stroke-active:color-mix(in srgb,var(--vivo-primary) 40%,var(--vivo-surface));
+  --g-live-elevation:0 3px 10px -7px rgba(6,43,34,.25),0 19px 38px -32px rgba(6,43,34,.42);
+  --g-live-elevation-raised:0 10px 22px -14px rgba(6,43,34,.38),0 27px 50px -29px rgba(6,43,34,.55);
+  --g-live-ease:cubic-bezier(.2,.72,.18,1);
+}
+html[data-design="vivo"][data-appearance="dark"] {
+  --g-live-stroke:color-mix(in srgb,var(--vivo-text) 21%,var(--vivo-surface));
+  --g-live-elevation:0 6px 20px -13px #000a,0 17px 38px -24px #000b;
+  --g-live-elevation-raised:0 13px 35px -15px #000b,0 27px 54px -25px #000c;
+}
+
+/* 1. Reproducible logo animation: BrandLogo is keyed by current route in both
+ * VivoShell and PublicHeader. Animating the OUTER SVG fixes browsers where
+ * transform-box on nested SVG never painted the previous entry effect.
+ * The nested path remains the only G in the wordmark. */
+@keyframes g-live-logo-enter {
+  0% {opacity:0;transform:translate3d(0,9px,0) scale(.91);filter:brightness(1.18);}
+  55% {opacity:1;transform:translate3d(0,-3px,0) scale(1.025);}
+  100% {opacity:1;transform:translate3d(0,0,0) scale(1);filter:none;}
+}
+@keyframes g-live-mint-reveal {
+  0% {opacity:0;transform:translate3d(-13px,5px,0) scale(.93);}
+  65% {opacity:1;}
+  100% {opacity:1;transform:translate3d(0,0,0) scale(1);}
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo,
+html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .brand-mark {
+  animation:g-live-logo-enter 1050ms var(--g-live-ease) backwards;
+  transform-origin:48% 51%;
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg {
+  transform-box:fill-box;
+  transform-origin:50% 50%;
+  transition:transform 250ms var(--g-live-ease),filter 250ms ease;
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg > g:nth-of-type(2) {
+  animation:g-live-mint-reveal 900ms var(--g-live-ease) 150ms backwards;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .brand-mark {
+  transition:transform 250ms var(--g-live-ease),filter 250ms ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:hover > .brand-logo > svg,
+  html[data-design="vivo"] .vivo-logo.g-brand-interactive:hover .vivo-compact-mark > .brand-mark {
+    transform:translateY(-1px) scale(1.02);
+    filter:drop-shadow(0 4px 6px rgba(62,220,156,.42)) saturate(1.15);
+  }
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:focus-visible > .brand-logo > svg,
+html[data-design="vivo"] .vivo-logo.g-brand-interactive:focus-visible .vivo-compact-mark > .brand-mark {
+  transform:translateY(-1px) scale(1.02);
+  filter:drop-shadow(0 4px 6px rgba(62,220,156,.42));
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive:focus-visible {
+  outline:3px solid var(--vivo-primary);
+  outline-offset:4px;
+}
+
+/* 2. Larger branded canvas, but keep mask towards body copy and all controls
+ * above the decoration. Applies to learner, manager and owner Inicio views. */
+html[data-design="vivo"] main.wrap.inicio-page {
+  --garciloga-g-aurora-opacity:.215;
+  --garciloga-g-aurora-glow:rgba(44,193,130,.09);
+  isolation:isolate;
+  overflow:clip;
+}
+html[data-design="vivo"] main.wrap.inicio-page::before {
+  top:clamp(-25px,2.5vh,42px);
+  right:clamp(-170px,-6vw,-55px);
+  width:clamp(510px,72vw,1080px);
+  max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.30) 23%,#000 56%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.30) 23%,#000 56%);
+}
+html[data-design="vivo"] main.wrap.inicio-page::after {
+  width:min(76vw,1150px);
+  height:min(70vw,940px);
+  right:-7vw;
+  top:0;
+}
+html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page {
+  --garciloga-g-aurora-opacity:.29;
+  --garciloga-g-aurora-glow:rgba(69,217,155,.19);
+}
+html[data-design="vivo"] main.wrap.inicio-page > * {position:relative;z-index:1;}
+
+/* The white hero would otherwise fully hide the background mark. */
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before {
+  content:"";
+  position:absolute;
+  width:min(45%,330px);
+  aspect-ratio:463/475;
+  top:-22%;
+  right:-6%;
+  background:url("/brand-g.svg") center/contain no-repeat;
+  opacity:.09;
+  pointer-events:none;
+  z-index:0;
+}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero > * {position:relative;z-index:1;}
+html[data-design="vivo"][data-appearance="dark"] .vivo-content .gx-heading.gx-executive-hero::before {opacity:.13;}
+
+/* 3-4. Semantics-based colors and calm cards. Original real values stay as-is. */
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+  .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
+  .gx-executive-links > a,.gx-route-node,.gx-command-person,.g26-team-list a
+) {
+  border:1px solid var(--g-live-stroke);
+  border-radius:clamp(14px,1.5vw,20px);
+  box-shadow:var(--g-live-elevation);
+  min-width:0;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+  .published-course-card,.g26-certificate-card,.orbit-panel
+):not(.inicio-hero .inicio-kpi) {
+  background:var(--g-live-surface);
+  color:var(--g-live-foreground);
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+  .published-course-card,.g26-certificate-card,.orbit-panel
+) :is(p,small,.muted) {color:var(--g-live-secondary);}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4n + 1) {
+  border-top:3px solid color-mix(in srgb,var(--g-live-emerald) 72%,transparent);
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4n + 2) {
+  border-top:3px solid color-mix(in srgb,var(--g-live-blue) 68%,transparent);
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4n + 3) {
+  border-top:3px solid color-mix(in srgb,var(--g-live-violet) 68%,transparent);
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4n + 4) {
+  border-top:3px solid color-mix(in srgb,var(--g-live-amber) 68%,transparent);
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi,.inicio-card) :is(h2,h3,strong,.inicio-kpi-value) {
+  color:var(--g-live-foreground);
+  letter-spacing:-.023em;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi) :is(strong,.inicio-kpi-value) {
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi-icon,.gx-icon,.g26-certificate-icon) {
+  border-radius:12px;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi,.gx-dashboard-widget) :is(progress,meter) {
+  max-width:100%;
+  accent-color:var(--vivo-primary);
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi,.gx-dashboard-widget) progress::-webkit-progress-value {
+  background:linear-gradient(90deg,var(--g-live-emerald),var(--g-live-mint));
+  border-radius:999px;
+}
+
+/* 5-8. Depth and microinteractions: progressive CSS 3D; no heavy 3D engine. */
+@keyframes g-live-card-enter {
+  0% {opacity:.45;transform:translateY(9px);}
+  100% {opacity:1;transform:translateY(0);}
+}
+@keyframes g-live-reveal {
+  0% {opacity:.55;transform:translateY(6px);}
+  100% {opacity:1;transform:translateY(0);}
+}
+html[data-design="vivo"] .vivo-content :is(.gx-home,.inicio > :first-child,.gx-heading.gx-executive-hero) {
+  animation:g-live-reveal 420ms var(--g-live-ease) backwards;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+  .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
+  .gx-executive-links > a,.gx-route-node,.g26-team-list a
+) {
+  transition:border-color 250ms ease,box-shadow 250ms ease,background-color 250ms ease;
+  backface-visibility:hidden;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(1) {animation:g-live-card-enter 460ms var(--g-live-ease) backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(2) {animation:g-live-card-enter 480ms var(--g-live-ease) 55ms backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(3) {animation:g-live-card-enter 500ms var(--g-live-ease) 90ms backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4) {animation:g-live-card-enter 520ms var(--g-live-ease) 130ms backwards;}
+@media (hover:hover) and (pointer:fine) and (min-width:901px) {
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+    .published-course-card,.g26-certificate-card,.orbit-panel,.gx-destinations > a,
+    .gx-executive-links > a,.gx-route-node,.g26-team-list a
+  ):hover {
+    border-color:var(--g-live-stroke-active);
+    box-shadow:var(--g-live-elevation-raised);
+  }
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+  .published-course-card,.g26-certificate-card,.orbit-panel
+):focus-within {border-color:var(--g-live-stroke-active);}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .btn,.gx-button,.inicio-btn,button:not([disabled]),a[role="button"]
+) {
+  transition:transform 200ms var(--g-live-ease),box-shadow 220ms ease,
+    border-color 220ms ease,background-color 220ms ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :is(.btn,.gx-button,.inicio-btn,button:not([disabled]),a[role="button"]):hover {
+    transform:translateY(-1.5px);
+    box-shadow:0 8px 20px -14px var(--g-live-forest);
+  }
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site)
+  :is(.btn,.gx-button,.inicio-btn,button:not([disabled]),a[role="button"]):active {
+  transform:scale(.985);
+}
+
+/* 6-7. Navigation and disclosure transitions without height jumps/forced scroll. */
+html[data-design="vivo"] :is(.vivo-sidebar nav a,.vivo-toolbar button,.garciloga-mobile-tabs a) {
+  transition:background-color 190ms ease,color 190ms ease,border-color 190ms ease,
+    transform 190ms var(--g-live-ease);
+}
+html[data-design="vivo"] .vivo-content :is(details[open] > :not(summary)) {
+  animation:g-live-reveal 240ms ease both;
+}
+html[data-design="vivo"] .vivo-content :is(input:not([type="checkbox"]),select,textarea) {
+  border-radius:12px;
+  border-color:var(--g-live-stroke);
+  transition:border-color 180ms ease,box-shadow 180ms ease;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,input,select,textarea,summary):focus-visible {
+  outline:3px solid var(--vivo-primary);
+  outline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content :is(input,select,textarea):focus-visible {
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--vivo-primary) 14%,transparent);
+}
+
+/* 9. Polish: avoid return of old width frame, optical text and keyboard comfort. */
+html[data-design="vivo"] .vivo-content {
+  min-width:0;
+  color:var(--g-live-foreground);
+}
+html[data-design="vivo"] .vivo-content :is(h1,h2,h3) {
+  text-wrap:balance;
+  letter-spacing:-.026em;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-dashboard-widget, .g26-team-list a) {
+  overflow-wrap:anywhere;
+}
+html[data-design="vivo"] .vivo-content .gx-mission :is(h1,h2,h3),
+html[data-design="vivo"] .vivo-content .gx-mission :is(.gx-eyebrow,.gx-mission-icon) {
+  color:var(--vivo-text);
+}
+html[data-design="vivo"] .vivo-content .gx-mission p {color:var(--vivo-muted);}
+html[data-design="vivo"] .vivo-content main.wrap.inicio-page {min-width:0;}
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell {
+    margin:0;max-width:none;border-radius:0;min-height:100dvh;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    min-height:100dvh;border-radius:0;
+  }
+}
+
+/* 10. Same CSS in the Android WebView: touch-friendly, no fake hover.
+ * Native splash / icon updates still require a rebuilt APK. */
+@media (max-width:900px) {
+  html[data-design="vivo"] main.wrap.inicio-page {
+    --garciloga-g-aurora-opacity:.15;
+    --garciloga-g-aurora-glow:rgba(44,193,130,.065);
+  }
+  html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page {
+    --garciloga-g-aurora-opacity:.2;
+    --garciloga-g-aurora-glow:rgba(69,217,155,.12);
+  }
+  html[data-design="vivo"] main.wrap.inicio-page::before {
+    top:clamp(20px,4vh,56px);
+    right:-32px;
+    width:min(106vw,530px);
+  }
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before {
+    width:min(58%,230px);
+  }
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+    .published-course-card,.g26-certificate-card,.orbit-panel
+  ) {border-radius:12px;}
+  html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn,button) {min-height:44px;}
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget
+  ):active {transform:scale(.996);}
+  html[data-design="vivo"] :is(.vivo-content,.public-site) {overscroll-behavior-x:contain;}
+}
+@media (max-width:420px) {
+  html[data-design="vivo"] main.wrap.inicio-page::before {width:110vw;right:-58px;}
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before {width:48%;opacity:.075;}
+}
+
+/* No forced animations for assistive configurations. */
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .g-brand-interactive .brand-logo,
+  html[data-design="vivo"] .g-brand-interactive .brand-logo > svg,
+  html[data-design="vivo"] .g-brand-interactive .brand-logo > svg > g,
+  html[data-design="vivo"] .g-brand-interactive .brand-mark,
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
+    .published-course-card,.g26-certificate-card,.orbit-panel,.gx-home,
+    .gx-heading.gx-executive-hero
+  ) {animation:none!important;transition:none!important;transform:none!important;}
+  html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn,button) {
+    transition:none!important;transform:none!important;
+  }
+}
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] main.wrap.inicio-page {--garciloga-g-aurora-opacity:.045;}
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-kpi,.inicio-kpi,.gx-dashboard-widget) {
+    border-color:var(--vivo-text);box-shadow:none;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] main.wrap.inicio-page::before,
+  html[data-design="vivo"] main.wrap.inicio-page::after,
+  html[data-design="vivo"] .gx-heading.gx-executive-hero::before {display:none;}
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(.card,.gx-kpi,.inicio-kpi,.gx-panel,.gx-dashboard-widget) {
+    border-color:CanvasText;box-shadow:none;transform:none;
+  }
+}
+@media print {
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(.card,.gx-kpi,.inicio-kpi,.gx-panel,.gx-dashboard-widget) {
+    animation:none;transform:none;box-shadow:none;
+  }
+  html[data-design="vivo"] main.wrap.inicio-page::before,
+  html[data-design="vivo"] main.wrap.inicio-page::after {display:none;}
+}

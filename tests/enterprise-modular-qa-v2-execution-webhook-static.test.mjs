@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const exec=read('lib/enterprise-qa-v2-seat-execution-server.ts');
+const hook=read('lib/enterprise-qa-v2-seat-webhook-server.ts');
+const execRoute=read('app/api/enterprise-modular/test-seat-v2-execute/route.ts');
+const hookRoute=read('app/api/enterprise-modular/test-seat-v2-webhook/route.ts');
+const ledger=read('lib/enterprise-qa-v2-seat-read-server.ts');
+const sql=read('docs/commercial/sql/ENTERPRISE_QA_SEAT_V2_EXECUTION_AND_RECEIPTS_QA_ONLY_20261106.sql');
+const company=read('app/teams/[organizationId]/ampliaciones-licencias/page.tsx');
+const form=read('app/teams/[organizationId]/ampliaciones-licencias/v2-seat-request-form.tsx');
+const owner=read('app/admin/direccion/cotizaciones/enterprise-qa-v2-seat-panel.tsx');
+const ownerControls=read('app/admin/direccion/cotizaciones/enterprise-qa-v2-seat-controls.tsx');
+
+test('executor: flags off by default, test key only, single idempotent mutation',()=>{
+ assert.match(exec,/GARCILOGA_ENTERPRISE_QA_SEAT_V2_EXECUTION_WRITES==='1'/);
+ assert.match(exec,/startsWith\('sk_test_'\)/);
+ assert.equal((exec.match(/stripe\.subscriptions\.update\(/g)??[]).length,1);
+ assert.match(exec,/idempotencyKey:'garciloga_qa_seat_v2_'\+args\.operationKey/);
+ assert.match(exec,/payment_behavior:'pending_if_incomplete'/);
+ assert.doesNotMatch(exec,/sk_live|livemode:true|refunds\.|entitlement.*insert/i);
+ assert.match(exec,/req\.consent_by===args\.actorId/);
+ assert.match(exec,/review\.owner_id!==args\.actorId/);
+});
+test('executor: recovery before provider, preview before reserve, re-read after reserve',()=>{
+ const recover=exec.indexOf("from('enterprise_modular_qa_seat_v2_reservations')");
+ const preview=exec.indexOf('invoices.createPreview');
+ const reserve=exec.indexOf("'enterprise_qa_seat_v2_reserve_execution'");
+ const fresh=exec.indexOf('const fresh=await stripe.subscriptions.retrieve');
+ const update=exec.indexOf('stripe.subscriptions.update(');
+ assert.ok(recover>0&&recover<preview&&preview<reserve&&reserve<fresh&&fresh<update);
+ assert.match(exec,/if\(r\.replayed\|\|r\.mayCallStripe!==true\)/);
+ assert.match(exec,/reviewEnterpriseQaSeatProrationPrice/);
+});
+test('execute route: verified session, same-origin, exact confirmation, rate limit, no auto-retry',()=>{
+ assert.match(execRoute,/trustedWorkspaceMutation\(req\)/);
+ assert.match(execRoute,/email_confirmed_at/);
+ assert.match(execRoute,/QA_V2_EXECUTION_CONFIRMATION/);
+ assert.match(execRoute,/consumeRateLimit\('enterprise-qa-seat-v2-execution:'/);
+ assert.match(execRoute,/form\.getAll\(key\)\.length>1/);
+ assert.match(execRoute,/RECONCILE_MANUALLY',503/);
+});
+test('webhook: dedicated secret, signature, live rejected, payment re-fetched, writer RPC only',()=>{
+ assert.match(hookRoute,/STRIPE_TEST_SEAT_V2_WEBHOOK_SECRET/);
+ assert.match(hookRoute,/webhooks\.constructEvent\(raw,signature,secret\)/);
+ assert.match(hookRoute,/LIVE_EVENT_FORBIDDEN/);
+ assert.match(hookRoute,/QaV2DeferredEvent/);
+ assert.match(hook,/STRIPE_TEST_SEAT_V2_WEBHOOK_SECRET!==env\.STRIPE_TEST_SEAT_AMENDMENT_WEBHOOK_SECRET/);
+ assert.match(hook,/stripe\.invoices\.retrieve\(notified\.id,\{expand:\['payments'\]\}\)/);
+ assert.match(hook,/stripe\.paymentIntents\.retrieve/);
+ assert.match(hook,/verifyEnterpriseQaV2SeatInvoice/);
+ assert.match(hook,/'enterprise_qa_seat_v2_record_receipt'/);
+ assert.doesNotMatch(hook,/\.insert\(|subscriptions\.update|\.update\(/);
+});
+test('SQL: additive, receipt writer revalidates, no direct INSERT grant, replay safe',()=>{
+ assert.doesNotMatch(sql,/DROP TABLE|ALTER TABLE|TRUNCATE|DELETE FROM|GRANT INSERT/i);
+ assert.match(sql,/SECURITY DEFINER SET search_path=''/);
+ assert.match(sql,/FROM PUBLIC,anon,authenticated/);
+ assert.match(sql,/QA_SEAT_V2_RECEIPT_PREDECESSOR_PENDING/);
+ assert.match(sql,/QA_SEAT_V2_RECEIPT_DUPLICATE_CONFLICT/);
+ assert.match(sql,/r\.expected_provider_cents<p_paid/);
+ assert.match(sql,/'mayCallStripe',NOT \(v->>'replayed'\)::boolean/);
+ assert.match(sql,/pg_advisory_xact_lock/);
+});
+test('ledger + UI: tenant scoped, consent explicit, duplicates blocked, three separate authorizations',()=>{
+ assert.match(ledger,/requireCustomerQuoteManager\(organizationId\)/);
+ assert.match(ledger,/reviewOwnerDetail\(quoteId\)/);
+ assert.ok((ledger.match(/\.eq\('organization_id',organizationId\)/g)??[]).length>=4);
+ assert.match(company,/ctx\.manager/);
+ assert.match(company,/hasOpenRequest/);
+ assert.match(form,/I_CONFIRM_QA_V2_SEAT_REVIEW_NO_BILLING/);
+ assert.match(form,/<Checkbox isSelected=\{consent\} onChange=\{setConsent\} isDisabled=\{done\}>/);
+ assert.doesNotMatch(form,/subscription_id|price_id|invoice_id|service_role/);
+ assert.match(owner,/cobro real/);
+ assert.match(ownerControls,/1 · Aprobación comercial/);
+ assert.match(ownerControls,/2 · Autorización de prueba Stripe TEST/);
+ assert.match(ownerControls,/I_AUTHORIZE_ONE_STRIPE_TEST_V2_SEAT_INCREASE/);
+ assert.match(exec,/QA_V2_EXECUTION_CONFIRMATION='I_AUTHORIZE_ONE_STRIPE_TEST_V2_SEAT_INCREASE'/);
+});

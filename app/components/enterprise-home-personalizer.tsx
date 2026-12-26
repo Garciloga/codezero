@@ -2,6 +2,7 @@
 import {useEffect,useState,type ReactNode} from "react";
 import FirstVisitGuide from "./first-visit-guide";
 import {useLanguage} from "./localization/provider";
+import { Button, Checkbox } from "../ui";
 
 type Audience="manager"|"company";
 type Item="heatmap"|"coaching"|"roleProgress"|"quickLinks"|"impact"|"compact";
@@ -53,13 +54,9 @@ export default function EnterpriseHomePersonalizer({
         <summary>{w.title}</summary>
         <div className="gx-enterprise-layout-menu">
           <fieldset disabled={!ready}><legend>{w.heading}</legend>
-            {fields.map(field=><label key={field}>
-              <input type="checkbox" checked={prefs[field]}
-                onChange={event=>save({...prefs,[field]:event.target.checked})}/>
-              <span>{w[field]}</span>
-            </label>)}
+            {fields.map(field=><Checkbox key={field} isSelected={prefs[field]} onChange={event=>save({...prefs,[field]:event})}><span>{w[field]}</span></Checkbox>)}
           </fieldset>
-          <button type="button" onClick={()=>save({...DEFAULT})}>{w.reset}</button>
+          <Button variant="secondary" onClick={()=>save({...DEFAULT})}>{w.reset}</Button>
           <p>{w.note}</p>
         </div>
       </details>

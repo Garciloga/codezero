@@ -1,0 +1,423 @@
+{
+  "primarySourceCommit": "0acf9b95",
+  "correctionCommit": "8344868b",
+  "technicalLocalStatus": "PASS",
+  "controlsPassed": 42,
+  "controlsTotal": 42,
+  "unitTests": {
+    "tests": 3231,
+    "passed": 3231,
+    "failed": 0,
+    "skipped": 0,
+    "sourceCommit": "0acf9b95"
+  },
+  "ciChecks": [
+    {
+      "stage": "dependency-audit",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 666,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "security-tool-versions",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 113,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "semgrep-config",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 4638,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "semgrep-source",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 25946,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "semgrep-rule-tests",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 2635,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "secret-scan",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 332404,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "workspace-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 12799,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "account-personalization-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 10194,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "company-teams-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 13412,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "social-workflows-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 19923,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "owner-support-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 8596,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "mixed-role-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 12865,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "operations-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 22737,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "growth-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 12647,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "platform-usage-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 13440,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "position-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 20095,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "verified-learning-rpc-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 11089,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "draft-course-assignment-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 11004,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "roadmap-draft-gate",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 108,
+      "sourceCommit": "8344868b",
+      "correction": "19 programs + 351 units + 1755 practices; preserves original 12/246 and publication/review gates"
+    },
+    {
+      "stage": "brand-audit",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 10048,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "suggestions-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 10293,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "audit-published-positions",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 595,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "support-block-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 8453,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "operation-monitor-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 8683,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "support-workflow-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 8224,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "learning-flow-route-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 3914,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "learning-integrations-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 10685,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "customer-success-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 12549,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "role-training-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 16058,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "profile-registration-db-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 9221,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "recovery-local-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 9212,
+      "sourceCommit": "0acf9b95"
+    },
+    {
+      "stage": "migration-baseline-check",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 106,
+      "sourceCommit": "0acf9b95"
+    }
+  ],
+  "primaryChecks": [
+    {
+      "stage": "unit-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 633700
+    },
+    {
+      "stage": "localization",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 5997
+    },
+    {
+      "stage": "academy-interface-localization",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 274
+    },
+    {
+      "stage": "lint-types",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 7202
+    },
+    {
+      "stage": "next-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 83216
+    },
+    {
+      "stage": "prisma-postgres-model",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 5775
+    },
+    {
+      "stage": "academy-database",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 68798
+    },
+    {
+      "stage": "postgres-dump-restore",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 9258
+    },
+    {
+      "stage": "prisma-responsive-browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 19786
+    },
+    {
+      "stage": "prisma-player-browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "durationMs": 68823
+    }
+  ],
+  "correctionChecks": {
+    "sourceCommit": "8344868b",
+    "roadmapGate": "PASS",
+    "focusedTests": {
+      "passed": 11,
+      "failed": 0
+    },
+    "build": "PASS",
+    "semgrepChangedPage": {
+      "findings": 0,
+      "rules": 6
+    },
+    "secretScanChangedFiles": {
+      "findings": 0,
+      "files": 2
+    }
+  },
+  "changesSincePrimary": [
+    "app/(public)/page.tsx",
+    "scripts/roadmap-draft-gate.mjs"
+  ],
+  "sourceCleanForPrimary": true,
+  "activeLocalizationMissing": 0,
+  "unreleasedNarrativeFindings": 7092,
+  "missingCourses": 12,
+  "missingTranslatedUnits": 246,
+  "realProjectRecovery": "PENDING",
+  "androidPhysicalAndCommercialSignature": "PENDING",
+  "authenticatedE2E": "Pending, not mandatory for merge by owner decision",
+  "originalFailuresPreserved": true,
+  "allControlsRunOnOneSha": false,
+  "provenanceNote": "Input code unchanged; only affected roadmap, page, build and static security controls rerun. Original failed CI run retained, not relabeled.",
+  "githubActionsUsed": false,
+  "deployed": false,
+  "releaseReady": false,
+  "historicalProgressPercent": 27
+}

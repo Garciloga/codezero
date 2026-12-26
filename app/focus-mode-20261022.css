@@ -10,3 +10,12 @@
 /* UX-05 · Centro de tareas y avisos: filtros táctiles que se acomodan en móvil. */
 .action-center-views{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .action-center-views .btn{min-height:44px}
+
+/* Orbit X 3.0: a persistent, accessible exit control on mobile editor screens. */
+.ox3-focus-mobile-control{display:none}
+@media(max-width:900px){
+ .ox3-focus-mobile-control{display:flex;align-items:center;justify-content:flex-end;padding:8px 12px;margin:0 0 8px;position:relative;z-index:12}
+ .vivo-shell[data-focus-mode="on"] .ox3-focus-mobile-control{position:sticky;top:env(safe-area-inset-top,0px);background:var(--user-surface,var(--vivo-surface));border-bottom:1px solid var(--user-border,var(--vivo-soft))}
+ .vivo-shell[data-focus-mode="on"] .vivo-sidebar,.vivo-shell[data-focus-mode="on"] .garciloga-mobile-tabs{display:none!important}
+ .vivo-shell[data-focus-mode="on"] .vivo-content{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+}

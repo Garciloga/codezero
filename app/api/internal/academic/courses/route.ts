@@ -5,6 +5,8 @@ import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
 import {ACTION_PERMISSION,courseHash,isCourseAction,isCourseState,modulesFromForm,parseCourseContent} from '../../../../../lib/course-editorial';
 
+import {prerequisitesFromForm} from '../../../../../lib/course-prerequisites';
+
 const KNOWN=['FORBIDDEN','NOT_FOUND','STALE_STATE','STALE_CONTENT','INVALID_TRANSITION','FOUR_EYES','NOTE_REQUIRED','LOCKED_FOR_REVIEW','REOPEN_REQUIRED'];
 const code=(e:{message?:string}|null)=>KNOWN.find(k=>e?.message?.includes(k))??'SAVE_FAILED';
 
@@ -29,9 +31,14 @@ export async function POST(req:Request){
  const course=String(form.get('course_id')??'');if(!isUuid(course))return Response.json({error:'INVALID_COURSE'},{status:400});
  const page='/internal/academic/courses/'+course;
  if(action==='save'){
-  const content=parseCourseContent({title:form.get('title'),summary:form.get('summary'),audience:form.get('audience'),
+  const content=parseCourseContent({title:form.get('title'),summary:form.get('summary'),audience:form.get('audience'),prerequisites:prerequisitesFromForm(form.get('prerequisites')??''),
    modules:modulesFromForm(form.getAll('module_title').map(String),form.getAll('module_body').map(String))});
   if(!content)return back(page,{error:'INVALID_CONTENT'});
+  // Fail closed if the database guard has not been migrated yet.
+  if(content.prerequisites?.length){
+   const validation=await s.admin.rpc('valid_course_prerequisites',{p_content:content});
+   if(validation.error||validation.data!==true)return back(page,{error:'SAVE_FAILED'});
+  }
   const {error}=await s.admin.rpc('course_editorial_save',{p_actor:s.user.id,p_course:course,p_content:content,p_hash:courseHash(content),p_expected_hash:String(form.get('expected_hash')??'')});
   return error?back(page,{error:code(error)}):back(page,{saved:'1'});
  }

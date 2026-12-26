@@ -1,0 +1,100 @@
+-- QA-only HR review and payroll handoff. Must stay in BEGIN/ROLLBACK.
+begin;
+do $qa$
+declare
+ tenant uuid; hr uuid; worker uuid; outsider uuid;
+ employee uuid; policy uuid; bucket uuid; shift_id uuid;
+ leave_id uuid; receipt jsonb; decision jsonb; idem uuid:=gen_random_uuid();
+ decision_id uuid; handoff_id uuid; v_payroll_period uuid; error_code text;
+ other_shift uuid; other_receipt jsonb; refreshed_receipt jsonb;
+begin
+ select id into hr from auth.users order by id limit 1;
+ select id into worker from auth.users order by id offset 1 limit 1;
+ select id into outsider from auth.users order by id offset 2 limit 1;
+ if hr is null or worker is null or outsider is null then
+  raise exception 'QA_REQUIRES_THREE_AUTH_USERS';end if;
+ insert into public.organizations(name) values('QA HR PTO Approval') returning id into tenant;
+ insert into public.organization_memberships(organization_id,user_id,role,display_name,active)
+ values(tenant,hr,'admin','QA HR',true),
+       (tenant,worker,'learner','QA Worker',true),
+       (tenant,outsider,'supervisor','QA Supervisor',true);
+ insert into public.tt_employees(organization_id,user_id,employee_number,display_name,timezone,hired_on)
+ values(tenant,worker,'QA-HR-RECONCILIATION','QA Worker','UTC','2023-01-01')
+ returning id into employee;
+ insert into public.time_off_policies(tenant_id,name,category,jurisdiction_code)
+ values(tenant,'QA Unpaid Partial Leave','UNPAID_LEAVE','EU_STD') returning id into policy;
+ update public.time_off_policies set policy_config=jsonb_set(
+ jsonb_set(policy_config,'{unit_settings,allow_hourly_requests}','true'::jsonb),
+ '{request_constraints,min_consecutive_days_per_request}','0.25'::jsonb)
+ where id=policy;
+ perform public.leave_assign_policy(tenant,employee,policy,hr,'2026-01-01',null);
+ insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
+ values(tenant,employee,'2026-10-20T09:00:00Z','2026-10-20T17:00:00Z',0)
+ returning id into shift_id;
+ leave_id:=public.leave_submit_partial_request(tenant,employee,policy,worker,
+ '2026-10-20','HOURLY',2,0.25,'QA middle shift',null,null,null,
+ '[]'::jsonb,
+ gen_random_uuid(),shift_id,'2026-10-20T11:00:00Z','2026-10-20T13:00:00Z');
+ perform public.leave_advance_approval(tenant,leave_id,hr,'APPROVE',null,gen_random_uuid());
+ insert into public.tt_work_sessions(
+ organization_id,employee_id,scheduled_shift_id,clock_in_utc,clock_out_utc,state,work_date_local)
+ values
+ (tenant,employee,shift_id,'2026-10-20T09:00:00Z','2026-10-20T11:00:00Z','COMPLETED','2026-10-20'),
+ (tenant,employee,shift_id,'2026-10-20T13:00:00Z','2026-10-20T17:00:00Z','COMPLETED','2026-10-20');
+ receipt:=public.leave_capture_shift_reconciliation(tenant,shift_id,hr);
+ if receipt->>'state'<>'COVERED' then raise exception 'QA_RECEIPT_NOT_COVERED:%',receipt;end if;
+ begin
+  perform public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,outsider,
+   'VALIDATE_EVIDENCE','Outsider approval attempt',gen_random_uuid());
+  raise exception 'QA_OUTSIDER_APPROVAL_ALLOWED';
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_REVIEW_HR_ADMIN_REQUIRED%' then raise;end if;
+ end;
+ update public.organization_memberships set role='admin'
+ where organization_id=tenant and user_id=worker;
+ begin
+  perform public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,worker,
+   'VALIDATE_EVIDENCE','Self approval attempt',gen_random_uuid());
+  raise exception 'QA_SELF_APPROVAL_ALLOWED';
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_REVIEW_SELF_APPROVAL_FORBIDDEN%' then raise;end if;
+ end;
+ update public.organization_memberships set role='learner'
+ where organization_id=tenant and user_id=worker;
+ decision:=public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,hr,
+   'VALIDATE_EVIDENCE','Confirmed full shift presence and approved leave',idem);
+ if decision->>'decision'<>'VALIDATE_EVIDENCE' or
+ decision->>'handoffDraftId' is not null or
+ decision->>'attendanceChanged'<>'false'
+ then raise exception 'QA_HR_REVIEW_IS_NOT_NONMONETARY:%',decision;end if;
+ decision_id:=(decision->>'decisionId')::uuid;
+ decision:=public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,hr,
+   'VALIDATE_EVIDENCE','Confirmed full shift presence and approved leave',idem);
+ if decision->>'replayed'<>'true' or (decision->>'decisionId')::uuid<>decision_id
+ then raise exception 'QA_HR_REVIEW_REPLAY_FAILED';end if;
+ if (select count(*) from public.leave_reconciliation_hr_decisions where tenant_id=tenant)<>1
+ then raise exception 'QA_HR_REVIEW_DECISION_NOT_STORED';end if;
+ begin
+  update public.leave_reconciliation_hr_decisions set reason='changed' where tenant_id=tenant;
+  raise exception 'QA_HR_REVIEW_MUTABLE';
+ exception when sqlstate '55000' then null;end;
+ -- A new shift without complete attendance cannot be validated as a covered leave.
+ insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
+ values(tenant,employee,'2026-10-21T09:00:00Z','2026-10-21T17:00:00Z',0)
+ returning id into other_shift;
+ other_receipt:=public.leave_capture_shift_reconciliation(tenant,other_shift,hr);
+ if other_receipt->>'state'<>'REQUIRES_REVIEW' then
+  raise exception 'QA_MISSED_SHIFT_WRONGLY_COVERED';end if;
+ begin
+  perform public.leave_review_reconciliation(tenant,(other_receipt->>'id')::uuid,hr,
+   'VALIDATE_EVIDENCE','Cannot validate missing hours',gen_random_uuid());
+  raise exception 'QA_HR_ACCEPTED_UNCOVERED_ATTENDANCE';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_REVIEW_REQUIRES_CORRECTION%' then raise;end if;end;
+ decision:=public.leave_review_reconciliation(tenant,(other_receipt->>'id')::uuid,hr,
+   'RETURN_FOR_CORRECTION','Incomplete attendance needs review',gen_random_uuid());
+ if decision->>'decision'<>'RETURN_FOR_CORRECTION' or decision->>'handoffDraftId' is not null
+ then raise exception 'QA_CORRECTION_CREATED_PAYROLL_HANDOFF';end if;
+ set constraints all immediate;
+end $qa$;
+rollback;

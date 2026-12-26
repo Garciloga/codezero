@@ -1,0 +1,2481 @@
+{
+  "key": "difficult_conversations",
+  "title": "Conversaciones difíciles",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "es",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-pending",
+    "pt": "beta-pending",
+    "fr": "beta-pending"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../next-20261011.json",
+  "audience": "Todos los puestos con clientes y managers",
+  "nonnegotiable": "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "difficult_conversations-p1",
+      "number": 1,
+      "title": "Preparación emocional y factual",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Un cliente enojado reclama tres tickets sin respuesta en 10 días.",
+      "caseConflict": "El agente quiere defender al equipo.",
+      "scenarioShock": "El cliente publica la queja en redes.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 1 para el nivel 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p1-u1",
+          "title": "Separar hechos de interpretaciones",
+          "objective": "Aplicar «Separar hechos de interpretaciones» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Prepara hechos verificados, impacto y lo que no sabes antes de hablar. En «Preparación emocional y factual» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un cliente enojado reclama tres tickets sin respuesta en 10 días. Conflicto: El agente quiere defender al equipo. Para «Separar hechos de interpretaciones», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente publica la queja en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}. Fórmula: 100 × (días reales − SLA) / SLA. Valor de referencia: 400.0 % exceso sobre SLA. Límite: El exceso no explica la causa. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Separar hechos de interpretaciones». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Ficha de hechos e impacto» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: llegar con justificaciones. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 1: Separar hechos de interpretaciones",
+              "Objetivo: Aplicar «Separar hechos de interpretaciones» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets": 3,
+              "dias_sla": 2,
+              "dias_reales": 10
+            },
+            "formula": "100 × (días reales − SLA) / SLA",
+            "expected": 400.0,
+            "unit": "% exceso sobre SLA",
+            "limitations": "El exceso no explica la causa.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cliente enojado reclama tres tickets sin respuesta en 10 días. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Separar hechos de interpretaciones». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}, calcula % exceso sobre SLA usando 100 × (días reales − SLA) / SLA; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El exceso no explica la causa.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere defender al equipo. Nuevo hecho: El cliente publica la queja en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Ficha de hechos e impacto» para «Separar hechos de interpretaciones» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Separar hechos de interpretaciones» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 400.0,
+            "unit": "% exceso sobre SLA",
+            "limitations": "El exceso no explica la causa.",
+            "commonFailure": "llegar con justificaciones",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u2",
+          "title": "Validar sin culpar",
+          "objective": "Aplicar «Validar sin culpar» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Validar la emoción no es admitir culpa legal ni culpar a otros. En «Preparación emocional y factual» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un cliente enojado reclama tres tickets sin respuesta en 10 días. Conflicto: El agente quiere defender al equipo. Para «Validar sin culpar», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente publica la queja en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"frases_validacion\": 5, \"frases_totales\": 20}. Fórmula: 100 × validación / totales. Valor de referencia: 25.0 % frases de validación. Límite: Validar en exceso puede sonar a guion. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Validar sin culpar». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Guion de apertura» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: culpar a otro equipo. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 2: Validar sin culpar",
+              "Objetivo: Aplicar «Validar sin culpar» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "frases_validacion": 5,
+              "frases_totales": 20
+            },
+            "formula": "100 × validación / totales",
+            "expected": 25.0,
+            "unit": "% frases de validación",
+            "limitations": "Validar en exceso puede sonar a guion.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cliente enojado reclama tres tickets sin respuesta en 10 días. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Validar sin culpar». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"frases_validacion\": 5, \"frases_totales\": 20}, calcula % frases de validación usando 100 × validación / totales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Validar en exceso puede sonar a guion.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere defender al equipo. Nuevo hecho: El cliente publica la queja en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Guion de apertura» para «Validar sin culpar» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Validar sin culpar» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% frases de validación",
+            "limitations": "Validar en exceso puede sonar a guion.",
+            "commonFailure": "culpar a otro equipo",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u3",
+          "title": "Objetivo de la conversación",
+          "objective": "Aplicar «Objetivo de la conversación» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Define el resultado mínimo aceptable para ambas partes. En «Preparación emocional y factual» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un cliente enojado reclama tres tickets sin respuesta en 10 días. Conflicto: El agente quiere defender al equipo. Para «Objetivo de la conversación», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente publica la queja en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}. Fórmula: 100 × logrados / buscados. Valor de referencia: 66.67 % acuerdos logrados. Límite: Un acuerdo puede no cumplirse. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Objetivo de la conversación». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Objetivos y plan B» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: buscar ganar la discusión. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 3: Objetivo de la conversación",
+              "Objetivo: Aplicar «Objetivo de la conversación» al caso «Preparación emocional y factual» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acuerdos_buscados": 3,
+              "acuerdos_logrados": 2
+            },
+            "formula": "100 × logrados / buscados",
+            "expected": 66.67,
+            "unit": "% acuerdos logrados",
+            "limitations": "Un acuerdo puede no cumplirse.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cliente enojado reclama tres tickets sin respuesta en 10 días. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Objetivo de la conversación». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}, calcula % acuerdos logrados usando 100 × logrados / buscados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Un acuerdo puede no cumplirse.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere defender al equipo. Nuevo hecho: El cliente publica la queja en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Objetivos y plan B» para «Objetivo de la conversación» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Objetivo de la conversación» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% acuerdos logrados",
+            "limitations": "Un acuerdo puede no cumplirse.",
+            "commonFailure": "buscar ganar la discusión",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p2",
+      "number": 2,
+      "title": "Malas noticias al cliente",
+      "difficulty": "operativa",
+      "caseFacts": "Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría.",
+      "caseConflict": "Ventas pide no decir la fecha nueva.",
+      "scenarioShock": "El cliente amenaza con no renovar.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 2 para el nivel 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p2-u1",
+          "title": "Anunciar con claridad",
+          "objective": "Aplicar «Anunciar con claridad» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "La mala noticia va al inicio, con hechos, impacto y siguiente paso. En «Malas noticias al cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Conflicto: Ventas pide no decir la fecha nueva. Para «Anunciar con claridad», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente amenaza con no renovar. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}. Fórmula: 100 × minutos hasta noticia / reunión. Valor de referencia: 6.67 % de reunión antes de la noticia. Límite: Llegar rápido no basta si falta contexto. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Anunciar con claridad». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Mensaje de malas noticias» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: rodear la noticia con rodeos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 1: Anunciar con claridad",
+              "Objetivo: Aplicar «Anunciar con claridad» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_hasta_noticia": 2,
+              "minutos_reunion": 30
+            },
+            "formula": "100 × minutos hasta noticia / reunión",
+            "expected": 6.67,
+            "unit": "% de reunión antes de la noticia",
+            "limitations": "Llegar rápido no basta si falta contexto.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Anunciar con claridad». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}, calcula % de reunión antes de la noticia usando 100 × minutos hasta noticia / reunión; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Llegar rápido no basta si falta contexto.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide no decir la fecha nueva. Nuevo hecho: El cliente amenaza con no renovar. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Mensaje de malas noticias» para «Anunciar con claridad» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Anunciar con claridad» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 6.67,
+            "unit": "% de reunión antes de la noticia",
+            "limitations": "Llegar rápido no basta si falta contexto.",
+            "commonFailure": "rodear la noticia con rodeos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u2",
+          "title": "Alternativas reales",
+          "objective": "Aplicar «Alternativas reales» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Ofrece mitigaciones disponibles y aprobadas, no promesas nuevas. En «Malas noticias al cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Conflicto: Ventas pide no decir la fecha nueva. Para «Alternativas reales», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente amenaza con no renovar. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}. Fórmula: 100 × cubiertos / requisitos. Valor de referencia: 70.0 % requisitos cubiertos por alternativa. Límite: Cobertura parcial deja riesgo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Alternativas reales». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de mitigación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: prometer una fecha no confirmada. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 2: Alternativas reales",
+              "Objetivo: Aplicar «Alternativas reales» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "requisitos_auditoria": 10,
+              "cubiertos_alternativa": 7
+            },
+            "formula": "100 × cubiertos / requisitos",
+            "expected": 70.0,
+            "unit": "% requisitos cubiertos por alternativa",
+            "limitations": "Cobertura parcial deja riesgo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Alternativas reales». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}, calcula % requisitos cubiertos por alternativa usando 100 × cubiertos / requisitos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Cobertura parcial deja riesgo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide no decir la fecha nueva. Nuevo hecho: El cliente amenaza con no renovar. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de mitigación» para «Alternativas reales» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Alternativas reales» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% requisitos cubiertos por alternativa",
+            "limitations": "Cobertura parcial deja riesgo.",
+            "commonFailure": "prometer una fecha no confirmada",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u3",
+          "title": "Amenaza de no renovar",
+          "objective": "Aplicar «Amenaza de no renovar» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Reconoce el riesgo y separa la conversación comercial del remedio operativo. En «Malas noticias al cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Conflicto: Ventas pide no decir la fecha nueva. Para «Amenaza de no renovar», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente amenaza con no renovar. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}. Fórmula: 100 × cubierto / contrato. Valor de referencia: 70.0 % valor aún entregado. Límite: El valor percibido puede ser menor. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Amenaza de no renovar». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Nota de riesgo para CS» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: condicionar ayuda a la renovación. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 3: Amenaza de no renovar",
+              "Objetivo: Aplicar «Amenaza de no renovar» al caso «Malas noticias al cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "valor_contrato": 900000,
+              "valor_cubierto": 630000
+            },
+            "formula": "100 × cubierto / contrato",
+            "expected": 70.0,
+            "unit": "% valor aún entregado",
+            "limitations": "El valor percibido puede ser menor.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Una función prometida se retrasa 2 trimestres; el cliente la necesita para una auditoría. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Amenaza de no renovar». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}, calcula % valor aún entregado usando 100 × cubierto / contrato; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El valor percibido puede ser menor.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide no decir la fecha nueva. Nuevo hecho: El cliente amenaza con no renovar. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Nota de riesgo para CS» para «Amenaza de no renovar» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Amenaza de no renovar» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% valor aún entregado",
+            "limitations": "El valor percibido puede ser menor.",
+            "commonFailure": "condicionar ayuda a la renovación",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p3",
+      "number": 3,
+      "title": "Desescalada en tiempo real",
+      "difficulty": "análisis especializado",
+      "caseFacts": "Llamada con un director que interrumpe y levanta la voz; exige reembolso total.",
+      "caseConflict": "El agente quiere colgar.",
+      "scenarioShock": "El director acepta hablar si se le da un plazo.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 3 para el nivel 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p3-u1",
+          "title": "Técnicas de desescalada",
+          "objective": "Aplicar «Técnicas de desescalada» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Baja el ritmo, resume, pregunta y ofrece control sobre próximos pasos. En «Desescalada en tiempo real» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Conflicto: El agente quiere colgar. Para «Técnicas de desescalada», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El director acepta hablar si se le da un plazo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}. Fórmula: 100 × (inicio − final) / inicio. Valor de referencia: 75.0 % reducción de interrupciones. Límite: Menos interrupciones no implica acuerdo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Técnicas de desescalada». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Guía de desescalada» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: responder al tono con tono. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 1: Técnicas de desescalada",
+              "Objetivo: Aplicar «Técnicas de desescalada» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "interrupciones_inicio": 12,
+              "interrupciones_final": 3
+            },
+            "formula": "100 × (inicio − final) / inicio",
+            "expected": 75.0,
+            "unit": "% reducción de interrupciones",
+            "limitations": "Menos interrupciones no implica acuerdo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Técnicas de desescalada». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}, calcula % reducción de interrupciones usando 100 × (inicio − final) / inicio; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Menos interrupciones no implica acuerdo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere colgar. Nuevo hecho: El director acepta hablar si se le da un plazo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Guía de desescalada» para «Técnicas de desescalada» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Técnicas de desescalada» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% reducción de interrupciones",
+            "limitations": "Menos interrupciones no implica acuerdo.",
+            "commonFailure": "responder al tono con tono",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u2",
+          "title": "Límites y respeto",
+          "objective": "Aplicar «Límites y respeto» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Se puede pausar una conversación abusiva con un aviso claro y una vía alternativa. En «Desescalada en tiempo real» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Conflicto: El agente quiere colgar. Para «Límites y respeto», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El director acepta hablar si se le da un plazo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"avisos\": 1, \"limite_politica\": 2}. Fórmula: 100 × avisos / límite. Valor de referencia: 50.0 % del límite de política usado. Límite: La política debe ser conocida por el cliente. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Límites y respeto». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Protocolo de pausa» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: tolerar insultos o cortar sin aviso. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 2: Límites y respeto",
+              "Objetivo: Aplicar «Límites y respeto» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "avisos": 1,
+              "limite_politica": 2
+            },
+            "formula": "100 × avisos / límite",
+            "expected": 50.0,
+            "unit": "% del límite de política usado",
+            "limitations": "La política debe ser conocida por el cliente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Límites y respeto». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"avisos\": 1, \"limite_politica\": 2}, calcula % del límite de política usado usando 100 × avisos / límite; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La política debe ser conocida por el cliente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere colgar. Nuevo hecho: El director acepta hablar si se le da un plazo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Protocolo de pausa» para «Límites y respeto» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Límites y respeto» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% del límite de política usado",
+            "limitations": "La política debe ser conocida por el cliente.",
+            "commonFailure": "tolerar insultos o cortar sin aviso",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u3",
+          "title": "Reembolso y autoridad",
+          "objective": "Aplicar «Reembolso y autoridad» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Las compensaciones siguen política; registra la petición y quién decide. En «Desescalada en tiempo real» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Conflicto: El agente quiere colgar. Para «Reembolso y autoridad», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El director acepta hablar si se le da un plazo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}. Fórmula: pago × días afectados / días mes. Valor de referencia: 15000.0 MXN crédito proporcional de referencia. Límite: La política puede fijar otro cálculo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Reembolso y autoridad». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Solicitud de compensación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: prometer reembolso sin autorización. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 3: Reembolso y autoridad",
+              "Objetivo: Aplicar «Reembolso y autoridad» al caso «Desescalada en tiempo real» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pago_mensual": 75000,
+              "dias_afectados": 6,
+              "dias_mes": 30
+            },
+            "formula": "pago × días afectados / días mes",
+            "expected": 15000.0,
+            "unit": "MXN crédito proporcional de referencia",
+            "limitations": "La política puede fijar otro cálculo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Llamada con un director que interrumpe y levanta la voz; exige reembolso total. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Reembolso y autoridad». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}, calcula MXN crédito proporcional de referencia usando pago × días afectados / días mes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La política puede fijar otro cálculo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El agente quiere colgar. Nuevo hecho: El director acepta hablar si se le da un plazo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Solicitud de compensación» para «Reembolso y autoridad» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Reembolso y autoridad» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 15000.0,
+            "unit": "MXN crédito proporcional de referencia",
+            "limitations": "La política puede fijar otro cálculo.",
+            "commonFailure": "prometer reembolso sin autorización",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p4",
+      "number": 4,
+      "title": "Conversaciones internas difíciles",
+      "difficulty": "liderazgo",
+      "caseFacts": "Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo.",
+      "caseConflict": "El equipo pide sancionar sin hablar.",
+      "scenarioShock": "El colega revela una carga de trabajo excesiva.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 4 para el nivel 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p4-u1",
+          "title": "Feedback basado en hechos",
+          "objective": "Aplicar «Feedback basado en hechos» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Describe situación, comportamiento e impacto sin juicios de personalidad. En «Conversaciones internas difíciles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Conflicto: El equipo pide sancionar sin hablar. Para «Feedback basado en hechos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El colega revela una carga de trabajo excesiva. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}. Fórmula: 100 × errores / tareas. Valor de referencia: 3.0 % tasa de error. Límite: La tasa no explica causas. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Feedback basado en hechos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Guion SCI de feedback» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: etiquetar a la persona. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 1: Feedback basado en hechos",
+              "Objetivo: Aplicar «Feedback basado en hechos» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_trimestre": 9,
+              "tareas_trimestre": 300
+            },
+            "formula": "100 × errores / tareas",
+            "expected": 3.0,
+            "unit": "% tasa de error",
+            "limitations": "La tasa no explica causas.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Feedback basado en hechos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}, calcula % tasa de error usando 100 × errores / tareas; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La tasa no explica causas.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo pide sancionar sin hablar. Nuevo hecho: El colega revela una carga de trabajo excesiva. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Guion SCI de feedback» para «Feedback basado en hechos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Feedback basado en hechos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 3.0,
+            "unit": "% tasa de error",
+            "limitations": "La tasa no explica causas.",
+            "commonFailure": "etiquetar a la persona",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u2",
+          "title": "Escuchar la otra versión",
+          "objective": "Aplicar «Escuchar la otra versión» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "La conversación incluye preguntas y considera factores del sistema. En «Conversaciones internas difíciles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Conflicto: El equipo pide sancionar sin hablar. Para «Escuchar la otra versión», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El colega revela una carga de trabajo excesiva. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_asignadas\": 52, \"horas_contrato\": 40}. Fórmula: 100 × (asignadas − contrato) / contrato. Valor de referencia: 30.0 % sobrecarga. Límite: La sobrecarga no justifica todos los errores. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Escuchar la otra versión». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de apoyo acordado» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: asumir mala intención. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 2: Escuchar la otra versión",
+              "Objetivo: Aplicar «Escuchar la otra versión» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_asignadas": 52,
+              "horas_contrato": 40
+            },
+            "formula": "100 × (asignadas − contrato) / contrato",
+            "expected": 30.0,
+            "unit": "% sobrecarga",
+            "limitations": "La sobrecarga no justifica todos los errores.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Escuchar la otra versión». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_asignadas\": 52, \"horas_contrato\": 40}, calcula % sobrecarga usando 100 × (asignadas − contrato) / contrato; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La sobrecarga no justifica todos los errores.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo pide sancionar sin hablar. Nuevo hecho: El colega revela una carga de trabajo excesiva. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de apoyo acordado» para «Escuchar la otra versión» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Escuchar la otra versión» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 30.0,
+            "unit": "% sobrecarga",
+            "limitations": "La sobrecarga no justifica todos los errores.",
+            "commonFailure": "asumir mala intención",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u3",
+          "title": "Acuerdo y seguimiento",
+          "objective": "Aplicar «Acuerdo y seguimiento» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Cierra con compromisos de ambas partes y fecha de revisión. En «Conversaciones internas difíciles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Conflicto: El equipo pide sancionar sin hablar. Para «Acuerdo y seguimiento», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El colega revela una carga de trabajo excesiva. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"compromisos\": 4, \"con_fecha\": 3}. Fórmula: 100 × con fecha / compromisos. Valor de referencia: 75.0 % compromisos con fecha. Límite: Fechas sin seguimiento no sirven. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Acuerdo y seguimiento». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Acta de acuerdos» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: terminar sin acuerdos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 3: Acuerdo y seguimiento",
+              "Objetivo: Aplicar «Acuerdo y seguimiento» al caso «Conversaciones internas difíciles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromisos": 4,
+              "con_fecha": 3
+            },
+            "formula": "100 × con fecha / compromisos",
+            "expected": 75.0,
+            "unit": "% compromisos con fecha",
+            "limitations": "Fechas sin seguimiento no sirven.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un colega comete errores repetidos que afectan clientes; el manager evita hablarlo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Acuerdo y seguimiento». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"compromisos\": 4, \"con_fecha\": 3}, calcula % compromisos con fecha usando 100 × con fecha / compromisos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Fechas sin seguimiento no sirven.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo pide sancionar sin hablar. Nuevo hecho: El colega revela una carga de trabajo excesiva. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Acta de acuerdos» para «Acuerdo y seguimiento» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Acuerdo y seguimiento» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% compromisos con fecha",
+            "limitations": "Fechas sin seguimiento no sirven.",
+            "commonFailure": "terminar sin acuerdos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p5",
+      "number": 5,
+      "title": "Defensa ante comité de cliente",
+      "difficulty": "defensa directiva",
+      "caseFacts": "El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables.",
+      "caseConflict": "Legal pide no admitir nada.",
+      "scenarioShock": "El cliente aporta un registro que contradice la versión interna.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 5 para el nivel 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p5-u1",
+          "title": "Transparencia con límites legales",
+          "objective": "Aplicar «Transparencia con límites legales» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Comparte hechos verificados y remedios; coordina con legal lo que no puedes decir y por qué. En «Defensa ante comité de cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Conflicto: Legal pide no admitir nada. Para «Transparencia con límites legales», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente aporta un registro que contradice la versión interna. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"registros_afectados\": 340, \"registros_totales\": 120000}. Fórmula: 100 × afectados / totales. Valor de referencia: 0.28 % registros afectados. Límite: Un porcentaje bajo puede ser grave para cada persona. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Transparencia con límites legales». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Comunicado revisado por legal» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: negar hechos verificables. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 1: Transparencia con límites legales",
+              "Objetivo: Aplicar «Transparencia con límites legales» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "registros_afectados": 340,
+              "registros_totales": 120000
+            },
+            "formula": "100 × afectados / totales",
+            "expected": 0.28,
+            "unit": "% registros afectados",
+            "limitations": "Un porcentaje bajo puede ser grave para cada persona.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Transparencia con límites legales». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"registros_afectados\": 340, \"registros_totales\": 120000}, calcula % registros afectados usando 100 × afectados / totales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Un porcentaje bajo puede ser grave para cada persona.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Legal pide no admitir nada. Nuevo hecho: El cliente aporta un registro que contradice la versión interna. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Comunicado revisado por legal» para «Transparencia con límites legales» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Transparencia con límites legales» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 0.28,
+            "unit": "% registros afectados",
+            "limitations": "Un porcentaje bajo puede ser grave para cada persona.",
+            "commonFailure": "negar hechos verificables",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u2",
+          "title": "Proteger a las personas",
+          "objective": "Aplicar «Proteger a las personas» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "No se exponen nombres de empleados; se explica el control que falló. En «Defensa ante comité de cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Conflicto: Legal pide no admitir nada. Para «Proteger a las personas», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente aporta un registro que contradice la versión interna. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"controles\": 8, \"controles_fallidos\": 2}. Fórmula: 100 × fallidos / controles. Valor de referencia: 25.0 % controles fallidos. Límite: Un control fallido puede tener varias causas. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Proteger a las personas». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Análisis de controles» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: señalar a un empleado. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 2: Proteger a las personas",
+              "Objetivo: Aplicar «Proteger a las personas» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "controles": 8,
+              "controles_fallidos": 2
+            },
+            "formula": "100 × fallidos / controles",
+            "expected": 25.0,
+            "unit": "% controles fallidos",
+            "limitations": "Un control fallido puede tener varias causas.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Proteger a las personas». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"controles\": 8, \"controles_fallidos\": 2}, calcula % controles fallidos usando 100 × fallidos / controles; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Un control fallido puede tener varias causas.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Legal pide no admitir nada. Nuevo hecho: El cliente aporta un registro que contradice la versión interna. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Análisis de controles» para «Proteger a las personas» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Proteger a las personas» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% controles fallidos",
+            "limitations": "Un control fallido puede tener varias causas.",
+            "commonFailure": "señalar a un empleado",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u3",
+          "title": "Rectificar ante nueva evidencia",
+          "objective": "Aplicar «Rectificar ante nueva evidencia» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Si aparece evidencia contraria, se corrige públicamente la versión anterior. En «Defensa ante comité de cliente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Conflicto: Legal pide no admitir nada. Para «Rectificar ante nueva evidencia», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente aporta un registro que contradice la versión interna. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"versiones\": 2, \"correcciones_documentadas\": 1}. Fórmula: 100 × correcciones / (versiones − 1). Valor de referencia: 100.0 % correcciones documentadas. Límite: Documentar no basta sin comunicar. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Rectificar ante nueva evidencia». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Nota de rectificación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: defender la primera versión. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+            "prerequisites": [
+              "Unidad 3: Rectificar ante nueva evidencia",
+              "Objetivo: Aplicar «Rectificar ante nueva evidencia» al caso «Defensa ante comité de cliente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "versiones": 2,
+              "correcciones_documentadas": 1
+            },
+            "formula": "100 × correcciones / (versiones − 1)",
+            "expected": 100.0,
+            "unit": "% correcciones documentadas",
+            "limitations": "Documentar no basta sin comunicar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente exige explicaciones por una pérdida de datos menor y pide nombres de responsables. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Rectificar ante nueva evidencia». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"versiones\": 2, \"correcciones_documentadas\": 1}, calcula % correcciones documentadas usando 100 × correcciones / (versiones − 1); redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Documentar no basta sin comunicar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Legal pide no admitir nada. Nuevo hecho: El cliente aporta un registro que contradice la versión interna. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Nota de rectificación» para «Rectificar ante nueva evidencia» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Rectificar ante nueva evidencia» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% correcciones documentadas",
+            "limitations": "Documentar no basta sin comunicar.",
+            "commonFailure": "defender la primera versión",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No culpar, amenazar ni prometer lo que no está autorizado; proteger dignidad y datos de las personas.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,31 @@ test('own-row client writes require an explicit grant and stay on personal table
 test('no anon grant remains on personal data (revoked in Cierre C.5), and the rule still flags one if it reappears',()=>{assert.deepEqual(dc.permissionFindings(snap.relations).filter(f=>f.code==='ANON_GRANT_ON_PII'),[]);
  const back={...snap.relations,'public.support_tickets':{...snap.relations['public.support_tickets'],anon_select:true}};assert.deepEqual(dc.permissionFindings(back).filter(f=>f.code==='ANON_GRANT_ON_PII').map(f=>f.relation),['public.support_tickets']);});
 test('new tables are caught: an unknown relation is unclassified and critical',()=>{const f=dc.permissionFindings({'public.unknown_new_table':{kind:'table',rls:true,policies:0,anon_select:false,auth_select:false,auth_write:false,client_write_scope:'denied'}});assert.equal(f[0].code,'UNCLASSIFIED');assert.equal(f[0].level,'critical');});
+test('F12 free-text history is sensitive, account-retained and server-write only',()=>{
+ for(const name of ['mobile_study_accounts','mobile_study_checkpoints','mobile_study_journal']){
+  const entry=dc.classify('public.'+name);assert.ok(entry);assert.equal(entry.domain,'learning');assert.match(entry.retention,/cuenta/);
+  if(name!=='mobile_study_accounts')assert.equal(entry.pii,'sensitive');
+ }
+ assert.equal(dc.classify('public.mobile_study_unknown_future_table'),null);
+ const findings=dc.permissionFindings({'public.mobile_study_journal':{kind:'table',rls:true,policies:1,anon_select:false,auth_select:true,auth_write:true,client_write_scope:'own_rows'}});
+ assert.ok(findings.some(f=>f.code==='CLIENT_WRITE_ON_PROTECTED'));
+});
 test('every command-center metric reads only inventoried, classified sources',()=>{for(const m of cc.METRICS)for(const s of m.sources){assert.ok(snap.relations[s],`${m.id} → ${s}`);assert.ok(dc.classify(s),s);}});
 test('every migration-created public table is in the snapshot or explicitly newer',()=>{
  const created=new Set();for(const f of fs.readdirSync('supabase/migrations'))for(const m of fs.readFileSync('supabase/migrations/'+f,'utf8').matchAll(/create table (?:if not exists )?public\.([a-z_0-9]+)/gi))created.add('public.'+m[1].toLowerCase());
  const missing=[...created].filter(t=>!snap.relations[t]&&dc.classify(t)===null);assert.deepEqual(missing,[],'Clasifica o elimina: '+missing.join(', '));});
+
+test('F8 notification data is explicitly classified without hiding future tables',()=>{
+ const roles={preferences:'truth',templates:'truth',outbox:'queue',events:'log',receipts:'log',daily_quota:'derived',quota_reservations:'derived',suppressions:'truth'};
+ for(const [name,role] of Object.entries(roles)){const entry=dc.classify('public.notification_email_'+name);assert.ok(entry,name);assert.equal(entry.pii,'personal');assert.equal(entry.role,role);assert.ok(entry.owner&&entry.retention);}
+ assert.equal(dc.classify('public.notification_email_unknown_future_table'),null);
+});
+
+test('Prisma candidate journals, provenance and audits are classified without implicitly approving future tables',()=>{
+ for(const table of ['detroid_evaluation_journals','detroid_team_assignments','detroid_team_assignment_seats','detroid_editorial_scenarios','detroid_company_library']){
+  const c=dc.classify('public.'+table);assert.equal(c.pii,'sensitive');assert.equal(c.role,'truth');assert.ok(c.owner&&c.retention);
+ }
+ for(const table of ['detroid_evaluation_audit','detroid_team_assignment_audit','detroid_editorial_audit','detroid_company_audit'])assert.equal(dc.classify('public.'+table).role,'log');
+ assert.equal(dc.classify('public.detroid_unknown_future_table'),null);
+ assert.equal(dc.classify('codezero_private.detroid_attempts').pii,'sensitive');
+});

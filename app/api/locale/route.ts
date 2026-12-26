@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabase } from '../../../lib/supabase-server';
 import { trustedWorkspaceMutation } from '../../../lib/workspace-sandbox';
+import { RELEASED_LOCALES } from '../../../lib/localization/release-policy';
 import { LOCALE_COOKIE, validLocale } from '../../../lib/localization/shared';
 export async function POST(request: Request) {
   if (!trustedWorkspaceMutation(request, process.env.NEXT_PUBLIC_APP_URL)) return new Response(null, { status: 403 });
   let data: unknown;
   try { data = await request.json(); } catch { return new Response(null, { status: 400 }); }
   const locale = data && typeof data === 'object' ? (data as Record<string, unknown>).locale : null;
-  if (!validLocale(locale)) return new Response(null, { status: 400 });
+  if (!validLocale(locale) || !RELEASED_LOCALES.includes(locale)) return new Response(null, { status: 400 });
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {

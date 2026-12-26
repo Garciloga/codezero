@@ -62,6 +62,9 @@ jobs:
       - name: Position progression and project gate checks
         run: node scripts/position-db-check.mjs
 
+      - name: P0 discounts, ticket snapshot and company assignment (disposable PostgreSQL)
+        run: npm run test:p0:db
+
       - name: Verify graded learning SQL RPCs on isolated PostgreSQL
         run: node scripts/verified-learning-rpc-db-check.mjs
 
@@ -112,6 +115,7 @@ jobs:
 
       - name: Build
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
@@ -139,11 +143,19 @@ jobs:
         run: npx --prefix sandbox-runtime playwright install --with-deps ${{ matrix.engine }}
       - name: Build fixture target
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:5456
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validation-placeholder
           SUPABASE_SECRET_KEY: validation-placeholder
           NEXT_PUBLIC_APP_URL: http://localhost:3256
         run: npm run build
+      - name: Prisma decision panorama browser checks
+        id: e2e_prisma
+        continue-on-error: true
+        env:
+          CODEZERO_BROWSER_ENGINE: ${{ matrix.engine }}
+        run: node scripts/prisma-panorama-browser-check.mjs
+
       - name: Language, support and accessibility browser checks
         id: e2e_localization
         continue-on-error: true
@@ -176,6 +188,7 @@ jobs:
       - name: Build isolated runtime review target
         if: matrix.engine == 'chromium'
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validation-placeholder
           NEXT_PUBLIC_APP_URL: http://localhost:3032
@@ -198,7 +211,7 @@ jobs:
         if: always()
         run: |
           failed=""
-          for outcome in "${{ steps.e2e_localization.outcome }}" "${{ steps.e2e_social.outcome }}" "${{ steps.e2e_mixed.outcome }}" "${{ steps.e2e_role_training.outcome }}" "${{ steps.e2e_practice.outcome }}"; do
+          for outcome in "${{ steps.e2e_prisma.outcome }}" "${{ steps.e2e_localization.outcome }}" "${{ steps.e2e_social.outcome }}" "${{ steps.e2e_mixed.outcome }}" "${{ steps.e2e_role_training.outcome }}" "${{ steps.e2e_practice.outcome }}"; do
             if [ "$outcome" = "failure" ]; then failed="yes"; fi
           done
           if [ -n "$failed" ]; then
@@ -207,6 +220,7 @@ jobs:
           else
             echo "### E2E advisory (${{ matrix.engine }}): all executed browser checks passed" >> "$GITHUB_STEP_SUMMARY"
           fi
+
 
 
 

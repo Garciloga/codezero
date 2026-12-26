@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-28",
+  "timezone": "America/Mexico_City",
+  "branch": "feat/orbit-x-integral-20261028",
+  "parent": "a1c94bf8405b7f84d2320b490cc0fe7c684c0ed3",
+  "codeSha": "b990522b39c9af1970cf8936b1343465d3653a27",
+  "mainObserved": "59387850a9ace2fa2a8c97e5a95df7294fa77a31",
+  "checks": {
+    "nodeDirected": {
+      "status": "PASS",
+      "pass": 158,
+      "fail": 0,
+      "skip": 0,
+      "newTests": 14
+    },
+    "previousSSRAndMockedAdapters": {
+      "status": "PASS",
+      "pass": 19
+    },
+    "previousReactDOMChecks": {
+      "status": "PASS",
+      "pass": 14
+    },
+    "newBIQA": {
+      "status": "PASS",
+      "pass": 13,
+      "SSRAndMockedServer": 11,
+      "ReactDOMAndHydration": 2
+    },
+    "syntaxAndImports": {
+      "status": "PASS",
+      "typedFiles": 5
+    },
+    "cssModules": {
+      "status": "PASS",
+      "references": 39,
+      "tsxFiles": 4
+    },
+    "nodeScriptSyntax": "PASS",
+    "whitespace": "PASS",
+    "fullBuildAndSemanticTypecheck": "BLOCKED",
+    "realSessionRLSAndExports": "NOT_RUN",
+    "browserScreenshots": "BLOCKED",
+    "androidAPKAndDevices": "BLOCKED"
+  },
+  "sourceSha256": {
+    "lib/orbit-bi-view.ts": "c8331a338897a8f594049dabee31ab925dd7ea1181ed8445544bc34c0d091485",
+    "app/analytics/analytics-screen.tsx": "ac3b9f49914251389564fc697071c80c5f1ecf41068d33df4f82564b1b35c116",
+    "app/components/orbit-chart.tsx": "9463d47845147c333fa789dcb971674f412b4bfe66e60d25917587ac03d1f713",
+    "app/components/orbit-business-panel.tsx": "9e490d5fd853c52d21564797187a731904bc0ab576a3df1e79290ee2c549ad2a",
+    "app/components/orbit-business-trends.tsx": "0fab03ec6fed6f3b09ae783150207df43c46dec238120906f7ca93f95ce8749b"
+  },
+  "reused": [
+    "loadBIReport",
+    "periodBounds",
+    "canonical comparisonStatus/changePct",
+    "existing BI export endpoint",
+    "OrbitChart and shared CSS Modules"
+  ],
+  "limits": [
+    "Synthetic fixture rows with real pure BI engine; no remote source invocation",
+    "Session, routing and BI transport substituted in SSR",
+    "ReactDOM + LinkeDOM sources fixed by docs/orbit-x/qa/vendors.json; no layout engine or native browser validation",
+    "No integrated Next build or target lockfile compatibility claim"
+  ],
+  "progress": {
+    "verified": 19,
+    "total": 50,
+    "percentage": 38
+  },
+  "productionChanged": false,
+  "remoteSupabaseChanged": false,
+  "billingChanged": false,
+  "publicAPKReplaced": false,
+  "mergeOrDeploy": false
+}

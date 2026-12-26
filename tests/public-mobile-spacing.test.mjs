@@ -2,10 +2,15 @@ import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 const text=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('Mobile spacing stylesheet is the final imported visual layer',()=>{
-  const imports=text('app/globals.css').match(/^@import .*;/gm);
-  assert.ok(imports);
-  assert.equal(imports.at(-1),'@import "./public-mobile-spacing-20261021.css";');
+test('Mobile spacing remains the last public-only layer before opt-in P0 experience',()=>{
+  const imports=[...text('app/globals.css').matchAll(/@import "\.\/([^"]+)";/g)].map(m=>m[1]);
+  const publicStyles=imports.filter(name=>/^public-[a-z-]+-\d{8}\.css$/.test(name));
+  assert.equal(publicStyles.at(-1),'public-mobile-spacing-20261021.css');
+  assert.equal(imports.at(-1),'garciloga-experience-p0.css');
+  assert.equal(imports[imports.indexOf('public-mobile-spacing-20261021.css')+1],'garciloga-experience-p0.css');
+  const p0=text('app/garciloga-experience-p0.css');
+  assert.match(p0,/:where\(\.gx-home,\.detroid-player,\.mobile-lab-page\)/);
+  assert.doesNotMatch(p0,/(?:^|\n)\s*\.public-header\s*\{/);
 });
 test('Two-row mobile header holds navigation and locale without jumping on menu open',()=>{
   const css=text('app/public-mobile-spacing-20261021.css');

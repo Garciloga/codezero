@@ -1,0 +1,38 @@
+
+> codezero-saas@0.1.0 test:talent:simulations
+> node --experimental-strip-types --test tests/talent-simulations.test.mjs tests/talent-simulations-http.test.mjs
+
+(node:4018) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/core/errors.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ HTTP: three signed complete journeys, human review, save, reload and security negatives (174.180141ms)
+(node:4026) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/simulations/adapter.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ versioned complete path: support-prudent-v1 (14.146377ms)
+✔ versioned complete path: success-recovery-v1 (5.755775ms)
+✔ versioned complete path: account-pressure-v1 (4.060529ms)
+✔ all four cases, including Product Specialist, complete on every uniform branch (20.638457ms)
+✔ all 729 choice sequences per role replay and serialize without impossible branches (5487.792329ms)
+✔ early decisions cause delayed effects and alter later context and terminal branch (2.271215ms)
+✔ what-if recomputes a full future without modifying the observed transcript (24.193483ms)
+✔ invalid, stale, and conflicting commands fail; exact retry does not score twice (1.202954ms)
+✔ session signature binds actor, organization, application, expiry, and transcript (1.269334ms)
+✔ human adjustments preserve originals, require explanations, and do not automate hiring (1.688476ms)
+✔ team arena only compares distinct complete same-case versioned attempts (2.53345ms)
+✔ adapter boundary contains no writes to educational progress or privileged DB client (0.405672ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6031.918079
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

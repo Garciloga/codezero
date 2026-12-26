@@ -35,9 +35,9 @@ test('evidence decoder rejects hostile, malformed, oversized and multi-page inpu
  await assert.rejects(()=>normalizeSupportEvidence(animated,'image/webp'));
 });
 const actor='00000000-0000-4000-8000-000000000001';
-function route({rpc,remove=async()=>({error:null}),lookup=async()=>({data:null,error:null}),user={id:actor}}){
- const calls={upload:0,remove:0,rpc:0};
- const admin={rpc:async(...args)=>{if(args[0]==="stage_private_ticket_evidence")return {data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
+function route({rpc,registry,journal,remove=async()=>({error:null}),lookup=async()=>({data:null,error:null}),user={id:actor}}){
+ const calls={upload:0,remove:0,rpc:0,registry:0,journal:0};
+ const admin={rpc:async(...args)=>{if(args[0]==="stage_private_ticket_evidence"){calls.registry++;return registry?registry(args[1]):{data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};}if(args[0]==="register_support_evidence_upload"){calls.journal++;return journal?journal(args[1]):{data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};}calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
  const mods={
  'next/server':{NextResponse:{redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}}),json:(data,init)=>Response.json(data,init)}},
  '../../../../lib/support-modules.mjs':{isSupportModule:x=>x==='android'},
@@ -50,8 +50,8 @@ function route({rpc,remove=async()=>({error:null}),lookup=async()=>({data:null,e
  };
  return {POST:load('app/api/support/tickets/route.ts',mods).POST,calls};
 }
-async function request(withFile=true,requestId=null){
- const form=new FormData();if(requestId)form.set('request_id',requestId);form.set('subject','Synthetic request');form.set('description','Fictional description for route testing.');form.set('affected_module','android');
+async function request(withFile=true,requestId=null,category='otro'){
+ const form=new FormData();if(requestId)form.set('request_id',requestId);form.set('category',category);form.set('subject','Synthetic request');form.set('description','Fictional description for route testing.');form.set('affected_module','android');
  if(withFile)form.set('evidence',new File([await sharp({create:{width:4,height:4,channels:3,background:'red'}}).png().toBuffer()],'fixture.png',{type:'image/png'}));
  return new Request('https://qa.invalid/api/support/tickets',{method:'POST',headers:{origin:'https://qa.invalid'},body:form});
 }
@@ -76,15 +76,15 @@ test('ticket route handles failed compensating deletion without unhandled reject
  assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.remove,1);
 });
 test('expired/absent route session cannot upload or call the privileged RPC',async()=>{
- const r=route({rpc:async()=>{throw Error('must never run')},user:null});assert.equal((await r.POST(await request())).status,303);assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0});
+ const r=route({rpc:async()=>{throw Error('must never run')},user:null});assert.equal((await r.POST(await request())).status,303);assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0,registry:0,journal:0});
 });
-function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null,active=true}) {
+function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null,active=true,operatorRole='admin'}) {
  const calls={download:0,privilegedRead:0};
  const chain=data=>({select(){return this},eq(){return this},maybeSingle:async()=>({data})});
  const admin={from:table=>{if(table==="profiles")return chain({status:active?"active":"suspended",deleted_at:null});calls.privilegedRead++;return chain(operatorTicket)},storage:{from:()=>({download:async()=>{calls.download++;return {data:new Blob(['fictional webp bytes']),error:null}}})}};
  const GET=load('app/api/support/tickets/[id]/evidence/route.ts',{
  '../../../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>({data:{user}})},from:()=>chain(own)})},
- '../../../../../../lib/admin':{createAdminSupabase:()=>admin,requireAdmin:async()=>{if(!operator)throw Error('FORBIDDEN')}},
+ '../../../../../../lib/admin':{createAdminSupabase:()=>admin,requireAdmin:async()=>{if(!operator)throw Error('FORBIDDEN');return {role:operatorRole}}},
  '../../../../../../lib/support-evidence':{SUPPORT_EVIDENCE_BUCKET:'support-ticket-evidence'}
  }).GET;
  return {calls,read:id=>GET(new Request('https://qa.invalid/evidence'),{params:Promise.resolve({id})})};
@@ -123,3 +123,38 @@ test('suspended ticket owner cannot download evidence with a still valid session
  const r=evidenceReader({active:false,own:{id:1,evidence_path:'own/fixture.webp'}});assert.equal((await r.read('1')).status,404);assert.equal(r.calls.download,0);
 });
 
+async function withSandboxJournal(run){
+ const keys=['CODEZERO_ENVIRONMENT','GARCILOGA_SUPPORT_EVIDENCE_JOURNAL'];const previous=keys.map(k=>process.env[k]);
+ process.env.CODEZERO_ENVIRONMENT='sandbox';process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL='1';
+ try{await run();}finally{keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i];});}
+}
+test('integrated private registry and opt-in sandbox journal both complete before ticket creation',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42,error:null})});assert.equal((await r.POST(await request())).status,303);
+ assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,1);assert.equal(r.calls.upload,1);assert.equal(r.calls.rpc,1);
+}));
+test('sandbox journal failure cannot upload evidence or create a ticket',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42}),journal:async()=>({data:null,error:{message:'Synthetic journal outage'}})});
+ assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,1);assert.equal(r.calls.upload,0);assert.equal(r.calls.rpc,0);
+}));
+test('mandatory private registry failure cannot be bypassed by the optional journal',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42}),registry:async()=>({data:null,error:{message:'Synthetic registry outage'}})});
+ assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,0);assert.equal(r.calls.upload,0);assert.equal(r.calls.rpc,0);
+}));
+
+test('privacy case evidence is rejected before private upload and journal staging',async()=>{
+ const r=route({rpc:async()=>{throw Error('no ticket should be created')}});
+ const response=await r.POST(await request(true,null,'privacidad'));
+ assert.equal(response.status,303);
+ assert.match(response.headers.get('location'),/\/privacy-requests\?error=attachments/);
+ assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0,registry:0,journal:0});
+});
+
+test('confidential legacy privacy evidence is owner-only for staff, but never public',async()=>{
+ const legacy={id:1,evidence_path:'qa-owner/legacy.webp',category:'privacidad'};
+ const regular=evidenceReader({operator:true,operatorTicket:legacy,operatorRole:'admin'});
+ assert.equal((await regular.read('1')).status,404);
+ assert.equal(regular.calls.download,0);
+ const owner=evidenceReader({operator:true,operatorTicket:legacy,operatorRole:'owner'});
+ assert.equal((await owner.read('1')).status,200);
+ assert.equal(owner.calls.download,1);
+});

@@ -6,7 +6,7 @@ async function sandbox({online=true}={}){
  const store=name=>{if(!stores.has(name))stores.set(name,new Map());const m=stores.get(name);return {put:async(k,v)=>{m.set(typeof k==='string'?k:new URL(k.url).pathname,v);},addAll:async list=>{for(const k of list)m.set(k,{ok:true,url:k});},match:async k=>m.get(typeof k==='string'?k:new URL(k.url).pathname)};};
  const caches={open:async n=>store(n),keys:async()=>[...stores.keys()],delete:async n=>stores.delete(n),match:async(k,{cacheName}={})=>stores.has(cacheName)?store(cacheName).match(k):undefined};
  const Resp={error:()=>({error:true})};
- const fetch=async req=>{const r=typeof req==='string'?{url:'https://app.test'+req}:req;fetched.push(r);if(!online)throw TypeError('offline');return {ok:true,type:'basic',clone(){return this;},url:r.url,credentials:r.credentials};};
+ const fetch=async req=>{const r=typeof req==='string'?{url:'https://app.test'+req}:req;fetched.push(r);if(!online)throw TypeError('offline');return {ok:true,type:'basic',redirected:false,text:async()=>'',clone(){return this;},url:r.url,credentials:r.credentials};};
  class Request{constructor(url,init={}){this.url='https://app.test'+url;Object.assign(this,init);}}
  const self={location:{origin:'https://app.test'},addEventListener:(t,f)=>{handlers[t]=f;},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
  vm.runInNewContext(SW,{self,caches,fetch,Request,Response:Resp,URL,Set});
@@ -28,7 +28,7 @@ test('pages and API are never cached; static assets are; offline navigation fall
  assert.equal(await s.run('fetch',{request:{url:'https://evil.test/a.js',mode:'no-cors',method:'GET'}}),undefined);
  await s.run('fetch',req('/_next/static/chunks/app.js'));assert.equal(before(),n0+1);
  const off=await sandbox({online:false});await (await sandbox()).run('install');
- off.stores.set('garciloga-shell-v1',new Map([['/offline',{offline:true}]]));
+ off.stores.set('garciloga-shell-v3',new Map([['/offline',{offline:true}]]));
  assert.deepEqual(await off.run('fetch',req('/dashboard','navigate')),{offline:true});
 });
 test('activate removes old garciloga caches only',async()=>{

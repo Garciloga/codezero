@@ -1,7 +1,7 @@
 /* Lote 7.1 · Garciloga service worker.
  * Privacy first: never caches pages or API responses (they can hold a person's data), only hashed
  * static assets, icons and a logged-out offline page fetched without cookies. */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const SHELL = `garciloga-shell-${VERSION}`;
 const ASSETS = `garciloga-assets-${VERSION}`;
 const OFFLINE_URL = '/offline';
@@ -11,7 +11,17 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL);
     // credentials: 'omit' guarantees the cached offline page is the logged-out version.
-    await cache.put(OFFLINE_URL, await fetch(new Request(OFFLINE_URL, { credentials: 'omit', cache: 'reload' })));
+    const shell = await fetch(new Request(OFFLINE_URL, { credentials: 'omit', cache: 'reload' }));
+    if (!shell.ok || shell.redirected) throw Error('Offline page unavailable');
+    const html = await shell.clone().text();
+    await cache.put(OFFLINE_URL, shell);
+    // Only public build assets needed to hydrate the logged-out offline page.
+    const files = new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.(?:js|css))"/g), match => match[1]));
+    const assets = await caches.open(ASSETS);
+    await Promise.all(Array.from(files, async file => {
+      const response = await fetch(file, {credentials:'omit'});
+      if (response.ok && response.type === 'basic' && !response.redirected) await assets.put(file, response);
+    }));
     await cache.addAll(ICONS);
     await self.skipWaiting();
   })());

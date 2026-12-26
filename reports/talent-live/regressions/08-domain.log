@@ -1,0 +1,25 @@
+✔ fixed annual salary, approved rates and contractual minima (1.77366ms)
+✔ discount authorization, tax configuration and minimum after discount (0.720305ms)
+✔ included assessments never billed twice; duplicate lines rejected (0.287403ms)
+✔ exclusive 30/40/30 consumes fee exactly, rounding never adds a success fee (3.910298ms)
+✔ RPO retainers separate work from success fee and require negotiated minimum (0.351479ms)
+✔ negotiated Enterprise RPO and monthly module addons keep exact nonnegative allocations (3.662595ms)
+✔ annual 15%, independent Products and entitlements (1.242661ms)
+✔ terms, expiry, contract snapshot and milestone evidence (1.135319ms)
+✔ profitability excludes IVA and refunds, includes hours, fees and commissions (1.00923ms)
+✔ one replacement, no cash refund, exclusions and dates (1.741813ms)
+✔ CFDI remains a draft with explicit receiver and tax data (0.527964ms)
+✔ fail closed on missing or live keys/resources (0.230637ms)
+✔ Stripe invoice adapter excludes pending items, stays draft and uses stable retry keys (0.612302ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.129587
+(node:24361) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/domain.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

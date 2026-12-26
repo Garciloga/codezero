@@ -88,3 +88,121 @@ test('35 mobile menu closes with Escape and restores focus', async ({ page }, in
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(toggle).toBeFocused();
 });
+
+test('36 Android development metrics stay readable in all three public perspectives', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/');
+  const views = page.locator('#ejemplos-desarrollo .development-view');
+  await expect(views).toHaveCount(3);
+
+  for (let index = 0; index < 3; index++) {
+    const view = views.nth(index);
+    await view.evaluate(element => { element.open = true; });
+    const stats = view.locator('.development-stats');
+    await expect(stats.locator(':scope > div')).toHaveCount(3);
+    const boxes = await stats.evaluate(element => [...element.children].map(card => {
+      const rect = card.getBoundingClientRect();
+      const value = card.querySelector('strong').getBoundingClientRect();
+      const label = card.querySelector('span').getBoundingClientRect();
+      return {
+        card: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height },
+        value: { right: value.right },
+        label: { left: label.left, right: label.right, width: label.width }
+      };
+    }));
+    for (const box of boxes) {
+      expect(box.card.height).toBeLessThan(150);
+      expect(box.label.left).toBeGreaterThanOrEqual(box.value.right - 1);
+      expect(box.label.right).toBeLessThanOrEqual(box.card.right + 1);
+      expect(box.label.width).toBeGreaterThan(70);
+    }
+    expect(boxes[0].card.bottom).toBeLessThanOrEqual(boxes[1].card.top + 1);
+    expect(boxes[1].card.bottom).toBeLessThanOrEqual(boxes[2].card.top + 1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('37 news mobile hero and footer social links fit without clipping on Android', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const response = await page.goto('/news');
+  expect(response.status()).toBe(200);
+
+  const hero = page.locator('.public-news .editorial-hero');
+  await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+  const actionLinks = hero.locator('.public-actions a');
+  await expect(actionLinks).toHaveCount(2);
+  const buttonsFit = await actionLinks.evaluateAll(links => {
+    const heroRect = links[0].closest('.editorial-hero').getBoundingClientRect();
+    return links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width >= 160 && rect.left >= heroRect.left &&
+        rect.right <= heroRect.right + 1;
+    });
+  });
+  expect(buttonsFit).toBe(true);
+
+  const footerSocial = page.locator('.public-footer-social nav a');
+  await expect(footerSocial).toHaveCount(4);
+  const cards = await footerSocial.evaluateAll(links => links.map(link => {
+    const rect = link.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom, left: rect.left,
+      right: rect.right, width: rect.width,
+      logo: Boolean(link.querySelector('svg path')) };
+  }));
+  for (const card of cards) {
+    expect(card.width).toBeGreaterThan(160);
+    expect(card.logo).toBe(true);
+    expect(card.left).toBeGreaterThanOrEqual(0);
+    expect(card.right).toBeLessThanOrEqual(361);
+  }
+  for (let index = 1; index < cards.length; index++) {
+    expect(cards[index].top).toBeGreaterThanOrEqual(cards[index - 1].bottom);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('38 desktop homepage title and preview remain readable beneath a compact public header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const result = await page.evaluate(() => {
+    const header = document.querySelector('.public-header');
+    const hero = document.querySelector('.public-home .public-hero');
+    const heading = hero?.querySelector('h1');
+    const para = hero?.querySelector('div>p:not(.public-eyebrow)');
+    if (!header || !hero || !heading || !para) return null;
+    return {
+      headerHeight: header.getBoundingClientRect().height,
+      headerBottom: header.getBoundingClientRect().bottom,
+      heroTop: hero.getBoundingClientRect().top,
+      titleColor: getComputedStyle(heading).color,
+      paragraphColor: getComputedStyle(para).color,
+      titleOpacity: getComputedStyle(heading).opacity,
+      paragraphOpacity: getComputedStyle(para).opacity,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: innerWidth,
+    };
+  });
+  expect(result).toBeTruthy();
+  expect(result.headerHeight).toBeLessThan(195);
+  expect(result.heroTop).toBeGreaterThanOrEqual(result.headerBottom - 3);
+  expect(result.titleOpacity).toBe('1');
+  expect(result.paragraphOpacity).toBe('1');
+  expect(result.titleColor).toBe(result.paragraphColor);
+  expect(result.pageWidth).toBeLessThanOrEqual(result.viewportWidth + 1);
+});
+
+
+test('39 first tap in public mobile menu navigates without a second click', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('details.public-mobile-menu');
+  const toggle = menu.locator(':scope > summary');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(menu).toHaveAttribute('open', '');
+  const plans = menu.locator('a[href="/planes"]');
+  await expect(plans).toBeVisible();
+  await plans.click(); // One real click through the deployed navigation component.
+  await expect(page).toHaveURL(/\/planes(?:\?|$)/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav-pending', 'true');
+});

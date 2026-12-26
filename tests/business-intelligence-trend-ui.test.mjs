@@ -27,6 +27,8 @@ test('trend workbook is typed and keeps output metadata and worksheet filters',(
  assert.match(declarations,/csvTrendReport\(report:BIReport\)/);
  assert.match(declarations,/scope\?:'summary'\|'detail'\|'trend'/);
  assert.match(exporter,/scope==='trend'\?'Tendencia'/);
- assert.match(exporter,/const filterRef='A1:'\+asColumn\(records\[0\]\.length-1\)\+records\.length/);
+ // The filter spans the widest row (xlsxTable extraction, #297), never just the header.
+ assert.match(exporter,/const maxCols=records\.reduce\(\(n,row\)=>Math\.max\(n,row\.length\),0\)/);
+ assert.match(exporter,/const filterRef='A1:'\+asColumn\(maxCols-1\)\+records\.length/);
  assert.match(exporter,/scope==='trend'\?\[16,16,\.\.\.report\.measures\.map\(\(\)=>23\),22\]/);
 });

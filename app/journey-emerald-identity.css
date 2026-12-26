@@ -1,0 +1,212 @@
+/* Approved option 1: retain each organization's actual uploaded logo/cover. */
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art{
+ position:relative;isolation:isolate;overflow:hidden;padding:8px 10px;border:1px solid #45957770;border-radius:13px;
+ background:radial-gradient(ellipse at 78% 90%,#28c79a42,transparent 56%),linear-gradient(145deg,#103f35,#092921 62%,#125c46);
+ box-shadow:inset 0 1px 0 #bdffe32b,0 9px 18px -13px #041e16b0;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art::after{
+ content:"";position:absolute;z-index:-1;left:9%;right:4%;bottom:10%;height:1px;background:linear-gradient(90deg,transparent,#8effd3,transparent);transform:rotate(-13deg);box-shadow:0 0 13px 3px #53ffbd2c;pointer-events:none;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-logo{
+ height:66px;max-width:180px;padding:8px 15px;border-radius:10px;
+ background:linear-gradient(155deg,#e5fff221,#0a201e20 52%,#70ffd51e);border:1px solid #87eccc4d;box-shadow:inset 0 1px 0 #d3ffeb40,0 8px 13px -9px #001f16;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-logo img{
+ filter:drop-shadow(0 3px 5px #001b1580);
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-cover{border-radius:8px}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"]>div{height:52px}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald{
+ border:1px solid #40836b!important;border-radius:13px!important;background:radial-gradient(ellipse at 95% 100%,#25856975,transparent 60%),linear-gradient(145deg,#174237,#0d3028 70%)!important;color:#f2fff7!important;box-shadow:inset 0 1px 0 #caffdd24,0 10px 18px -15px #003e2f!important;
+}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald :is(small,p){color:#d3eee1!important}
+html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-position.vivo-position--emerald strong{color:#f7fff9!important;letter-spacing:-.02em}
+.vivo-position-label{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap}
+.vivo-position-crown{flex:none;color:#ffe08a;fill:#e1af3c33;filter:drop-shadow(0 0 4px #ffce6459)}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-company-brand .vivo-company-brand-art{padding:4px}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] .vivo-company-brand .vivo-company-brand-art>div{height:40px;padding:3px}
+@media(max-width:900px){html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art{max-width:310px;margin-inline:auto}html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-logo{height:49px;padding:5px 10px}}
+@media(forced-colors:active){.vivo-position-crown{color:CanvasText;fill:none;filter:none}}
+
+
+/* Mobile readability recovery (2026-12-15).
+   Last in the shell cascade; scoped to existing mobile Vivo components.
+   Keep all routes, role gates, safe-area and keyboard behavior unchanged. */
+@media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+  html[data-design="vivo"] body .vivo-content .gx-learn-switcher {
+    background:var(--vivo-surface,#fff)!important;
+    border:1px solid var(--vivo-border,#dbe5df)!important;
+    border-radius:14px!important;padding:3px!important;gap:3px!important;margin-block:0 12px!important;
+  }
+  html[data-design="vivo"] body .vivo-content .gx-learn-switcher>a {
+    color:var(--vivo-text,#142c26)!important;background:transparent!important;
+    border-radius:10px!important;min-height:44px!important;
+    padding:4px 2px!important;font-size:13px!important;line-height:1.2!important;
+    font-weight:600!important;text-align:center;overflow-wrap:normal!important;
+  }
+  html[data-design="vivo"] body .vivo-content .gx-learn-switcher>a[aria-current="page"] {
+    color:#fff!important;background:#075b45!important;font-weight:700!important;box-shadow:none!important;
+  }
+  html[data-design="vivo"] body .vivo-content .gx-learn-switcher>a:focus-visible {
+    outline:2px solid var(--gui-focus,#008563)!important;outline-offset:2px;
+  }
+
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs {
+    gap:1px!important;
+    grid-auto-columns:minmax(0,1fr)!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more),
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger {
+    min-width:0!important;max-width:100%!important;padding-inline:1px!important;gap:3px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more)>span,
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger>span {
+    display:block!important;max-width:100%!important;min-width:0!important;
+    font-size:clamp(9px,2.6vw,11px)!important;font-weight:600!important;line-height:1.2!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    overflow:visible!important;text-overflow:clip!important;text-align:center!important;
+  }
+
+  /* Uploaded logo or cover is the artwork: do not surround it with a second
+     competing gradient frame. Keep the complete original image visible. */
+  html[data-design="vivo"] body .vivo-shell>.vivo-content>.vivo-company-brand--mobile {
+    margin:4px 12px 4px!important;padding:0!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art {
+    max-width:310px;width:100%;margin-inline:auto;box-sizing:border-box;
+    padding:0!important;gap:6px!important;border:0!important;background:transparent!important;
+    box-shadow:none!important;border-radius:10px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art::after {
+    content:none!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art>:is(.vivo-company-brand-logo,.vivo-company-brand-cover) {
+    height:42px!important;padding:0!important;border:0!important;background:transparent!important;
+    box-shadow:none!important;border-radius:8px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art[data-has-logo="true"][data-has-cover="false"]>.vivo-company-brand-logo {
+    max-width:100%!important;width:max-content!important;max-inline-size:100%!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art[data-has-logo="true"][data-has-cover="false"]>.vivo-company-brand-logo>img {
+    width:auto!important;max-width:100%!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art img {
+    object-fit:contain!important;filter:none!important;border-radius:8px!important;
+  }
+
+  /* Courses: prioritize catalog content rather than a full-screen intro. */
+  html[data-design="vivo"] body .vivo-content main.published-courses {
+    min-width:0!important;max-width:100%!important;padding-inline:12px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-hero {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+    padding:14px!important;margin-block:0 12px!important;min-height:0!important;
+    border-radius:16px!important;background:var(--gui-surface,var(--vivo-surface))!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-copy {
+    display:grid!important;gap:8px!important;min-width:0!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-copy .gx-heading {
+    margin:0!important;padding:0!important;gap:4px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-copy .gx-eyebrow {
+    font-size:11px!important;line-height:1.3!important;letter-spacing:.055em!important;margin:0 0 4px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-copy h1 {
+    font-size:clamp(1.375rem,5.6vw,1.625rem)!important;line-height:1.2!important;margin:0!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-copy .oxp-summary {
+    font-size:.9375rem!important;line-height:1.45!important;margin:0!important;max-width:none!important;
+    color:var(--gui-muted,var(--vivo-muted))!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .oxp-intro {
+    padding:0!important;margin:0!important;border-radius:10px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .oxp-intro>summary {
+    font-size:.8125rem!important;line-height:1.35!important;padding:10px!important;min-height:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-overview {
+    display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+    align-items:center!important;gap:4px 8px!important;min-height:0!important;
+    padding:10px!important;margin:0!important;border-radius:10px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-overview>span {
+    font-size:11px!important;letter-spacing:.04em!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-overview>strong {
+    font-size:1.375rem!important;line-height:1.15!important;margin:0!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .ox23-academy-overview>p {
+    grid-column:1/-1;font-size:.8125rem!important;line-height:1.35!important;margin:0!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .published-courses-list {
+    grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+  }
+  html[data-design="vivo"] body .vivo-content main.published-courses .published-course-card {
+    padding:14px!important;min-width:0!important;border-radius:14px!important;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] body .vivo-content .gx-learn-switcher>a[aria-current="page"] {
+    color:HighlightText!important;background:Highlight!important;outline:1px solid Highlight!important;
+  }
+}
+
+
+/* Mobile shell follow-up: one status-bar inset, one compact header row,
+   and one label row. WebView M136+ reports the system bars through env();
+   older ones reserve them natively and report 0, so no Android override. */
+@media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar {
+    box-sizing:border-box!important;min-height:0!important;height:auto!important;
+    padding-top:calc(6px + env(safe-area-inset-top,0px))!important;
+    padding-bottom:6px!important;
+    grid-template-columns:minmax(0,1fr) 44px 92px 44px!important;
+    column-gap:4px!important;row-gap:0!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-logo {
+    min-height:44px!important;max-width:min(100%,150px)!important;
+    margin:0!important;padding:0!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-logo .brand-logo {
+    max-height:32px!important;max-width:100%!important;object-fit:contain;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot .gx-search-trigger,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation>summary {
+    width:44px!important;min-width:44px!important;max-width:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-search-slot .gx-search-trigger,
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation>summary {
+    height:44px!important;min-height:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar>.vivo-mobile-header-actions {
+    width:92px!important;gap:4px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar :is(.notification-mobile-link,.gx-mobile-header-avatar) {
+    box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+    min-width:44px!important;max-width:44px!important;
+  }
+  html[data-design="vivo"] body .vivo-shell>.vivo-sidebar .gx-mobile-header-avatar .vivo-avatar {
+    width:34px!important;height:34px!important;
+    box-shadow:0 0 0 1px var(--vivo-surface),0 0 0 2px var(--vivo-primary)!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more),
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger {
+    justify-content:center!important;
+  }
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>:is(a,.gx-mobile-more)>span,
+  html[data-design="vivo"] body .vivo-shell .garciloga-mobile-tabs.gx-hr-classic-tabs>.gx-support-dock-slot>.gx-support-trigger>span {
+    min-height:0!important;height:auto!important;
+  }
+  /* Preserve safe-area gutters for the course catalog, including landscape. */
+  html[data-design="vivo"] body .vivo-content main.published-courses {
+    padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+  }
+  /* No loss of content or touch functionality at larger text scales. */
+  html[data-design="vivo"] body .vivo-content main.published-courses :is(h1,h2,p,summary) {
+    overflow-wrap:break-word;word-break:normal;
+  }
+}

@@ -22,11 +22,18 @@ class GarcilogaMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // Data-only study pushes reuse the same local eligibility and response action.
+        val studyKind = message.data["studyKind"]
+        if (studyKind in listOf("daily", "risk", "calendar")) {
+            if (!EngagementPreferences.allowed(this)) return
+            StudyReminderReceiver().onReceive(this, Intent(this, StudyReminderReceiver::class.java).putExtra("kind", studyKind))
+            return
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val href = safeHref(message.data["href"])
-        val title = message.notification?.title ?: "Garciloga"
-        val body = message.notification?.body ?: getString(R.string.push_generic_body)
+        val title = message.data["title"] ?: message.notification?.title ?: "Garciloga"
+        val body = message.data["body"] ?: message.notification?.body ?: getString(R.string.push_generic_body)
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_DEFAULT))
@@ -36,18 +43,21 @@ class GarcilogaMessagingService : FirebaseMessagingService() {
             putExtra(MainActivity.EXTRA_HREF, href)
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val locked = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_garciloga)
             .setContentTitle("Garciloga")
             .setContentText(getString(R.string.push_generic_body))
             .build()
+        val openAction = Notification.Action.Builder(android.R.drawable.ic_menu_view, getString(R.string.eng_open_notice), open)
+        if (Build.VERSION.SDK_INT >= 31) openAction.setAuthenticationRequired(true)
         val notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_garciloga)
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(open)
             .setAutoCancel(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(locked)
+            .addAction(openAction.build())
             .build()
         manager.notify(message.messageId?.hashCode() ?: href.hashCode(), notification)
     }

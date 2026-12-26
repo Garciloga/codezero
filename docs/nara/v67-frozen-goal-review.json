@@ -1,0 +1,30 @@
+{
+  "id": "nara-v67-frozen-goal-review",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution",
+  "config": {
+    "effects": [
+      "hr_review_pending"
+    ],
+    "assumptions": {},
+    "protectedKeys": [],
+    "budget": 100,
+    "maxRounds": 3,
+    "ttlMs": 100
+  },
+  "cases": [
+    "accept",
+    "reject",
+    "duplicate",
+    "wrong_ticket",
+    "wrong_revision",
+    "advance_invalidates",
+    "expire_invalidates",
+    "cancel_invalidates",
+    "unsafe_proposal",
+    "exception",
+    "execution_rejected",
+    "defensive_copy"
+  ],
+  "productionApproved": false
+}

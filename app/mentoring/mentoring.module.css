@@ -1,0 +1,72 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.intro { display: grid; gap: var(--gds-space-3, 12px); max-width: 76ch; }
+.intro h1 { margin: 0; }
+.intro p { margin: 0; line-height: 1.6; }
+.intro p:not(:first-of-type) { color: var(--gds-muted, var(--vivo-muted)); }
+.page > [role="status"], .page > [role="alert"] {
+  margin: 0;
+  padding: var(--gds-space-4, 16px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+}
+.page > :global(.social-stack) { display: grid; gap: var(--gds-space-4, 16px); margin: 0; }
+.page > :global(.social-stack) > h2 { margin: 0; font-size: var(--gds-text-xl, 1.5rem); }
+.page :global(.card) {
+  display: grid;
+  gap: var(--gds-space-3, 12px);
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.page :global(.card) > :is(h2, h3, p) { margin: 0; }
+.page :global(.card) h3 { font-size: var(--gds-text-lg, 1.25rem); overflow-wrap: anywhere; }
+.page :global(.card) p { max-width: 76ch; line-height: 1.6; overflow-wrap: anywhere; }
+.page form { display: grid; gap: var(--gds-space-3, 12px); min-width: 0; margin: 0; }
+.page :global(.social-stack) form + form { margin-block-start: 0; padding-block-start: var(--gds-space-3, 12px); border-top: 1px solid var(--gds-line, var(--vivo-border)); }
+.page form label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.page form :is(input:not([type="hidden"], [type="checkbox"]), textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--gds-line-strong, var(--vivo-border));
+  border-radius: var(--gds-radius-sm, 10px);
+  background: var(--gds-surface, var(--vivo-surface));
+  color: var(--gds-ink, var(--vivo-text));
+  font: inherit;
+  font-size: 16px;
+}
+.page form textarea { min-height: 120px; line-height: 1.5; resize: vertical; }
+.page fieldset { display: flex; flex-wrap: wrap; gap: 8px 16px; min-width: 0; margin: 0; padding: var(--gds-space-3, 12px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); }
+.page fieldset legend { padding-inline: 4px; font-weight: 600; }
+.page fieldset label, .page form > label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.page input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--gds-primary, var(--vivo-primary)); }
+.page :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+  white-space: normal;
+  text-align: center;
+}
+.page form > :global(.btn) { justify-self: start; }
+.page :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .page { gap: var(--gds-space-4, 16px); }
+  .page :global(.card) { padding: var(--gds-space-4, 16px); }
+  .page form > :global(.btn), .page :global(.card) > :global(.btn), .page > :global(.btn) { width: 100%; justify-self: stretch; }
+}

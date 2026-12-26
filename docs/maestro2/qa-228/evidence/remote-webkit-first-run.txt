@@ -1,0 +1,25 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+PASS real QA Auth users authenticate through the Preview login form
+PASS author creates a version with reading prerequisites through the real editor form
+PASS reviewer sees rules and author cannot approve their own version
+PASS direct navigation and a forged read cannot bypass prerequisites
+PASS reading ancestors unlocks the third lesson and unmarking relocks it
+PASS another learner cannot inherit readings and cannot open the editor
+PASS six viewport widths keep the editor and locked course within the page
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForNavigation: Timeout 30000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "networkidle"
+============================================================
+    at click (/workspace/codezero/scripts/qa/academy-browser-check.mjs:27:56)
+    at /workspace/codezero/scripts/qa/academy-browser-check.mjs:67:177
+    at async check (/workspace/codezero/scripts/qa/academy-browser-check.mjs:15:35)
+    at async file:///workspace/codezero/scripts/qa/academy-browser-check.mjs:66:2 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

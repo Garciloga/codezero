@@ -1,0 +1,12 @@
+{
+  "observed_date": "2026-10-23",
+  "source": "Vercel list_deployments connector, read only",
+  "team": "team_PKeGpyEciQp8ytan7ib1AMtJ",
+  "project": "prj_98HENNhh3gpkmSIHoultulZIz2Hq",
+  "deployment": "dpl_BuD96qaridcqCDU2tA6X3iahECfo",
+  "state": "READY",
+  "target": "production",
+  "sha": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "url": "https://codezero-kfkkzmmw1-codezerov1.vercel.app",
+  "meaning": "Build registrado; no certifica flujos autenticados ni migraciones."
+}

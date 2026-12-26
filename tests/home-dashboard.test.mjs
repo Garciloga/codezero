@@ -99,8 +99,9 @@ test('company and manager share one measured-progress denominator', () => {
 
 test('home does not misreport authorization or data failures as empty enterprises', () => {
   const page = readFileSync('app/inicio/page.tsx', 'utf8');
-  assert.match(page, /content = team \? \(\s*<ManagerHome/);
-  assert.match(page, /content = team \? \(\s*<CompanyHome/);
+  assert.match(page, /content = team \? \(\s*<OrbitTeamHome[\s\S]*?<ManagerHome/);
+  assert.match(page, /content = team \? \(\s*<OrbitTeamHome[\s\S]*?<CompanyHome/);
+  assert.match(page, /unavailable=\{!insight\|\|insight\.errors\.some/);
   assert.doesNotMatch(page, /people: team \? toTeamPeople\(team\.people\) : \[\]/);
 });
 
@@ -258,7 +259,7 @@ test('new home is private, counted as dashboard usage and linked from navigation
   assert.equal(usageSection('/inicio?vista=manager&persona=x'), 'dashboard');
   assert.match(readFileSync('next.config.ts', 'utf8'), /source: "\/inicio\/:path\*", headers: privateHeaders/);
   assert.match(readFileSync('app/robots.ts', 'utf8'), /"\/inicio"/);
-  assert.match(readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Inicio", "\/inicio", "home"\]/);
+  assert.match(readFileSync('lib/navigation-workspaces.ts', 'utf8'), /item\('Mi inicio','\/inicio\?vista=alumno','home'\)/);
   assert.match(readFileSync('app/(public)/login/page.tsx', 'utf8'), /router\.push\("\/inicio"\)/);
 });
 
@@ -361,3 +362,4 @@ test('admin marketing shortcut points to an existing owner-only draft and never 
   assert.doesNotMatch(home, /href="\/admin\/marketing"/);
   assert.match(draft, /await requireOwner\(user\.id\)/);
 });
+

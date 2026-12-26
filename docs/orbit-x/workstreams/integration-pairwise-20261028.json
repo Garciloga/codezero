@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-28",
+  "source": "GitHub read-only 6 pairwise comparisons at four explicitly pinned SHAs, 2026-10-28 after OX-06 second CSS cleanup. Snapshot commit itself is newer than the compared master SHA.",
+  "outcome": "FILE_DISJOINT_PAIRWISE_NOT_MERGED",
+  "heads": {
+    "master": {
+      "pr": 284,
+      "sha": "3e36ba0a0a9981e380edfdbc3f4771d6331969de"
+    },
+    "design": {
+      "pr": 285,
+      "sha": "49a68e1bae6bfae937e5686c1b726f41ab0d4cfc"
+    },
+    "prisma": {
+      "pr": 286,
+      "sha": "6ddff673ebd3f320422694dbf545f908a01d1dba"
+    },
+    "mobile": {
+      "pr": 287,
+      "sha": "70f9adaed84994804ea092d44164ac87cc98e2e3"
+    }
+  },
+  "pairwise": [
+    {
+      "pair": "master:design",
+      "mergeBase": "9f12c2f676bb205a861005cdb7b5af3edc43a76f",
+      "leftChangedFiles": 2,
+      "rightChangedFiles": 11,
+      "overlap": []
+    },
+    {
+      "pair": "master:prisma",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 33,
+      "rightChangedFiles": 41,
+      "overlap": []
+    },
+    {
+      "pair": "master:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 33,
+      "rightChangedFiles": 29,
+      "overlap": []
+    },
+    {
+      "pair": "design:prisma",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 44,
+      "rightChangedFiles": 41,
+      "overlap": []
+    },
+    {
+      "pair": "design:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 44,
+      "rightChangedFiles": 29,
+      "overlap": []
+    },
+    {
+      "pair": "prisma:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 41,
+      "rightChangedFiles": 29,
+      "overlap": []
+    }
+  ],
+  "comments": [
+    "F1/design synced some master history; comparing every front from the launch SHA inflates apparent overlaps.",
+    "Every pair was compared from its most recent Git merge-base; no independent filename overlap was observed at these SHAs.",
+    "A disjoint file set cannot prove a successful merge, TypeScript/Next compilation or integration tests.",
+    "No independent path overlap was observed at the pinned four HEAD SHAs. CSS/Next/Android semantic and runtime integration are not certified."
+  ],
+  "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY"
+}

@@ -1,0 +1,141 @@
+/*
+ * Sala de espera · navegación legible · 24/oct/2026.
+ * Extiende el arreglo existente de escritorio (#232), sin reemplazarlo.
+ * Limita la composición al shell autenticado; no modifica navegación pública,
+ * permisos, preferencias de tema, ni el dock de Android.
+ */
+
+/* El texto de los enlaces sigue siendo accesible en el rail de iconos.
+ * display:none (de la capa anterior) eliminaba el texto del árbol accesible. */
+@media (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a > span {
+    display: block;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+    border: 0;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="expanded"] .vivo-sidebar nav a {
+    gap: 12px;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="expanded"] .vivo-sidebar nav a > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="expanded"] .vivo-navigation-group > summary {
+    min-height: 38px;
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: .045em;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* El menú desplegado debe mantenerse por encima del dock móvil y distinguir
+ * cada grupo sin apilar etiquetas diminutas ni truncar nombres largos. */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar:has(.vivo-mobile-navigation[open]) {
+    z-index: 90;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > nav {
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    width: min(380px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: min(68dvh, calc(var(--gx-visible-height, 100dvh) - 150px - env(safe-area-inset-bottom, 0px)));
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--vivo-sidebar);
+    color: var(--vivo-sidebar-text, #fff);
+    border-radius: 12px;
+    overscroll-behavior: contain;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group {
+    min-width: 0;
+    padding: 5px 6px;
+    border-radius: 12px;
+    background: color-mix(in srgb, #fff 5%, var(--vivo-sidebar));
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    font: 700 13px/1.45 var(--fuente-cuerpo, Inter, system-ui, sans-serif);
+    letter-spacing: .025em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--vivo-sidebar-text, #fff);
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 48px;
+    gap: 12px;
+    margin: 3px 0;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font: 600 14px/1.45 var(--fuente-cuerpo, Inter, system-ui, sans-serif);
+    letter-spacing: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--vivo-sidebar-text, #fff);
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a > span:not(.news-dot) {
+    min-width: 0;
+    flex: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a[aria-current="page"] {
+    background: color-mix(in srgb, #fff 16%, var(--vivo-sidebar));
+    border: 1px solid color-mix(in srgb, #fff 28%, transparent);
+    color: var(--vivo-sidebar-text, #fff);
+    box-shadow: inset 3px 0 0 #a3e7cd;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-menu-account {
+    gap: 6px;
+    min-width: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation :is(summary, a):focus-visible {
+    outline: 3px solid var(--g-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Tema claro: no reutilizar tintas pálidas heredadas de paneles oscuros.
+ * Mantener intactas las paletas individuales y el tema oscuro. */
+html[data-design="vivo"][data-appearance="light"]:not([data-custom-palette="true"])
+.vivo-content :is(.gx-kpi p, .inicio-kpi-note, .gx-panel > p, .gx-executive-hero .gx-hero-lead) {
+  color: var(--vivo-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation [open] > summary::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a[aria-current="page"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+}

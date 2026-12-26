@@ -1,3 +1,4 @@
+import LocalizedContent from '../../components/localization/server';
 import '../finance/finops/finops.css';
 import {redirect,notFound} from 'next/navigation';
 import {internalCenterEnabled} from '../../../lib/internal-feature';
@@ -19,7 +20,7 @@ export default async function CommandCenter(){
  const access=await getInternalAccess(auth.data.user.id);if(!access.owner)redirect('/internal');
  const cc=await loadCommandCenter(),now=new Date(cc.generatedAt);
  const max=Math.max(1,...cc.trend.flatMap(t=>[t.income,t.expense]));
- return <main className="wrap finops-page"><div className="nav"><div><span className="pill">Administración de Garciloga · Fundador</span><h1>Centro de mando</h1><p>Indicadores reales de la plataforma con su fuente y frescura. «Sin datos» nunca se muestra como cero.</p></div><a className="btn secondary" href="/internal">Centro interno</a></div>
+ return <LocalizedContent><main className="wrap finops-page"><div className="nav"><div><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Fundador</p><h1>Centro de mando</h1></header><p>Indicadores reales de la plataforma con su fuente y frescura. «Sin datos» nunca se muestra como cero.</p></div><a className="btn secondary" href="/internal">Centro interno</a></div>
   {cc.errors.length>0&&<p role="alert">Fuentes no disponibles en esta consulta: {cc.errors.map(e=>sourceNames[e]??e).join(', ')}. Sus indicadores aparecen como «Sin datos».</p>}
   {groups.map(([g,label])=><section className="card" key={g}><h2>{label}</h2><div style={{display:'grid',gap:12,gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,240px),1fr))'}}>{METRICS.filter(m=>m.group===g).map(m=>{const v=cc.values.get(m.id)!,f=freshness(m,v,now),[txt,color]=badge[f];
    return <article key={m.id} style={{border:'1px solid var(--line,#d8dee8)',borderRadius:12,padding:16,minWidth:0}}><p className="muted" style={{margin:0}}>{m.label}</p><strong className="stat" style={{display:'block',margin:'6px 0'}}>{formatMetric(m,v.value)}</strong>
@@ -31,5 +32,5 @@ export default async function CommandCenter(){
     <line x1="10" y1="180" x2="590" y2="180" stroke="currentColor" strokeOpacity=".3"/></svg>
    <p className="muted" style={{fontSize:13}}><span style={{color:'#0f766e'}}>■</span> Ingresos · <span style={{color:'#b45309'}}>■</span> Egresos · {cc.trend.every(t=>!t.income&&!t.expense)?'Aún no hay registros en el libro.':'Pasa el cursor sobre una barra para ver el importe.'}</p></section>
   <p className="muted" style={{fontSize:13}}>Generado {cc.generatedAt.slice(0,16).replace('T',' ')} UTC. Contrato de cada indicador: <code>lib/command-center.ts</code>; inventario de datos: <code>docs/data/DATA_INVENTORY_20261022.md</code>.</p>
- </main>;
+ </main></LocalizedContent>;
 }

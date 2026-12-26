@@ -1,0 +1,10 @@
+PASS idempotent attempt per request id; retry returns the stored grade
+PASS rejects reused request, foreign company, inactive learner, bad key and impossible score
+PASS personal progress: best attempt and mastery per lab
+PASS company progress: only company-context attempts of visible members; others denied
+PASS RLS: own rows only, no client writes, RPC and table closed to clients
+PASS QA diploma: integer block resolves the core course and delegates to the course-aware signature
+PASS diploma wrapper is a no-op where the integer signature already exists
+PASS simulation retry returns the original decisions and result, without duplicate attempts
+PASS simulation history is own-only under RLS and clients cannot invoke the privileged writer
+PASS private simulations do not enter organization lab progress or issue diplomas

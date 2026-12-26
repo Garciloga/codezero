@@ -1,0 +1,14 @@
+{
+  "scope": "local combined candidate; not production certification",
+  "source": "d561e96d00965dc9c9f8909b0fed03e0b7b9aa53",
+  "destinationBeforeIntegration": "c88bb9eae10de97f305686fafb8069895510ca9a",
+  "codeDigestSha256": "07b554fb6946286fec24e99d1a0b131bcc13578e8d0f1fe83ca5f9f8677bcd42",
+  "conflictsResolved": 44,
+  "unit": {
+    "pass": 1667,
+    "fail": 0,
+    "skip": 0
+  },
+  "buildPages": 220,
+  "deploymentAuthorized": false
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "support-prudent-v1",
+    "case": "customer_support",
+    "choices": [
+      "verify",
+      "coordinate",
+      "verify",
+      "coordinate",
+      "verify",
+      "coordinate"
+    ],
+    "score": 75,
+    "terminals": [
+      "close",
+      "close",
+      "close"
+    ]
+  },
+  {
+    "id": "success-recovery-v1",
+    "case": "customer_success",
+    "choices": [
+      "fast",
+      "fast",
+      "verify",
+      "coordinate",
+      "verify",
+      "coordinate"
+    ],
+    "score": 50,
+    "terminals": [
+      "close",
+      "recovery",
+      "recovery"
+    ]
+  },
+  {
+    "id": "account-pressure-v1",
+    "case": "account_manager",
+    "choices": [
+      "coordinate",
+      "verify",
+      "fast",
+      "verify",
+      "coordinate",
+      "verify"
+    ],
+    "score": 65,
+    "terminals": [
+      "close",
+      "close",
+      "recovery"
+    ]
+  }
+]

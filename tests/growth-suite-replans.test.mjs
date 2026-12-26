@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('replans cannot modify agreed goals before employee acceptance',()=>{
+ const sql=read('supabase/migrations/20261103150300_growth_suite_plan_revisions.sql');
+ assert.ok(sql.includes("create or replace function public.suite_propose_growth_amendment"));
+ assert.ok(sql.includes("create or replace function public.suite_respond_growth_amendment"));
+ assert.ok(sql.includes("p_action='accept' then"));
+ assert.ok(sql.includes("update public.learning_development_plans set goals=a.goals"));
+ assert.ok(sql.includes("p.state not in ('accepted','commented')"));
+ assert.ok(sql.includes('p.revision<>a.expected_revision'));
+ assert.ok(sql.includes("jsonb_build_object("));
+});
+test('both RPCs require service-side identity and actual active organization permissions',()=>{
+ const s=read('supabase/migrations/20261103150300_growth_suite_plan_revisions.sql');
+ assert.ok((s.match(/current_setting\('role',true\)<>'service_role'/g)||[]).length>=2);
+ assert.ok(s.includes('codezero_private.organization_access'));
+ assert.ok(s.includes('m.role in'));
+ assert.ok(s.includes('p_actor'));
+ assert.ok(s.includes("a.user_id<>p_actor"));
+ assert.ok(s.includes('for update'));
+ assert.ok(s.includes('revoke all privileges on table public.suite_growth_amendments'));
+});
+test('manager proposal always derives goals from evidence and checks role while employee response is own-only',()=>{
+ const api=read('app/api/growth-revisions/route.ts');
+ assert.ok(api.includes('workspaceUser()'));
+ assert.ok(api.includes('trustedWorkspaceMutation'));
+ assert.ok(api.includes('consumeRateLimit'));
+ assert.ok(api.includes('boundedForm'));
+ assert.ok(api.includes('trainingPlanContext(org)'));
+ assert.ok(api.includes('eligibleDevelopmentOffers'));
+ assert.ok(api.includes('selectedDevelopmentGoals'));
+ assert.ok(api.includes('suite_propose_growth_amendment'));
+ assert.ok(api.includes('suite_respond_growth_amendment'));
+ assert.ok(api.includes("eq('user_id',s.user.id)"));
+ const employee=read('app/plan-90/saved-plans.tsx');
+ assert.ok(employee.includes('suite_growth_amendments'));
+ assert.ok(employee.includes('name="action" value="accept"'));
+ const manager=read('app/teams/[organizationId]/growth-plan/page.tsx');
+ assert.ok(manager.includes('action="/api/growth-revisions"'));
+});

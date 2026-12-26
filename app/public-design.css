@@ -129,3 +129,86 @@
 @media(max-width:767px) {.public-hero,.public-route-grid,.public-audience,.public-plans {grid-template-columns:minmax(0,1fr)}.public-hero {padding:var(--espacio-12) 0}.public-stats {grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--espacio-6)}.public-plan.featured {order:-1}.public-section,.public-close {margin-top:var(--espacio-12)}.public-close {padding:var(--espacio-8)}.public-pricing-intro {margin-top:var(--espacio-12)}}
 @media(max-width:1023px) {.public-desktop-nav {display:none}.public-mobile-menu {display:block}.public-header-inner {gap:var(--espacio-3)}.public-mobile-menu .public-nav {padding:var(--espacio-4);flex-direction:column;align-items:flex-start}}
 @media(max-width:639px) {.public-header-inner {padding:var(--espacio-3) var(--espacio-4)}.public-auth {gap:var(--espacio-2)}.public-auth .btn {padding:12px;font-size:.9375rem}.public-site .wrap {padding:var(--espacio-4)}.public-mobile-menu {order:3;width:100%}.public-footer nav {padding:var(--espacio-4);gap:var(--espacio-4)}}
+
+/* Access visual candidate · 2026-10-15.
+   Scoped to the existing access card; no theme, auth or navigation changes. */
+.public-site .public-login {
+  width: 100%;
+  max-width: 30rem;
+  margin-block: clamp(1rem, 5vw, 3rem);
+  padding: clamp(1rem, 4vw, 2rem);
+}
+.public-site .public-login h1 {
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  line-height: 1.15;
+  margin-block: 1.5rem .5rem;
+  overflow-wrap: anywhere;
+}
+.public-site .public-login #account-panel > .muted {
+  margin-block: 0 1.5rem;
+}
+.public-site .public-login .public-login-tabs {
+  gap: .5rem;
+  padding: .375rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  background: var(--fondo);
+}
+.public-site .public-login .public-login-tabs .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: .75rem .5rem;
+  overflow-wrap: anywhere;
+}
+.public-site .public-login form.grid { gap: 1.25rem; }
+.public-site .public-login form.grid > * { min-width: 0; }
+.public-site .public-login .public-password { flex-wrap: wrap; }
+.public-site .public-login .public-password input { flex: 1 1 12rem; }
+.public-site .public-login .public-password .btn { flex: 1 0 auto; }
+.public-site .public-login :is(.public-field-help, .public-field-error, .public-form-message) {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.public-site .public-login .public-field-error {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: .75rem;
+}
+.public-site .public-login :is(form > .btn, .public-forgot) { width: 100%; }
+@media (forced-colors: active) {
+  .public-site .public-login .public-login-tabs [aria-selected=true] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+
+/* Access header wraps enlarged text without forcing minimum grid tracks. */
+@media (max-width: 639px) {
+  html[data-design="vivo"] .public-site:has(.public-login) .public-header-inner { display: flex; flex-wrap: wrap; }
+  html[data-design="vivo"] .public-site:has(.public-login) .public-brand { order: 0; min-width: 0; max-width: 100%; }
+  html[data-design="vivo"] .public-site:has(.public-login) .public-auth { order: 1; flex: 1 1 12rem; max-width: 100%; margin-inline: 0; white-space: normal; justify-content: flex-end; }
+  html[data-design="vivo"] .public-site:has(.public-login) .public-mobile-menu { order: 2; flex: 1 1 12rem; width: auto !important; min-width: 0; }
+  html[data-design="vivo"] .public-site:has(.public-login) .language-selector { order: 3; max-width: 100%; }
+}
+
+/* Keep inline legal links readable in both existing appearance modes. */
+html[data-design="vivo"] .public-site .public-login a:not(.btn) { color: inherit; }
+html[data-design="vivo"] .public-site .public-login .public-field-error { color: var(--vivo-reinforce, var(--error)); }
+html[data-design="vivo"] .public-site .public-login input::placeholder { color: var(--vivo-muted, var(--texto-2)); opacity: 1; }
+
+/* Combined visual validation: long locale labels and mobile menu copy. */
+@media (max-width: 639px) {
+  html[data-design="vivo"] .public-site:has(.public-login) .language-selector {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .public-site:has(.public-login) .language-selector small {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .public-site:has(.public-login, .program-catalog, .program-detail) .public-mobile-menu summary {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+}

@@ -28,7 +28,7 @@ test("customizable sections are declared in actual role views",()=>{
   for(const type of ["heatmap","coaching","roleProgress","quickLinks","impact","compact"])assert.ok(css.includes("data-ux-"+type.replace(/[A-Z]/g, x=>"-"+x.toLowerCase())));
 });
 test("enterprise personalization is opt-in and local to a browser",()=>{
-  assert.match(ui,/type="checkbox"/);
+  assert.match(ui,/<Checkbox key=\{field\} isSelected=\{prefs\[field\]\}/); // Checkbox de app/ui: mismas casillas de preferencia
   assert.match(ui,/localStorage\.setItem\(keyFor\(view,organizationId\),JSON\.stringify\(next\)\)/);
   assert.doesNotMatch(ui,/fetch\(|supabase|service_role/);
   for(const locale of ["es","en","pt","fr"])assert.match(ui,new RegExp("\\b"+locale+":\\{"));

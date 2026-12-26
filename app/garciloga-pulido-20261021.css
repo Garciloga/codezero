@@ -100,13 +100,13 @@ html[data-design="vivo"] .public-auth > a:not(.btn):hover { text-decoration: und
 /* The phone menu opens as a floating sheet that drops in from the summary. */
 html[data-design="vivo"] .public-mobile-menu summary { border-radius: 999px; box-shadow: var(--brillo), var(--relieve-1); background: var(--vivo-surface); }
 html[data-design="vivo"] .public-mobile-menu .menu-chevron { display: inline-block; transition: transform var(--mov-medio) var(--curva-salida); }
-html[data-design="vivo"] .public-mobile-menu[open] .menu-chevron { transform: rotate(180deg); }
-html[data-design="vivo"] .public-mobile-menu[open] .public-nav { border-radius: 20px; animation: garci-caida var(--mov-medio) var(--curva-suave); }
+html[data-design="vivo"] .public-mobile-menu[open] .menu-chevron { transform:; }
+html[data-design="vivo"] .public-mobile-menu[open] .public-nav { border-radius: 12px; animation: garci-caida var(--mov-medio) var(--curva-suave); }
 
 /* ── Keys ─────────────────────────────────────────────────────────── */
 html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta) {
   letter-spacing: -.005em;
-  border-radius: 999px;
+  border-radius: 10px;
 }
 /* A sheen crosses the face of a filled key when you point at it. */
 html[data-design="vivo"] :is(.btn, button.btn):not(.secondary) { position: relative; isolation: isolate; overflow: hidden; }
@@ -122,7 +122,7 @@ html[data-design="vivo"] :is(.btn, button.btn):not(.secondary)::after {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-design="vivo"] :is(.btn, button.btn):not(.secondary, :disabled, [aria-disabled="true"], [style*="not-allowed"]):hover::after {
     transform: translateX(120%);
-    transition: transform 700ms var(--curva-suave);
+    transition: transform 250ms var(--curva-suave);
   }
 }
 /* Arrows inside a key lean towards where it goes. */
@@ -150,13 +150,13 @@ html[data-design="vivo"] .public-home .public-hero::before {
   inline-size: min(64vw, 780px);
   aspect-ratio: 77 / 81;
   pointer-events: none;
-  transform: translate(-50%, -50%) rotate(-8deg);
+  transform: translate(-50%, -50%);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='9.5 8 77 81'%3E%3Cg fill='%23F1F6F3' fill-opacity='.045'%3E%3Cpath d='M78.64 19.86A40.5 40.5 0 1 0 62.5 87V67.8A23 23 0 1 1 66.26 32.24Z'/%3E%3Cpath d='M59.6 40H85A1.5 1.5 0 0 1 86.5 41.5V66A40.5 40.5 0 0 1 66 85.7V56H45.6A1.6 1.6 0 0 1 44.5 53.3L57.5 40.9A3 3 0 0 1 59.6 40Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 /* The example sheet floats on a proper shadow with a coral sheet stacked behind it
    (the old outline behind it sat out of line with the card). */
 html[data-design="vivo"] .public-home .garciloga-3d-card {
-  border-radius: 28px;
+  border-radius: 12px;
   box-shadow: 16px 16px 0 -2px color-mix(in srgb, var(--vivo-sidebar-muted) 26%, transparent), var(--relieve-flotante);
 }
 html[data-design="vivo"] .public-home .garciloga-3d-card::before { display: none; }
@@ -176,16 +176,16 @@ html[data-design="vivo"] .public-step-number {
   min-inline-size: 56px;
   block-size: 56px;
   padding-inline: 10px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--vivo-soft);
   box-shadow: var(--brillo), inset 0 -2px 0 color-mix(in srgb, var(--vivo-primary) 18%, transparent);
   font-size: 1.5rem;
   line-height: 1;
 }
 /* Paths and job cases: whole rows answer the pointer. */
-html[data-design="vivo"] .public-paths > article { transition: transform var(--mov-medio) var(--curva-salida); }
+html[data-design="vivo"] .public-paths > article { transition: box-shadow var(--mov-medio) ease; }
 @media (hover: hover) {
-  html[data-design="vivo"] .public-paths > article:hover { transform: translateY(-3px); }
+  html[data-design="vivo"] .public-paths > article:hover { border-color: color-mix(in srgb,var(--vivo-primary) 30%,transparent); }
 }
 html[data-design="vivo"] .job-cases li { position: relative; transition: box-shadow var(--mov-medio) ease; border-radius: 4px; }
 @media (hover: hover) {
@@ -202,7 +202,7 @@ html[data-design="vivo"] .public-stats strong { font-variant-numeric: tabular-nu
 html[data-design="vivo"] .public-login {
   position: relative;
   isolation: isolate;
-  border-radius: 28px;
+  border-radius: 12px;
   padding: clamp(24px, 4vw, 40px);
   box-shadow: var(--relieve-flotante);
 }
@@ -323,7 +323,7 @@ html[data-design="vivo"] .learning-navigation a > :first-child {
   place-items: center;
   box-sizing: content-box;
   padding: 9px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--vivo-soft);
   color: var(--vivo-primary);
   box-shadow: var(--brillo);
@@ -357,7 +357,7 @@ html[data-design="vivo"] .vivo-content .card > label { display: grid; gap: 6px; 
     }
   }
   html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] { box-shadow: var(--brillo), inset 0 0 0 1px color-mix(in srgb, var(--vivo-primary) 14%, transparent); }
-  html[data-design="vivo"] :is(.garciloga-mobile-hero, .garciloga-mobile-next) { border-radius: 24px; }
+  html[data-design="vivo"] :is(.garciloga-mobile-hero, .garciloga-mobile-next) { border-radius: 12px; }
   html[data-design="vivo"] .garciloga-mobile-cta { box-shadow: var(--brillo), 0 3px 0 var(--canto-primario), 0 12px 22px -14px var(--vivo-primary); }
   html[data-design="vivo"] .public-header-inner .btn { padding-inline: 14px; }
 }
@@ -407,7 +407,7 @@ html[data-design="vivo"] :is(button,.btn,.inicio-btn,select){touch-action:manipu
 .inicio .inicio-kpi-value{font-variant-numeric:tabular-nums;font-size:clamp(32px,4vw,44px);}
 .inicio .inicio-evidence{gap:22px;}
 .inicio-visuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;min-width:0;}
-.inicio-visuals>.inicio-card{border-radius:22px;padding:clamp(18px,2.5vw,28px);gap:18px;}
+.inicio-visuals>.inicio-card{border-radius:12px;padding:clamp(18px,2.5vw,28px);gap:18px;}
 .inicio-progress-body{display:flex;align-items:center;flex-wrap:wrap;gap:22px;}
 .inicio-progress-copy{flex:1 1 170px;min-width:0;}
 .inicio-progress-copy h3{font-size:20px;margin-bottom:10px;}
@@ -428,7 +428,7 @@ html[data-design="vivo"] :is(button,.btn,.inicio-btn,select){touch-action:manipu
 .inicio-chart-values time,.inicio-chart-values small{font-size:12px;color:var(--i-muted);}
 .inicio-chart-values strong{font-size:18px;font-variant-numeric:tabular-nums;}
 .inicio-heat-card{grid-column:1/-1;}
-.inicio-heat-scroll{overflow:auto;max-width:100%;max-height:480px;overscroll-behavior-inline:contain;border:1px solid var(--i-line);border-radius:14px;scrollbar-gutter:stable;}
+.inicio-heat-scroll{overflow:auto;max-width:100%;max-height:480px;overscroll-behavior-inline:contain;border:1px solid var(--i-line);border-radius:12px;scrollbar-gutter:stable;}
 .inicio-heatmap{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;min-width:700px;}
 .inicio-heatmap th{font-size:12px;line-height:1.4;padding:10px 8px;text-align:center;overflow-wrap:anywhere;}
 .inicio-heatmap th:first-child{width:145px;text-align:left;position:sticky;left:0;background:var(--i-surface);z-index:1;}
@@ -450,4 +450,3 @@ html[data-design="vivo"] :is(button,.btn,.inicio-btn,select){touch-action:manipu
 @media(max-width:480px){html[data-design="vivo"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px;min-height:48px;}.inicio .inicio-tabs a{min-height:48px;}.inicio-progress-copy{flex-basis:140px;}.inicio-progress-copy h3{font-size:18px;}.inicio-visuals>.inicio-card{padding:16px;}.inicio-chart-values{gap:8px;}.inicio .inicio-kpi{padding:18px;}.inicio .inicio-filters .inicio-btn{width:100%;}.inicio .inicio-table{border:1px solid var(--i-line);border-radius:12px;}}
 @media(prefers-reduced-motion:reduce){.inicio-heat-button{transition-duration:0s;}}
 @media(forced-colors:active){.inicio-ring-fill,.inicio-chart-line,.inicio-chart-point{stroke:CanvasText;}.inicio-ring-track,.inicio-chart-grid{stroke:GrayText;}.inicio-heat-button{border:1px solid ButtonText;}}
-

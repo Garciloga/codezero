@@ -20,6 +20,10 @@ import {accountNavigation,organizationView} from '../../lib/organization-server'
 import {SkillBars} from '../components/enterprise/person-card';
 import Organigram from '../components/enterprise/organigram';
 import MobileLearningHome from '../components/mobile-learning-home';
+import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
+import {employeePocketRequired} from '../../lib/pocket/employee-experience';
+import {mobileToolboxPaused} from '../../lib/mobile-release';
+import { Button } from "../ui";
 
 type Level = {
   id: number;
@@ -35,6 +39,10 @@ type PageProps = { searchParams: Promise<{ checkout?: string; view?: string }> }
 export default async function Dashboard({ searchParams }: PageProps) {
   const { checkout,view } = await searchParams;
   const account=await accountNavigation();
+  if(account?.organization && !mobileToolboxPaused() && !['owner','admin'].includes(account.organization.role) && !['owner','admin'].includes(account.profile?.role??'')){
+    const experience=await readCompanyMobileExperience(await createServerSupabase(),account.organization.organization_id);
+    if(employeePocketRequired({companyRole:account.organization.role,platformRole:account.profile?.role,experience,paused:false}))redirect('/mobile');
+  }
   if(view!=="learning")redirect(checkout?'/dashboard?view=learning&checkout='+encodeURIComponent(checkout):'/inicio');
   const team=account?.organization?await organizationView(account.organization.organization_id):null;
   const own=team?.people.find(p=>p.user_id===account?.user.id);
@@ -173,7 +181,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
             <span className="btn secondary" style={{ cursor: "not-allowed" }}>Tutor IA · próximamente</span>
           )}
           <form action="/api/auth/signout" method="post">
-            <button className="btn secondary">Salir</button>
+            <Button variant="secondary" type="submit">Salir</Button>
           </form>
         </div>
       </div>

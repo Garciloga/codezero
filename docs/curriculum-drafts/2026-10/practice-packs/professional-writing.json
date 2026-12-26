@@ -1,0 +1,2479 @@
+{
+  "key": "professional_writing",
+  "title": "Escritura profesional",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "es",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-pending",
+    "pt": "beta-pending",
+    "fr": "beta-pending"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../next-20261011.json",
+  "audience": "Todos los puestos",
+  "nonnegotiable": "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "professional_writing-p1",
+      "number": 1,
+      "title": "Claridad y propósito",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Un correo de 600 palabras a un cliente no dice qué se espera de él.",
+      "caseConflict": "El autor cree que más detalle es mejor.",
+      "scenarioShock": "El cliente responde preguntando qué debe hacer.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 1 para el nivel 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p1-u1",
+          "title": "Propósito en la primera línea",
+          "objective": "Aplicar «Propósito en la primera línea» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "El lector debe saber en la primera línea por qué recibe el mensaje y qué se espera. En «Claridad y propósito» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un correo de 600 palabras a un cliente no dice qué se espera de él. Conflicto: El autor cree que más detalle es mejor. Para «Propósito en la primera línea», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente responde preguntando qué debe hacer. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"palabras_hasta_peticion\": 420, \"palabras_totales\": 600}. Fórmula: 100 × palabras hasta petición / totales. Valor de referencia: 70.0 % del texto antes de la petición. Límite: Una petición temprana sin contexto también falla. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Propósito en la primera línea». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Correo reescrito» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: enterrar la petición al final. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 1: Propósito en la primera línea",
+              "Objetivo: Aplicar «Propósito en la primera línea» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "palabras_hasta_peticion": 420,
+              "palabras_totales": 600
+            },
+            "formula": "100 × palabras hasta petición / totales",
+            "expected": 70.0,
+            "unit": "% del texto antes de la petición",
+            "limitations": "Una petición temprana sin contexto también falla.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un correo de 600 palabras a un cliente no dice qué se espera de él. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Propósito en la primera línea». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"palabras_hasta_peticion\": 420, \"palabras_totales\": 600}, calcula % del texto antes de la petición usando 100 × palabras hasta petición / totales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Una petición temprana sin contexto también falla.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor cree que más detalle es mejor. Nuevo hecho: El cliente responde preguntando qué debe hacer. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Correo reescrito» para «Propósito en la primera línea» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Propósito en la primera línea» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% del texto antes de la petición",
+            "limitations": "Una petición temprana sin contexto también falla.",
+            "commonFailure": "enterrar la petición al final",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p1-u2",
+          "title": "Longitud de oraciones",
+          "objective": "Aplicar «Longitud de oraciones» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Oraciones cortas reducen ambigüedad. En «Claridad y propósito» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un correo de 600 palabras a un cliente no dice qué se espera de él. Conflicto: El autor cree que más detalle es mejor. Para «Longitud de oraciones», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente responde preguntando qué debe hacer. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"palabras\": 600, \"oraciones\": 15}. Fórmula: palabras / oraciones. Valor de referencia: 40.0 palabras por oración. Límite: La métrica no mide claridad semántica. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Longitud de oraciones». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Versión con oraciones revisadas» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: frases de más de 40 palabras. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 2: Longitud de oraciones",
+              "Objetivo: Aplicar «Longitud de oraciones» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "palabras": 600,
+              "oraciones": 15
+            },
+            "formula": "palabras / oraciones",
+            "expected": 40.0,
+            "unit": "palabras por oración",
+            "limitations": "La métrica no mide claridad semántica.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un correo de 600 palabras a un cliente no dice qué se espera de él. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Longitud de oraciones». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"palabras\": 600, \"oraciones\": 15}, calcula palabras por oración usando palabras / oraciones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La métrica no mide claridad semántica.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor cree que más detalle es mejor. Nuevo hecho: El cliente responde preguntando qué debe hacer. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Versión con oraciones revisadas» para «Longitud de oraciones» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Longitud de oraciones» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "palabras por oración",
+            "limitations": "La métrica no mide claridad semántica.",
+            "commonFailure": "frases de más de 40 palabras",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p1-u3",
+          "title": "Estructura escaneable",
+          "objective": "Aplicar «Estructura escaneable» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Usa títulos, listas y negritas solo para facilitar la acción. En «Claridad y propósito» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Un correo de 600 palabras a un cliente no dice qué se espera de él. Conflicto: El autor cree que más detalle es mejor. Para «Estructura escaneable», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El cliente responde preguntando qué debe hacer. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"secciones\": 6, \"con_accion\": 2}. Fórmula: 100 × con acción / secciones. Valor de referencia: 33.33 % secciones accionables. Límite: No todo texto debe ser accionable. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Estructura escaneable». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plantilla de correo» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: formatear todo. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 3: Estructura escaneable",
+              "Objetivo: Aplicar «Estructura escaneable» al caso «Claridad y propósito» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "secciones": 6,
+              "con_accion": 2
+            },
+            "formula": "100 × con acción / secciones",
+            "expected": 33.33,
+            "unit": "% secciones accionables",
+            "limitations": "No todo texto debe ser accionable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un correo de 600 palabras a un cliente no dice qué se espera de él. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Estructura escaneable». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"secciones\": 6, \"con_accion\": 2}, calcula % secciones accionables usando 100 × con acción / secciones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: No todo texto debe ser accionable.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor cree que más detalle es mejor. Nuevo hecho: El cliente responde preguntando qué debe hacer. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plantilla de correo» para «Estructura escaneable» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Estructura escaneable» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% secciones accionables",
+            "limitations": "No todo texto debe ser accionable.",
+            "commonFailure": "formatear todo",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p2",
+      "number": 2,
+      "title": "Documentos de decisión",
+      "difficulty": "operativa",
+      "caseFacts": "Un memo de 4 páginas para dirección no tiene recomendación explícita.",
+      "caseConflict": "El autor teme comprometerse.",
+      "scenarioShock": "Dirección pide la recomendación en un párrafo.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 2 para el nivel 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p2-u1",
+          "title": "Recomendación al inicio",
+          "objective": "Aplicar «Recomendación al inicio» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "El memo abre con la recomendación y las razones principales. En «Documentos de decisión» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Un memo de 4 páginas para dirección no tiene recomendación explícita. Conflicto: El autor teme comprometerse. Para «Recomendación al inicio», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Dirección pide la recomendación en un párrafo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"opciones\": 3, \"opciones_con_costo\": 2}. Fórmula: 100 × con costo / opciones. Valor de referencia: 66.67 % opciones con costo. Límite: El costo debe tener fuente. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Recomendación al inicio». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Memo de una página» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: presentar opciones sin elegir. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 1: Recomendación al inicio",
+              "Objetivo: Aplicar «Recomendación al inicio» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "opciones": 3,
+              "opciones_con_costo": 2
+            },
+            "formula": "100 × con costo / opciones",
+            "expected": 66.67,
+            "unit": "% opciones con costo",
+            "limitations": "El costo debe tener fuente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un memo de 4 páginas para dirección no tiene recomendación explícita. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Recomendación al inicio». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"opciones\": 3, \"opciones_con_costo\": 2}, calcula % opciones con costo usando 100 × con costo / opciones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El costo debe tener fuente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor teme comprometerse. Nuevo hecho: Dirección pide la recomendación en un párrafo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Memo de una página» para «Recomendación al inicio» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Recomendación al inicio» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% opciones con costo",
+            "limitations": "El costo debe tener fuente.",
+            "commonFailure": "presentar opciones sin elegir",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p2-u2",
+          "title": "Evidencia y fuentes",
+          "objective": "Aplicar «Evidencia y fuentes» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Cada cifra lleva fuente y fecha. En «Documentos de decisión» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Un memo de 4 páginas para dirección no tiene recomendación explícita. Conflicto: El autor teme comprometerse. Para «Evidencia y fuentes», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Dirección pide la recomendación en un párrafo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"cifras\": 14, \"cifras_con_fuente\": 9}. Fórmula: 100 × con fuente / cifras. Valor de referencia: 64.29 % cifras con fuente. Límite: Una fuente puede estar desactualizada. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Evidencia y fuentes». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Anexo de fuentes» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: cifras sin origen. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 2: Evidencia y fuentes",
+              "Objetivo: Aplicar «Evidencia y fuentes» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cifras": 14,
+              "cifras_con_fuente": 9
+            },
+            "formula": "100 × con fuente / cifras",
+            "expected": 64.29,
+            "unit": "% cifras con fuente",
+            "limitations": "Una fuente puede estar desactualizada.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un memo de 4 páginas para dirección no tiene recomendación explícita. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Evidencia y fuentes». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"cifras\": 14, \"cifras_con_fuente\": 9}, calcula % cifras con fuente usando 100 × con fuente / cifras; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Una fuente puede estar desactualizada.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor teme comprometerse. Nuevo hecho: Dirección pide la recomendación en un párrafo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Anexo de fuentes» para «Evidencia y fuentes» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Evidencia y fuentes» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 64.29,
+            "unit": "% cifras con fuente",
+            "limitations": "Una fuente puede estar desactualizada.",
+            "commonFailure": "cifras sin origen",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p2-u3",
+          "title": "Riesgos y supuestos",
+          "objective": "Aplicar «Riesgos y supuestos» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Declara supuestos que, si fallan, cambian la recomendación. En «Documentos de decisión» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Un memo de 4 páginas para dirección no tiene recomendación explícita. Conflicto: El autor teme comprometerse. Para «Riesgos y supuestos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Dirección pide la recomendación en un párrafo. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"supuestos\": 5, \"supuestos_validados\": 2}. Fórmula: 100 × validados / supuestos. Valor de referencia: 40.0 % supuestos validados. Límite: Validar requiere evidencia independiente. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Riesgos y supuestos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Tabla de supuestos» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: omitir supuestos críticos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 3: Riesgos y supuestos",
+              "Objetivo: Aplicar «Riesgos y supuestos» al caso «Documentos de decisión» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "supuestos": 5,
+              "supuestos_validados": 2
+            },
+            "formula": "100 × validados / supuestos",
+            "expected": 40.0,
+            "unit": "% supuestos validados",
+            "limitations": "Validar requiere evidencia independiente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un memo de 4 páginas para dirección no tiene recomendación explícita. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Riesgos y supuestos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"supuestos\": 5, \"supuestos_validados\": 2}, calcula % supuestos validados usando 100 × validados / supuestos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Validar requiere evidencia independiente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor teme comprometerse. Nuevo hecho: Dirección pide la recomendación en un párrafo. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Tabla de supuestos» para «Riesgos y supuestos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Riesgos y supuestos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% supuestos validados",
+            "limitations": "Validar requiere evidencia independiente.",
+            "commonFailure": "omitir supuestos críticos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p3",
+      "number": 3,
+      "title": "Documentación operativa",
+      "difficulty": "análisis especializado",
+      "caseFacts": "Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9.",
+      "caseConflict": "El autor culpa a los agentes.",
+      "scenarioShock": "Se descubre que el paso 9 depende de un permiso no documentado.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 3 para el nivel 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p3-u1",
+          "title": "Procedimientos verificables",
+          "objective": "Aplicar «Procedimientos verificables» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Cada paso tiene acción, resultado esperado y qué hacer si falla. En «Documentación operativa» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Conflicto: El autor culpa a los agentes. Para «Procedimientos verificables», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se descubre que el paso 9 depende de un permiso no documentado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"pasos\": 22, \"pasos_con_resultado\": 13}. Fórmula: 100 × con resultado / pasos. Valor de referencia: 59.09 % pasos verificables. Límite: El resultado debe observarse. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Procedimientos verificables». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Procedimiento reescrito» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: pasos sin resultado esperado. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 1: Procedimientos verificables",
+              "Objetivo: Aplicar «Procedimientos verificables» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pasos": 22,
+              "pasos_con_resultado": 13
+            },
+            "formula": "100 × con resultado / pasos",
+            "expected": 59.09,
+            "unit": "% pasos verificables",
+            "limitations": "El resultado debe observarse.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Procedimientos verificables». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"pasos\": 22, \"pasos_con_resultado\": 13}, calcula % pasos verificables usando 100 × con resultado / pasos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El resultado debe observarse.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor culpa a los agentes. Nuevo hecho: Se descubre que el paso 9 depende de un permiso no documentado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Procedimiento reescrito» para «Procedimientos verificables» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Procedimientos verificables» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 59.09,
+            "unit": "% pasos verificables",
+            "limitations": "El resultado debe observarse.",
+            "commonFailure": "pasos sin resultado esperado",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p3-u2",
+          "title": "Prueba con usuarios",
+          "objective": "Aplicar «Prueba con usuarios» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un procedimiento se valida con alguien que no lo escribió. En «Documentación operativa» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Conflicto: El autor culpa a los agentes. Para «Prueba con usuarios», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se descubre que el paso 9 depende de un permiso no documentado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"intentos\": 10, \"exitos\": 6}. Fórmula: 100 × éxitos / intentos. Valor de referencia: 60.0 % ejecución exitosa. Límite: Muestra pequeña. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Prueba con usuarios». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Registro de prueba» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: validar solo con el autor. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 2: Prueba con usuarios",
+              "Objetivo: Aplicar «Prueba con usuarios» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "intentos": 10,
+              "exitos": 6
+            },
+            "formula": "100 × éxitos / intentos",
+            "expected": 60.0,
+            "unit": "% ejecución exitosa",
+            "limitations": "Muestra pequeña.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Prueba con usuarios». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"intentos\": 10, \"exitos\": 6}, calcula % ejecución exitosa usando 100 × éxitos / intentos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Muestra pequeña.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor culpa a los agentes. Nuevo hecho: Se descubre que el paso 9 depende de un permiso no documentado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Registro de prueba» para «Prueba con usuarios» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Prueba con usuarios» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% ejecución exitosa",
+            "limitations": "Muestra pequeña.",
+            "commonFailure": "validar solo con el autor",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p3-u3",
+          "title": "Dependencias y permisos",
+          "objective": "Aplicar «Dependencias y permisos» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Declara permisos y prerrequisitos al inicio. En «Documentación operativa» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Conflicto: El autor culpa a los agentes. Para «Dependencias y permisos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se descubre que el paso 9 depende de un permiso no documentado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"prerrequisitos\": 6, \"documentados\": 4}. Fórmula: 100 × documentados / prerrequisitos. Valor de referencia: 66.67 % prerrequisitos documentados. Límite: Pueden existir prerrequisitos desconocidos. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Dependencias y permisos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Sección de prerrequisitos» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: asumir permisos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 3: Dependencias y permisos",
+              "Objetivo: Aplicar «Dependencias y permisos» al caso «Documentación operativa» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "prerrequisitos": 6,
+              "documentados": 4
+            },
+            "formula": "100 × documentados / prerrequisitos",
+            "expected": 66.67,
+            "unit": "% prerrequisitos documentados",
+            "limitations": "Pueden existir prerrequisitos desconocidos.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un procedimiento de soporte tiene 22 pasos; los nuevos agentes fallan en el paso 9. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Dependencias y permisos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"prerrequisitos\": 6, \"documentados\": 4}, calcula % prerrequisitos documentados usando 100 × documentados / prerrequisitos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Pueden existir prerrequisitos desconocidos.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El autor culpa a los agentes. Nuevo hecho: Se descubre que el paso 9 depende de un permiso no documentado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Sección de prerrequisitos» para «Dependencias y permisos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Dependencias y permisos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% prerrequisitos documentados",
+            "limitations": "Pueden existir prerrequisitos desconocidos.",
+            "commonFailure": "asumir permisos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p4",
+      "number": 4,
+      "title": "Escritura para clientes en situaciones sensibles",
+      "difficulty": "liderazgo",
+      "caseFacts": "Hay que informar por escrito un error de facturación que afecta a 120 clientes.",
+      "caseConflict": "Finanzas quiere un texto ambiguo.",
+      "scenarioShock": "Un cliente reenvía el correo a su dirección pidiendo explicación.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 4 para el nivel 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p4-u1",
+          "title": "Disculpa precisa",
+          "objective": "Aplicar «Disculpa precisa» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Reconoce el error, el impacto y el remedio sin lenguaje evasivo. En «Escritura para clientes en situaciones sensibles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Hay que informar por escrito un error de facturación que afecta a 120 clientes. Conflicto: Finanzas quiere un texto ambiguo. Para «Disculpa precisa», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente reenvía el correo a su dirección pidiendo explicación. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"clientes\": 120, \"monto_total\": 186000}. Fórmula: monto total / clientes. Valor de referencia: 1550.0 MXN promedio por cliente. Límite: El promedio oculta casos mayores. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Disculpa precisa». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Correo de disculpa» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: disculpas genéricas. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 1: Disculpa precisa",
+              "Objetivo: Aplicar «Disculpa precisa» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes": 120,
+              "monto_total": 186000
+            },
+            "formula": "monto total / clientes",
+            "expected": 1550.0,
+            "unit": "MXN promedio por cliente",
+            "limitations": "El promedio oculta casos mayores.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Hay que informar por escrito un error de facturación que afecta a 120 clientes. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Disculpa precisa». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"clientes\": 120, \"monto_total\": 186000}, calcula MXN promedio por cliente usando monto total / clientes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El promedio oculta casos mayores.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Finanzas quiere un texto ambiguo. Nuevo hecho: Un cliente reenvía el correo a su dirección pidiendo explicación. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Correo de disculpa» para «Disculpa precisa» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Disculpa precisa» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 1550.0,
+            "unit": "MXN promedio por cliente",
+            "limitations": "El promedio oculta casos mayores.",
+            "commonFailure": "disculpas genéricas",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p4-u2",
+          "title": "Tono y accesibilidad",
+          "objective": "Aplicar «Tono y accesibilidad» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Lenguaje llano, sin jerga, legible por lectores de pantalla. En «Escritura para clientes en situaciones sensibles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Hay que informar por escrito un error de facturación que afecta a 120 clientes. Conflicto: Finanzas quiere un texto ambiguo. Para «Tono y accesibilidad», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente reenvía el correo a su dirección pidiendo explicación. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"terminos_tecnicos\": 9, \"terminos_explicados\": 5}. Fórmula: 100 × explicados / técnicos. Valor de referencia: 55.56 % términos explicados. Límite: Explicar no garantiza comprensión. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Tono y accesibilidad». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Versión accesible» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: tablas como imagen. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 2: Tono y accesibilidad",
+              "Objetivo: Aplicar «Tono y accesibilidad» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "terminos_tecnicos": 9,
+              "terminos_explicados": 5
+            },
+            "formula": "100 × explicados / técnicos",
+            "expected": 55.56,
+            "unit": "% términos explicados",
+            "limitations": "Explicar no garantiza comprensión.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Hay que informar por escrito un error de facturación que afecta a 120 clientes. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Tono y accesibilidad». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"terminos_tecnicos\": 9, \"terminos_explicados\": 5}, calcula % términos explicados usando 100 × explicados / técnicos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Explicar no garantiza comprensión.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Finanzas quiere un texto ambiguo. Nuevo hecho: Un cliente reenvía el correo a su dirección pidiendo explicación. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Versión accesible» para «Tono y accesibilidad» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Tono y accesibilidad» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 55.56,
+            "unit": "% términos explicados",
+            "limitations": "Explicar no garantiza comprensión.",
+            "commonFailure": "tablas como imagen",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p4-u3",
+          "title": "Compromisos escritos",
+          "objective": "Aplicar «Compromisos escritos» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Solo se escriben compromisos autorizados con fecha. En «Escritura para clientes en situaciones sensibles» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: Hay que informar por escrito un error de facturación que afecta a 120 clientes. Conflicto: Finanzas quiere un texto ambiguo. Para «Compromisos escritos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente reenvía el correo a su dirección pidiendo explicación. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"compromisos\": 4, \"autorizados\": 3}. Fórmula: 100 × autorizados / compromisos. Valor de referencia: 75.0 % compromisos autorizados. Límite: La autorización debe ser escrita. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Compromisos escritos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Lista de compromisos aprobados» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: prometer reembolsos sin aprobación. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 3: Compromisos escritos",
+              "Objetivo: Aplicar «Compromisos escritos» al caso «Escritura para clientes en situaciones sensibles» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromisos": 4,
+              "autorizados": 3
+            },
+            "formula": "100 × autorizados / compromisos",
+            "expected": 75.0,
+            "unit": "% compromisos autorizados",
+            "limitations": "La autorización debe ser escrita.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Hay que informar por escrito un error de facturación que afecta a 120 clientes. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Compromisos escritos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"compromisos\": 4, \"autorizados\": 3}, calcula % compromisos autorizados usando 100 × autorizados / compromisos; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La autorización debe ser escrita.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Finanzas quiere un texto ambiguo. Nuevo hecho: Un cliente reenvía el correo a su dirección pidiendo explicación. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Lista de compromisos aprobados» para «Compromisos escritos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Compromisos escritos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% compromisos autorizados",
+            "limitations": "La autorización debe ser escrita.",
+            "commonFailure": "prometer reembolsos sin aprobación",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p5",
+      "number": 5,
+      "title": "Revisión editorial y voz institucional",
+      "difficulty": "defensa directiva",
+      "caseFacts": "Un equipo publica documentación con estilos y terminología distintos.",
+      "caseConflict": "Cada autor defiende su estilo.",
+      "scenarioShock": "Un cliente confunde dos términos y comete un error.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 5 para el nivel 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "professional_writing-p5-u1",
+          "title": "Guía de estilo",
+          "objective": "Aplicar «Guía de estilo» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Define términos, tono y formato comunes. En «Revisión editorial y voz institucional» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Un equipo publica documentación con estilos y terminología distintos. Conflicto: Cada autor defiende su estilo. Para «Guía de estilo», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente confunde dos términos y comete un error. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"terminos_inconsistentes\": 18, \"terminos_corregidos\": 12}. Fórmula: 100 × corregidos / inconsistentes. Valor de referencia: 66.67 % términos normalizados. Límite: Normalizar requiere acuerdo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Guía de estilo». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Glosario» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: imponer estilo sin explicar razones. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 1: Guía de estilo",
+              "Objetivo: Aplicar «Guía de estilo» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "terminos_inconsistentes": 18,
+              "terminos_corregidos": 12
+            },
+            "formula": "100 × corregidos / inconsistentes",
+            "expected": 66.67,
+            "unit": "% términos normalizados",
+            "limitations": "Normalizar requiere acuerdo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un equipo publica documentación con estilos y terminología distintos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Guía de estilo». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"terminos_inconsistentes\": 18, \"terminos_corregidos\": 12}, calcula % términos normalizados usando 100 × corregidos / inconsistentes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Normalizar requiere acuerdo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Cada autor defiende su estilo. Nuevo hecho: Un cliente confunde dos términos y comete un error. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Glosario» para «Guía de estilo» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Guía de estilo» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% términos normalizados",
+            "limitations": "Normalizar requiere acuerdo.",
+            "commonFailure": "imponer estilo sin explicar razones",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p5-u2",
+          "title": "Revisión por pares",
+          "objective": "Aplicar «Revisión por pares» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Una revisión con criterios explícitos mejora calidad sin personalizar críticas. En «Revisión editorial y voz institucional» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Un equipo publica documentación con estilos y terminología distintos. Conflicto: Cada autor defiende su estilo. Para «Revisión por pares», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente confunde dos términos y comete un error. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"comentarios\": 30, \"accionables\": 21}. Fórmula: 100 × accionables / comentarios. Valor de referencia: 70.0 % comentarios accionables. Límite: Accionable no implica correcto. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Revisión por pares». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Checklist de revisión» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: comentarios vagos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 2: Revisión por pares",
+              "Objetivo: Aplicar «Revisión por pares» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "comentarios": 30,
+              "accionables": 21
+            },
+            "formula": "100 × accionables / comentarios",
+            "expected": 70.0,
+            "unit": "% comentarios accionables",
+            "limitations": "Accionable no implica correcto.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un equipo publica documentación con estilos y terminología distintos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Revisión por pares». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"comentarios\": 30, \"accionables\": 21}, calcula % comentarios accionables usando 100 × accionables / comentarios; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Accionable no implica correcto.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Cada autor defiende su estilo. Nuevo hecho: Un cliente confunde dos términos y comete un error. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Checklist de revisión» para «Revisión por pares» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Revisión por pares» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% comentarios accionables",
+            "limitations": "Accionable no implica correcto.",
+            "commonFailure": "comentarios vagos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p5-u3",
+          "title": "Medir comprensión",
+          "objective": "Aplicar «Medir comprensión» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Mide si el lector entiende, no si el autor está satisfecho. En «Revisión editorial y voz institucional» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Un equipo publica documentación con estilos y terminología distintos. Conflicto: Cada autor defiende su estilo. Para «Medir comprensión», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente confunde dos términos y comete un error. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"lectores\": 40, \"respuestas_correctas\": 29}. Fórmula: 100 × correctas / lectores. Valor de referencia: 72.5 % comprensión. Límite: Prueba sintética, no producción. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Medir comprensión». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de medición» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: medir solo páginas vistas. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+            "prerequisites": [
+              "Unidad 3: Medir comprensión",
+              "Objetivo: Aplicar «Medir comprensión» al caso «Revisión editorial y voz institucional» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "lectores": 40,
+              "respuestas_correctas": 29
+            },
+            "formula": "100 × correctas / lectores",
+            "expected": 72.5,
+            "unit": "% comprensión",
+            "limitations": "Prueba sintética, no producción.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un equipo publica documentación con estilos y terminología distintos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Medir comprensión». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"lectores\": 40, \"respuestas_correctas\": 29}, calcula % comprensión usando 100 × correctas / lectores; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Prueba sintética, no producción.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Cada autor defiende su estilo. Nuevo hecho: Un cliente confunde dos términos y comete un error. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de medición» para «Medir comprensión» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Medir comprensión» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 72.5,
+            "unit": "% comprensión",
+            "limitations": "Prueba sintética, no producción.",
+            "commonFailure": "medir solo páginas vistas",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No inventar datos, compromisos ni citas; respetar confidencialidad y accesibilidad del lector.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

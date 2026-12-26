@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { REVIEW_360_COMMERCIAL_STATUS, REVIEW_360_MIN_EVALUATED, REVIEW_360_CYCLE_PACKAGES, quote360GroupCycle } from "../lib/commercial-360-cycle-proposal.mjs";
+
+test("360 pricing stays a draft and uses only whole group cycles starting at 12", () => {
+  assert.equal(REVIEW_360_COMMERCIAL_STATUS, "draft_not_billable");
+  assert.equal(REVIEW_360_MIN_EVALUATED, 12);
+  assert.deepEqual(REVIEW_360_CYCLE_PACKAGES.map(x => x.capacity), [12, 21, 45, 100]);
+  assert.equal(REVIEW_360_CYCLE_PACKAGES.length, 4);
+  for (const n of [0, 1, 5, 11, -1, 12.5, NaN]) {
+    assert.throws(() => quote360GroupCycle(n), /360_GROUP_MIN_12/);
+  }
+  assert.throws(() => quote360GroupCycle(101), /360_GROUP_OVER_100/);
+  assert.throws(() => quote360GroupCycle(12, "individual"), /360_GROUP_VARIANT_UNKNOWN/);
+});
+
+test("360 participants select whole group tiers, not per-evaluator or per-person fees", () => {
+  const boundaries = [[12,"team"],[13,"business"],[21,"business"],[22,"corporate"],[45,"corporate"],[46,"enterprise"],[100,"enterprise"]];
+  for (const [count,key] of boundaries) {
+    const quote = quote360GroupCycle(count);
+    assert.equal(quote.packageKey, key);
+    assert.equal(quote.perGroupCycle, true);
+    assert.equal(quote.grantsEntitlements, false);
+    assert.equal(quote.requiresOwnerApproval, true);
+    assert.equal(quote.includesTax, false);
+  }
+});
+
+test("commercial and product proposal documents agree on team size and price", () => {
+  const commercial = readFileSync(new URL("../docs/commercial/GARCILOGA_360_PLANES_INTEGRALES_PROPUESTA_20261119.md", import.meta.url), "utf8");
+  const product = readFileSync(new URL("../docs/product/people-intelligence-screening-background.md", import.meta.url), "utf8");
+  const peso = value => "$" + (value / 100).toLocaleString("en-US", {maximumFractionDigits:0});
+  for (const pkg of REVIEW_360_CYCLE_PACKAGES) {
+    for (const text of [commercial, product]) {
+      assert.ok(text.includes(pkg.name), pkg.name);
+      assert.ok(text.includes(peso(pkg.selfServiceCents)), pkg.name+" self-service price");
+      assert.ok(text.includes(peso(pkg.managedCents)), pkg.name+" managed price");
+    }
+  }
+  for (const legacy of ["Team 5", "Business 15", "Corporate 30", "Enterprise 60"]) {
+    assert.equal(commercial.includes(legacy), false, "stale commercial " + legacy);
+    assert.equal(product.includes(legacy), false, "stale product " + legacy);
+  }
+});

@@ -1,0 +1,2479 @@
+{
+  "key": "industry_cases",
+  "title": "Cas spécialisés par secteur",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "fr",
+  "localeStates": {
+    "es": "es",
+    "fr": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../industry-cases.json",
+  "audience": "CS, Account Manager, KAM et Support",
+  "nonnegotiable": "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "industry_cases-p1",
+      "number": 1,
+      "title": "SaaS B2B",
+      "difficulty": "fondamentaux appliqués",
+      "caseFacts": "Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours.",
+      "caseConflict": "Les ventes proposent de vendre un nouveau module.",
+      "scenarioShock": "Le client révèle une fusion qui changera son stack.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 1 pour le niveau 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p1-u1",
+          "title": "Usage des licences",
+          "objective": "Appliquer « Usage des licences » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "L'utilisation par licence est le premier signal de valeur en SaaS. Dans « SaaS B2B », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Conflit : Les ventes proposent de vendre un nouveau module. Pour « Usage des licences », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client révèle une fusion qui changera son stack. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"licencias\": 600, \"activas\": 290}. Formule : 100 × actives / licences. Valeur de référence : 48.33 % utilisation. Limite : L'usage n'est pas la valeur. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Usage des licences ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Diagnostic d'adoption » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : confondre licences vendues et usage. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 1 : Usage des licences",
+              "Objectif : Appliquer « Usage des licences » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "licencias": 600,
+              "activas": 290
+            },
+            "formula": "100 × actives / licences",
+            "expected": 48.33,
+            "unit": "% utilisation",
+            "limitations": "L'usage n'est pas la valeur.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Usage des licences ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"licencias\": 600, \"activas\": 290}, calculez % utilisation à l'aide de 100 × actives / licences ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : L'usage n'est pas la valeur.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes proposent de vendre un nouveau module. Nouveau fait : Le client révèle une fusion qui changera son stack. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Diagnostic d'adoption » pour « Usage des licences » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Usage des licences » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 48.33,
+            "unit": "% utilisation",
+            "limitations": "L'usage n'est pas la valeur.",
+            "commonFailure": "confondre licences vendues et usage",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u2",
+          "title": "Risque lié à la fusion",
+          "objective": "Appliquer « Risque lié à la fusion » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Un changement d'entreprise exige de cartographier les nouveaux décideurs et exigences. Dans « SaaS B2B », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Conflit : Les ventes proposent de vendre un nouveau module. Pour « Risque lié à la fusion », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client révèle une fusion qui changera son stack. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"decisores_previos\": 4, \"decisores_confirmados\": 1}. Formule : 100 × confirmés / précédents. Valeur de référence : 25.0 % décideurs confirmés. Limite : De nouveaux décideurs peuvent apparaître. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Risque lié à la fusion ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de compte après fusion » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : ignorer les changements du client. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 2 : Risque lié à la fusion",
+              "Objectif : Appliquer « Risque lié à la fusion » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisores_previos": 4,
+              "decisores_confirmados": 1
+            },
+            "formula": "100 × confirmés / précédents",
+            "expected": 25.0,
+            "unit": "% décideurs confirmés",
+            "limitations": "De nouveaux décideurs peuvent apparaître.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Risque lié à la fusion ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"decisores_previos\": 4, \"decisores_confirmados\": 1}, calculez % décideurs confirmés à l'aide de 100 × confirmés / précédents ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : De nouveaux décideurs peuvent apparaître.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes proposent de vendre un nouveau module. Nouveau fait : Le client révèle une fusion qui changera son stack. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de compte après fusion » pour « Risque lié à la fusion » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Risque lié à la fusion » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% décideurs confirmés",
+            "limitations": "De nouveaux décideurs peuvent apparaître.",
+            "commonFailure": "ignorer les changements du client",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u3",
+          "title": "MRR à risque",
+          "objective": "Appliquer « MRR à risque » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Quantifiez le MRR à risque avec des scénarios. Dans « SaaS B2B », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Conflit : Les ventes proposent de vendre un nouveau module. Pour « MRR à risque », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client révèle une fusion qui changera son stack. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"mrr\": 180000, \"prob_perdida_pct\": 35}. Formule : MRR × probabilité / 100. Valeur de référence : 63000.0 MXN MRR attendu à risque. Limite : La probabilité est une hypothèse. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « MRR à risque ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Scénarios de renouvellement » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : un seul scénario. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 3 : MRR à risque",
+              "Objectif : Appliquer « MRR à risque » au cas « SaaS B2B » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr": 180000,
+              "prob_perdida_pct": 35
+            },
+            "formula": "MRR × probabilité / 100",
+            "expected": 63000.0,
+            "unit": "MXN MRR attendu à risque",
+            "limitations": "La probabilité est une hypothèse.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Client SaaS avec 600 licences, dont 290 actives ; renouvellement dans 120 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « MRR à risque ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"mrr\": 180000, \"prob_perdida_pct\": 35}, calculez MXN MRR attendu à risque à l'aide de MRR × probabilité / 100 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La probabilité est une hypothèse.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes proposent de vendre un nouveau module. Nouveau fait : Le client révèle une fusion qui changera son stack. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Scénarios de renouvellement » pour « MRR à risque » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « MRR à risque » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 63000.0,
+            "unit": "MXN MRR attendu à risque",
+            "limitations": "La probabilité est une hypothèse.",
+            "commonFailure": "un seul scénario",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p2",
+      "number": 2,
+      "title": "Fintech",
+      "difficulty": "opérationnel",
+      "caseFacts": "Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques.",
+      "caseConflict": "Le support fonctionne avec un SLA de 4 heures.",
+      "scenarioShock": "L'auditeur du client demande des preuves de changements.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 2 pour le niveau 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p2-u1",
+          "title": "SLA réglementé",
+          "objective": "Appliquer « SLA réglementé » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Comparez les engagements contractuels à la capacité réelle avant d'accepter. Dans « Fintech », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Conflit : Le support fonctionne avec un SLA de 4 heures. Pour « SLA réglementé », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'auditeur du client demande des preuves de changements. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"tickets_criticos\": 20, \"respondidos_1h\": 13}. Formule : 100 × répondus en 1 h / critiques. Valeur de référence : 65.0 % respect du SLA. Limite : Répondre n'est pas résoudre. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « SLA réglementé ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Écart de SLA » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : accepter un SLA sans en avoir la capacité. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 1 : SLA réglementé",
+              "Objectif : Appliquer « SLA réglementé » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets_criticos": 20,
+              "respondidos_1h": 13
+            },
+            "formula": "100 × répondus en 1 h / critiques",
+            "expected": 65.0,
+            "unit": "% respect du SLA",
+            "limitations": "Répondre n'est pas résoudre.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « SLA réglementé ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"tickets_criticos\": 20, \"respondidos_1h\": 13}, calculez % respect du SLA à l'aide de 100 × répondus en 1 h / critiques ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Répondre n'est pas résoudre.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le support fonctionne avec un SLA de 4 heures. Nouveau fait : L'auditeur du client demande des preuves de changements. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Écart de SLA » pour « SLA réglementé » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « SLA réglementé » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65.0,
+            "unit": "% respect du SLA",
+            "limitations": "Répondre n'est pas résoudre.",
+            "commonFailure": "accepter un SLA sans en avoir la capacité",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u2",
+          "title": "Preuves de changements",
+          "objective": "Appliquer « Preuves de changements » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Chaque changement a une demande, une approbation, un test et un déploiement traçables. Dans « Fintech », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Conflit : Le support fonctionne avec un SLA de 4 heures. Pour « Preuves de changements », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'auditeur du client demande des preuves de changements. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"cambios\": 50, \"con_segregacion\": 41}. Formule : 100 × séparés / changements. Valeur de référence : 82.0 % changements avec séparation des tâches. Limite : Les exigences exactes dépendent du régulateur. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Preuves de changements ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Dossier de preuves » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : la même personne qui approuve et exécute. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 2 : Preuves de changements",
+              "Objectif : Appliquer « Preuves de changements » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cambios": 50,
+              "con_segregacion": 41
+            },
+            "formula": "100 × séparés / changements",
+            "expected": 82.0,
+            "unit": "% changements avec séparation des tâches",
+            "limitations": "Les exigences exactes dépendent du régulateur.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Preuves de changements ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"cambios\": 50, \"con_segregacion\": 41}, calculez % changements avec séparation des tâches à l'aide de 100 × séparés / changements ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Les exigences exactes dépendent du régulateur.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le support fonctionne avec un SLA de 4 heures. Nouveau fait : L'auditeur du client demande des preuves de changements. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Dossier de preuves » pour « Preuves de changements » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Preuves de changements » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 82.0,
+            "unit": "% changements avec séparation des tâches",
+            "limitations": "Les exigences exactes dépendent du régulateur.",
+            "commonFailure": "la même personne qui approuve et exécute",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u3",
+          "title": "Risque de concentration",
+          "objective": "Appliquer « Risque de concentration » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "En fintech, un fournisseur critique doit avoir un plan de sortie. Dans « Fintech », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Conflit : Le support fonctionne avec un SLA de 4 heures. Pour « Risque de concentration », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'auditeur du client demande des preuves de changements. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"procesos_criticos\": 8, \"con_plan_salida\": 3}. Formule : 100 × avec plan / critiques. Valeur de référence : 37.5 % processus avec plan de sortie. Limite : Un plan non testé a une valeur limitée. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Risque de concentration ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de continuité » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : ne pas avoir de plan de sortie. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 3 : Risque de concentration",
+              "Objectif : Appliquer « Risque de concentration » au cas « Fintech » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "procesos_criticos": 8,
+              "con_plan_salida": 3
+            },
+            "formula": "100 × avec plan / critiques",
+            "expected": 37.5,
+            "unit": "% processus avec plan de sortie",
+            "limitations": "Un plan non testé a une valeur limitée.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client fintech exige la traçabilité des changements et un délai de réponse d'1 heure pour les incidents critiques. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Risque de concentration ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"procesos_criticos\": 8, \"con_plan_salida\": 3}, calculez % processus avec plan de sortie à l'aide de 100 × avec plan / critiques ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un plan non testé a une valeur limitée.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le support fonctionne avec un SLA de 4 heures. Nouveau fait : L'auditeur du client demande des preuves de changements. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de continuité » pour « Risque de concentration » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Risque de concentration » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 37.5,
+            "unit": "% processus avec plan de sortie",
+            "limitations": "Un plan non testé a une valeur limitée.",
+            "commonFailure": "ne pas avoir de plan de sortie",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p3",
+      "number": 3,
+      "title": "Logistique",
+      "difficulty": "analyse spécialisée",
+      "caseFacts": "Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit.",
+      "caseConflict": "Les opérations blâment l'outil.",
+      "scenarioShock": "On découvre que l'équipe de nuit n'a pas été formée.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 3 pour le niveau 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p3-u1",
+          "title": "Erreurs par équipe",
+          "objective": "Appliquer « Erreurs par équipe » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Comparez les taux par équipe avec leurs propres dénominateurs. Dans « Logistique », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Conflit : Les opérations blâment l'outil. Pour « Erreurs par équipe », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que l'équipe de nuit n'a pas été formée. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}. Formule : 100 × (taux nuit − taux jour) / taux jour. Valeur de référence : 40.0 % excès d'erreurs de nuit. Limite : Le volume et le type d'envoi peuvent différer. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Erreurs par équipe ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Analyse par équipe » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : comparer des comptes absolus. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 1 : Erreurs par équipe",
+              "Objectif : Appliquer « Erreurs par équipe » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_noche": 84,
+              "envios_noche": 3000,
+              "errores_dia": 60,
+              "envios_dia": 3000
+            },
+            "formula": "100 × (taux nuit − taux jour) / taux jour",
+            "expected": 40.0,
+            "unit": "% excès d'erreurs de nuit",
+            "limitations": "Le volume et le type d'envoi peuvent différer.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Erreurs par équipe ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}, calculez % excès d'erreurs de nuit à l'aide de 100 × (taux nuit − taux jour) / taux jour ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le volume et le type d'envoi peuvent différer.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les opérations blâment l'outil. Nouveau fait : On découvre que l'équipe de nuit n'a pas été formée. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Analyse par équipe » pour « Erreurs par équipe » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Erreurs par équipe » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% excès d'erreurs de nuit",
+            "limitations": "Le volume et le type d'envoi peuvent différer.",
+            "commonFailure": "comparer des comptes absolus",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u2",
+          "title": "Formation par équipe",
+          "objective": "Appliquer « Formation par équipe » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "L'adoption dépend d'une formation accessible aux horaires de l'utilisateur. Dans « Logistique », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Conflit : Les opérations blâment l'outil. Pour « Formation par équipe », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que l'équipe de nuit n'a pas été formée. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"personas_noche\": 45, \"capacitadas\": 12}. Formule : 100 × formés / personnes. Valeur de référence : 26.67 % couverture de formation. Limite : Assister n'est pas maîtriser. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Formation par équipe ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de formation par équipe » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : former uniquement aux heures de bureau. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 2 : Formation par équipe",
+              "Objectif : Appliquer « Formation par équipe » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "personas_noche": 45,
+              "capacitadas": 12
+            },
+            "formula": "100 × formés / personnes",
+            "expected": 26.67,
+            "unit": "% couverture de formation",
+            "limitations": "Assister n'est pas maîtriser.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Formation par équipe ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"personas_noche\": 45, \"capacitadas\": 12}, calculez % couverture de formation à l'aide de 100 × formés / personnes ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Assister n'est pas maîtriser.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les opérations blâment l'outil. Nouveau fait : On découvre que l'équipe de nuit n'a pas été formée. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de formation par équipe » pour « Formation par équipe » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Formation par équipe » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 26.67,
+            "unit": "% couverture de formation",
+            "limitations": "Assister n'est pas maîtriser.",
+            "commonFailure": "former uniquement aux heures de bureau",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u3",
+          "title": "Coût opérationnel",
+          "objective": "Appliquer « Coût opérationnel » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Traduisez les erreurs en coût pour prioriser. Dans « Logistique », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Conflit : Les opérations blâment l'outil. Pour « Coût opérationnel », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que l'équipe de nuit n'a pas été formée. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"errores_exceso_mes\": 24, \"costo_error\": 950}. Formule : erreurs en excès × coût × 12. Valeur de référence : 273600 MXN par an. Limite : Le coût par erreur est estimé. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Coût opérationnel ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Business case » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : prioriser sans coût. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 3 : Coût opérationnel",
+              "Objectif : Appliquer « Coût opérationnel » au cas « Logistique » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_exceso_mes": 24,
+              "costo_error": 950
+            },
+            "formula": "erreurs en excès × coût × 12",
+            "expected": 273600,
+            "unit": "MXN par an",
+            "limitations": "Le coût par erreur est estimé.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Opérateur logistique à 3 équipes ; les erreurs augmentent de 40 % dans l'équipe de nuit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Coût opérationnel ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"errores_exceso_mes\": 24, \"costo_error\": 950}, calculez MXN par an à l'aide de erreurs en excès × coût × 12 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le coût par erreur est estimé.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les opérations blâment l'outil. Nouveau fait : On découvre que l'équipe de nuit n'a pas été formée. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Business case » pour « Coût opérationnel » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Coût opérationnel » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 273600,
+            "unit": "MXN par an",
+            "limitations": "Le coût par erreur est estimé.",
+            "commonFailure": "prioriser sans coût",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p4",
+      "number": 4,
+      "title": "Commerce de détail",
+      "difficulty": "leadership",
+      "caseFacts": "Chaîne de 80 magasins ; la haute saison de novembre triple le volume.",
+      "caseConflict": "Le client demande de déployer une nouvelle fonctionnalité en novembre.",
+      "scenarioShock": "Un pilote dans 5 magasins montre des baisses de performance.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 4 pour le niveau 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p4-u1",
+          "title": "Saisonnalité",
+          "objective": "Appliquer « Saisonnalité » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Comparez des périodes équivalentes et planifiez la capacité pour les pics. Dans « Commerce de détail », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Pour « Saisonnalité », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un pilote dans 5 magasins montre des baisses de performance. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"volumen_base\": 40000, \"multiplicador\": 3}. Formule : volume de base × multiplicateur. Valeur de référence : 120000 transactions au pic. Limite : Le multiplicateur historique peut changer. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Saisonnalité ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de capacité » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : comparer novembre à septembre. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 1 : Saisonnalité",
+              "Objectif : Appliquer « Saisonnalité » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "volumen_base": 40000,
+              "multiplicador": 3
+            },
+            "formula": "volume de base × multiplicateur",
+            "expected": 120000,
+            "unit": "transactions au pic",
+            "limitations": "Le multiplicateur historique peut changer.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Saisonnalité ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"volumen_base\": 40000, \"multiplicador\": 3}, calculez transactions au pic à l'aide de volume de base × multiplicateur ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le multiplicateur historique peut changer.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Nouveau fait : Un pilote dans 5 magasins montre des baisses de performance. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de capacité » pour « Saisonnalité » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Saisonnalité » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 120000,
+            "unit": "transactions au pic",
+            "limitations": "Le multiplicateur historique peut changer.",
+            "commonFailure": "comparer novembre à septembre",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u2",
+          "title": "Gel des changements",
+          "objective": "Appliquer « Gel des changements » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "En haute saison, les changements non critiques sont limités. Dans « Commerce de détail », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Pour « Gel des changements », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un pilote dans 5 magasins montre des baisses de performance. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"dias_pico\": 45, \"dias_congelados\": 30}. Formule : 100 × gelés / pic. Valeur de référence : 66.67 % du pic protégé. Limite : Les exceptions critiques doivent être définies. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Gel des changements ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Calendrier des changements » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : déployer pendant le pic. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 2 : Gel des changements",
+              "Objectif : Appliquer « Gel des changements » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_pico": 45,
+              "dias_congelados": 30
+            },
+            "formula": "100 × gelés / pic",
+            "expected": 66.67,
+            "unit": "% du pic protégé",
+            "limitations": "Les exceptions critiques doivent être définies.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Gel des changements ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"dias_pico\": 45, \"dias_congelados\": 30}, calculez % du pic protégé à l'aide de 100 × gelés / pic ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Les exceptions critiques doivent être définies.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Nouveau fait : Un pilote dans 5 magasins montre des baisses de performance. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Calendrier des changements » pour « Gel des changements » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Gel des changements » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% du pic protégé",
+            "limitations": "Les exceptions critiques doivent être définies.",
+            "commonFailure": "déployer pendant le pic",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u3",
+          "title": "Pilote et performance",
+          "objective": "Appliquer « Pilote et performance » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Un pilote défaillant impose de suspendre ou de réduire le périmètre. Dans « Commerce de détail », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Pour « Pilote et performance », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un pilote dans 5 magasins montre des baisses de performance. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}. Formule : 100 × défaillants / pilote. Valeur de référence : 40.0 % magasins défaillants. Limite : Petit échantillon. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Pilote et performance ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Décision sur le pilote » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : étendre un pilote défaillant. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 3 : Pilote et performance",
+              "Objectif : Appliquer « Pilote et performance » au cas « Commerce de détail » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tiendas_piloto": 5,
+              "tiendas_con_falla": 2
+            },
+            "formula": "100 × défaillants / pilote",
+            "expected": 40.0,
+            "unit": "% magasins défaillants",
+            "limitations": "Petit échantillon.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Chaîne de 80 magasins ; la haute saison de novembre triple le volume. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Pilote et performance ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}, calculez % magasins défaillants à l'aide de 100 × défaillants / pilote ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Petit échantillon.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le client demande de déployer une nouvelle fonctionnalité en novembre. Nouveau fait : Un pilote dans 5 magasins montre des baisses de performance. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Décision sur le pilote » pour « Pilote et performance » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Pilote et performance » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% magasins défaillants",
+            "limitations": "Petit échantillon.",
+            "commonFailure": "étendre un pilote défaillant",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p5",
+      "number": 5,
+      "title": "Cas intégrateur multisectoriel",
+      "difficulty": "défense de direction",
+      "caseFacts": "Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes.",
+      "caseConflict": "La direction demande de traiter tous les comptes de la même façon.",
+      "scenarioShock": "Un compte fintech signale un incident réglementaire.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 5 pour le niveau 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "industry_cases-p5-u1",
+          "title": "Prioriser selon le risque et la valeur",
+          "objective": "Appliquer « Prioriser selon le risque et la valeur » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Priorisez avec des critères explicites et partagez le raisonnement. Dans « Cas intégrateur multisectoriel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Conflit : La direction demande de traiter tous les comptes de la même façon. Pour « Prioriser selon le risque et la valeur », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un compte fintech signale un incident réglementaire. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"cuentas\": 4, \"cuentas_priorizadas\": 2}. Formule : 100 × priorisés / comptes. Valeur de référence : 50.0 % du portefeuille suivi en profondeur. Limite : Les autres exigent une couverture minimale. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Prioriser selon le risque et la valeur ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Matrice de priorisation » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : prioriser celui qui crie le plus fort. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 1 : Prioriser selon le risque et la valeur",
+              "Objectif : Appliquer « Prioriser selon le risque et la valeur » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cuentas": 4,
+              "cuentas_priorizadas": 2
+            },
+            "formula": "100 × priorisés / comptes",
+            "expected": 50.0,
+            "unit": "% du portefeuille suivi en profondeur",
+            "limitations": "Les autres exigent une couverture minimale.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Prioriser selon le risque et la valeur ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"cuentas\": 4, \"cuentas_priorizadas\": 2}, calculez % du portefeuille suivi en profondeur à l'aide de 100 × priorisés / comptes ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Les autres exigent une couverture minimale.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de traiter tous les comptes de la même façon. Nouveau fait : Un compte fintech signale un incident réglementaire. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Matrice de priorisation » pour « Prioriser selon le risque et la valeur » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Prioriser selon le risque et la valeur » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% du portefeuille suivi en profondeur",
+            "limitations": "Les autres exigent une couverture minimale.",
+            "commonFailure": "prioriser celui qui crie le plus fort",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u2",
+          "title": "Adapter les playbooks",
+          "objective": "Appliquer « Adapter les playbooks » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Un playbook s'adapte au secteur sans perdre les contrôles communs. Dans « Cas intégrateur multisectoriel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Conflit : La direction demande de traiter tous les comptes de la même façon. Pour « Adapter les playbooks », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un compte fintech signale un incident réglementaire. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}. Formule : 100 × adaptés / communs. Valeur de référence : 40.0 % adaptation. Limite : Adapter n'est pas omettre. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Adapter les playbooks ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Playbook par secteur » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : appliquer le même playbook partout. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 2 : Adapter les playbooks",
+              "Objectif : Appliquer « Adapter les playbooks » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pasos_comunes": 10,
+              "pasos_adaptados": 4
+            },
+            "formula": "100 × adaptés / communs",
+            "expected": 40.0,
+            "unit": "% adaptation",
+            "limitations": "Adapter n'est pas omettre.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Adapter les playbooks ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}, calculez % adaptation à l'aide de 100 × adaptés / communs ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Adapter n'est pas omettre.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de traiter tous les comptes de la même façon. Nouveau fait : Un compte fintech signale un incident réglementaire. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Playbook par secteur » pour « Adapter les playbooks » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Adapter les playbooks » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% adaptation",
+            "limitations": "Adapter n'est pas omettre.",
+            "commonFailure": "appliquer le même playbook partout",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u3",
+          "title": "Défendre le plan de portefeuille",
+          "objective": "Appliquer « Défendre le plan de portefeuille » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Défendez le plan devant la direction avec des données et les risques résiduels. Dans « Cas intégrateur multisectoriel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Conflit : La direction demande de traiter tous les comptes de la même façon. Pour « Défendre le plan de portefeuille », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un compte fintech signale un incident réglementaire. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}. Formule : 100 × priorisé / total. Valeur de référence : 62.22 % MRR couvert par un suivi approfondi. Limite : Le MRR n'est pas le seul critère. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Défendre le plan de portefeuille ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Présentation du portefeuille » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : cacher les comptes délaissés. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+            "prerequisites": [
+              "Unité 3 : Défendre le plan de portefeuille",
+              "Objectif : Appliquer « Défendre le plan de portefeuille » au cas « Cas intégrateur multisectoriel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr_total": 900000,
+              "mrr_priorizado": 560000
+            },
+            "formula": "100 × priorisé / total",
+            "expected": 62.22,
+            "unit": "% MRR couvert par un suivi approfondi",
+            "limitations": "Le MRR n'est pas le seul critère.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Portefeuille de comptes SaaS, fintech, logistique et commerce de détail ; ressources pour suivre en profondeur seulement 2 comptes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Défendre le plan de portefeuille ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}, calculez % MRR couvert par un suivi approfondi à l'aide de 100 × priorisé / total ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le MRR n'est pas le seul critère.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de traiter tous les comptes de la même façon. Nouveau fait : Un compte fintech signale un incident réglementaire. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Présentation du portefeuille » pour « Défendre le plan de portefeuille » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Défendre le plan de portefeuille » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 62.22,
+            "unit": "% MRR couvert par un suivi approfondi",
+            "limitations": "Le MRR n'est pas le seul critère.",
+            "commonFailure": "cacher les comptes délaissés",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Cas fictifs ; ne pas présenter la réglementation sectorielle comme un conseil juridique ni utiliser de données réelles de clients.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "revision": "660818ec432c2f32cea7c415206b2489243f5104",
+  "branch": "integration/p0-prisma-mobile-support-20261028",
+  "dirty": false,
+  "rows": [
+    {
+      "p0": "Prisma: seis frentes",
+      "development": 80,
+      "integration": 70,
+      "pending": [
+        "Progresión transversal/gates runtime versionados",
+        "Composición adaptativa completa en Prisma",
+        "Gestión corporativa fuente y persistencia"
+      ]
+    },
+    {
+      "p0": "Prisma: seguridad/RLS",
+      "development": 90,
+      "integration": 80,
+      "pending": [
+        "Control completo escrituras corporativas HTTP/UI",
+        "Auditoría/revocación fuentes corporativas"
+      ]
+    },
+    {
+      "p0": "Prisma: evidencia académica",
+      "development": 80,
+      "integration": 80,
+      "pending": [
+        "Rúbricas/mapeos de otros capítulos",
+        "Composición completa academia/evolución en Prisma"
+      ]
+    },
+    {
+      "p0": "Prisma: preparación PC/Android",
+      "development": 90,
+      "integration": 80,
+      "pending": [
+        "Widgets nativos Prisma",
+        "Base iOS preservada"
+      ]
+    },
+    {
+      "p0": "Descargas APK/iOS",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Soporte y capturas",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    }
+  ],
+  "assessment": {
+    "candidateRevision": "660818ec432c2f32cea7c415206b2489243f5104",
+    "readyForBoarding": false,
+    "invalidInput": false,
+    "pending": [
+      "code",
+      "integration",
+      "contracts"
+    ],
+    "certification": {
+      "candidateRevision": "660818ec432c2f32cea7c415206b2489243f5104",
+      "readyForReview": false,
+      "invalidInput": false,
+      "passed": 0,
+      "total": 10,
+      "gates": [
+        {
+          "gate": "six_fronts_reconciled",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "typescript",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "next_build",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "unit_regression",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "real_session_auth",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "tenant_rls",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "postgres_concurrency",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "academic_human_review",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "browser_e2e",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "android_device",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        }
+      ]
+    },
+    "productionApproved": false
+  }
+}

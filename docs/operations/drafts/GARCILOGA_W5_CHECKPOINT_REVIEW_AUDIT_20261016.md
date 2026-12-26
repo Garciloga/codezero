@@ -1,0 +1,28 @@
+# Garciloga · Frente 5 · checkpoint de revisiones manuales de evidencias · 2026-10-16
+
+**Rama exclusiva:** `workstream/support-operations`. **HEAD inicial:** `98bca6babbc012f574ded221cd6b9353b3d9a9e9`. **HEAD previo a este checkpoint:** `b06c90262f8dfe13392f08bbc25b05ec96e984b6`. Sin merges, despliegues, cambios en producción, ni escrituras en Supabase QA compartido.
+
+## Recuperación, sin duplicar trabajo
+El checkpoint anterior `GARCILOGA_W5_CHECKPOINT_PAGINATION_20261016.md` documenta la paginación del journal, con 23 pruebas locales de su propio ciclo. La rama ya contenía protección frente a truncamiento del backend, pruebas de 225 filas en tres páginas y SQL de backfill solo DRAFT. Este ciclo verificó los hashes de los archivos y ejecutó nuevamente pruebas parciales, sin atribuir las pruebas previas al nuevo HEAD.
+
+## Trabajo nuevo realmente versionado
+1. `lib/support-evidence-review-action.mjs` / `.d.mts`: validación pura y estricta de `scan_id` decimal positivo seguro, clave UUID idempotente, observación entre cinco estados consultivos y notas acotadas a 800 caracteres. Las acciones NO incluyen borrar, aprobar borrados, restaurar ni tocar otros módulos.
+2. `docs/operations/drafts/garciloga-support-evidence-review-events.DRAFT.sql`: **registro append-only de observaciones internas** referidas a `support_evidence_upload_journal.scan_id`; actor, clave de solicitud, observación, nota, estado observado de vínculo a ticket y fecha. Tabla privada con RLS, revocación explícita de privilegios `PUBLIC`, `anon`, `authenticated` y `service_role`; solamente `SELECT` e `INSERT` al rol de servicio. RPC `record_support_evidence_review` con rol activo `owner/admin`, control de reenvíos concurrentes y colisiones, validación del vínculo de ticket para `linked_observed` / `unlinked_observed`. No hay permisos `UPDATE` o `DELETE` por la aplicación ni eliminación de Storage.
+3. `app/api/admin/support/evidence-review/actions/route.ts`: POST solo en sandbox con banderas `GARCILOGA_SUPPORT_OPERATOR_DESK=1`, `GARCILOGA_SUPPORT_EVIDENCE_JOURNAL=1`, `GARCILOGA_SUPPORT_EVIDENCE_PAGES=1` y `GARCILOGA_SUPPORT_EVIDENCE_REVIEWS=1`, origin seguro, sesión real, `requireAdmin`, rate limit 20/h, formulario acotado y RPC validada. Responde solo con ID de evento, sin rutas ni información de cliente y `deletionEnabled:false`.
+4. `app/api/admin/support/evidence-review/history/route.ts`: GET de auditoría privada por `scan_id`, con las cinco puertas y sesión/rol, límite 30/h y máximo 50 eventos, cabeceras `private, no-store`; el historial es visible exclusivamente al personal administrador y contiene notas internas. No consulta Storage ni otros módulos.
+5. Tests nuevos: `tests/support-evidence-review-action.test.mjs`, `tests/support-evidence-review-route.test.mjs`, `tests/support-evidence-review-history.test.mjs`, y fixture `tests/support-evidence-review-postgres.test.mjs`.
+
+## Pruebas y evidencia de ESTE ciclo
+- `node --test tests/support-evidence-review-action.test.mjs tests/support-evidence-review-route.test.mjs tests/support-evidence-review-history.test.mjs` en Node 22.16.0: **23/23 PASS**, 0 fallos, sobre copia local exacta de los blobs GitHub. Son ocho pruebas de validación, ocho del endpoint POST simulado y siete del GET simulado; no son una sesión real de Supabase.
+- Revisiones estáticas de código remoto: **10/10 controles correctos** de RLS y privilegios, autorización administrativa, origen, idempotencia, validación de estados, salida sin acceso a borrado y límites.
+- `tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target ES2022 --skipLibCheck contracts-review.mts`: **PASS** para el contrato de revisión aislado; no es la compilación general.
+- Coincidencias con SHA Git de archivos reales: módulo `a7125ddb76932465f1f8b28186090721ff6d439b`; test unitario `ce823fa7e98ab6e4cd47604f446422abea9e7169`; ruta POST `e42236543dc0876992aeb17b76a9e8c82d636bc4`; test POST `e2892e2ab6735c0391b5c71e00934333f554a3fe`; ruta historial `78ab01ad26d7ffd6748a2d7dc99b79acba080fe9`; test historial `c30e3d3bed11db3dc217dea15e57735850dd9623`.
+- El fixture PostgreSQL contiene seis escenarios de escritura repetida, colisiones, permisos, actualización/borrado denegados, referencias actuales y errores; **no ejecutado**, porque PGlite no está instalado en este entorno. Tampoco se ejecutó `npm ci`, test global, typecheck/build Next, CI, E2E con sesiones reales, ni SQL en PostgreSQL o Supabase remoto.
+
+## Riesgos y siguientes pasos
+- La evidencia de vínculo es una **observación puntual**, no prueba estable de que un objeto siga sin tickets asociados. No se permite eliminación y no existe flujo de aprobaciones de limpieza.
+- Este SQL DRAFT introduce cascadas ligadas a eliminación autorizada de usuarios, para evitar impedir la baja de una cuenta. Antes de cualquier promoción, reconciliar política real de retención, privacidad, auditoría legal y eliminación de cuentas con los responsables de identidad/compliance. La rama de Soporte no modifica sus módulos.
+- Historial actual es accesible por un endpoint administrador; falta experiencia visual para registrar y revisar observaciones dentro del panel, tests PostgreSQL reales y pruebas E2E de roles.
+- Prioridad próxima: ejecutar PostgreSQL desechable y probar la migración, RLS, restricciones, concurrencia e historial; después integrar formularios internos de revisión, permisos organizacionales aprobados y tareas de conciliación sin borrados. Mantener no tocados `main`, PR #75/#91/#76 ni sus ramas, otros nueve frentes, producción y Supabase QA compartido.
+
+**NO declarar el Frente 5 terminado.**

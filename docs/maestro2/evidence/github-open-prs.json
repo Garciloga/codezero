@@ -1,0 +1,548 @@
+[
+  {
+    "number": 217,
+    "title": "build(deps-dev): bump the development-dependencies group across 1 directory with 2 updates",
+    "branch": "dependabot/npm_and_yarn/development-dependencies-bcce303116",
+    "sha": "b73ebcc8d9f13c9f25909214b58c8ea90743ab31",
+    "merged_at": null
+  },
+  {
+    "number": 214,
+    "title": "[DRAFT] Stripe Checkout MXN/USD con activación controlada",
+    "branch": "feat/stripe-usd-controlled-checkout-20261022",
+    "sha": "84d81e7d94096d3e41f360813f98ec203bcf614e",
+    "merged_at": null
+  },
+  {
+    "number": 210,
+    "title": "build(deps): bump the production-dependencies group across 1 directory with 4 updates",
+    "branch": "dependabot/npm_and_yarn/production-dependencies-87d13a6b86",
+    "sha": "ecbd95ad730e106885618ed10a07b71cc5426c95",
+    "merged_at": null
+  },
+  {
+    "number": 202,
+    "title": "[DRAFT] Motores futuros: SkillProof, Career GPS, analítica e importación",
+    "branch": "feat/future-skillproof-gps-impact-import-20261022",
+    "sha": "652853bbb52fbb1f6e2b5c343b8407de3b06d7e5",
+    "merged_at": null
+  },
+  {
+    "number": 200,
+    "title": "[DRAFT] Bases de los 6 bloques restantes para implementación de Claude",
+    "branch": "feat/roadmap-foundations-handoff-20261022",
+    "sha": "13ef092617ae75adbb52b5044b59a40261a250e1",
+    "merged_at": null
+  },
+  {
+    "number": 198,
+    "title": "Bloque 1 UX-10 · recorrido guiado inicial para la vista de aprendizaje",
+    "branch": "feat/ux-first-visit-20261022",
+    "sha": "68d57288446773677458f434df0655d585adfa11",
+    "merged_at": null
+  },
+  {
+    "number": 185,
+    "title": "[QA Android pendiente] Corregir franjas nativas del WebView edge-to-edge",
+    "branch": "fix/android-safearea-spacing-20261022",
+    "sha": "9084f630647fd612901d7dcb190c7711c4d00ecd",
+    "merged_at": null
+  },
+  {
+    "number": 153,
+    "title": "feat(android): APK 1.1.0 con logo oficial y herramientas nativas",
+    "branch": "codex/android-1-1-native-quality",
+    "sha": "10a8af1eac7e83ca7eb7043994edeac86cbfd2f4",
+    "merged_at": null
+  },
+  {
+    "number": 144,
+    "title": "[G3 QA DRAFT] Ciclo de vida seguro e historial administrativo multiempresa",
+    "branch": "codex/enterprise-core-lifecycle-20261020",
+    "sha": "babee20940fb6601b5815686493dd46d053da7e8",
+    "merged_at": null
+  },
+  {
+    "number": 143,
+    "title": "[G3 QA DRAFT] Aislamiento A/B: arnés E2E autenticado de solo lectura",
+    "branch": "draft/g3-tenant-e2e-readonly-20261019",
+    "sha": "e7d3930a161ea22b409a34452c11893aef08613f",
+    "merged_at": null
+  },
+  {
+    "number": 142,
+    "title": "[F6 · Experiencia y operaciones] Centro interno por permisos y errores seguros",
+    "branch": "draft/f6-experience-operations-20261019",
+    "sha": "c388a9c53020aadf9a81172f65e3d733a2e68232",
+    "merged_at": null
+  },
+  {
+    "number": 141,
+    "title": "[F6 · QA] Búsqueda de programas, navegación de 15 niveles y regresión automática",
+    "branch": "draft/portal-discovery-responsive-20261019",
+    "sha": "7d830e6aaa3f8da9d947713eae0467ee9c455be1",
+    "merged_at": null
+  },
+  {
+    "number": 140,
+    "title": "[F6 · ZONA #76] Portal visual integrado — candidato, E2E pendiente",
+    "branch": "release/f6-zona-candidato-20261019",
+    "sha": "267ecbdd2146d6874f740be05084e3575c0c3842",
+    "merged_at": null
+  },
+  {
+    "number": 129,
+    "title": "[QA AISLADA] Entorno empresarial integrado con Supabase QA y preview protegida",
+    "branch": "qa/enterprise-integrated-20261016",
+    "sha": "07670b2447771e6c949d465ef70629fd50bc2921",
+    "merged_at": null
+  },
+  {
+    "number": 124,
+    "title": "chore(visual): preservar envoltura Next del preview aislado (sin producción)",
+    "branch": "deploy/garciloga-visual-preview-20261016",
+    "sha": "174a787e18ba10f528e1f8050b36f90c5ac16d4b",
+    "merged_at": null
+  },
+  {
+    "number": 122,
+    "title": "[VISUAL DRAFT] Recorrido navegable de 6 módulos · demo aislada sin backend",
+    "branch": "feature/recorrido-visual-20261015",
+    "sha": "d29f2fdb44a502379a06f62a7ab1636beae2d490",
+    "merged_at": null
+  },
+  {
+    "number": 121,
+    "title": "P0 · Ciclos 21–25: invitaciones empresariales completas, acceso seguro y QA",
+    "branch": "gpt-work/launch-cycles-21-25-invite-accept-20261015",
+    "sha": "6af4f7d3938e91b18610d063988e69a6cc72c102",
+    "merged_at": null
+  },
+  {
+    "number": 120,
+    "title": "P0 Finanzas ciclos 31–35: payouts Stripe, conciliación probatoria y protección de IVA",
+    "branch": "gpt/finance-fast-track-cycles-31-35-20261015",
+    "sha": "f4b31291572110cc8fb112b99a18c733c1bc72cb",
+    "merged_at": null
+  },
+  {
+    "number": 119,
+    "title": "P0 Finanzas ciclos 26–30: webhook Stripe, backfill QA y vínculos verificables de facturas y devoluciones",
+    "branch": "gpt/finance-fast-track-cycles-26-30-20261015",
+    "sha": "35b42b88550e60e6b3a3068e3244538c6ee5eb1c",
+    "merged_at": null
+  },
+  {
+    "number": 118,
+    "title": "P0 · Ciclos 16–20: fundación corporativa QA, RPC, RLS y cupos exigibles",
+    "branch": "gpt-work/launch-cycles-16-20-company-foundation-20261015",
+    "sha": "1bd4aa6405e056b7ca2a8795314916a16bc0d719",
+    "merged_at": null
+  },
+  {
+    "number": 117,
+    "title": "P0 · Ciclos 11–15: formularios corporativos seguros, contratos CDMX y puerta QA",
+    "branch": "gpt-work/launch-cycles-11-15-org-admin-20261015",
+    "sha": "0e66ddad1a2f818211ff55cac6dd4a867bb87646",
+    "merged_at": null
+  },
+  {
+    "number": 116,
+    "title": "P0 Finanzas ciclos 21–25: saldos, comisiones y devoluciones Stripe Test",
+    "branch": "gpt/finance-fast-track-cycles-21-25-20261015",
+    "sha": "9dac47db131defcecb00740a38248cff1a258a76",
+    "merged_at": null
+  },
+  {
+    "number": 115,
+    "title": "P0 Piloto · ciclos 6–10: formularios inequívocos y revocación RLS inmediata",
+    "branch": "gpt-work/launch-cycles-6-10-training-security-20261015",
+    "sha": "f060ce743dcbbb761c53777f895c8725d59fb238",
+    "merged_at": null
+  },
+  {
+    "number": 114,
+    "title": "P0 Fast Track ciclos 16–20: precio aprobado, propiedad Stripe, conciliación y webhook seguro",
+    "branch": "gpt/finance-fast-track-cycles-16-20-20261015",
+    "sha": "5d959b98ba766c44306a9a825fab34efc7482555",
+    "merged_at": null
+  },
+  {
+    "number": 113,
+    "title": "P0 Finanzas ciclos 11–15: Checkout fiscal, webhooks atómicos y conciliación Stripe",
+    "branch": "gpt/finance-fast-track-cycles-11-15-20261015",
+    "sha": "e40f5d54b61d7760281a44125b7b4eb1989b096b",
+    "merged_at": null
+  },
+  {
+    "number": 112,
+    "title": "[BORRADOR] Garciloga Experience Center · 4 demos interactivas para Marketing",
+    "branch": "gpt-work/marketing-experience-center-20261015",
+    "sha": "0b2eece0830774919dfb3460012d9c925eb070fb",
+    "merged_at": null
+  },
+  {
+    "number": 111,
+    "title": "P0 Fast Track ciclos 5–10: seguridad financiera, reportes y Stripe Test",
+    "branch": "gpt/finance-fast-track-cycles-5-10-20261015",
+    "sha": "81519f27fd26a61989016ac8cfc6521872bd66db",
+    "merged_at": null
+  },
+  {
+    "number": 110,
+    "title": "P0 · Lanzamiento ciclos 1–5: integración QA, snapshots y puertas de prueba",
+    "branch": "gpt-work/launch-cycles-1-5-finance-qa-20261015",
+    "sha": "dc482efc1ba70e189131cea95df29fe79afd0a46",
+    "merged_at": null
+  },
+  {
+    "number": 109,
+    "title": "P0 Finanzas: reportes con snapshot PostgreSQL consistente y permisos restringidos",
+    "branch": "gpt/finance-consistent-snapshot-20261015",
+    "sha": "4346af481b14a574c01fb20220ba7c9bb7057baf",
+    "merged_at": null
+  },
+  {
+    "number": 108,
+    "title": "P0 Finanzas QA: reportes completos, fechas CDMX y obligaciones idempotentes",
+    "branch": "gpt-work/qa-finance-integrated-runtime-20261015",
+    "sha": "0c59851f3d3647be518a0f66320a129d80013ca2",
+    "merged_at": null
+  },
+  {
+    "number": 107,
+    "title": "P0 Finanzas: integración de reportes completos y escrituras idempotentes",
+    "branch": "gpt/finance-integrated-reporting-idempotency-20261015",
+    "sha": "d15121c3f88e8386ef47c8d7cb361e39bdc0f079",
+    "merged_at": null
+  },
+  {
+    "number": 106,
+    "title": "P0 Finanzas: idempotencia al crear cuentas por cobrar y pagar",
+    "branch": "gpt/finance-obligation-create-idempotency-20261015",
+    "sha": "be083d38fcc3ab35cb6ca777468b023a4b29a26a",
+    "merged_at": null
+  },
+  {
+    "number": 105,
+    "title": "P0 QA financiera: fundamento persistente con RLS y permisos cerrados",
+    "branch": "gpt-work/qa-finance-persistence-20261015",
+    "sha": "71446071f0787d199389d3fbf0e0bff92febd533",
+    "merged_at": null
+  },
+  {
+    "number": 104,
+    "title": "P0 Finanzas: asientos y pagos idempotentes, auditoría atómica",
+    "branch": "gpt-work/finance-payment-idempotency-20261015",
+    "sha": "973b239b814f6b7181e5d51fa74eebd65b05c53b",
+    "merged_at": null
+  },
+  {
+    "number": 103,
+    "title": "P0 Finanzas: reportes completos y fechas de CDMX sin tocar PR101",
+    "branch": "gpt-work/finance-complete-reporting-mx-date-20261015",
+    "sha": "e0e39ea29b0bd5cdc1e2f07d78796a9a1f82cda9",
+    "merged_at": null
+  },
+  {
+    "number": 102,
+    "title": "[DRAFT] QA formación: aislamiento empresarial y flujo RPC transaccional",
+    "branch": "gpt-work/fast-track-qa-training-rls-20261015",
+    "sha": "7ba8a21f976dc33c93d5ce24bf12069c8be3424b",
+    "merged_at": null
+  },
+  {
+    "number": 101,
+    "title": "P0 piloto integrado: Auth, asignaciones, feedback y diplomas con validación estricta",
+    "branch": "gpt-work/fast-track-auth-integration-20261015",
+    "sha": "d1733357bf69163a98785a39773c6df80129a8f6",
+    "merged_at": null
+  },
+  {
+    "number": 100,
+    "title": "ACC-04: recuperación segura de acceso en piloto QA",
+    "branch": "gpt-work/pilot-access-recovery-20261015",
+    "sha": "3878f95f5afc3af4446f80336eab77f729e7eb2f",
+    "merged_at": null
+  },
+  {
+    "number": 99,
+    "title": "Piloto QA: confirmación segura y resultado accesible de registro",
+    "branch": "gpt-work/pilot-confirmation-errors-20261015",
+    "sha": "288a46579c8fb5b8b7115b7cff77bf458fd9fcfa",
+    "merged_at": null
+  },
+  {
+    "number": 98,
+    "title": "Piloto privado: asignaciones, entregas, revisión y feedback",
+    "branch": "gpt-work/pilot-submission-flow-20261015",
+    "sha": "36dc18cdfa8dd07a17c59c5775a0f3486adaebd4",
+    "merged_at": null
+  },
+  {
+    "number": 97,
+    "title": "Corregir emisión de diplomas por ID en QA y unificar flujos manual/automático",
+    "branch": "gpt-work/diploma-contract-20261015",
+    "sha": "f2e377f0c948d4a30778b0b91beedea56794df51",
+    "merged_at": null
+  },
+  {
+    "number": 96,
+    "title": "DAT-01: conciliar contrato de aplicación con catálogo QA de solo lectura",
+    "branch": "gpt-work/data-contract-parity-20261015",
+    "sha": "64591ad21b23ca3f1843e5f952d29e39c0535a27",
+    "merged_at": null
+  },
+  {
+    "number": 95,
+    "title": "Auth: fijar la sesión de recuperación y eliminar señales de existencia de cuenta",
+    "branch": "gpt-work/auth-recovery-session-20261015",
+    "sha": "2cc1bb299d39d7f15c46f598b0c969349f5d5976",
+    "merged_at": null
+  },
+  {
+    "number": 94,
+    "title": "Corregir evidencia y comparación mensual en reportes del manager",
+    "branch": "gpt-work/manager-report-integrity-20261015",
+    "sha": "942a21207aabecdf297a172b23ef97a45570eaf4",
+    "merged_at": null
+  },
+  {
+    "number": 93,
+    "title": "DRAFT · Android APK automation on isolated QA branch (runner blocked)",
+    "branch": "draft/apk-automation-20261015",
+    "sha": "0a508dcc6fbd490725e4de12e02e788deb6e4f9a",
+    "merged_at": null
+  },
+  {
+    "number": 92,
+    "title": "Validación remota · acceso y catálogo públicos · candidato para Zona #76",
+    "branch": "qa/visual-zona76-20261015-f3e362b0",
+    "sha": "54920b7332dfc319d2ab53abf70bcc1a3bd14f14",
+    "merged_at": null
+  },
+  {
+    "number": 91,
+    "title": "[DRAFT] Descarga APK controlada y tickets con módulo y captura opcional",
+    "branch": "draft/download-apk-support-evidence-20261015",
+    "sha": "5e7b876b311609e9c69dbf9bbcbae85ad7815b7d",
+    "merged_at": null
+  },
+  {
+    "number": 90,
+    "title": "Bump gradle/actions from 4 to 6",
+    "branch": "dependabot/github_actions/gradle/actions-6",
+    "sha": "c2dc05fb7200b2d8586cb316166b1ae4bf6fe4c1",
+    "merged_at": null
+  },
+  {
+    "number": 89,
+    "title": "Bump actions/setup-java from 4 to 5",
+    "branch": "dependabot/github_actions/actions/setup-java-5",
+    "sha": "ddc18f1f36f7cc3607e482bdc55b0466a949028e",
+    "merged_at": null
+  },
+  {
+    "number": 87,
+    "title": "build(deps): bump actions/upload-artifact from 4 to 7",
+    "branch": "dependabot/github_actions/actions/upload-artifact-7",
+    "sha": "efaa531c6971ccd0efbe72cc6ba5e88670fb3af6",
+    "merged_at": null
+  },
+  {
+    "number": 83,
+    "title": "DRAFT · Checkpoint académico: impedir marcadores en lecciones bloqueadas",
+    "branch": "feature/garciloga-academico",
+    "sha": "5e41413dfafc69454132b98dd1b9b64be1ac4366",
+    "merged_at": null
+  },
+  {
+    "number": 82,
+    "title": "DRAFT · Blindar eventos Stripe atrasados contra sustitución de suscripción vigente",
+    "branch": "draft/garciloga-stripe-stale-subscription-guard-20261013",
+    "sha": "b992999d4db4a0008c6a0d2f488a8bdbcdc45aa6",
+    "merged_at": null
+  },
+  {
+    "number": 81,
+    "title": "DRAFT · Exportación académica completa: paginación, aislamiento y QA",
+    "branch": "draft/garciloga-profile-export-pagination-20261013",
+    "sha": "c74fde78f415cd3fc485fa937c1db02bcebaaeb0",
+    "merged_at": null
+  },
+  {
+    "number": 80,
+    "title": "DRAFT · Verificar Price IDs reales antes de activar plan por webhook Stripe",
+    "branch": "draft/garciloga-stripe-verified-checkout-20261013",
+    "sha": "28795fe5d1a5c6fbaf5f434d509e0f93a56ddb2a",
+    "merged_at": null
+  },
+  {
+    "number": 79,
+    "title": "DRAFT · Evitar asignación de planes erróneos por precios Stripe duplicados",
+    "branch": "draft/garciloga-price-id-collision-20261013",
+    "sha": "ba084d03bc7a986ccc244122921f4656962de56f",
+    "merged_at": null
+  },
+  {
+    "number": 78,
+    "title": "DRAFT · SEC-01/SEC-02: validar origen y aislar URL de QA",
+    "branch": "draft/garciloga-qa-security-hardening-20261013",
+    "sha": "caca08531dce6c65a9301ff75fc6396f37491ad9",
+    "merged_at": null
+  },
+  {
+    "number": 77,
+    "title": "DRAFT · Reconciliar persistencia académica con integración unificada",
+    "branch": "draft/garciloga-reconciliacion-academica-20261013",
+    "sha": "f0ec7ecf29e680fe7af23eed7fc027cda9132ffe",
+    "merged_at": null
+  },
+  {
+    "number": 76,
+    "title": "Zona de abordaje · único PR del próximo despliegue",
+    "branch": "release/zona-de-abordaje-20261013",
+    "sha": "c88bb9eae10de97f305686fafb8069895510ca9a",
+    "merged_at": null
+  },
+  {
+    "number": 75,
+    "title": "DRAFT: ciclo completo de tickets de soporte — operador, SLA, notas y auditoría",
+    "branch": "draft/support-full-ticket-lifecycle-20261013",
+    "sha": "22df91c9d129950e0efaf6d687fb3638890a66dd",
+    "merged_at": null
+  },
+  {
+    "number": 73,
+    "title": "[DRAFT] Garciloga: gestión de asignaciones de cursos por equipos",
+    "branch": "draft/team-course-assignment-management-20261013",
+    "sha": "6cf01cce4fa63581369917584dee86e5268fd756",
+    "merged_at": null
+  },
+  {
+    "number": 71,
+    "title": "DRAFT: correos automáticos opt-in, cola segura y QA aislado",
+    "branch": "draft/garciloga-email-notifications-20261013",
+    "sha": "aae68eab0376c1c50c50dd29a150a1ad28a1790c",
+    "merged_at": null
+  },
+  {
+    "number": 70,
+    "title": "[DRAFT] Garciloga · permisos y aislamiento multiempresa · seguridad de directorio",
+    "branch": "draft/garciloga-tenant-authorization-20261013",
+    "sha": "33b836bee3b3275f38ba6ff0e0ca5a309e58de19",
+    "merged_at": null
+  },
+  {
+    "number": 69,
+    "title": "[BORRADOR] Registro y recuperación de cuentas — validación de correo, políticas y QA",
+    "branch": "draft/garciloga-registro-recuperacion-20261013",
+    "sha": "208ffcc5640a0bc31c468e9a314c910fd657e848",
+    "merged_at": null
+  },
+  {
+    "number": 68,
+    "title": "DRAFT QA Windows: entorno Supabase local aislado y ocho recorridos Free",
+    "branch": "draft/garciloga-local-qa-windows-20261012",
+    "sha": "d47c3023f1d3b84c91be2f5e272fcc49f08159ec",
+    "merged_at": null
+  },
+  {
+    "number": 67,
+    "title": "DRAFT B0: candidato integrado Garciloga — academia, GRC y preparación comercial",
+    "branch": "draft/garciloga-b0-integrated-commercial-20261012",
+    "sha": "8547af0985ae662178a0082f6b4cf6e9e58c9e05",
+    "merged_at": null
+  },
+  {
+    "number": 66,
+    "title": "Draft: preparación comercial — recuperación segura de cuenta y matriz de aceptación",
+    "branch": "draft/commercial-client-readiness-20261012",
+    "sha": "3fa8d31acd203d09a775bec2d0f20e861577d6c8",
+    "merged_at": null
+  },
+  {
+    "number": 65,
+    "title": "Draft: GRC avanzado D01 — umbrales coherentes, currículo y pruebas aisladas",
+    "branch": "draft/grc-consistency-20261012",
+    "sha": "29981d9a000883840ccecfea247aab243fded813",
+    "merged_at": null
+  },
+  {
+    "number": 64,
+    "title": "Draft: cierre de desarrollo Garciloga — integración única y QA de lanzamiento",
+    "branch": "integration/garciloga-complete-next-release-20261012",
+    "sha": "9c8b6994ce5f511b2179163c4bfc76b2c54b1efc",
+    "merged_at": null
+  },
+  {
+    "number": 63,
+    "title": "Draft: 45 decisiones P/O/D/R/A — laboratorios ficticios y rúbricas sin activar",
+    "branch": "feature/garciloga4-master-45-draft-20261012",
+    "sha": "769c83767f4345f9d712f13bffeb3a425272d78b",
+    "merged_at": null
+  },
+  {
+    "number": 62,
+    "title": "Draft: Garciloga Q01–Q18 — reglas de seguridad, academia y piloto sin activar",
+    "branch": "feature/garciloga4-approved-q01-q18-20261012",
+    "sha": "fb90834cc4535fa2e53121ed63c2becedac11862",
+    "merged_at": null
+  },
+  {
+    "number": 61,
+    "title": "Draft: paquete único del próximo despliegue — inventario, exclusiones y puertas QA",
+    "branch": "draft/garciloga-next-release-packet-20261012",
+    "sha": "04bedd7ea994cb9e0dceb999bd251048065bf537",
+    "merged_at": null
+  },
+  {
+    "number": 60,
+    "title": "Draft: Garciloga 4.0 — 24 decisiones y consecuencias reales entre cursos",
+    "branch": "feature/garciloga4-approved-crosscourse-20261012",
+    "sha": "af69c49fec9d5d9f4c2cded5396dbdf3621120da",
+    "merged_at": null
+  },
+  {
+    "number": 59,
+    "title": "Draft: Garciloga 4.0 — expiración de acceso y prototipo de simulación empresarial",
+    "branch": "feature/garciloga4-prelaunch-billing-20261011",
+    "sha": "16394ef09d84ca496b655694f637d74049773170",
+    "merged_at": null
+  },
+  {
+    "number": 58,
+    "title": "Inicio por rol: página principal para alumno, manager, empresa y admin",
+    "branch": "claude/inicio-por-rol",
+    "sha": "798a49559d6f791012a04cbbe36d75db4d018250",
+    "merged_at": null
+  },
+  {
+    "number": 56,
+    "title": "feat: informes finales y plan 7/30/90 para Faro, puestos y niveles técnicos",
+    "branch": "feat/assessment-debrief-20261011",
+    "sha": "6c064488b580191aad280ceacb40277a9e980e63",
+    "merged_at": null
+  },
+  {
+    "number": 55,
+    "title": "[BORRADOR] Diseño táctil: relieve, botones y movimiento · Android 1.0.3",
+    "branch": "claude/diseno-tactil-20261011",
+    "sha": "371caf68910f073dfcf5e43d014ac1df3011480f",
+    "merged_at": null
+  },
+  {
+    "number": 51,
+    "title": "Release: 7 grupos de bajo riesgo listos para el próximo despliegue (sin activar pagos)",
+    "branch": "release/garciloga-bajo-riesgo-20261011",
+    "sha": "f494e3ed591f63cd264f639a5349c7205a47fe88",
+    "merged_at": null
+  },
+  {
+    "number": 49,
+    "title": "[DRAFT] SUG: consolidar lectura RLS de entregas sin ampliar permisos",
+    "branch": "draft/rls-submission-read-20261011",
+    "sha": "55017f196310755ceb92b9d5ad6724aaa574b777",
+    "merged_at": null
+  }
+]

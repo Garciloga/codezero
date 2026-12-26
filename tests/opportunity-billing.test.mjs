@@ -4,11 +4,11 @@ import {loadTs} from './helpers/load-typescript.mjs';
 const {opportunityPrice,opportunitiesIncluded}=loadTs('lib/opportunity-pricing.ts');
 const {opportunitySubscription,syncOpportunitySubscription}=loadTs('lib/opportunity-billing.ts');
 const uid='00000000-0000-4000-8000-000000000001';
-const sub=()=>({id:'sub_opportunity',metadata:{user_id:uid,addon_key:'opportunities',billing_version:'opportunities-v1'},customer:'cus_a',status:'active',cancel_at_period_end:false,latest_invoice:'in_paid',items:{data:[{id:'si_a',quantity:1,current_period_end:2000000000,price:{id:'price_a',currency:'mxn',unit_amount:4800,recurring:{interval:'month',interval_count:1}}}]}});
-function adapter({status='paid',paid=4800,customer='cus_a',old=null}={}){
+const sub=()=>({id:'sub_opportunity',created:100,metadata:{user_id:uid,addon_key:'opportunities',billing_version:'opportunities-v1'},customer:'cus_a',status:'active',cancel_at_period_end:false,latest_invoice:'in_paid',items:{data:[{id:'si_a',quantity:1,current_period_end:2000000000,price:{id:'price_a',currency:'mxn',unit_amount:4800,recurring:{interval:'month',interval_count:1}}}]}});
+function adapter({status='paid',paid=4800,customer='cus_a',old=null,currentStatus='active',currentCreated=300}={}){
  const writes=[];
  const admin={from:table=>({select:()=>({eq(){return this;},maybeSingle:async()=>({data:table==='profiles'?{id:uid,status:'active',stripe_customer_id:customer}:old?{stripe_subscription_id:old}:null,error:null})}),upsert:async data=>{writes.push({table,data});return {error:null};}})};
- const stripe={invoices:{retrieve:async()=>({id:'in_paid',status,amount_paid:paid})},subscriptions:{retrieve:async()=>({status:'active'})}};
+ const stripe={invoices:{retrieve:async()=>({id:'in_paid',status,amount_paid:paid})},subscriptions:{retrieve:async()=>({status:currentStatus,created:currentCreated})}};
  return {admin,stripe,writes};
 }
 test('normal price is 60 MXN, Pro discount is exactly 20%, Pro does not grant free access',()=>{
@@ -31,6 +31,28 @@ test('customer mismatch fails closed, deletion revokes, stale replacement event 
  const old=adapter({old:'sub_replacement'});await syncOpportunitySubscription(old.stripe,old.admin,sub());assert.equal(old.writes.length,0);
 });
 
+test('old subscription events cannot resurrect an expired or canceled newer opportunities subscription',async()=>{
+ const stale=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:200});
+ assert.equal(await syncOpportunitySubscription(stale.stripe,stale.admin,sub()),true);
+ assert.equal(stale.writes.length,0,'older webhook must not change newer canceled subscription');
+ const expired=adapter({old:'sub_newer',currentStatus:'incomplete_expired',currentCreated:200});
+ await syncOpportunitySubscription(expired.stripe,expired.admin,sub());
+ assert.equal(expired.writes.length,0);
+ const missingTimestamp=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:null});
+ await syncOpportunitySubscription(missingTimestamp.stripe,missingTimestamp.admin,sub());
+ assert.equal(missingTimestamp.writes.length,0,'missing timestamp must fail closed');
+ const sameCreated=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:100});
+ await syncOpportunitySubscription(sameCreated.stripe,sameCreated.admin,sub());
+ assert.equal(sameCreated.writes.length,0,'equal creation time cannot prove a replacement is newer');
+ const genuineReplacement=adapter({old:'sub_older',currentStatus:'canceled',currentCreated:50});
+ await syncOpportunitySubscription(genuineReplacement.stripe,genuineReplacement.admin,sub());
+ assert.equal(genuineReplacement.writes.length,1,'newly created subscription may replace canceled older subscription');
+ assert.equal(genuineReplacement.writes[0].data.stripe_subscription_id,'sub_opportunity');
+ const currentActive=adapter({old:'sub_older',currentStatus:'active',currentCreated:50});
+ await syncOpportunitySubscription(currentActive.stripe,currentActive.admin,sub());
+ assert.equal(currentActive.writes.length,0,'active subscription is not replaceable');
+});
+
 function checkoutRoute({plan='pro',trusted=true,session=true,existing=false}={}){
  const calls=[];
  const admin={from:()=>({select:()=>({eq(){return this;},single:async()=>({data:{stripe_customer_id:'cus_a',status:'active'},error:null})})}),rpc:async(_name,args)=>{calls.push({reserve:args});return {data:{operation_id:'abcdefab-0000-4000-8000-000000000001',amount_cents:args.p_amount,expires_at:new Date(Date.now()+2100000).toISOString()},error:null};}};
@@ -47,7 +69,7 @@ function checkoutRoute({plan='pro',trusted=true,session=true,existing=false}={})
   '../../../../lib/opportunities-server':{opportunitiesEnabled:()=>true},
  });return {POST,calls};
 }
-const request=(consent=true)=>new Request('https://garciloga.test/api/opportunities/checkout',{method:'POST',body:JSON.stringify({paymentAuthorization:consent,amount:1,plan:'pro',user_id:'forged'})});
+const request=(consent=true,termsAccepted=true)=>new Request('https://garciloga.test/api/opportunities/checkout',{method:'POST',body:JSON.stringify({paymentAuthorization:consent,termsAccepted,amount:1,plan:'pro',user_id:'forged'})});
 test('checkout prices come from the verified plan, never submitted amounts or identities',async()=>{
  for(const [plan,amount] of [['pro',4800],['free',6000],['starter',6000]]){
   const r=checkoutRoute({plan});assert.equal((await r.POST(request())).status,200);
@@ -57,5 +79,6 @@ test('checkout prices come from the verified plan, never submitted amounts or id
 test('checkout requires trusted origin, authenticated account, consent and no existing subscription',async()=>{
  for(const [options,status] of [[{trusted:false},403],[{session:false},401],[{existing:true},409]]){const r=checkoutRoute(options);assert.equal((await r.POST(request())).status,status);assert.equal(r.calls.length,0);}
  const r=checkoutRoute();assert.equal((await r.POST(request(false))).status,400);assert.equal(r.calls.length,0);
+ const noTerms=checkoutRoute();assert.equal((await noTerms.POST(request(true,false))).status,400);assert.equal(noTerms.calls.length,0);
  const included=checkoutRoute({plan:'enterprise'});assert.equal((await (await included.POST(request())).json()).included,true);assert.equal(included.calls.length,0);
 });

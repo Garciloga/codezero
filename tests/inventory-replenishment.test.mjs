@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseReplenishment,explain,recommendation,rankings,summary} from "../lib/inventory/replenishment.mjs";
+const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
+const loc=id(100);
+const prod=(n,extra={})=>({id:id(n),name:"P"+n,sku:"S"+n,unit:"caja",unit_scale:0,tracks_lots:false,physical:10,reserved:0,usable:10,demand_30:30,demand_90:90,history_days:85,daily_demand:1.059,inbound_purchase:0,inbound_transfer:0,position:10,minimum_units:10,target_units:50,safety_units:5,lead_days:7,reorder_point:13,days_of_cover:9.4,need_units:40,best_supplier:null,surplus_units:0,best_source:null,trend:"stable",recommendation:"purchase",stockout_risk:false,...extra});
+const data=products=>({read_only:true,scope:"operations",location_id:loc,as_of:"x",local_date:"2026-11-25",products,warranties_expiring:[],transfers_pending:[],count_differences:[],inconsistencies:[]});
+test("rejects responses for another location or not read-only",()=>{assert.throws(()=>parseReplenishment({...data([]),location_id:id(1)},"operations",loc));assert.throws(()=>parseReplenishment({...data([]),read_only:false},"operations",loc));});
+test("transfer is recommended before purchase",()=>{const r=recommendation(prod(1,{recommendation:"transfer_first",best_source:{location_id:id(2),name:"Sucursal B",units:80}}));assert.equal(r.title,"Transferir antes de comprar");assert.match(r.text,/Sucursal B/);});
+test("purchase is rounded to supplier minimum and pack",()=>{const r=recommendation(prod(1,{need_units:20,best_supplier:{supplier_id:id(3),name:"Prov",lead_days:4,pack_units:12,minimum_units:24}}));assert.equal(r.quantity,24);assert.match(r.text,/Prov/);});
+test("explanation cites window, source and formula",()=>{const t=explain(prod(1)).join(" ");assert.match(t,/sin ajustes ni traslados/);assert.match(t,/Punto de reorden/);assert.match(t,/85 días/);});
+test("rankings never mix units",()=>{const g=rankings([prod(1),prod(2,{unit:"kg",unit_scale:3,demand_90:5000}),prod(3,{demand_90:0})]);assert.equal(g.length,2);assert.ok(g.every(x=>x.items.every(i=>i.unit===x.unit)));});
+test("summary counts signals",()=>{const s=summary(parseReplenishment(data([prod(1),prod(2,{recommendation:"low_rotation",need_units:0}),prod(3,{usable:0,stockout_risk:true})]),"operations",loc));assert.equal(s.lowRotation,1);assert.equal(s.stockoutRisk,1);assert.equal(s.outOfStock,1);});

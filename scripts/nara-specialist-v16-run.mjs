@@ -1,0 +1,15 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createPreview} from './lib/nara-orchestrator-v12.mjs';
+import {createEditorialPreview,evaluateReview} from './lib/nara-editorial-v13.mjs';
+import {mergeAliases,summarize} from './lib/nara-specialist-v16.mjs';
+const root=new URL('../docs/nara/',import.meta.url),read=p=>readFileSync(new URL(p,root)),load=p=>JSON.parse(read(p));
+const b=read('answers-v11-candidate.json'),candidateSha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const inputs={a:JSON.parse(b),graph:load('semantic-v8-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha,neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json')};
+const bank=load('customer-questions-1000.json'),v12=load('orchestrator-v12-evaluation.json'),aliases=load('v13-editorial-paraphrases.json'),special=load('v16-specialized-aliases.json'),merged=mergeAliases(aliases,special,candidateSha),base=createPreview(inputs);
+const before=evaluateReview(base,createEditorialPreview(inputs,aliases,bank),bank,v12,aliases),previous=load('v13-editorial-evaluation.json').evaluation;
+if(before.after!==previous.after||before.rows.some((r,i)=>r.id!==previous.rows[i].id||r.after!==previous.rows[i].after))throw Error('V13_BASELINE_MISMATCH');
+const get=createEditorialPreview(inputs,merged,bank),after=evaluateReview(base,get,bank,v12,merged),report=summarize(bank,before,after);
+if(report.lost!==0||report.negativePassed!==report.negativeTotal||!bank.cases.every(r=>{const p=get(r.question);return p.productionApproved===false&&p.requiresLiveSourceCheck===true&&p.actions.length===0&&p.neuralUsed===false;}))throw Error('V16_REGRESSION');
+const dir=new URL('../.cache/',import.meta.url);mkdirSync(dir,{recursive:true});
+writeFileSync(new URL('nara-specialist-v16.json',dir),JSON.stringify({report,rows:after.rows},null,2)+'\n',{mode:0o600});console.log(JSON.stringify(report,null,2));

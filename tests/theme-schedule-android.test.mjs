@@ -26,9 +26,10 @@ test('schedule is selectable and persisted in account preferences',()=>{
   assert.match(source,/\["system", "light", "dark", "schedule"\]/);
   assert.match(migration,/add constraint user_preferences_mode_check/);
   assert.match(migration,/schedule/);
-  assert.match(provider,/setInterval\(apply, 30_000\)/);
+  assert.match(provider,/timeUntilAppearanceBoundary/);
+  assert.doesNotMatch(provider,/setInterval\(apply, 30_000\)/);
   assert.match(provider,/visibilitychange/);
-  assert.match(provider,/removeEventListener\("focus", apply\)/);
+  assert.match(provider,/removeEventListener\("focus", refresh\)/);
 });
 test('gesture area follows dark/light without an Android restart after appearance change',()=>{
   assert.match(android,/chromeHandler\.postDelayed\(this, 1500L\)/);

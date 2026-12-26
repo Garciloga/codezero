@@ -59,4 +59,5 @@
     <string name="push_channel_name">Avis de Garciloga</string>
     <string name="widget_private_title">%1$d en attente</string>
     <string name="widget_private_detail">%1$d à rendre cette semaine · %2$d avis non lus</string>
+    <string name="widget_prisma_open">Ouvrir Prisma →</string>
 </resources>

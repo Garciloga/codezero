@@ -1,0 +1,53 @@
+/* Garciloga · visual quality pass 2026-11-03.
+   Narrow, evidence-based fixes only. No animation or transition is added or
+   removed here; approved motion, colors and theme variants stay as they are. */
+
+/* 1. Outline buttons on dark closing panels (SuiteCta on /planes, /soluciones,
+      /productos, /garciloga-talent…) inherited the dark ink colour and measured
+      1.18:1 on the forest panel — practically invisible. Use the panel's text
+      colour so they follow every theme (light, dark appearance, custom). */
+html[data-design="vivo"] .public-close :is(.btn, button.btn).secondary {
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 62%, transparent);
+}
+html[data-design="vivo"] .public-close :is(.btn, button.btn).secondary:focus-visible {
+  outline-color: var(--acento, currentColor);
+}
+
+/* 2. Android home section links ("Ver todo →", "Ver mi ruta →") rendered as
+      21px-tall targets. Grow the hit area to 44px without moving the layout. */
+.g26-mobile-section-title > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -11px;
+  padding-inline: 4px;
+}
+
+/* 3. Inner public pages (/planes, /soluciones, /productos, /faq…) at desktop
+      widths: the brand box stretched to 300px (SVG intrinsic width) while the logo is 185px, so
+      "Entrar / Empezar gratis" wrapped onto a second header row under the
+      language picker. Keep the approved single-row header by letting the brand
+      size to its logo. The home header (orbit-home) is untouched. */
+@media (min-width: 1200px) {
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout {
+    flex-wrap: nowrap;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout > .public-brand {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  /* An SVG without a width attribute reports a 300px intrinsic width; the
+     percentage in min(100%,185px) cannot resolve in a shrink-to-fit box. */
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout > .public-brand .brand-logo {
+    width: 185px;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout > .public-desktop-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout > :is(.public-auth, .language-selector) {
+    flex: 0 0 auto;
+  }
+}

@@ -3,7 +3,7 @@
 .warning{border:2px solid currentColor;border-radius:12px;padding:14px 18px;margin:18px 0}
 .filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;border:1px solid #85858566;border-radius:12px;margin-block:20px}
 .root label{display:grid;gap:6px;font-weight:600}
-.root input,.root select{background:transparent;border:1px solid #888;border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
+.root input,.root select{background:transparent;border:1px solid var(--g-border-strong);border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
 .root option{color:var(--vivo-text);background:var(--vivo-surface)}
 .action{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;background:transparent;cursor:pointer;font:inherit}
 .action:hover,.action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -59,3 +59,71 @@
 .chartDialog{width:min(1000px,calc(100% - 32px));max-height:95dvh;overflow:auto;padding:20px;background:var(--vivo-surface);color:var(--vivo-text);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg)}
 .chartDialog::backdrop{background:#001d17a8}.chartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:600px){.chartDialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+
+
+/* Visual 2.2 — business intelligence: premium data surfaces, same chart semantics. */
+.root{width:100%;max-width:none;min-width:0}
+.filters,.tile,.panel{
+  border-color:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 15%,var(--user-surface,var(--vivo-surface,#fff)));
+  border-radius:12px;
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 14%,transparent),
+    0 17px 38px -30px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 27%,transparent)
+}
+.tiles{gap:clamp(14px,1.3vw,23px)}
+.tile{padding:clamp(17px,1.5vw,26px)}
+.panel{padding:clamp(17px,1.55vw,28px)}
+.root :is(input,select){border-radius:12px;min-height:46px;max-width:100%}
+.root :is(input,select):focus-visible,.action:focus-visible{
+ outline:3px solid var(--user-accent,var(--vivo-primary,#09634d));outline-offset:2px
+}
+.action{border-radius:11px;min-height:44px;line-height:1.45}
+.scroller{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media(max-width:700px){
+ .root{padding-block:16px 76px}
+ .filters,.panel{padding:16px;border-radius:12px}
+ .tiles{grid-template-columns:minmax(0,1fr)}
+ .root :is(input,select){font-size:16px;min-height:48px}
+ .scroller{-webkit-overflow-scrolling:touch}
+}
+@media(forced-colors:active){.filters,.tile,.panel{box-shadow:none;border-color:CanvasText}}
+/* Garciloga Vision 3.0 · module-specific finish / app/bi/[organizationId]/bi-dashboard.module.css
+   Visual only; preserve roles, graph geometry, statuses and real data. */
+.root{
+ --v3m-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3m-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));
+ --v3m-depth:0 0 0 1px var(--v3m-line),0 18px 39px -29px color-mix(in srgb,var(--v3m-ink) 29%,transparent);
+ min-width:0;
+}
+.root :is(.tile,.panel,.filters){border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:var(--v3m-depth);min-width:0}
+.root :is(.top) :is(h1,h2,h3){
+ font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+ letter-spacing:-.029em;line-height:1.2;text-wrap:balance;
+}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+.root :is(.scroller){max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media screen and (min-width:1100px){.root{width:100%;max-width:none;margin-inline:0; }}
+@media screen and (max-width:700px){
+ .root{min-width:0}
+ .root :is(.tile,.panel,.filters){border-radius:12px}
+ .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
+ .root :is(.scroller){-webkit-overflow-scrolling:touch}
+}
+@media (prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media (forced-colors:active){.root :is(.tile,.panel,.filters){box-shadow:none;border:1px solid CanvasText}}
+
+/* Rediseño móvil A (nov 2026): BI con indicadores en dos columnas, tarjetas suaves y filtros en hoja. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  .root{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+  .eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{min-height:0;padding:14px}
+  .root :is(.tile,.panel,.filters){border:0;border-radius:12px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}
+  .value{font-size:1.5rem}
+  .action{border-radius:999px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+  .root :is(input,select){font-size:16px;max-width:100%;width:100%}
+  .filterSheet{border-radius:24px 24px 0 0}
+}
+@media (prefers-reduced-motion:reduce){.root *{scroll-behavior:auto}}
+@media (forced-colors:active){.tile,.panel{border:1px solid CanvasText}}

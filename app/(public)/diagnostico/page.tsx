@@ -26,3 +26,4 @@ export default async function DiagnosticPage({searchParams}:{searchParams:Promis
   <PublicDiagnostic programs={programs} initial={initial}/>
  </main>;
 }
+

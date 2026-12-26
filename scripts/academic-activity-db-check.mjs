@@ -43,3 +43,18 @@ await assert.rejects(()=>db.query(`select * from issue_workspace_diploma($1,16)`
 await assert.rejects(()=>db.query(`select * from issue_workspace_diploma($1,2)`,[learner]),/INVALID_BLOCK/);console.log('PASS QA diploma: integer block resolves the core course and delegates to the course-aware signature');
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261023090000_academic_activity_attempts.sql',import.meta.url),'utf8').split('-- ── 4.2')[1].replace(/^[^\n]*\n/,''));
 assert.equal((await one(`select count(*)::int n from pg_proc where proname='issue_workspace_diploma'`)).n,2);console.log('PASS diploma wrapper is a no-op where the integer signature already exists');
+
+// Immersive: the same production contract accepts simulations without changing lab/company metrics.
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261024100000_situation_simulator_attempts.sql',import.meta.url),'utf8'));
+await db.exec('grant select on profiles,organization_memberships to service_role;set role service_role;');
+const simulationRequestId=randomUUID();
+const simulation=(user,request,answers,correct)=>one(`select * from record_activity_attempt($1,null,'situation_sim','support-export','situation-simulator-v1',$2,$3::jsonb,$4::jsonb,$5,4)`,[user,request,JSON.stringify(answers),JSON.stringify(answers.map(c=>c===0)),correct]);
+const sim=await simulation(learner,simulationRequestId,[1,0,0,0],3),simRetry=await simulation(learner,simulationRequestId,[0,0,0,0],4);
+assert.equal(simRetry.id,sim.id);assert.equal(simRetry.correct,3);assert.deepEqual(simRetry.answers,[1,0,0,0]);console.log('PASS simulation retry returns the original decisions and result, without duplicate attempts');
+await simulation(other,randomUUID(),[0,0,0,0],4);
+await db.exec(`reset role;set role authenticated;select set_config('request.jwt.uid','${learner}',false);`);
+const ownSims=(await db.query("select * from activity_attempts where activity_kind='situation_sim'")).rows;assert.equal(ownSims.length,1);assert.equal(ownSims[0].user_id,learner);
+await assert.rejects(()=>db.query("select * from record_activity_attempt($1,null,'situation_sim','support-export','v1',$2,'[]','[true]',1,1)",[learner,randomUUID()]));console.log('PASS simulation history is own-only under RLS and clients cannot invoke the privileged writer');
+await db.exec('reset role');
+assert.ok((await db.query('select * from organization_activity_progress($1,$2)',[org,manager])).rows.every(r=>r.activity_key!=='support-export'));assert.equal((await one("select count(*)::int n from activity_attempts where activity_kind='situation_sim'")).n,2);assert.equal((await one('select count(*)::int n from issued_block_diplomas')).n,1);console.log('PASS private simulations do not enter organization lab progress or issue diplomas');
+await db.close();

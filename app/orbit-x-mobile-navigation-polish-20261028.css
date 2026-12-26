@@ -1,0 +1,62 @@
+/* Orbit X: approved navigation polish — smartphone only.
+ * Desktop retains the full breadcrumb and contextual module links.
+ * Keep bottom: 0 and the device's safe-area inset; the content becomes shorter
+ * so controls rest closer to the physical gesture area without overlapping it.
+ */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-shell .vivo-content [data-orbit-context="navigation"] {
+    display: none !important;
+  }
+
+  html[data-design="vivo"] .vivo-shell {
+    padding-bottom: calc(69px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    bottom: 0;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-top: 3px;
+    padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px));
+    padding-inline: max(6px, env(safe-area-inset-left, 0px))
+                    max(6px, env(safe-area-inset-right, 0px));
+    column-gap: 3px;
+  }
+
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    min-width: 0;
+    min-height: 54px;
+    padding: 4px 2px 2px;
+    gap: 3px;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+  }
+
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    min-height: 0;
+    font-size: clamp(11px, 2.8vw, 12px);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
+/* Compact landscape keeps five reachable targets and content unobstructed. */
+@media (max-width: 900px) and (max-height: 500px) {
+  html[data-design="vivo"] .vivo-shell {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    min-height: 46px;
+    padding-block: 2px;
+    gap: 1px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg {
+    width: 18px;
+    height: 18px;
+  }
+}

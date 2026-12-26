@@ -1,0 +1,85 @@
+.root{border:1px solid var(--tree-border);border-top:3px solid var(--tree-accent);border-radius:12px;background:var(--tree-paper);color:var(--tree-ink);padding:.75rem clamp(.75rem,2vw,1.25rem);min-width:0;max-height:640px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.root h3,.root h4{margin:.75rem 0;font-size:1rem}
+.root p,.root li{line-height:1.55}
+.root ul{padding-inline-start:1.4rem}
+.root button,.root a{color:var(--tree-accent);min-height:44px;display:inline-flex;align-items:center}
+.root button{font:inherit;background:var(--tree-paper);border:1px solid var(--tree-border);border-radius:.65rem;padding:.35rem .65rem;text-decoration:underline;cursor:pointer}
+.root button:hover{background:var(--tree-tint);border-color:var(--tree-accent)}
+.root :focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+.kicker{font-size:.76rem;font-weight:800;letter-spacing:.11em;color:var(--tree-accent)}
+.note{font-size:.82rem;color:var(--tree-muted)}
+.scroll{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.scroll table{width:100%;border-collapse:collapse;font-size:.8rem}
+.scroll th,.scroll td{padding:10px 8px;text-align:start;border-bottom:1px solid var(--tree-border);font-variant-numeric:tabular-nums}
+.scroll caption{text-align:start;padding-block:8px;font-weight:700}
+@media(max-width:1100px){.root{max-height:none}}
+
+.preview{margin-block:12px;border:1px solid var(--tree-border);border-radius:12px;padding:10px}
+.preview summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-weight:700}
+.previewItem{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--tree-border)}
+.previewItem small{font-variant-numeric:tabular-nums}
+.track{height:12px;position:relative;background:var(--tree-tint);border-radius:5px}
+.track i{position:absolute;height:100%;border-radius:5px;box-sizing:border-box}
+.track span{position:absolute;inset-block:0;left:50%;border-inline-start:1px solid var(--tree-muted)}
+.before{border:1px dashed var(--tree-accent);background:color-mix(in srgb,var(--tree-accent) 20%,var(--tree-paper))}
+.after{background:var(--tree-accent)}
+
+/* Disclosure remains native and keyboard accessible, not a custom state store. */
+.disclosure{border-block-start:1px solid var(--tree-border);margin-block:10px;padding-block:2px}
+.disclosure summary{display:list-item;cursor:pointer;min-height:44px;padding:12px 8px;font-weight:750;line-height:1.45}
+.disclosure summary:hover{background:var(--tree-tint);border-radius:8px}
+.disclosure summary small{font-weight:500;font-variant-numeric:tabular-nums;color:var(--tree-muted)}
+.disclosure[open]>summary{color:var(--tree-accent)}
+
+/* Risk is a descriptive fictional balance, without severity colors or rating. */
+.riskPanel{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-tint);padding:12px;min-width:0}
+.riskStatus{font-weight:750;color:var(--tree-ink);margin:0 0 10px}
+.riskFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.riskFacts>div{min-width:0;border:1px solid var(--tree-border);border-radius:9px;padding:9px;background:var(--tree-paper)}
+.riskFacts dt{font-size:.76rem;color:var(--tree-muted);line-height:1.4}
+.riskFacts dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:420px){.riskFacts{grid-template-columns:1fr}}
+
+/* Inline, readable alternative cards on narrow screens; no unrestricted DOM list. */
+.knownChoices{list-style:none;display:grid;gap:8px;padding:0!important;margin:8px 0}
+.knownChoices li{border:1px solid var(--tree-border);border-radius:10px;padding:12px;background:var(--tree-paper);overflow-wrap:anywhere}
+.choicePager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.choicePager button{flex:1 1 42%;text-decoration:none}
+.choicePager output{order:-1;flex:1 1 100%;font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}
+
+/* Small screens use semantic, localized per-metric cards instead of horizontal
+ * four-column scrolling; the original accessible table remains for desktop. */
+.metricCards{display:none}
+@media(max-width:640px){
+ .root{padding:.75rem;overflow:visible}
+ .scroll{display:none}
+ .metricCards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .metricCard{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper);padding:12px;min-width:0}
+ .metricCard>strong{display:block;line-height:1.35;margin-bottom:8px;overflow-wrap:anywhere}
+ .metricCard dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+ .metricCard dl>div{min-width:0;padding:7px 5px;border-radius:8px;background:var(--tree-tint)}
+ .metricCard dt{font-size:.72rem;line-height:1.3;color:var(--tree-muted)}
+ .metricCard dd{margin:5px 0 0;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+}
+@media(max-width:370px){.metricCard dl{grid-template-columns:minmax(0,1fr)}}
+
+/* Counts only observed metric directions, never a score or a claim of improvement. */
+.changeSummary{margin-block:12px;border:1px solid var(--tree-border);border-radius:12px;padding:12px;background:var(--tree-tint);min-width:0}
+.changeSummary h5{font-size:.83rem;margin:0 0 10px;line-height:1.4;color:var(--tree-ink)}
+.changeFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.changeFacts>div{border:1px solid var(--tree-border);background:var(--tree-paper);padding:9px 7px;border-radius:9px;min-width:0}
+.changeFacts dt{font-size:.73rem;line-height:1.35;color:var(--tree-muted);overflow-wrap:anywhere}
+.changeFacts dd{font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--tree-ink);margin:6px 0 0}
+@media(max-width:500px){.changeFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Bounded observed effects: keyboard-readable pages, at most four at a time. */
+.effectPager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;border:1px solid var(--tree-border);border-radius:12px;padding:10px;background:var(--tree-tint)}
+.effectPager button{flex:1 1 30%;text-decoration:none;justify-content:center}
+.effectPager output{flex:1 1 100%;order:-1;text-align:center;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+@media(max-width:400px){.effectPager button{flex:1 1 100%}}
+
+/* Paginate dense simulated indicators in the inspector on all form factors. */
+.metricPager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;border:1px solid var(--tree-border);border-radius:12px;padding:10px;background:var(--tree-paper)}
+.metricPager button{flex:1 1 26%;text-decoration:none;justify-content:center}
+.metricPager output{flex:1 1 100%;order:-1;text-align:center;color:var(--tree-muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+@media(max-width:400px){.metricPager button{flex:1 1 100%}}

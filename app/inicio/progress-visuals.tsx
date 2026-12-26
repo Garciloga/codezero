@@ -1,8 +1,11 @@
 'use client';
 
+import LocalizedClient from "../components/localization/client";
 import {useId,useRef,useState} from 'react';
 import {progressChartLabels} from '../../lib/localization/mobile-experience';
+import {dashboardAvailability} from '../../lib/dashboard-availability';
 import type {HomeInsights} from '../../lib/home-insights';
+import { Button } from "../ui";
 
 type Props={data:HomeInsights;self:boolean;locale:string};
 export default function ProgressVisuals({data,self,locale}:Props){
@@ -11,8 +14,9 @@ export default function ProgressVisuals({data,self,locale}:Props){
   const chartDialog=useRef<HTMLDialogElement>(null);
   const chartTitleId=useId();
   const chartWords=progressChartLabels[locale as keyof typeof progressChartLabels]??progressChartLabels.es;
-  const progressError=data.errors.some(e=>['assignments','results'].includes(e));
-  const evidenceError=data.errors.some(e=>['history','profiles'].includes(e));
+  const available=dashboardAvailability(data.errors);
+  const progressError=!available.progress;
+  const evidenceError=!available.evidence;
   const percent=progressError?null:data.percent;
   const points=data.rows[0]?.timeline??[];
   const date=(at:string)=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'America/Mexico_City'}).format(new Date(at));
@@ -28,7 +32,7 @@ export default function ProgressVisuals({data,self,locale}:Props){
       <circle cx={x} cy={155-p.level*32} r={selectedPoint===i?8:6} className="inicio-chart-point" aria-hidden="true" pointerEvents="none"/>
     </g>;})}
   </svg>;
-  return <section className="inicio-visuals" aria-label="Tu avance en gráficas">
+  return <LocalizedClient><section className="inicio-visuals" aria-label="Tu avance en gráficas">
     <div className="inicio-card inicio-progress-card">
       <div className="inicio-card-head"><h2>{self?'Tu avance, de un vistazo':'Pulso del equipo'}</h2><span className="inicio-pill none">{data.period}</span></div>
       <div className="inicio-progress-body">
@@ -43,9 +47,9 @@ export default function ProgressVisuals({data,self,locale}:Props){
       {evidenceError?<p className="inicio-empty">La evolución no está disponible. Vuelve a cargar para reintentar.</p>:points.some(p=>p.level!==null)?<>
         <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
         <p className="inicio-chart-tooltip" role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
-        <button type="button" className="btn secondary" aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+        <Button variant="secondary" aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</Button>
         <dialog ref={chartDialog} className="inicio-chart-dialog" aria-labelledby={chartTitleId}>
-          <header><h2 id={chartTitleId}>{chartWords.title}</h2><button type="button" className="btn secondary" onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+          <header><h2 id={chartTitleId}>{chartWords.title}</h2><Button variant="secondary" onClick={()=>chartDialog.current?.close()}>{chartWords.close}</Button></header>
           <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
           <p role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
         </dialog>
@@ -60,5 +64,5 @@ export default function ProgressVisuals({data,self,locale}:Props){
       <div className="inicio-heat-legend" aria-label="Escala del mapa"><span>— Sin evidencia suficiente</span>{[0,1,2,3,4].map(n=><span key={n}><i className={`heat-${n}`} aria-hidden="true"/>{n}/4</span>)}</div>
       <p className="inicio-muted">Al menos tres evidencias válidas por competencia. La autoevaluación no acredita niveles.</p>
     </div>
-  </section>;
+  </section></LocalizedClient>;
 }

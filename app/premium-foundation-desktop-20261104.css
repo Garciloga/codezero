@@ -1,0 +1,211 @@
+/* Garciloga Visual 2.0 — Fase 1 · Premium desktop foundation.
+   Presentation-only. Authenticated shell only: the official mark, public marketing
+   pages, evaluation semantics and every business workflow remain untouched.
+   All color decisions originate from the user's existing appearance tokens. */
+
+html[data-design="vivo"] .vivo-content {
+  --gv2-text: var(--user-text, var(--vivo-text, #15231e));
+  --gv2-muted: var(--user-muted, var(--vivo-muted, #52665d));
+  --gv2-surface: var(--user-surface, var(--vivo-surface, #ffffff));
+  --gv2-accent: var(--user-accent, var(--vivo-primary, #09634d));
+  --gv2-outline: color-mix(in srgb, var(--gv2-text) 14%, var(--gv2-surface));
+  --gv2-outline-strong: color-mix(in srgb, var(--gv2-text) 26%, var(--gv2-surface));
+  --gv2-hover: color-mix(in srgb, var(--gv2-accent) 6%, var(--gv2-surface));
+  --gv2-shadow-small: 0 1px 2px color-mix(in srgb, var(--gv2-text) 6%, transparent),
+    0 8px 24px -16px color-mix(in srgb, var(--gv2-text) 18%, transparent);
+  --gv2-shadow-card: 0 2px 3px -2px color-mix(in srgb, var(--gv2-text) 10%, transparent),
+    0 14px 36px -22px color-mix(in srgb, var(--gv2-text) 22%, transparent);
+  --gv2-shadow-hover: 0 4px 7px -5px color-mix(in srgb, var(--gv2-text) 14%, transparent),
+    0 20px 44px -24px color-mix(in srgb, var(--gv2-text) 25%, transparent);
+  --gv2-motion: cubic-bezier(.2,.7,.25,1);
+  font-synthesis: none;
+}
+
+/* Typography: the existing Inter and Outfit font assets remain authoritative.
+   No font download and no changed heading sizes inside complex diagrams. */
+html[data-design="vivo"] .vivo-content :is(.card,.inicio-card,.settings-category,.admin-workspace) :is(h2,h3) {
+  letter-spacing: -.018em;
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+html[data-design="vivo"] .vivo-content main.wrap > .nav h1 {
+  letter-spacing: -.032em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.settings-entry,.admin-workspace) :is(p,li,dd) {
+  line-height: 1.58;
+}
+html[data-design="vivo"] .vivo-content .muted {
+  color: var(--gv2-muted);
+}
+
+/* Unified tactile surfaces: do not recolor status, alert, KPI or branded panels. */
+html[data-design="vivo"] .vivo-content :is(
+  .card:not(.primary):not(.accent):not(.destructive),
+  .inicio-card:not(.board):not(.accent),
+  .settings-entry
+) {
+  border-color: var(--gv2-outline);
+  box-shadow: var(--gv2-shadow-card);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card:not(.primary):not(.accent):not(.destructive),
+  .inicio-card:not(.board):not(.accent)
+) {
+  border-radius: 12px;
+}
+html[data-design="vivo"] .vivo-content .card :is(h2,h3) + p {
+  margin-block-start: .6rem;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.inicio-card,.settings-entry) {
+  min-width: 0;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.inicio-card) :is(p,li,td,dd) {
+  overflow-wrap: anywhere;
+}
+
+/* Preserve functional button types, backgrounds, disabled/working state.
+   Premium comes from measured geometry, crisp edges and small motion. */
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn,input[type="submit"].btn) {
+  gap: 9px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 650;
+  letter-spacing: -.005em;
+  box-shadow: var(--gv2-shadow-small);
+  transition: background-color 170ms var(--gv2-motion),
+    border-color 170ms var(--gv2-motion),
+    box-shadow 170ms var(--gv2-motion),
+    color 170ms var(--gv2-motion),
+    transform 170ms var(--gv2-motion);
+}
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):is(.secondary,.ghost,.destructive) {
+  box-shadow: none;
+}
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):disabled,
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn)[aria-disabled="true"],
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn)[aria-busy="true"] {
+  box-shadow: none;
+  transform: none;
+}
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):focus-visible,
+html[data-design="vivo"] .vivo-content :is(.settings-entry,.inicio-btn):focus-visible {
+  outline: 3px solid var(--gv2-accent);
+  outline-offset: 3px;
+}
+
+/* Forms: improve precision without affecting controls that convey a real
+   state (checkbox/radio/switch/range, uploads, date pickers). */
+html[data-design="vivo"] .vivo-content :is(
+  .card form,.settings-editors form,.admin-workspace form
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="submit"]):not([type="button"]),
+  select,textarea
+) {
+  min-width: 0;
+  border-radius: 12px;
+  border-color: var(--gv2-outline-strong);
+  background-color: var(--gv2-surface);
+  color: var(--gv2-text);
+  box-shadow: inset 0 1px 2px color-mix(in srgb,var(--gv2-text) 3%,transparent);
+  transition: border-color 170ms var(--gv2-motion),box-shadow 170ms var(--gv2-motion);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card form,.settings-editors form,.admin-workspace form
+) :is(input,select,textarea):focus-visible {
+  border-color: var(--gv2-accent);
+  outline: 3px solid var(--gv2-accent);
+  outline-offset: 2px;
+}
+/* Never let the premium field chrome hide validation feedback. */
+html[data-design="vivo"] .vivo-content :is(.card form,.settings-editors form,.admin-workspace form)
+  :is(input,select,textarea)[aria-invalid="true"] {
+  border-color: var(--ds-error, #a52b24);
+  box-shadow: 0 0 0 1px var(--ds-error, #a52b24);
+}
+html[data-design="vivo"] .vivo-content :is(.card,.settings-editors,.admin-workspace) label {
+  line-height: 1.45;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.settings-editors) :is(fieldset,legend) {
+  max-inline-size: 100%;
+}
+
+/* Data surfaces: clearer tables, same values, same scroll containers. */
+html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table,.usage-table) {
+  border-color: var(--gv2-outline);
+}
+html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table,.usage-table) :is(th,td) {
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.inicio-table,.usage-table) thead th {
+  font-size: .82rem;
+  font-weight: 750;
+  letter-spacing: .018em;
+}
+html[data-design="vivo"] .vivo-content .stat {
+  letter-spacing: -.026em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop-first refinement: protect Android/mobile dimensions and existing
+   enterprise maps. Never force fixed widths or hide overflowing data. */
+@media screen and (min-width: 1050px) {
+  html[data-design="vivo"] .vivo-content main.wrap {
+    padding-inline: clamp(24px, 2.65vw, 46px);
+  }
+  html[data-design="vivo"] .vivo-content main.wrap > .nav {
+    margin-block-end: 28px;
+    align-items: center;
+  }
+  html[data-design="vivo"] .vivo-content :is(.grid,.grid2,.grid3,.grid4,.vivo-kpis) {
+    gap: clamp(16px, 1.5vw, 24px);
+  }
+  /* Limit padding adjustments to outer layout cards; inner component-owned
+     cards may have intentional edge-to-edge charts, tables or accordions. */
+  html[data-design="vivo"] .vivo-content :is(
+    main.wrap > .card,
+    main.wrap > .grid > .card,
+    main.wrap > .grid2 > .card,
+    main.wrap > .grid3 > .card,
+    main.wrap > .grid4 > .card
+  ) {
+    padding: clamp(21px, 1.6vw, 28px);
+  }
+  html[data-design="vivo"] .vivo-content .settings-entry {
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .vivo-sidebar nav a {
+    transition: background-color 180ms var(--gv2-motion, ease), border-color 180ms var(--gv2-motion, ease),
+      transform 180ms var(--gv2-motion, ease);
+  }
+  @media (hover:hover) {
+    html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      box-shadow: var(--gv2-shadow-hover);
+      transform: translateY(-1px);
+    }
+    html[data-design="vivo"] .vivo-content a.card:hover {
+      border-color: color-mix(in srgb,var(--gv2-accent) 28%,var(--gv2-outline));
+      box-shadow: var(--gv2-shadow-hover);
+    }
+  }
+}
+/* No forced motion on touch, keyboard or reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-content :is(a.btn,button.btn,.settings-entry) {
+    transition: none;
+  }
+  html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):hover {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :is(.card,.inicio-card,.settings-entry) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  html[data-design="vivo"] .vivo-content :is(a.btn,button.btn) {
+    box-shadow: none;
+  }
+}

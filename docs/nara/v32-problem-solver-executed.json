@@ -1,0 +1,21 @@
+{
+  "id": "nara-v32-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V32 function using actual repository V21, V22 and V31 functions and historical V9/V11/V12 artifacts in JS isolate; synthetic structured scenarios, native Node suite not run.",
+  "diagnostics": {
+    "passed": 27,
+    "total": 27
+  },
+  "maxChanges": 3,
+  "budgetMaximum": 32,
+  "goalCatalogSize": 7,
+  "example": {
+    "goals": 4,
+    "scenarios": 7,
+    "combinedChanges": 3
+  },
+  "globalOptimalityProven": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

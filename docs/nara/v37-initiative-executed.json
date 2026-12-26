@@ -1,0 +1,20 @@
+{
+  "id": "nara-v37-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V37 with repository V19/V20/V36 functions and five historical artifacts in JS isolate, including synthetic tampering and boundaries. Native Node suite not run.",
+  "diagnostics": {
+    "passed": 27,
+    "total": 27
+  },
+  "goalsConsidered": 6,
+  "proposals": 2,
+  "guardTargets": 1,
+  "publicGuideTargets": 10,
+  "blockedGoals": 4,
+  "automaticExecution": false,
+  "automaticScheduling": false,
+  "automaticLearning": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

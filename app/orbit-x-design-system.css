@@ -1,0 +1,126 @@
+/*
+ * Orbit X · F1 · semantic surface layer
+ * Applies only to application content. Historical CSS and the Garciloga logo
+ * remain intact while consumers migrate to semantic tokens.
+ */
+html[data-design="vivo"] .vivo-content {
+  --ox-font-body: var(--fuente-cuerpo);
+  --ox-font-heading: var(--fuente-titulo);
+  --ox-ink: var(--vivo-text);
+  --ox-ink-secondary: var(--vivo-muted);
+  --ox-surface: var(--vivo-surface);
+  --ox-line: color-mix(in srgb, var(--ox-ink) 16%, var(--ox-surface));
+  --ox-radius-card: var(--radio-tarjeta, 12px);
+  --ox-shadow-card:
+    0 2px 5px color-mix(in srgb, var(--ox-ink) 7%, transparent),
+    0 14px 34px -21px color-mix(in srgb, var(--ox-ink) 26%, transparent);
+  --ox-shadow-lifted:
+    0 5px 12px -7px color-mix(in srgb, var(--ox-ink) 13%, transparent),
+    0 24px 45px -24px color-mix(in srgb, var(--ox-ink) 30%, transparent);
+  --ox-motion-duration: 180ms;
+  --ox-motion-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* Existing shared cards consume these legacy aliases without a rewrite. */
+  --g26-card-radius: var(--ox-radius-card);
+  --g26-card-border: var(--ox-line);
+  --g26-shadow: var(--ox-shadow-card);
+  /* Let legacy theme and custom palettes own the container text color. */
+  font-family: var(--ox-font-body);
+}
+
+html[data-design="vivo"][data-appearance="dark"] .vivo-content {
+  --ox-line: color-mix(in srgb, var(--ox-ink) 22%, var(--ox-surface));
+  --ox-shadow-card:
+    0 2px 8px color-mix(in srgb, #000 20%, transparent),
+    0 16px 36px -20px color-mix(in srgb, #000 48%, transparent);
+  --ox-shadow-lifted:
+    0 5px 12px color-mix(in srgb, #000 24%, transparent),
+    0 22px 46px -20px color-mix(in srgb, #000 58%, transparent);
+}
+
+/* Outfit is already self-hosted in layout; the brand mark is outside this scope. */
+html[data-design="vivo"] .vivo-content :is(h1, h2, h3, h4) {
+  font-family: var(--ox-font-heading);
+  /* Preserve semantic colors of headings in warning, status and hero panels. */
+  text-wrap: balance;
+}
+
+html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-panel, .inicio-card, .gx-dashboard-widget, .orbit-panel) {
+  min-inline-size: 0;
+  border-radius: var(--ox-radius-card);
+  border-color: var(--ox-line);
+  box-shadow: var(--ox-shadow-card);
+}
+
+/* Preserve badges and explicit chart colors; normalize only shared muted copy. */
+html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi, .orbit-panel) :is(.gx-kpi-label, .gx-kpi-note, .inicio-kpi-label, .inicio-kpi-note, .orbit-panel-note) {
+  color: var(--ox-ink-secondary);
+  opacity: 1;
+}
+
+/* Keyboard focus remains visible independent of hover and animation. */
+html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):focus-visible {
+  outline: 3px solid var(--vivo-focus, var(--ds-focus, var(--vivo-primary)));
+  outline-offset: 3px;
+}
+/* Keyboard focus across workspace controls; no public branding changes. */
+html[data-design="vivo"] .vivo-content :is(
+  a[href], button, input, select, textarea, summary,
+  [role="button"], [role="tab"], [role="switch"],
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 3px solid var(--vivo-focus, var(--ds-focus, var(--vivo-primary)));
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a) {
+    transition:
+      border-color var(--ox-motion-duration) var(--ox-motion-ease),
+      box-shadow var(--ox-motion-duration) var(--ox-motion-ease),
+      transform var(--ox-motion-duration) var(--ox-motion-ease);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ox-shadow-lifted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a) {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-panel, .inicio-card, .gx-dashboard-widget, .orbit-panel) {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+
+/* Higher-contrast preferences strengthen card edges without changing palette. */
+@media (prefers-contrast: more) {
+  html[data-design="vivo"] .vivo-content,
+  html[data-design="vivo"][data-appearance="dark"] .vivo-content {
+    --ox-line: color-mix(in srgb, var(--ox-ink) 42%, var(--ox-surface));
+  }
+}
+
+/* Print loses unnecessary elevations and animation without altering brand assets. */
+@media print {
+  html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-panel, .inicio-card, .gx-dashboard-widget, .orbit-panel) {
+    box-shadow: none;
+  }
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a) {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Forced-colors focus is owned by the higher-priority custom-appearance layer. */

@@ -2,6 +2,7 @@ import "server-only";
 import {roleTrainingSession,roleTrainingEnabled} from "./role-training-server";
 import {hasCustomerSuccessCourse} from "./customer-success-course";
 import {isUuid} from "./workspace-sandbox";
+import {positionLockEnabled} from "./p0/position-lock-server";
 import type {AdvancedInput} from "./advanced-assessment";
 
 export function decodeAdvancedInputs(body:unknown,allowPartial:boolean):{request:string|null;org:string|null;inputs:AdvancedInput[]}|null{
@@ -26,6 +27,17 @@ export async function advancedLearner(org:string|null){
  if(!roleTrainingEnabled())return null;
  const session=await roleTrainingSession();
  if(!session||!hasCustomerSuccessCourse(session.profile))return null;
+ // The legacy advanced simulation is not bound to the employer-assigned
+ // position. Deny company-scoped requests, including omission of org in the
+ // page, step and submit routes that all call this shared session loader.
+ if(positionLockEnabled()){
+  if(org)return null;
+  const {data:teams,error:teamError}=await session.supabase
+   .from("organization_memberships").select("organization_id")
+   .eq("user_id",session.user.id).eq("active",true)
+   .or("role.eq.learner,learning_position_key.not.is.null").limit(1);
+  if(teamError||teams?.length)return null;
+ }
  if(org){
   const {data,error}=await session.supabase.from("organization_memberships")
    .select("user_id").eq("organization_id",org).eq("user_id",session.user.id).eq("active",true).maybeSingle();

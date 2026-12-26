@@ -1,0 +1,489 @@
+/*
+ * GARCILOGA · EMERALD PREMIUM 2.0
+ * ---------------------------------------------------------------------------
+ * Final visual layer (imported last in app/layout.tsx). It centralises the
+ * approved Emerald Premium 2.0 language for web, tablet, Pocket and Clásico:
+ * tokens, ambient backgrounds, translucent navigation, layered cards, controls,
+ * tables, charts and the mobile shell.
+ *
+ * Rules:
+ *  - Brand tokens shared with Android (lib/vivo-design.ts, mobile/shared/*) are
+ *    NOT changed: this layer re-points the --vivo-theme-* runtime variables, so
+ *    a company/user custom palette (data-custom-palette="true") still wins.
+ *  - Only presentation. No markup, permission or data logic depends on it.
+ *  - Blur is limited to navigation and hero surfaces (cheap, few layers) and
+ *    disabled when the user chose opaque glass or reduced transparency.
+ *  - No card transitions/entrance animations; prefers-reduced-motion respected.
+ */
+
+/* 1 · TOKENS ------------------------------------------------------------- */
+:root {
+  --ep2-emerald-950: #031F1B;
+  --ep2-emerald-900: #062E29;   /* Emerald profundo */
+  --ep2-emerald-800: #0B4037;   /* Emerald oscuro */
+  --ep2-emerald-700: #09634D;   /* Primario oficial Garciloga */
+  --ep2-emerald-500: #10B981;   /* Emerald principal */
+  --ep2-electric: #39F56A;      /* Verde eléctrico (acento controlado) */
+  --ep2-mint: #A7F3D0;          /* Menta */
+  --ep2-mint-50: #ECFDF5;
+  --ep2-carbon: #081714;        /* Carbón */
+  --ep2-white: #F5F9F7;         /* Blanco premium */
+  --ep2-gray-50: #F7FAF9;
+  --ep2-gray-100: #EDF2F0;
+  --ep2-gray-300: #C9D5D0;
+  --ep2-gray-500: #6B7D76;
+  --ep2-gray-700: #3B4A45;
+  --ep2-warning: #F5B83D;
+  --ep2-danger: #EF5A5A;
+  --ep2-info: #4CC3F0;
+
+  --ep2-grad-hero: radial-gradient(120% 140% at 100% 0%, rgba(57,245,106,.18) 0%, transparent 46%), linear-gradient(135deg, #0B4037 0%, #062E29 55%, #031F1B 100%);
+  --ep2-grad-accent: linear-gradient(90deg, #10B981 0%, #39F56A 100%);
+  --ep2-grad-bar: linear-gradient(180deg, #39F56A 0%, #10B981 100%);
+  --ep2-grad-bar-muted: linear-gradient(180deg, rgba(16,185,129,.55) 0%, rgba(11,64,55,.55) 100%);
+
+  --ep2-radius-xs: 8px;
+  --ep2-radius-sm: 12px;
+  --ep2-radius-md: 18px;
+  --ep2-radius-lg: 24px;
+  --ep2-radius-xl: 32px;
+  --ep2-radius-pill: 999px;
+
+  --ep2-space-1: 4px;
+  --ep2-space-2: 8px;
+  --ep2-space-3: 12px;
+  --ep2-space-4: 16px;
+  --ep2-space-5: 24px;
+  --ep2-space-6: 32px;
+  --ep2-space-7: 48px;
+
+  --ep2-font: var(--font-ui, Inter), "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ep2-font-display: var(--font-orbit-heading, var(--font-ui, Inter)), "Inter", system-ui, sans-serif;
+  --ep2-text-eyebrow: .75rem;
+  --ep2-text-sm: .875rem;
+  --ep2-text-md: 1rem;
+  --ep2-text-lg: 1.125rem;
+  --ep2-text-xl: clamp(1.25rem, 1.05rem + .6vw, 1.5rem);
+  --ep2-text-2xl: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  --ep2-text-display: clamp(2rem, 1.3rem + 2.4vw, 3.15rem);
+  --ep2-text-metric: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+
+  --ep2-ease: cubic-bezier(.22, 1, .36, 1);
+  --ep2-fast: 140ms;
+}
+
+/* Light (default) semantic roles */
+html[data-design="vivo"] {
+  --ep2-canvas: #F3F8F5;
+  --ep2-canvas-glow: radial-gradient(60% 50% at 100% 0%, rgba(16,185,129,.10), transparent 70%), radial-gradient(50% 40% at 0% 100%, rgba(167,243,208,.35), transparent 70%);
+  --ep2-surface: rgba(255,255,255,.92);
+  --ep2-surface-solid: #FFFFFF;
+  --ep2-surface-2: #F7FBF9;
+  --ep2-surface-sunken: #EEF5F1;
+  --ep2-ink: #0A1F1A;
+  --ep2-ink-2: #2D403A;
+  --ep2-muted: #5A6C66;
+  --ep2-line: rgba(8,23,20,.08);
+  --ep2-line-strong: rgba(8,23,20,.16);
+  --ep2-edge: rgba(255,255,255,.9);
+  --ep2-accent: #077A55;            /* readable emerald on white (AA) */
+  --ep2-accent-strong: #09634D;
+  --ep2-accent-soft: #DDF5EA;
+  --ep2-chart-1: #10B981;
+  --ep2-chart-2: #0B4037;
+  --ep2-chart-3: #A7F3D0;
+  --ep2-chart-grid: rgba(8,23,20,.08);
+  --ep2-shadow-1: 0 1px 2px rgba(6,46,41,.06), 0 1px 1px rgba(6,46,41,.04);
+  --ep2-shadow-2: 0 1px 2px rgba(6,46,41,.05), 0 10px 28px -14px rgba(6,46,41,.22);
+  --ep2-shadow-3: 0 2px 6px rgba(6,46,41,.06), 0 28px 56px -28px rgba(6,46,41,.35);
+  --ep2-focus: #10B981;
+  --ep2-grad-bar-muted: linear-gradient(180deg, #A7F3D0 0%, #6EE7B7 100%);
+
+  /* Re-point runtime brand variables (Android tokens untouched). */
+  --vivo-theme-bg: #F3F8F5;
+  --vivo-theme-surface: #FFFFFF;
+  --vivo-theme-text: #0A1F1A;
+  --vivo-theme-muted: #52645E;
+  --vivo-theme-sidebar: #062E29;
+  --vivo-theme-sidebar-card: #0B4037;
+  --vivo-theme-sidebar-muted: #CDE7DC;
+  --vivo-theme-soft: #DDF5EA;
+  --vivo-theme-positive: #077A55;
+}
+
+html[data-design="vivo"][data-appearance="dark"] {
+  --ep2-canvas: #061412;
+  --ep2-canvas-glow: radial-gradient(55% 45% at 92% -5%, rgba(57,245,106,.12), transparent 70%), radial-gradient(60% 55% at 15% 110%, rgba(16,185,129,.12), transparent 70%), linear-gradient(160deg, #0A2621 0%, #061412 45%, #050F0D 100%);
+  --ep2-surface: rgba(14,44,38,.62);
+  --ep2-surface-solid: #0D2420;
+  --ep2-surface-2: rgba(19,56,48,.55);
+  --ep2-surface-sunken: rgba(3,20,17,.55);
+  --ep2-ink: #F1FAF6;
+  --ep2-ink-2: #D3E6DE;
+  --ep2-muted: #9FBDB2;
+  --ep2-line: rgba(167,243,208,.12);
+  --ep2-line-strong: rgba(167,243,208,.24);
+  --ep2-edge: rgba(167,243,208,.16);
+  --ep2-accent: #39F56A;
+  --ep2-accent-strong: #10B981;
+  --ep2-accent-soft: rgba(57,245,106,.14);
+  --ep2-chart-1: #39F56A;
+  --ep2-chart-2: #10B981;
+  --ep2-chart-3: #A7F3D0;
+  --ep2-chart-grid: rgba(167,243,208,.10);
+  --ep2-shadow-1: 0 1px 2px rgba(0,0,0,.3);
+  --ep2-shadow-2: 0 1px 0 rgba(167,243,208,.06) inset, 0 16px 36px -18px rgba(0,0,0,.65);
+  --ep2-shadow-3: 0 1px 0 rgba(167,243,208,.08) inset, 0 30px 60px -28px rgba(0,0,0,.8), 0 0 0 1px rgba(57,245,106,.04);
+  --ep2-focus: #39F56A;
+
+  --vivo-theme-bg: #061412;
+  --vivo-theme-surface: #0D2420;
+  --vivo-theme-text: #F1FAF6;
+  --vivo-theme-muted: #A9C6BB;
+  --vivo-theme-soft: #12352D;
+  --vivo-theme-positive: #39F56A;
+}
+
+/* 2 · TYPOGRAPHY ------------------------------------------------------- */
+html[data-design="vivo"] body {
+  font-family: var(--ep2-font);
+  color: var(--ep2-ink);
+  background-color: var(--ep2-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
+}
+html[data-design="vivo"] .vivo-content :is(h1, h2, h3) { font-family: var(--ep2-font-display); color: var(--ep2-ink); letter-spacing: -.02em; }
+html[data-design="vivo"] .vivo-content h1 { font-weight: 700; line-height: 1.08; }
+html[data-design="vivo"] .vivo-content :is(h2, h3) { font-weight: 650; line-height: 1.2; }
+html[data-design="vivo"] .vivo-content :is(p, li, td, dd) { line-height: 1.55; }
+html[data-design="vivo"] :is(.muted, .vivo-content small) { color: var(--ep2-muted); }
+html[data-design="vivo"] :is(.stat, time, .ep2-metric, [data-metric], .tabular, td.num, .ep2-clock) { font-variant-numeric: tabular-nums; }
+html[data-design="vivo"] .vivo-content .stat { font-size: var(--ep2-text-metric); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; color: var(--ep2-ink); }
+
+/* 3 · AMBIENT BACKGROUND -------------------------------------------------- */
+html[data-design="vivo"]:not([data-custom-palette="true"]) body { background: var(--ep2-canvas-glow), var(--ep2-canvas) !important; background-attachment: fixed !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell,
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-content { background: transparent !important; }
+
+/* 4 · NAVIGATION (desktop ≥ 900px): translucent emerald rail ---------------- */
+@media (min-width: 900px) {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    background: linear-gradient(180deg, rgba(11,64,55,.96) 0%, rgba(6,46,41,.97) 55%, rgba(3,31,27,.98) 100%) !important;
+    border: 1px solid rgba(167,243,208,.14) !important;
+    box-shadow: 0 30px 60px -30px rgba(3,31,27,.55), inset 0 1px 0 rgba(255,255,255,.06) !important;
+    color: #E8F6F0 !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar::before {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 45%; pointer-events: none; z-index: 0;
+    background: radial-gradient(120% 70% at 0% 100%, rgba(16,185,129,.22), transparent 70%);
+    border-radius: inherit;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar > * { position: relative; z-index: 1; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-sidebar :is(a, summary, button):not(.vivo-logo) { color: #DDEFE7 !important; border-radius: 14px !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-sidebar :is(a, summary):not(.vivo-logo):hover { background: rgba(167,243,208,.08) !important; color: #FFFFFF !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-sidebar a[aria-current="page"] {
+    background: linear-gradient(90deg, #10B981 0%, #2BD86A 100%) !important;
+    color: #03231D !important; font-weight: 700 !important;
+    box-shadow: 0 10px 26px -10px rgba(57,245,106,.65), inset 0 1px 0 rgba(255,255,255,.35) !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-sidebar a[aria-current="page"] :is(svg, span, b) { color: #03231D !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-sidebar hr { border-color: rgba(167,243,208,.14) !important; }
+
+  /* Transparent top bar */
+  html[data-design="vivo"] .vivo-content > .vivo-toolbar {
+    background: color-mix(in srgb, var(--ep2-surface-solid) 55%, transparent) !important;
+    border: 1px solid var(--ep2-line) !important;
+    border-radius: var(--ep2-radius-pill) !important;
+    box-shadow: var(--ep2-shadow-1) !important;
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+}
+
+/* 5 · SURFACES / CARDS ---------------------------------------------------- */
+html[data-design="vivo"] .vivo-content :is(.card, .inicio-card, .panel, .ep2-card, [class*="-card"]:not([class*="card-"]):not(a):not(button):not(span):not(li):not(img)) {
+  border-radius: var(--ep2-radius-lg);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.card, .inicio-card, .ep2-card) {
+  background: var(--ep2-surface) !important;
+  border: 1px solid var(--ep2-line) !important;
+  box-shadow: var(--ep2-shadow-2) !important;
+  color: var(--ep2-ink);
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.card, .inicio-card, .ep2-card) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72) 0%, rgba(10,36,31,.72) 100%) !important;
+  border-color: var(--ep2-edge) !important;
+  box-shadow: var(--ep2-shadow-2) !important;
+}
+html[data-design="vivo"] .vivo-content :is(.card, .inicio-card) > h2:first-child,
+html[data-design="vivo"] .vivo-content :is(.card, .inicio-card) > h3:first-child { margin-top: 0; }
+
+/* Pills / status tags */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .pill {
+  background: var(--ep2-accent-soft) !important; color: var(--ep2-accent-strong) !important;
+  border: 1px solid color-mix(in srgb, var(--ep2-accent) 25%, transparent) !important;
+  border-radius: var(--ep2-radius-pill) !important; font-weight: 650; letter-spacing: .04em; font-size: .72rem;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .pill { color: var(--ep2-accent) !important; }
+html[data-design="vivo"] :is([data-status="approved"], [data-status="success"], .status-ok) { --ep2-status: #10B981; }
+html[data-design="vivo"] :is([data-status="pending"], .status-pending) { --ep2-status: #F5B83D; }
+html[data-design="vivo"] :is([data-status="rejected"], [data-status="error"], .status-error) { --ep2-status: #EF5A5A; }
+
+/* Progress bars (.bar > i) */
+html[data-design="vivo"] .vivo-content .bar { background: var(--ep2-surface-sunken) !important; border-radius: var(--ep2-radius-pill) !important; height: 10px; overflow: hidden; }
+html[data-design="vivo"] .vivo-content .bar > i { background: var(--ep2-grad-accent) !important; border-radius: inherit !important; box-shadow: 0 0 12px rgba(57,245,106,.35); }
+
+/* 6 · CONTROLS ------------------------------------------------------------ */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.btn:not(.secondary):not(.ghost), button.primary, .inicio-btn, [data-variant="primary"]) {
+  background: linear-gradient(180deg, #096E51 0%, #09634D 100%) !important;
+  color: #FFFFFF !important; -webkit-text-fill-color: currentColor !important; border: 1px solid rgba(6,46,41,.4) !important;
+  border-radius: 14px !important; font-weight: 650 !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -10px rgba(9,99,77,.6) !important;
+  transition: transform var(--ep2-fast) var(--ep2-ease), box-shadow var(--ep2-fast) var(--ep2-ease);
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.btn:not(.secondary):not(.ghost), button.primary, .inicio-btn, [data-variant="primary"]) {
+  background: linear-gradient(180deg, #39F56A 0%, #10B981 100%) !important; color: #03231D !important; -webkit-text-fill-color: currentColor !important; border-color: rgba(57,245,106,.5) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 26px -12px rgba(57,245,106,.6) !important;
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.btn.secondary, [data-variant="secondary"]) {
+  background: var(--ep2-surface-solid) !important; color: var(--ep2-ink) !important;
+  border: 1px solid var(--ep2-line-strong) !important; border-radius: 14px !important; box-shadow: var(--ep2-shadow-1) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.btn.secondary, [data-variant="secondary"]) { background: rgba(167,243,208,.06) !important; }
+html[data-design="vivo"] .vivo-content :is(.btn, button):active:not(:disabled) { transform: translateY(1px); }
+
+html[data-design="vivo"] .vivo-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+  border-radius: 12px; border: 1px solid var(--ep2-line-strong); background-color: var(--ep2-surface-solid); color: var(--ep2-ink);
+  min-height: 44px; font-size: max(16px, 1rem);
+}
+html[data-design="vivo"][data-appearance="dark"] .vivo-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background-color: rgba(3,20,17,.55); }
+html[data-design="vivo"] .vivo-content textarea { min-height: 88px; }
+html[data-design="vivo"] :is(input, select, textarea, button, a, summary):focus-visible { outline: 2px solid var(--ep2-focus) !important; outline-offset: 2px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ep2-focus) 22%, transparent); }
+/* Keep the form focus indicator inside the field. The shared keyboard ring
+   remains unchanged for navigation, buttons and other native controls. */
+html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea):focus {
+  outline: 2px solid var(--ep2-field-focus, #09634D) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+html[data-design="vivo"][data-appearance="dark"] { --ep2-field-focus: var(--ep2-focus); }
+html[data-design="vivo"][data-custom-palette="true"] { --ep2-field-focus: var(--vivo-focus, var(--ep2-focus)); }
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea):focus {
+    outline-color: Highlight !important;
+  }
+}
+html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: #10B981; }
+
+/* Tabs & segmented controls */
+html[data-design="vivo"] .vivo-content :is(.inicio-tabs, [role="tablist"]) {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; width: fit-content; max-width: 100%;
+  background: var(--ep2-surface-sunken); border: 1px solid var(--ep2-line); border-radius: var(--ep2-radius-pill);
+}
+html[data-design="vivo"] .vivo-content :is(.inicio-tabs a, [role="tab"]) { border-radius: var(--ep2-radius-pill); padding: 8px 16px; font-weight: 600; color: var(--ep2-ink-2); text-decoration: none; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.inicio-tabs a[aria-current="page"], [role="tab"][aria-selected="true"]) {
+  background: linear-gradient(180deg, #096E51, #09634D) !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; box-shadow: 0 6px 16px -8px rgba(9,99,77,.7);
+}
+
+/* Tables */
+html[data-design="vivo"] .vivo-content table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+html[data-design="vivo"] .vivo-content thead th {
+  font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 650; color: var(--ep2-muted);
+  background: var(--ep2-surface-2); border-bottom: 1px solid var(--ep2-line-strong); padding: 12px 14px; text-align: left;
+}
+html[data-design="vivo"] .vivo-content :is(tbody td, tbody th) { padding: 12px 14px; border-bottom: 1px solid var(--ep2-line); }
+html[data-design="vivo"] .vivo-content tbody tr:hover > :is(td, th) { background: color-mix(in srgb, var(--ep2-accent) 5%, transparent); }
+html[data-design="vivo"] .vivo-content caption { caption-side: top; text-align: left; font-weight: 650; padding-bottom: 8px; color: var(--ep2-ink); }
+
+/* Modals, menus, details, side panels */
+html[data-design="vivo"] dialog,
+html[data-design="vivo"] [role="dialog"]:not(.vivo-sidebar),
+html[data-design="vivo"] [role="menu"] {
+  border-radius: var(--ep2-radius-lg); border: 1px solid var(--ep2-line); box-shadow: var(--ep2-shadow-3);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) dialog { background: var(--ep2-surface-solid); color: var(--ep2-ink); }
+html[data-design="vivo"] dialog::backdrop { background: rgba(3,20,17,.55); backdrop-filter: blur(4px); }
+html[data-design="vivo"] .vivo-content details > summary { cursor: pointer; }
+
+/* Empty states, skeletons, errors */
+html[data-design="vivo"] .vivo-content :is(.inicio-empty, .empty-state, [data-empty="true"]) {
+  border: 1px dashed var(--ep2-line-strong); border-radius: var(--ep2-radius-md);
+  background: var(--ep2-surface-2); color: var(--ep2-muted); padding: 18px 20px; text-align: center;
+}
+html[data-design="vivo"] .vivo-content :is(.skeleton, [aria-busy="true"] .skeleton-line) {
+  background: linear-gradient(90deg, var(--ep2-surface-sunken) 0%, var(--ep2-surface-2) 50%, var(--ep2-surface-sunken) 100%); background-size: 200% 100%; border-radius: 10px;
+}
+html[data-design="vivo"] .vivo-content :is([role="alert"], .error, .tutor-error) { border-radius: 14px; }
+
+/* 7 · CHARTS ------------------------------------------------------------- */
+html[data-design="vivo"] .vivo-content svg[role="img"] { color: var(--ep2-chart-1); overflow: visible; }
+html[data-design="vivo"] .vivo-content svg[role="img"] text { fill: var(--ep2-muted); font-family: var(--ep2-font); }
+html[data-design="vivo"] .ep2-chart-tooltip,
+html[data-design="vivo"] .vivo-content svg title { font-family: var(--ep2-font); }
+
+/* 8 · REDUCED MOTION / TRANSPARENCY --------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-content :is(.btn, button) { transition: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-design="vivo"] .vivo-content > .vivo-toolbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--ep2-surface-solid) !important; }
+}
+html[data-glass-effects="opaque"] .vivo-content > .vivo-toolbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* 9 · MI JORNADA (web + móvil): Emerald hero card with large tabular clock ---- */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="jornadaPulse"]:not([class*="jornadaPulseIntro"]), [class*="clockSurface"]) {
+  background: radial-gradient(120% 140% at 100% 0%, rgba(57,245,106,.18) 0%, transparent 46%), linear-gradient(135deg, #0B4037 0%, #062E29 55%, #031F1B 100%) !important;
+  color: #EAF7F1 !important; border: 1px solid rgba(167,243,208,.18) !important;
+  border-radius: var(--ep2-radius-lg) !important;
+  box-shadow: 0 28px 56px -30px rgba(3,31,27,.75), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="jornadaPulse"], [class*="clockSurface"]) :is(h2, h3, p, span, small, strong, dt, dd, time, b) { color: inherit; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="homeClockTimer"], [class*="clockSurface"] [class*="timer"], [class*="clockSurface"] [class*="Timer"]) {
+  font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: -.03em; color: #FFFFFF !important;
+  text-shadow: 0 0 28px rgba(57,245,106,.25);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="jornadaPulse"], [class*="clockSurface"]) :is(button, a[class*="btn"], a[class*="Button"]):not(:disabled) { border-radius: 14px !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="jornadaPulse"], [class*="clockSurface"]) [role="progressbar"],
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is([class*="jornadaPulse"], [class*="clockSurface"]) progress { accent-color: #39F56A; }
+
+/* 10 · MÓVIL PREMIUM (≤ 899px): emerald header, light cards, tactile tab bar ---- */
+@media (max-width: 899px) {
+  html[data-design="vivo"]:not([data-custom-palette="true"]) body:not(:has(.vivo-shell,.pocket-employee-shell)) {
+    background: linear-gradient(180deg, #0B4037 0px, #062E29 calc(env(safe-area-inset-top, 0px) + 190px), var(--ep2-canvas) calc(env(safe-area-inset-top, 0px) + 191px)) !important;
+    background-attachment: scroll !important;
+  }
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) body:not(:has(.vivo-shell,.pocket-employee-shell)) {
+    background: linear-gradient(180deg, #0B4037 0px, #062E29 calc(env(safe-area-inset-top, 0px) + 190px), #061412 calc(env(safe-area-inset-top, 0px) + 320px)) !important;
+  }
+  /* Authenticated pages use one semantic canvas; never place dark text over a fixed-height body gradient. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) body:has(.vivo-shell,.pocket-employee-shell) {
+    background: var(--ep2-canvas) !important;
+    background-attachment: scroll !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-shell > .vivo-sidebar {
+    background: linear-gradient(180deg, rgba(11,64,55,.94), rgba(6,46,41,.94)) !important;
+    border-bottom: 1px solid rgba(167,243,208,.14) !important;
+    backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.card, .inicio-card, .ep2-card) {
+    border-radius: 22px !important; background: var(--ep2-surface-solid) !important;
+    box-shadow: 0 1px 2px rgba(6,46,41,.06), 0 14px 30px -18px rgba(6,46,41,.28) !important;
+  }
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.card, .inicio-card, .ep2-card) { background: #0D2420 !important; }
+
+  /* Bottom navigation: frosted bar, emerald active pill, ≥ 48px targets, safe area. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .garciloga-mobile-tabs {
+    background: color-mix(in srgb, var(--ep2-surface-solid) 90%, transparent) !important;
+    border-top: 1px solid var(--ep2-line) !important;
+    box-shadow: 0 -12px 30px -18px rgba(6,46,41,.35) !important;
+    backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .garciloga-mobile-tabs > a { min-height: 52px; color: var(--ep2-muted) !important; font-weight: 600; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .garciloga-mobile-tabs > a[aria-current="page"] { color: var(--ep2-accent-strong) !important; }
+  html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .garciloga-mobile-tabs > a[aria-current="page"] { color: #39F56A !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .garciloga-mobile-tabs > a[aria-current="page"] svg { filter: drop-shadow(0 2px 6px rgba(16,185,129,.45)); }
+
+  /* Quick actions as tactile tiles */
+  html[data-design="vivo"] .vivo-content [class*="quickGrid"] > a,
+  html[data-design="vivo"] .vivo-content .inicio-hr-mobile a {
+    border-radius: 18px !important; min-height: 48px;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content [class*="quickGrid"] > a {
+    background: var(--ep2-surface-solid) !important; border: 1px solid var(--ep2-line) !important; box-shadow: var(--ep2-shadow-1) !important;
+  }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content [class*="quickGrid"] > a svg { color: var(--ep2-accent-strong); }
+
+  /* The welcome owns its own emerald surface; no dependence on a body band. */
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome { background: var(--ep2-grad-hero) !important; border: 0 !important; box-shadow: none !important; color: #F1FAF6 !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome :is(h2, p, time) { color: #F1FAF6 !important; }
+  html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .inicio-hr-welcome > a { background: rgba(255,255,255,.1) !important; color: #fff !important; border: 1px solid rgba(167,243,208,.3) !important; }
+  html[data-design="vivo"] .vivo-content .inicio-hr-welcome img { border: 2px solid rgba(57,245,106,.6); border-radius: 50%; }
+
+  .ep2-desktop-only { display: none; }
+}
+@media (max-width: 360px) {
+  html[data-design="vivo"] .vivo-content :is(.card, .inicio-card) { padding: 16px !important; }
+}
+
+/* 11 · POCKET (exclusive employee shell) ---------------------------------- */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header {
+  background: linear-gradient(135deg, #0B4037 0%, #062E29 70%, #031F1B 100%) !important; color: #F1FAF6 !important;
+  border-bottom: 1px solid rgba(167,243,208,.16) !important; box-shadow: 0 16px 32px -24px rgba(3,31,27,.8);
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+}
+/* Light text belongs to the dark bar only, never to the light surfaces that open from it. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header :is(a, span, button):not(:where(.notification-popover *, .pill, [role="group"] button[type="button"])) { color: #E3F3EC !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header :is(.notification-popover, .notification-popover :is(p, a), .pill, [role="group"] button[type="button"]) { color: var(--vivo-text) !important; }
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-header .pocket-employee-actions form :is(button, button span):not(:where([role="group"] button[type="button"])) { color: #03231D !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-nav a[aria-current="page"] {
+  background: linear-gradient(90deg, #10B981, #2BD86A) !important; color: #03231D !important; border-radius: 999px; font-weight: 700;
+}
+html[data-design="vivo"] .pocket-employee-shell .pocket-employee-content { background: transparent; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .pocket-employee-shell .pocket-employee-content :is(.card, section[class*="panel"], [class*="Card"]:not(a)) {
+  border-radius: 22px; background: var(--ep2-surface-solid); border: 1px solid var(--ep2-line); box-shadow: var(--ep2-shadow-2);
+}
+
+/* 12 · MODULE PANELS (CSS-module panels across Time Off, Performance, Inventory…) */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content main :is([class*="_panel__"], [class*="_card__"]):not(a):not(button):not(li) {
+  border-radius: var(--ep2-radius-lg);
+  border-color: var(--ep2-line);
+  box-shadow: var(--ep2-shadow-2);
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content main :is([class*="_panel__"], [class*="_card__"]):not(a):not(button):not(li) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72) 0%, rgba(10,36,31,.72) 100%);
+  border-color: var(--ep2-edge);
+}
+html[data-design="vivo"] .vivo-content main :is([class*="_eyebrow__"], [class*="_kicker__"], .inicio-eyebrow, .inicio-timeoff-kicker) {
+  letter-spacing: .14em; font-weight: 650; font-size: .72rem; color: var(--ep2-accent);
+}
+html[data-design="vivo"] .vivo-content main :is(h1.gx-heading, main.wrap > h1) { font-size: var(--ep2-text-2xl); }
+
+/* Nara floating assistant & chat surfaces */
+html[data-design="vivo"]:not([data-custom-palette="true"]) :is([class*="nara-assistant"], [class*="nara-knowledge-chat"]) :is([class*="_panel__"], [class*="_dialog__"], [class*="_window__"]) {
+  border-radius: var(--ep2-radius-lg) !important; border: 1px solid var(--ep2-line) !important; box-shadow: var(--ep2-shadow-3) !important;
+}
+
+/* Desktop dashboard spacing */
+@media (min-width: 900px) {
+  html[data-design="vivo"] .vivo-content .inicio { gap: 22px; max-width: 1320px; }
+}
+
+/* 13 · HARKAT CRM / PANEL DEL PROPIETARIO ---------------------------------- */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.16), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%) !important;
+  color: #EAF7F1 !important; border: 1px solid rgba(167,243,208,.18) !important; border-radius: 24px !important;
+  padding: clamp(18px, 3vw, 32px) !important; box-shadow: 0 28px 56px -30px rgba(3,31,27,.7) !important;
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head :is(h1, p, .crm-sub, span) { color: inherit !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head .crm-eyebrow { color: #39F56A !important; letter-spacing: .16em; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-head a { color: #F1FAF6 !important; border-color: rgba(167,243,208,.3) !important; background: rgba(255,255,255,.06) !important; border-radius: 999px !important; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x :is(.crm-card, .crm-kpi) {
+  background: var(--ep2-surface) !important; border: 1px solid var(--ep2-line) !important;
+  border-radius: 22px !important; box-shadow: var(--ep2-shadow-2) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .crm-x :is(.crm-card, .crm-kpi) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72), rgba(10,36,31,.72)) !important; border-color: var(--ep2-edge) !important;
+}
+html[data-design="vivo"] .vivo-content .crm-x :is(.crm-kpi .num, .num) { font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: -.03em; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-kpi-icon { background: var(--ep2-accent-soft) !important; color: var(--ep2-accent-strong) !important; border-radius: 14px !important; }
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content .crm-x .crm-kpi-icon { color: #39F56A !important; }
+html[data-design="vivo"] .vivo-content .crm-x .crm-table-wrap { border-radius: 18px; border: 1px solid var(--ep2-line); overflow: auto; }
+html[data-design="vivo"] .vivo-content .crm-x .crm-section-title { letter-spacing: -.01em; }
+
+/* 14 · AJUSTES (centro de configuración) ------------------------------------ */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-hub-hero {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.16), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%);
+  color: #EAF7F1; border: 1px solid rgba(167,243,208,.18); border-radius: 24px; box-shadow: 0 28px 56px -30px rgba(3,31,27,.7);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-hub-hero :is(h1, p, strong) { color: #F1FAF6; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content :is(.settings-entry, .settings-context, .settings-org-picker, .settings-hub-shortcuts) {
+  border-radius: 20px; border-color: var(--ep2-line); background: var(--ep2-surface); box-shadow: var(--ep2-shadow-1);
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) .vivo-content :is(.settings-entry, .settings-context, .settings-org-picker, .settings-hub-shortcuts) {
+  background: linear-gradient(160deg, rgba(19,60,51,.72), rgba(10,36,31,.72)); border-color: var(--ep2-edge);
+}
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-entry:hover { border-color: color-mix(in srgb, var(--ep2-accent) 45%, transparent); box-shadow: var(--ep2-shadow-2); }
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .settings-org-choice.is-selected { background: linear-gradient(90deg, #10B981, #2BD86A); color: #03231D; border-color: transparent; }
+html[data-design="vivo"] .vivo-content .settings-count { font-variant-numeric: tabular-nums; }

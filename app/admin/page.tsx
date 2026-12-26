@@ -14,6 +14,8 @@ import { createAdminSupabase, requireAdmin } from "../../lib/admin";
 import {roleTrainingEnabled} from '../../lib/role-training-policy';
 import AdminUserList from '../components/admin-user-list';
 import OwnerUserCreate from '../components/owner-user-create';
+import vision from './vision3-admin.module.css';
+import { Button } from "../ui";
 
 type PageProps = {
   searchParams: Promise<{ updated?: string; reviewed?: string; ticket?: string; support?: string }>;
@@ -37,10 +39,23 @@ export default async function Admin({ searchParams }: PageProps) {
 
   const supportOpsDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const admin = createAdminSupabase();
+  // Confidential ARCO cases are visible only to the platform owner.
+  // The query is scoped before the service-role client fetches any ticket text.
+  let openTicketCountQuery=admin.from("support_tickets")
+    .select("*",{count:"exact",head:true})
+    .in("status",["open","in_progress","waiting_user"]);
+  let visibleTicketQuery=admin.from("support_tickets")
+    .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
+    .in("status",["open","in_progress","waiting_user"]);
+  if(operatorRole!=="owner"){
+    openTicketCountQuery=openTicketCountQuery.neq("category","privacidad");
+    visibleTicketQuery=visibleTicketQuery.neq("category","privacidad");
+  }
 
   const [
     { data: users },
-    { count: userCount },
+    { count: activeUserCount },
+    { count: activeExternalUserCount },
     { data: plans },
     { count: examAttempts },
     { count: projectSubmissions },
@@ -58,7 +73,8 @@ export default async function Admin({ searchParams }: PageProps) {
       .neq("role", "owner").is("deleted_at",null)
       .order("created_at", { ascending: false })
       .limit(100),
-    admin.from("profiles").select("*", { count: "exact", head: true }),
+    admin.from("profiles").select("*", { count: "exact", head: true }).is("deleted_at", null).eq("status", "active"),
+    admin.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null).eq("status", "active").neq("role", "owner"),
     admin.from("plans").select("*").order("sort_order"),
     admin.from("exam_attempts").select("*", { count: "exact", head: true }),
     admin.from("project_submissions").select("*", { count: "exact", head: true }),
@@ -83,16 +99,8 @@ export default async function Admin({ searchParams }: PageProps) {
       .select("id,actor_user_id,action,target_type,target_id,metadata,created_at")
       .order("created_at", { ascending: false })
       .limit(20),
-    admin
-      .from("support_tickets")
-      .select("*", { count: "exact", head: true })
-      .in("status", ["open", "in_progress", "waiting_user"]),
-    admin
-      .from("support_tickets")
-      .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
-      .in("status", ["open", "in_progress", "waiting_user"])
-      .order("created_at", { ascending: true })
-      .limit(30),
+    openTicketCountQuery,
+    visibleTicketQuery.order("created_at",{ascending:true}).limit(30),
     admin
       .from("support_suggestions")
       .select("id,user_id,title,category,status,detail,created_at")
@@ -116,23 +124,43 @@ export default async function Admin({ searchParams }: PageProps) {
   }
 
   return (
-    <LocalizedContent><main className="wrap admin-workspace">{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
-      <div className="nav">
-        <div>
-          <span className="pill">Propietario y administración</span>
-          <h1>Panel de control</h1>
+    <LocalizedContent><main className={"wrap admin-workspace "+vision.workspace}>{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
+      <div className={"nav "+vision.hero}>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">Propietario y administración</p><h1>Panel de control</h1>
           <p className="muted">Usuarios, planes, acceso y actividad académica.</p>
         </div>
         <a className="btn secondary" href="/dashboard">Mi cuenta</a>
       </div>
-      <nav className="admin-links" aria-label="Secciones de administración">
+      <section className={vision.command} aria-label="Centro de mando administrativo">
+        <div className={vision.commandIntro}>
+          <span className={vision.kicker}>GARCILOGA · MISSION CONTROL</span>
+          <h2>Tu operación, conectada.</h2>
+          <p>Accede a las cuentas, la atención y las revisiones desde los datos reales que tu rol puede consultar.</p>
+        </div>
+        <nav className={vision.commandNav} aria-label="Ir a áreas operativas">
+          <a className={vision.commandLink} href="#vision3-admin-accounts"><span>01 · CUENTAS</span><strong>Gestión de personas</strong><small>{activeExternalUserCount===null?'Conteo no disponible':activeExternalUserCount+' cuentas externas activas'}</small></a>
+          <a className={vision.commandLink} href={supportOpsDraftEnabled?'/admin/support':'#support-tickets'}><span>02 · SOPORTE</span><strong>Bandeja de atención</strong><small>{openSupportTickets===null?'Conteo no disponible':openSupportTickets+' tickets abiertos'}</small></a>
+          <a className={vision.commandLink} href="#vision3-admin-projects"><span>03 · REVISIÓN</span><strong>Proyectos y entregables</strong><small>Continuar las revisiones autorizadas</small></a>
+        </nav>
+      </section>
+      <nav className={"admin-links "+vision.quickLinks} aria-label="Secciones de administración">
+        {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · Harkat y Finanzas</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/marketing/autopilot">Harkat Marketing Autopilot</a>}
+        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_QUEUE_ENABLED==='1'&&<a className="btn" href="/admin/nara-publications">Nara · Cola editorial</a>}
+        {operatorRole==='owner'&&process.env.GARCILOGA_NARA_ENABLED==='1'&&process.env.GARCILOGA_NARA_SITE_BRAIN_ENABLED==='1'&&<a className="btn" href="/admin/nara-conocimiento">Nara · Aprendizaje web</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
+        {operatorRole==='owner'&&<a className="btn secondary" href="/demo-prisma">Ver expediente PRISMA privado · Mariana Vega</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/demo-links">Enlaces de demo para clientes</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/p0-discounts">Descuentos comerciales</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/backups">Respaldo y recuperación</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/communications">Comunicados</a>}
         <a className="btn" href="/admin/clients">Clientes y núcleo empresarial</a>
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
-        {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
+        {operationsEnabled()&&<a className="btn" href="/admin/crm">Harkat, beta cerrada y operación</a>}
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
@@ -162,14 +190,15 @@ export default async function Admin({ searchParams }: PageProps) {
         </div>
       )}
 
-      <div className="grid grid4">
+      <div className={"grid grid4 "+vision.metricGrid}>
         <div className="card">
-          <div className="muted">Usuarios</div>
-          <div className="stat">{userCount ?? 0}</div>
+          <div className="muted">Usuarios activos</div>
+          <div className="stat">{activeUserCount ?? 0}</div>
         </div>
         <div className="card">
-          <div className="muted">Activos</div>
-          <div className="stat">{users?.filter((u) => u.status === "active").length ?? 0}</div>
+          <div className="muted">Cuentas externas activas</div>
+          <div className="stat">{activeExternalUserCount ?? 0}</div>
+          <p className="muted">No incluye al propietario.</p>
         </div>
         <div className="card">
           <div className="muted">Intentos de examen</div>
@@ -199,9 +228,12 @@ export default async function Admin({ searchParams }: PageProps) {
         </div>
       )}
 
-      <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      <section id="vision3-admin-accounts" className={vision.accountAnchor} aria-label="Gestión de cuentas">
+        <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      </section>
+      {operatorRole === "owner" && <p className="muted" style={{marginTop: 12, fontSize: "0.9rem"}}><a href="/admin/users/history">Consultar historial de cuentas eliminadas</a> · Disponible solo para el propietario.</p>}
 
-      {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
+      {!supportOpsDraftEnabled&&<div id="support-tickets" className="card" style={{ marginTop: 18, scrollMarginTop: "8rem" }}>
         <span className="pill">GARCILOGA SUPPORT</span>
         <h2>Bandeja de soporte</h2>
         <p className="muted">Responde tickets, cambia prioridad y controla el estado desde el mismo panel.</p>
@@ -217,7 +249,7 @@ export default async function Admin({ searchParams }: PageProps) {
                   Usuario {supportTicket.user_id} · {supportTicket.category} · {supportModuleLabel(supportTicket.affected_module)} · {supportTicket.priority} · {supportTicket.status}
                 </p>
                 <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>
-                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
+                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><Button variant="secondary" type="submit">Ver como usuario</Button></form>}
                 <form action="/api/admin/support/tickets/update" method="post" style={{ display:"grid", gap:10, maxWidth:760 }}>
                   <input type="hidden" name="ticket_id" value={supportTicket.id} />
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -236,7 +268,7 @@ export default async function Admin({ searchParams }: PageProps) {
                     </select>
                   </div>
                   <textarea name="reply" rows={4} maxLength={8000} placeholder="Respuesta opcional para el usuario" style={{padding:10,borderRadius:10,border:"1px solid #d8dee8"}} />
-                  <button className="btn secondary" type="submit">Guardar / responder</button>
+                  <Button variant="secondary" type="submit">Guardar / responder</Button>
                 </form>
               </div>
             ))}
@@ -261,7 +293,7 @@ export default async function Admin({ searchParams }: PageProps) {
         )}
       </div>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      <div id="vision3-admin-projects" className="card" style={{ marginTop: 18, scrollMarginTop: 24 }}>
         <h2>Revisión de proyectos</h2>
         <p className="muted" style={{lineHeight:1.6}}>
           Guía sugerida de puntuación: problema y alcance 15 pts · arquitectura 20 ·
@@ -302,7 +334,7 @@ export default async function Admin({ searchParams }: PageProps) {
                     placeholder="Feedback para el alumno"
                     style={{ padding: 10, borderRadius: 10, border: "1px solid #d8dee8", font: "inherit" }}
                   />
-                  <button className="btn secondary" type="submit">Guardar revisión</button>
+                  <Button variant="secondary" type="submit">Guardar revisión</Button>
                 </form>
               </div>
             ))}
@@ -348,9 +380,3 @@ export default async function Admin({ searchParams }: PageProps) {
     </main></LocalizedContent>
   );
 }
-
-
-
-
-
-

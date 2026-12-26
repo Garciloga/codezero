@@ -1,0 +1,214 @@
+{
+  "date": "2026-10-28",
+  "zonePr": 267,
+  "integrationBranch": "feat/detroid-chat-06-integracion",
+  "zoneBranch": "planning/zona-de-abordaje-20261026",
+  "mainBase": "0f99ac02f44683f386f011ec92c0a5c0e815c876",
+  "sources": {
+    "prisma": {
+      "pr": 279,
+      "sha": "829e9389171fc986c3184008adc90f80baa202b0"
+    },
+    "android": {
+      "pr": 258,
+      "sha": "8d87a526e4e688583254a2294e65270eab974ed0"
+    },
+    "manifest": "b7b70b14b216085f18387dc3b8f3536f9e913b2d"
+  },
+  "merges": [
+    "895a9a35",
+    "ade4770a",
+    "8e917c1311089fa26845330eb2581dc29e292082"
+  ],
+  "conflictsResolved": [
+    {
+      "file": "next.config.ts",
+      "resolution": "Kept integration compiler API type checking and CPU guard; both sides equivalent."
+    }
+  ],
+  "integrationFiles": {
+    "count": 448,
+    "inventory": "ZONA_INTEGRATION_FILES_20261028.txt",
+    "deletedMainFiles": 0,
+    "scope": "Current candidate including evidence documentation; test source refs are recorded per control"
+  },
+  "tests": {
+    "typecheck": "PASS",
+    "fullSuiteInitial": {
+      "sha": "8e917c1311089fa26845330eb2581dc29e292082",
+      "tests": 2920,
+      "passed": 2915,
+      "failed": 5,
+      "status": "FAIL",
+      "log": "/tmp/zona-full-tests.log"
+    },
+    "experience": {
+      "tests": 297,
+      "passed": 297,
+      "status": "PASS"
+    },
+    "updatedContracts": {
+      "brand": 17,
+      "widget": 10,
+      "publicEditorial": 5,
+      "status": "PASS",
+      "note": "Focused reruns only; broad run not relabeled PASS"
+    },
+    "academyInterfaceTranslations": {
+      "sources": 393,
+      "values": 1179,
+      "status": "PASS",
+      "nativeReview": false
+    },
+    "android": {
+      "status": "PASS",
+      "testSuites": 3,
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "lint": {
+        "Warning": 27
+      },
+      "apkSha256": "f5679d736bcc5d577fb29ab38a9de7eee0b6d26c7e70d3b4192138d5cd80c84b",
+      "artifactPrivateOnly": true,
+      "deviceAcceptance": "PENDING",
+      "commercialSignature": "PENDING"
+    },
+    "githubActions": "BLOCKED: account billing / spend limit",
+    "authenticatedE2E": "PENDING; explicitly not required for merge by owner",
+    "localizationBeforeReconciliation": {
+      "tests": 6,
+      "passed": 5,
+      "failed": 1,
+      "status": "FAIL",
+      "findings": 8931,
+      "note": "Narrative/editorial and inline locale data require coverage reconciliation; zero gate preserved."
+    },
+    "localizationFinal": {
+      "status": "PASS",
+      "missingActive": 0,
+      "unreleasedAuthoringFindings": 7092,
+      "sourceCommit": "0acf9b95",
+      "scope": "Detected active interface labels; not editorial approval of unpublished chapters or twelve course packs"
+    },
+    "previousNextBuild": {
+      "status": "PASS",
+      "sha": "2291abe8c6e72dfe58f536e38d0b541477a4a3ef",
+      "staticPages": 225,
+      "log": "/tmp/zona-build-final.log"
+    },
+    "nextBuild": {
+      "status": "PASS",
+      "sourceCommit": "8344868b",
+      "staticPages": 225,
+      "log": "/tmp/zona-release-build.log"
+    },
+    "fullSuiteLatest": {
+      "tests": 3231,
+      "passed": 3231,
+      "failed": 0,
+      "skipped": 0,
+      "status": "PASS",
+      "sourceCommit": "0acf9b95"
+    },
+    "ciLocalReconciled": {
+      "status": "PASS",
+      "controls": 32,
+      "originalRun": "31/32 PASS on 0acf9b95; one outdated roadmap gate",
+      "correction": "8344868b: roadmap, focused tests, page security and build rerun",
+      "singleShaCertification": false,
+      "report": "LOCAL_VALIDATION_FINAL_20261028.json"
+    }
+  },
+  "rubros": {
+    "ZA-01": "PENDING: 12 course packs / 246 units need EN/PT/FR",
+    "ZA-02": "CODE_INTEGRATED_AND_LOCALLY_BUILT; device/commercial signature pending",
+    "ZA-03": "BLOCKED: real DB/Auth/Storage backup access and isolated restore target not configured",
+    "ZA-04": "CODE_INTEGRATED; prior manual pilot accepted; chapter 1 only active in QA"
+  },
+  "translationInventory": {
+    "detected": 13851,
+    "findings": 8931,
+    "warnings": 0,
+    "publicPageFindings": 0,
+    "missingCoursePacks": [
+      {
+        "key": "ai_at_work",
+        "units": 15
+      },
+      {
+        "key": "candidate_assessment",
+        "units": 15
+      },
+      {
+        "key": "cross_sell",
+        "units": 24
+      },
+      {
+        "key": "employability",
+        "units": 15
+      },
+      {
+        "key": "grc_advanced",
+        "units": 45
+      },
+      {
+        "key": "manager_toolkit",
+        "units": 15
+      },
+      {
+        "key": "metrics_lab",
+        "units": 15
+      },
+      {
+        "key": "onboarding_30_60_90",
+        "units": 15
+      },
+      {
+        "key": "professional_languages",
+        "units": 15
+      },
+      {
+        "key": "red_flags",
+        "units": 24
+      },
+      {
+        "key": "retention",
+        "units": 24
+      },
+      {
+        "key": "upsell",
+        "units": 24
+      }
+    ],
+    "missingUnits": 246
+  },
+  "securityRisks": [
+    "Translations of twelve course packs and unpublished narratives pending; active interface translation gate resolved.",
+    "Physical Android acceptance and signing continuity unverified",
+    "Real project DB/Auth/Storage full recovery unverified",
+    "Manual pilot does not prove every multi-tenant boundary"
+  ],
+  "releaseReady": false,
+  "deployed": false,
+  "mainModified": false,
+  "detroidModified": false,
+  "remoteMigrationsApplied": false,
+  "stripeModified": false,
+  "publicFlagsChanged": false,
+  "historicalProgressPercent": 27,
+  "certified": false,
+  "latestLocalValidation": {
+    "status": "PASS",
+    "primarySourceCommit": "0acf9b95",
+    "correctionCommit": "8344868b",
+    "unitTests": 3231,
+    "localControls": 42,
+    "activeLocalizationMissing": 0,
+    "report": "LOCAL_VALIDATION_FINAL_20261028.json",
+    "singleShaCertification": false
+  },
+  "initialCodeSha": "2291abe8c6e72dfe58f536e38d0b541477a4a3ef",
+  "currentCodeRef": "8344868b"
+}

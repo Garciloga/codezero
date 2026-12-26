@@ -48,7 +48,7 @@ export default async function OwnerCurriculumInspector({ searchParams }: Props) 
 
     return <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div><span className="pill">{copy.owner}</span><h1>{copy.title}</h1>
+        <div><header className="gx-heading"><p className="gx-eyebrow">{copy.owner}</p><h1>{copy.title}</h1></header>
           <p className="muted">{copy.intro}</p></div>
         <div className="public-actions"><Link className="btn" href="/admin/curriculum/drafts">Borradores académicos · GRC y Coming soon</Link><Link className="btn secondary" href={"/admin/curriculum/reviews?program="+program.key}>Revisión editorial por lección</Link><Link className="btn secondary" href="/admin">{copy.back}</Link></div>
       </div>

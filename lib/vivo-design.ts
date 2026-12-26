@@ -30,7 +30,7 @@ export const VIVO_DARK_COLORS = {
 } as const;
 export const VIVO_THEME_CSS = `html[data-design="vivo"][data-appearance="dark"]{color-scheme:dark;${Object.entries(VIVO_DARK_COLORS).map(([key,value])=>`--vivo-theme-${key}:${value}`).join(";")}}`;
 export const VIVO_FONTS = {
-  heading: "Inter",
+  heading: "Outfit",
   body: "Inter",
 } as const;
 export const VIVO_CSS_VARIABLES = {
@@ -41,10 +41,10 @@ export const VIVO_CSS_VARIABLES = {
   "--vivo-focus": "var(--ds-focus,#BF481F)",
   "--vivo-hover": "color-mix(in srgb,var(--vivo-primary) 88%,#000)",
   "--fuente-cuerpo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-  "--fuente-titulo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-  "--radio-tarjeta": "20px",
-  "--radio-bloque": "24px",
-  "--radio-control": "999px",
+  "--fuente-titulo": 'var(--font-orbit-heading,var(--font-ui,Inter)),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  "--radio-tarjeta": "12px",
+  "--radio-bloque": "12px",
+  "--radio-control": "10px",
   "--radio-pill": "999px",
   "--vivo-progress-height": "10px",
 };

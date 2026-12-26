@@ -1,0 +1,24 @@
+✔ verified import dedupes by consented contact, rejects missing consent and strips protected attributes (3.367722ms)
+✔ unauthorized or scraped sources are refused (0.334925ms)
+✔ suppression list blocks re-import (0.295655ms)
+✔ CV/assessment reuse and partner sharing require explicit consent (2.583942ms)
+✔ search is skill-based and refuses protected attributes (0.848578ms)
+✔ partner scope is bounded by skills, consent and expiry; denials are audited (0.658502ms)
+✔ revocation stops contact, cancels human follow-ups and is audited with tamper detection (1.016871ms)
+✔ consent expiry, referral and invitation flow require the person to act (0.468365ms)
+✔ admin sourcing page is mobile friendly and accessible (1.030371ms)
+✔ production requires a strong contact pepper (0.266782ms)
+✔ invitation tokens are hashed, shaped and expire (0.313903ms)
+✔ public invitation page is mobile friendly and admin manages partners (0.222575ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.921544
+(node:24177) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/network/index.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

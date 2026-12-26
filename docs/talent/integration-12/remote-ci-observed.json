@@ -1,0 +1,98 @@
+{
+  "466": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 125819378054,
+        "run_id": 41607051988,
+        "workflow_name": "Talent 02 contract and operations policy",
+        "head_branch": "feature/talent-02-crm-pipeline",
+        "run_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41607051988",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOU-Jys88AAAAdS2tZhg",
+        "head_sha": "5d9b71b4dfc4bf1349f07c3eef7e10a5c0199cfd",
+        "url": "https://api.github.com/repos/Garciloga/codezero/actions/jobs/125819378054",
+        "html_url": "https://github.com/Garciloga/codezero/actions/runs/41607051988/job/125819378054",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-03T08:56:40Z",
+        "started_at": "2026-11-03T08:56:40Z",
+        "completed_at": "2026-11-03T08:56:42Z",
+        "name": "policy",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/Garciloga/codezero/check-runs/125819378054",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 0,
+        "runner_name": "",
+        "runner_group_id": 0,
+        "runner_group_name": ""
+      }
+    ]
+  },
+  "467": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 125803936183,
+        "run_id": 41602378381,
+        "workflow_name": "Talent finance safe validation",
+        "head_branch": "feature/talent-08-finance-stripe",
+        "run_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41602378381",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOU-Jys88AAAAdSn-5tw",
+        "head_sha": "8d9947616ae5975a718319568e1b161e09b44f21",
+        "url": "https://api.github.com/repos/Garciloga/codezero/actions/jobs/125803936183",
+        "html_url": "https://github.com/Garciloga/codezero/actions/runs/41602378381/job/125803936183",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-03T08:19:06Z",
+        "started_at": "2026-11-03T08:19:06Z",
+        "completed_at": "2026-11-03T08:19:09Z",
+        "name": "safe-finance",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/Garciloga/codezero/check-runs/125803936183",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 0,
+        "runner_name": "",
+        "runner_group_id": 0,
+        "runner_group_name": ""
+      }
+    ]
+  },
+  "468": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 125813507879,
+        "run_id": 41605295469,
+        "workflow_name": "Talent 07 isolated QA",
+        "head_branch": "feature/talent-07-hiring-room-offers",
+        "run_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295469",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOU-Jys88AAAAdSxHHJw",
+        "head_sha": "e13e16faf8f598d8135a5e76eec8b04ee33b75eb",
+        "url": "https://api.github.com/repos/Garciloga/codezero/actions/jobs/125813507879",
+        "html_url": "https://github.com/Garciloga/codezero/actions/runs/41605295469/job/125813507879",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-03T08:42:39Z",
+        "started_at": "2026-11-03T08:42:39Z",
+        "completed_at": "2026-11-03T08:42:42Z",
+        "name": "isolated-qa",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/Garciloga/codezero/check-runs/125813507879",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 0,
+        "runner_name": "",
+        "runner_group_id": 0,
+        "runner_group_name": ""
+      }
+    ]
+  }
+}

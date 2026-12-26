@@ -42,7 +42,7 @@ test('index is static and contains no company/person identifiers or paid provide
 });
 test('5.1/5.2: center is in the menu and collaboration rules exist in every locale', async () => {
   const fs = await import('node:fs');
-  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Recursos", "\/resources", "help"\]/);
+  assert.match(fs.readFileSync('lib/navigation-workspaces.ts', 'utf8'), /item\('Recursos','\/resources','help'\)/);
   const { COLLABORATION_RULES } = await import('../lib/expansion/resource-catalog.mjs');
   for (const k of ['community', 'mentoring']) for (const l of ['es', 'en', 'pt', 'fr']) assert.ok(COLLABORATION_RULES[k][l].length > 20, k + l);
 });

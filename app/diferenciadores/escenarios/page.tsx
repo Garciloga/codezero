@@ -15,7 +15,7 @@ export default async function ScenarioStudio(){
  const t=await serverTranslator();
  const catalog=scenarioCatalog(SIMULATOR_SCENARIOS,SIMULATOR_VERSION);
  const enabled=situationSimulatorEnabled();
- return <LocalizedContent><main className="wrap d4-page"><p className="muted">SCENARIO STUDIO</p><h1>Escenarios de práctica</h1>
+ return <LocalizedContent><main className="wrap d4-page"><p className="muted">SCENARIO STUDIO</p><header className="gx-heading"><h1>Escenarios de práctica</h1></header>
   <p>Cada escenario tiene una versión, sus pasos y una rúbrica explícita. El puntaje describe la práctica en el caso ficticio; no califica desempeño laboral. Cualquier decisión crítica marca la partida para revisión, sin importar el puntaje.</p>
   <div className="d4-products">{catalog.map(s=><article className="card" key={s.key}><span className="pill">{t(s.role)}</span><h2>{t(s.title)}</h2>
    <p>Versión {s.version} · {s.steps} decisiones · {s.critical} opciones críticas</p>

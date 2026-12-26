@@ -1,0 +1,13 @@
+▲ Next.js 16.4.3 (webpack)
+✓ Running next.config.ts took 32ms
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+  ✓ workerThreads
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 20.9s
+  Running TypeScript ...
+uncaughtException Error: Worker terminated due to reaching memory limit: JS heap out of memory
+    at ignore-listed frames {
+  code: 'ERR_WORKER_OUT_OF_MEMORY'
+}

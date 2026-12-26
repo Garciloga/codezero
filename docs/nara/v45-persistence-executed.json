@@ -1,0 +1,25 @@
+{
+  "id": "nara-v45-executed-diagnostic",
+  "schema": 1,
+  "method": "Native Node 22.16.0 node --test, temporary SQLite databases and node:crypto; synthetic scope resolver. Repository blobs matched executed files as recorded in preceding run.",
+  "diagnostics": {
+    "passed": 22,
+    "total": 22,
+    "failed": 0
+  },
+  "nativeNodeExecuted": true,
+  "provenance": {
+    "contextV25": "40fc6a2e8c0588a2cafc9b7b69232bf10b92bb6b",
+    "persistenceV45": "0fb2972402ccac70ba422c2c5c5bd48539cac4dc",
+    "testsV45": "1bf8319e29d5052e4290ad4c32e138dd0a14ac81"
+  },
+  "localDiskVerified": true,
+  "realAuthenticationIntegrated": false,
+  "productionTenantIsolationCertified": false,
+  "securePhysicalErasureVerified": false,
+  "rollbackOfEntireDatabaseProtected": false,
+  "keyRotationImplemented": false,
+  "productionApproved": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "cumulativeReported": 648
+}

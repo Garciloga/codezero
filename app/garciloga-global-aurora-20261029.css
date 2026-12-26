@@ -1,0 +1,86 @@
+/*
+ * Garciloga · approved G Aurora on all authenticated pages.
+ * Inicio keeps its original, already-approved watermark. Other routes
+ * receive the same decorative G behind their content from the shared shell.
+ * No duplicate logo, text overlay, DB state or native Android changes.
+ */
+html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+  position: relative;
+  isolation: isolate;
+  --garciloga-global-g-opacity: .16;
+  --garciloga-global-g-glow: rgba(48,190,136,.065);
+}
+html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+  content: "";
+  position: absolute;
+  top: clamp(110px, 13vh, 165px);
+  right: clamp(-24px, 2vw, 48px);
+  width: clamp(310px, 45vw, 720px);
+  aspect-ratio: 463 / 475;
+  background: url("/brand-g.svg") center / contain no-repeat;
+  opacity: var(--garciloga-global-g-opacity);
+  -webkit-mask-image: linear-gradient(to right,transparent 0%,rgba(0,0,0,.36) 23%,#000 58%);
+  mask-image: linear-gradient(to right,transparent 0%,rgba(0,0,0,.36) 23%,#000 58%);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::after {
+  content: "";
+  position: absolute;
+  top: clamp(92px, 12vh, 145px);
+  right: 0;
+  width: min(55vw, 790px);
+  height: min(72vw, 690px);
+  background: radial-gradient(ellipse at 65% 38%,var(--garciloga-global-g-glow),transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"] > .page-motion {
+  position: relative;
+  z-index: 1;
+}
+html[data-design="vivo"][data-appearance="dark"] .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+  --garciloga-global-g-opacity: .22;
+  --garciloga-global-g-glow: rgba(69,217,155,.16);
+}
+html[data-design="vivo"][data-appearance="dark"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+  filter: brightness(1.12) saturate(.85);
+}
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+    --garciloga-global-g-opacity: .115;
+    --garciloga-global-g-glow: rgba(48,190,136,.05);
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+    top: 65px;
+    right: -18px;
+    width: min(82vw,410px);
+    -webkit-mask-image: linear-gradient(to right,transparent 0%,#000 65%);
+    mask-image: linear-gradient(to right,transparent 0%,#000 65%);
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::after {
+    top: 65px;
+    width: 85vw;
+    height: 65vw;
+  }
+  html[data-design="vivo"][data-appearance="dark"] .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+    --garciloga-global-g-opacity: .15;
+    --garciloga-global-g-glow: rgba(69,217,155,.095);
+  }
+}
+/* Writing mode must remain distraction-free. */
+html[data-design="vivo"] .vivo-shell[data-focus-mode="on"] > .vivo-content[data-brand-aurora="global"]::before,
+html[data-design="vivo"] .vivo-shell[data-focus-mode="on"] > .vivo-content[data-brand-aurora="global"]::after {
+  display: none;
+}
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"] {
+    --garciloga-global-g-opacity: .045;
+    --garciloga-global-g-glow: transparent;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::after {display:none;}
+}
+@media (forced-colors:active), print {
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::before,
+  html[data-design="vivo"] .vivo-shell > .vivo-content[data-brand-aurora="global"]::after {display:none;}
+}

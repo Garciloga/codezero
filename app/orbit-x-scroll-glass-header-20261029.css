@@ -1,0 +1,68 @@
+/*
+ * Garciloga Orbit X · option 1: persistent frosted navigation on scroll.
+ * Reuse the existing rAF-throttled scroll state on VivoShell. Never animate
+ * sticky geometry: the Android safe area, bottom dock and support stay fixed.
+ * Opaque controls retain contrast; only the chrome surface becomes glass.
+ */
+@media screen and (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+  }
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-content > .vivo-toolbar {
+    background: color-mix(in srgb, var(--vivo-surface) 20%, transparent) !important;
+    border-bottom-color: color-mix(in srgb, var(--vivo-text) 16%, transparent);
+    box-shadow: 0 6px 22px -20px color-mix(in srgb, var(--vivo-text) 50%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+  }
+}
+@media screen and (max-width: 900px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    /* Keep header geometry unchanged so the WebView dock and safe area do not jump. */
+    transition: background-color .24s ease, box-shadow .24s ease !important;
+  }
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar {
+    /* Keep 94% of the configured sidebar colour. The former 68% translucent
+       panel blended with bright cards and made text/icons hard to read;
+       the token also respects custom light or dark sidebars. */
+    background: color-mix(in srgb, var(--vivo-sidebar, #073a2d) 94%, transparent) !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px -19px rgba(0, 0, 0, .58);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+  }
+  /* Keep account navigation fully legible and operable while open or focused. */
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar:has(> .vivo-mobile-navigation[open]),
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar:focus-within {
+    background: var(--vivo-sidebar, #073a2d) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar,
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    transition: none !important;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar {
+    background: var(--vivo-sidebar, #073a2d) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-content > .vivo-toolbar {
+    background: var(--vivo-surface) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media print {
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar,
+  html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-content > .vivo-toolbar {
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

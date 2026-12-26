@@ -7,7 +7,7 @@ html[data-design="vivo"] .gx-enterprise-layout-settings{position:relative;z-inde
 html[data-design="vivo"] .gx-enterprise-layout-settings > summary{
   min-height:44px;display:inline-flex;align-items:center;gap:8px;
   padding:9px 16px;border:1px solid var(--vivo-border,var(--vivo-soft));
-  background:var(--vivo-surface);color:var(--vivo-text);border-radius:14px;
+  background:var(--vivo-surface);color:var(--vivo-text);border-radius:12px;
   font-weight:650;cursor:pointer;list-style:none;
 }
 .gx-enterprise-layout-settings > summary::-webkit-details-marker{display:none}
@@ -16,7 +16,7 @@ html[data-design="vivo"] .gx-enterprise-layout-menu{
   position:absolute;right:0;top:calc(100% + 8px);z-index:10;
   width:min(340px,calc(100vw - 30px));max-width:100%;padding:18px;
   background:var(--vivo-surface);border:1px solid var(--vivo-border,var(--vivo-soft));
-  border-radius:17px;box-shadow:0 18px 52px rgba(0,0,0,.18);
+  border-radius:12px;box-shadow:0 18px 52px rgba(0,0,0,.18);
 }
 html[data-design="vivo"] .gx-enterprise-layout-menu fieldset{padding:0;border:0;margin:0;display:grid;gap:6px}
 html[data-design="vivo"] .gx-enterprise-layout-menu legend{margin-bottom:9px;font-weight:700}
@@ -41,8 +41,8 @@ html[data-design="vivo"] .gx-enterprise-layout[data-ux-coaching="false"] .gx-ent
 html[data-design="vivo"] .gx-enterprise-layout[data-ux-role-progress="false"] .gx-enterprise-role-progress,
 html[data-design="vivo"] .gx-enterprise-layout[data-ux-quick-links="false"] .gx-enterprise-quick-links,
 html[data-design="vivo"] .gx-enterprise-layout[data-ux-impact="false"] .gx-enterprise-impact{display:none}
-html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-card{padding:clamp(14px,2vw,20px);gap:12px;border-radius:20px}
-html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-kpi{padding:14px;border-radius:16px}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-card{padding:clamp(14px,2vw,20px);gap:12px;border-radius:12px}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-kpi{padding:14px;border-radius:12px}
 html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-row{gap:12px}
 @media(max-width:600px){
   html[data-design="vivo"] .gx-enterprise-layout-toolbar{margin-bottom:12px}

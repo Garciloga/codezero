@@ -59,4 +59,5 @@
     <string name="push_channel_name">Garciloga notices</string>
     <string name="widget_private_title">%1$d pending</string>
     <string name="widget_private_detail">%1$d due this week · %2$d unread notices</string>
+    <string name="widget_prisma_open">Open Prisma →</string>
 </resources>

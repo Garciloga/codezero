@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "locale": "es",
+      "status": "PASS",
+      "scope": "real component with fixture API; flow, retry, conflict, 4 widths, labels and keyboard smoke"
+    },
+    {
+      "locale": "en",
+      "status": "PASS",
+      "scope": "real component with fixture API; flow, retry, conflict, 4 widths, labels and keyboard smoke"
+    },
+    {
+      "locale": "pt",
+      "status": "PASS",
+      "scope": "real component with fixture API; flow, retry, conflict, 4 widths, labels and keyboard smoke"
+    },
+    {
+      "locale": "fr",
+      "status": "PASS",
+      "scope": "real component with fixture API; flow, retry, conflict, 4 widths, labels and keyboard smoke"
+    }
+  ],
+  "consoleErrors": [],
+  "authenticatedSupabase": "NOT_EXECUTED"
+}

@@ -1,0 +1,338 @@
+/* Ajuste de estabilidad visual móvil · 20 noviembre 2026.
+ * Solo reflujo y proporciones: no altera rutas, permisos ni acciones.
+ * Corresponde a encabezado Vivo, pestañas de Inicio y alta de Talent Partner.
+ */
+@media screen and (max-width:900px),
+       screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+  /* El encabezado antiguo reservaba dos columnas. Los nuevos controles
+     (buscar, avisos y avatar) necesitan columnas propias para no solaparse. */
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar {
+    grid-template-columns:minmax(0,1fr) 40px 90px 40px !important;
+    grid-template-rows:auto !important;
+    gap:5px !important;
+    padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px)) !important;
+    align-items:center !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-logo {
+    grid-column:1 !important;grid-row:1 !important;
+    min-width:0 !important;max-width:min(100%,150px) !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-search-slot {
+    display:flex !important;grid-column:2 !important;grid-row:1 !important;
+    width:40px !important;min-width:0 !important;margin:0 !important;
+    align-items:center !important;justify-content:center !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-search-slot .gx-search-trigger {
+    display:flex !important;width:40px !important;min-width:40px !important;
+    height:40px !important;min-height:40px !important;
+    padding:0 !important;gap:0 !important;justify-content:center !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-mobile-header-actions {
+    display:flex !important;grid-column:3 !important;grid-row:1 !important;
+    position:static !important;justify-self:end !important;align-items:center !important;
+    justify-content:flex-end !important;width:90px !important;min-width:0 !important;
+    gap:5px !important;margin:0 !important;transform:none !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .notification-mobile-link {
+    display:inline-flex !important;position:relative !important;flex:0 0 40px !important;
+    align-items:center !important;justify-content:center !important;
+    width:40px !important;height:40px !important;min-width:0 !important;
+    padding:0 !important;margin:0 !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .gx-mobile-header-avatar {
+    flex:0 0 40px !important;width:40px !important;height:40px !important;
+    min-width:0 !important;max-width:40px !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .gx-mobile-header-avatar .vivo-avatar {
+    width:36px !important;height:36px !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-mobile-navigation {
+    display:block !important;grid-column:4 !important;grid-row:1 !important;
+    width:40px !important;min-width:40px !important;max-width:40px !important;
+    position:relative !important;margin:0 !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .vivo-mobile-navigation > summary {
+    box-sizing:border-box !important;width:40px !important;min-width:40px !important;
+    height:40px !important;min-height:40px !important;padding:0 !important;
+    display:grid !important;place-items:center !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .vivo-mobile-navigation > summary::before {
+    content:"☰";display:block;font-size:18px !important;line-height:1 !important;
+    color:var(--vivo-sidebar-text,#fff);
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .vivo-mobile-navigation[open] > summary::before {
+    content:"×";font-size:24px !important;
+  }
+  /* Los controles de navegación nunca invaden su columna vecina. */
+  html[data-design="vivo"] body .garciloga-mobile-tabs > :is(a,button,.gx-support-dock-slot) {
+    min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs > :is(a,.gx-mobile-more) > svg {
+    width:40px !important;height:29px !important;padding:4px 8px !important;
+    max-width:100% !important;
+  }
+  html[data-design="vivo"] body .garciloga-mobile-tabs > :is(a,.gx-mobile-more) > span {
+    font-size:clamp(10px,2.7vw,12px) !important;line-height:1.2 !important;
+    white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* Conservamos las cuatro vistas (alumno, equipo, empresa y admin).
+     En lugar de forzarlas en un 2×2 que ocupa medio móvil, deslizan en una fila. */
+  html[data-design="vivo"] body .vivo-content .inicio-page .inicio-tabs {
+    display:flex !important;flex-flow:row nowrap !important;
+    align-self:stretch !important;width:100% !important;max-width:100% !important;
+    overflow-x:auto !important;overflow-y:hidden !important;
+    overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
+    gap:5px !important;padding:5px !important;border-radius:12px !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  html[data-design="vivo"] body .vivo-content .inicio-page .inicio-tabs > a {
+    display:inline-flex !important;flex:0 0 auto !important;
+    width:auto !important;max-width:none !important;min-width:max-content !important;
+    min-height:44px !important;padding:9px 15px !important;
+    white-space:nowrap !important;overflow-wrap:normal !important;
+    font-size:clamp(13px,3.4vw,15px) !important;line-height:1.25 !important;
+    scroll-snap-align:start;
+  }
+  html[data-design="vivo"] body .vivo-content .inicio-page :is(.inicio,[class*="homeClock"],[class*="jornadaPulse"]) {
+    min-width:0;max-width:100%;box-sizing:border-box;
+  }
+  html[data-design="vivo"] body .vivo-content .inicio-page [class*="homeClockTimer"] {
+    font-size:clamp(30px,9vw,46px) !important;
+    font-variant-numeric:tabular-nums;letter-spacing:-.04em;
+    max-width:100%;white-space:nowrap;
+  }
+  /* Talent Partner: fieldset y checks reales, no inputs de formulario gigante. */
+  html[data-design="vivo"] body .vivo-content .talent-partner-form {
+    display:grid !important;grid-template-columns:minmax(0,1fr) !important;
+    gap:14px !important;min-width:0;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-form > label {
+    display:grid !important;grid-template-columns:minmax(0,1fr) !important;
+    gap:7px !important;font-size:15px !important;font-weight:650;
+    line-height:1.35;min-width:0;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-form input[type="date"] {
+    box-sizing:border-box;width:100% !important;min-width:0 !important;
+    max-width:100% !important;min-height:48px !important;
+    font-size:16px !important;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-scopes {
+    box-sizing:border-box;display:grid;min-inline-size:0;margin:0;
+    width:100%;padding:12px 14px;border:1px solid var(--vivo-border,#b4c7bc);
+    border-radius:12px;background:var(--vivo-surface,#fff);
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-scopes legend {
+    padding:0 7px;max-width:100%;font-size:16px !important;
+    font-weight:750;line-height:1.3;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-scopes .talent-partner-scope {
+    display:grid !important;grid-template-columns:22px minmax(0,1fr) !important;
+    align-items:center;gap:11px !important;
+    padding:9px 0;min-height:44px !important;
+    font-size:15px !important;line-height:1.35 !important;
+    font-weight:500;white-space:normal;overflow-wrap:break-word;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-scopes .talent-partner-scope input[type="checkbox"] {
+    display:block !important;position:static !important;
+    box-sizing:border-box !important;width:20px !important;height:20px !important;
+    min-width:20px !important;min-height:20px !important;max-width:20px !important;
+    padding:0 !important;margin:0 !important;flex:none !important;
+    accent-color:var(--vivo-primary,#09634d);
+    transform:none !important;
+  }
+  html[data-design="vivo"] body .vivo-content .talent-partner-form > button[type="submit"] {
+    width:100%;min-height:48px;
+  }
+}
+@media screen and (max-width:360px){
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar {
+    grid-template-columns:minmax(0,1fr) 36px 82px 36px !important;
+    gap:3px !important;
+  }
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-logo {max-width:min(100%,124px) !important}
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-search-slot,
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-search-slot .gx-search-trigger {width:36px !important;min-width:36px !important}
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-mobile-header-actions {width:82px !important;gap:2px !important}
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .notification-mobile-link {width:38px !important;flex-basis:38px !important}
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .gx-mobile-header-avatar {width:38px !important;height:38px !important;flex-basis:38px !important}
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-mobile-navigation,
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar .vivo-mobile-navigation > summary {width:36px !important;min-width:36px !important}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .inicio-page .inicio-tabs{scroll-behavior:auto}
+}
+
+/* HR mobile option 2 · preserve every workspace destination and support dock. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{
+  grid-auto-columns:minmax(0,1fr)!important;gap:2px!important;
+  padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))!important;
+  border-top:1px solid color-mix(in srgb,var(--vivo-primary) 24%,transparent)!important;
+  background:var(--vivo-surface)!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more){
+  min-height:54px!important;min-width:0!important;padding:4px 1px!important;gap:4px!important;
+  color:var(--vivo-muted)!important;border-radius:12px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more)>svg{
+  width:36px!important;height:30px!important;padding:5px 8px!important;box-sizing:border-box!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more)>span{
+  font-size:clamp(9px,2.6vw,11px)!important;line-height:1.15!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;text-align:center!important;overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  color:var(--vivo-text)!important;background:color-mix(in srgb,var(--vivo-primary) 15%,var(--vivo-surface))!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]>svg{
+  background:#81f3bd!important;color:#073329!important;
+ }
+}
+@media(forced-colors:active) and (max-width:767px){
+ html[data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{outline:2px solid Highlight!important}
+}
+
+
+/* HR mobile option 2 · account and notice center.
+ * Layout only: keep form actions, permissions, data and Pocket unchanged. */
+@media screen and (max-width:767px){
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.profile-page.gds-app{
+    min-width:0;max-width:100%;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .gds-app-heading-row{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .grid.grid2{
+    grid-template-columns:minmax(0,1fr);gap:12px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.card,.profile-photo-settings,#preferencias-moviles){
+    min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.card,.profile-photo-settings) :is(p,label){
+    line-height:1.45;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page :is(.btn,button[type="submit"]):not([role="switch"]){
+    min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > .gds-app-heading-row > .btn,
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page form[action="/api/profile/update"] > :is(input,button){
+    width:100%;min-width:0;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page form[action="/api/profile/update"] > input{
+    font-size:16px;min-height:44px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page > nav[aria-label="Periodo de tiempo de uso"]{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .profile-page .vivo-table-scroll{
+    max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-toolbar{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;min-width:0;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .gds-toolbar > .action-center-views{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .action-center-views > a{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:7px 4px;
+    font-size:clamp(11px,3.4vw,14px);line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-toolbar > form > button{
+    width:100%;min-height:44px;white-space:normal;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-groups{
+    gap:14px;min-width:0;max-width:100%;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card{
+    padding:12px;gap:10px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+    border-radius:14px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card header > .pill{
+    max-width:100%;white-space:normal;line-height:1.35;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer{
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer :is(a,button){
+    min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content .ox21-notice-card footer form > button{
+    width:100%;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-app-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  }
+  html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.gds-app:has(> .gds-toolbar .action-center-views) > .gds-app-actions > a{
+    min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;
+  }
+}
+
+/* HR mobile option 2: existing employee module permission cards. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados{
+  min-width:0;max-width:100%;padding:12px;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados > div > div{
+  grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-width:0;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados > div > div > div{
+  min-width:0;max-width:100%;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados :is(label,[role="checkbox"]){
+  min-height:44px;max-width:100%;white-space:normal;line-height:1.4;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados button{
+  width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados summary{
+  min-height:44px;line-height:1.4;cursor:pointer;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content #permisos-empleados details ul{
+  padding-inline-start:20px;overflow-wrap:anywhere;
+ }
+}
+
+
+/* HR mobile option 2: compact landscape dock. Preserve the keyboard override and safe areas. */
+@media screen and (max-width:767px) and (max-height:500px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs > :is(a,.gx-mobile-more){
+  min-height:44px!important;gap:2px!important;padding-block:2px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs > :is(a,.gx-mobile-more) > svg{
+  width:28px!important;height:22px!important;padding:2px 5px!important;
+ }
+}
+@media screen and (max-width:767px){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs > :is(a,.gx-mobile-more):focus-visible{
+  outline:2px solid var(--vivo-primary);outline-offset:-3px;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs > .gx-support-dock-slot{
+  min-width:0;max-width:100%;box-sizing:border-box;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"][data-mobile-keyboard="true"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{
+  display:none!important;
+ }
+}
+
+/* Emerald HR native-style navigation, classic only. The shell still owns
+   workspace links, support, safe-area padding and the keyboard override. */
+@media screen and (max-width:767px) and (min-height:501px) and (forced-colors:none){
+ html[data-design="vivo"][data-mobile-experience="classic"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{
+  background:var(--vivo-surface)!important;border-top:1px solid var(--vivo-border)!important;
+  box-shadow:0 -10px 30px -18px #0b382d80!important;gap:3px!important;
+  padding-block-start:8px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>:is(a,.gx-mobile-more){
+  border-radius:16px!important;min-height:58px!important;gap:3px!important;background:transparent!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  background:transparent!important;color:#087d59!important;font-weight:800!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"] body .gx-hr-classic-tabs>a[aria-current="page"]>svg{
+  background:#087d59!important;color:#fff!important;width:44px!important;height:31px!important;border-radius:16px!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"][data-appearance="dark"] body .gx-hr-classic-tabs>a[aria-current="page"]{
+  color:#a6efc2!important;
+ }
+ html[data-design="vivo"][data-mobile-experience="classic"][data-mobile-keyboard="true"] body .garciloga-mobile-tabs.gx-hr-classic-tabs{display:none!important}
+}

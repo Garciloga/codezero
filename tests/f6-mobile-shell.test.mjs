@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {renderMobileTabs} from './helpers/render-mobile-tabs.mjs';
 
 const read=(path)=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const shell=read('../app/components/vivo-shell.tsx');
@@ -28,11 +29,20 @@ test('language stays available in the disclosure menu with a distinct form contr
   assert.match(locale,/htmlFor=\{id\}/);
   assert.match(locale,/id=\{id\}/);
 });
-test('four large-tap bottom tabs preserve full accessible names and use short visual label',()=>{
-  assert.match(tabs,/const paths=\["\/inicio\?vista=alumno","\/practicar","\/pasaporte","\/profile"\]/);
-  assert.match(tabs,/aria-label=\{words\[i\]\}/);
-  assert.match(tabs,/i===2\?shortPassport:words\[i\]/);
-  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(css,/min-height:57px/);
-  assert.match(css,/data-native-insets="true"/);
+test('five bottom slots (four tabs + docked Support) preserve accessible names, disabled-module fallbacks and native insets',()=>{
+  const html=renderMobileTabs();
+  // Orbit X (#297/#305): four navigation links; the fifth slot is owned by the docked SupportLauncher.
+  // Rediseño móvil A: tres enlaces + botón «Más»; el último lugar sigue siendo del SupportLauncher.
+  assert.equal((html.match(/<a /g)??[]).length,3);
+  assert.match(html,/class="gx-mobile-more"/);
+  assert.match(html,/class="gx-support-dock-slot"/);
+  for(const path of ['/inicio?vista=alumno','/practicar','/pasaporte'])assert.ok(html.includes('href="'+path+'"'));
+  for(const label of ['Inicio','Aprender','Mi ruta'])assert.ok(html.includes('aria-label="'+label+'"'));
+  const override=read('../app/inicio-legibility-20261024.css');
+  assert.match(override,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.ok(layout.indexOf('inicio-legibility-20261024.css')>layout.indexOf('f6-mobile-shell-20261022.css'));
+  // Touch targets stay ≥44px; insets come from env() for every Android client (#297).
+  assert.match(css,/\.garciloga-mobile-tabs a \{[^}]*min-height:60px/);
+  assert.match(css,/padding-bottom:calc\(5px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.doesNotMatch(css,/data-native-insets="true"/);
 });

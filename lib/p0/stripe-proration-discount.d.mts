@@ -1,0 +1,3 @@
+export type ProratedCredit = Readonly<{grossCents:number;creditCents:number;amountDueCents:number;percentOff:number;currency:'mxn'}>;
+export function calculateAmendmentCredit(invoice:any,opts:{currency:'mxn';percentOff:number;expectedSubscriptionId:string}):ProratedCredit;
+export function amendmentCreditLine(args:{reservationId:string;creditCents:number;currency:'mxn';productId:string;purpose:'add_seats'|'plan_upgrade'}):Readonly<{price_data:{currency:'mxn';product:string;unit_amount:number};quantity:1;metadata:{p0_adjustment_reservation_id:string;p0_adjustment_purpose:'add_seats'|'plan_upgrade';p0_adjustment_credit_cents:string}}>;

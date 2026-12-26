@@ -1,6 +1,7 @@
 "use client";
 import {useState,type FormEvent} from "react";
 import LocalizedContent from "../../components/localization/client";
+import { Button, Select } from "../../ui";
 const SCENARIOS=[
  {id:"synthetic-sql",label:"Consultas SQL con inventario inventado"},
  {id:"synthetic-onboarding",label:"Rescate de onboarding para una empresa ficticia"}
@@ -28,12 +29,8 @@ export default function InternalTutorPreviewClient(){
   finally{setBusy(false);}
  }
  return <LocalizedContent><form onSubmit={onSubmit}>
-  <label htmlFor="internal-preview-scenario">Escenario completamente ficticio</label>
-  <select id="internal-preview-scenario" value={scenario}
-   onChange={e=>setScenario(e.target.value)} disabled={busy}>
-   {SCENARIOS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
-  </select>
-  <p><button className="btn" disabled={busy}>{busy?"Consultando…":"Probar respuesta"}</button></p>
+  <Select label="Escenario completamente ficticio" value={scenario} onChange={e=>setScenario(e)} isDisabled={busy} options={[...SCENARIOS.map((s) => ({ id: String(s.id), label: String(s.label) }))]} />
+  <p><Button type="submit" disabled={busy}>{busy?"Consultando…":"Probar respuesta"}</Button></p>
   <p role="status">{error}</p>
   {answer&&<div className="card"><h2>Resultado de la prueba</h2>
    <p style={{whiteSpace:"pre-wrap"}}>{answer}</p></div>}

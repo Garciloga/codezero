@@ -1,0 +1,44 @@
+/* Prisma experience · design system pass (fase 9). Tokens only (--gds-*). */
+.page{min-width:0}
+.quickLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gds-space-2)}
+.quickLink{display:flex;align-items:center;gap:var(--gds-space-3);min-width:0;min-height:52px;padding:var(--gds-space-3) var(--gds-space-4);border:1px solid var(--gds-line);border-radius:var(--gds-radius-md);background:var(--gds-surface);color:var(--gds-ink);text-decoration:none;font-size:var(--gds-text-sm);font-weight:650;line-height:1.3;transition:border-color var(--gds-duration-fast) var(--gds-ease-out),background-color var(--gds-duration-fast) var(--gds-ease-out)}
+.quickLink svg:first-child{flex:none;color:var(--gds-primary)}
+.quickLink span{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
+.quickLink svg:last-child{flex:none;color:var(--gds-muted)}
+.quickLink:hover{border-color:var(--gds-primary);background:var(--gds-tint)}
+.quickLink:active{transform:scale(.99)}
+.quickLink:focus-visible,.form :focus-visible,.more:focus-visible{outline:3px solid var(--gds-primary);outline-offset:3px}
+
+.compare{display:grid;gap:var(--gds-space-3)}
+.compare h2{margin:0;font-size:var(--gds-text-lg)}
+.compare>p{margin:0;font-size:var(--gds-text-sm);color:var(--gds-muted)}
+.form{display:flex;gap:var(--gds-space-4);flex-wrap:wrap;align-items:end;max-width:100%;min-width:0}
+.form label{display:grid;gap:var(--gds-space-2);flex:1 1 16rem;min-width:0;max-width:100%;font-size:var(--gds-text-sm);font-weight:650}
+.form select{width:100%;max-width:100%;min-width:0;min-height:44px;font:inherit;font-weight:400;background:var(--gds-surface);color:var(--gds-ink);border:1px solid var(--gds-line-strong);border-radius:var(--gds-radius-sm);padding:var(--gds-space-2) var(--gds-space-3)}
+.form button{min-height:44px}
+.more{justify-self:start;display:inline-flex;align-items:center;gap:var(--gds-space-2);min-height:44px;color:var(--gds-primary);font-weight:650;text-decoration:none}
+.more:hover{text-decoration:underline}
+.empty{margin:0;padding:var(--gds-space-4);border:1px dashed var(--gds-line-strong);border-radius:var(--gds-radius-md);color:var(--gds-muted);font-size:var(--gds-text-sm);text-align:center}
+.error{margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:1px solid var(--gds-line-strong);border-left:4px solid var(--gds-accent);border-radius:var(--gds-radius-md);background:var(--gds-surface);font-size:var(--gds-text-sm)}
+@media(max-width:900px){.quickLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .quickLinks{grid-template-columns:minmax(0,1fr)}
+ .quickLink{min-height:48px}
+ .form{gap:var(--gds-space-3)}
+ .form label{flex-basis:100%}
+ .form button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.quickLink{transition:none}.quickLink:active{transform:none}}
+
+/* Mobile HR option 2 · Prisma classic phone presentation. */
+
+@media screen and (max-width:767px){
+ :global(html[data-mobile-experience="classic"]) .quickLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .quickLink{min-height:58px;gap:8px;padding:10px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .quickLink svg{flex:none}
+ :global(html[data-mobile-experience="classic"]) .form{gap:10px}
+ :global(html[data-mobile-experience="classic"]) .form :is(input,select){min-width:0;max-width:100%;font-size:16px}
+}
+@media screen and (max-width:359px){
+ :global(html[data-mobile-experience="classic"]) .quickLinks{grid-template-columns:minmax(0,1fr)}
+}

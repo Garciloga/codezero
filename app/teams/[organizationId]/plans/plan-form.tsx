@@ -1,3 +1,7 @@
+import LocalizedServer from "../../../components/localization/server";
+import { Button, buttonClass, Checkbox, DatePicker, Select, TextArea, TextField } from '../../../ui';
+import styles from './plans.module.css';
+
 type Option={user_id:string;name:string};
 type Activity={id:number;title:string;kind:string};
 type Initial={id?:string;name:string;objective:string;owner_id:string;due_date:string;activities:number[];targets:string[]};
@@ -5,20 +9,20 @@ const KIND:Record<string,string>={exercise:'Ejercicio',deliverable:'Entregable',
 
 /** B3.2 · Formulario de plan: datos, actividades del catálogo existente y personas visibles. */
 export default function PlanForm({org,people,owners,catalog,initial}:{org:string;people:Option[];owners:Option[];catalog:Activity[];initial:Initial}){
- return <form className="card" method="post" action="/api/teams/training-plans">
+ return <LocalizedServer><form className={`${styles.panel} ${styles.form}`} method="post" action="/api/teams/training-plans">
   <h2>{initial.id?'Editar plan (borrador)':'Nuevo plan de formación'}</h2>
   <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/>{initial.id&&<input type="hidden" name="plan_id" value={initial.id}/>}
-  <label>Nombre<input name="name" required minLength={3} maxLength={120} defaultValue={initial.name}/></label>
-  <label>Objetivo<textarea name="objective" rows={3} required minLength={10} maxLength={1500} defaultValue={initial.objective}/></label>
-  <label>Responsable<select name="owner_id" required defaultValue={initial.owner_id}>{owners.map(o=><option key={o.user_id} value={o.user_id}>{o.name}</option>)}</select></label>
-  <label>Fecha límite<input type="date" name="due_date" required defaultValue={initial.due_date}/></label>
+  <TextField label="Nombre" name="name" maxLength={120} minLength={3} defaultValue={initial.name} isRequired />
+  <TextArea label="Objetivo" name="objective" maxLength={1500} minLength={10} defaultValue={initial.objective} isRequired rows={3} />
+  <Select label="Responsable" name="owner_id" defaultValue={initial.owner_id} mark="required" options={[...owners.map((o) => ({ id: String(o.user_id), label: String(o.name) }))]} />
+  <DatePicker label="Fecha límite" name="due_date" defaultValue={initial.due_date} mark="required" />
   <fieldset><legend>Actividades (en orden de lista)</legend>
-   <div style={{maxHeight:320,overflowY:'auto'}}>{catalog.map(a=><label key={a.id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="activity" value={a.id} defaultChecked={initial.activities.includes(a.id)}/><span>{a.title} · {KIND[a.kind]??a.kind}</span></label>)}</div>
+   <div className={styles.checkList}>{catalog.map(a=><Checkbox key={a.id} className={styles.checkOption} name="activity" value={String(a.id)} defaultSelected={initial.activities.includes(a.id)}><span>{a.title} · {KIND[a.kind]??a.kind}</span></Checkbox>)}</div>
   </fieldset>
   <fieldset><legend>Personas</legend>
-   {people.length?<div style={{maxHeight:320,overflowY:'auto'}}>{people.map(p=><label key={p.user_id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="target" value={p.user_id} defaultChecked={initial.targets.includes(p.user_id)}/><span>{p.name}</span></label>)}</div>:<p>No hay personas que puedas gestionar en esta organización.</p>}
+   {people.length?<div className={styles.checkList}>{people.map(p=><Checkbox key={p.user_id} className={styles.checkOption} name="target" value={String(p.user_id)} defaultSelected={initial.targets.includes(p.user_id)}><span translate="no">{p.name}</span></Checkbox>)}</div>:<p>No hay personas que puedas gestionar en esta organización.</p>}
   </fieldset>
   <p className="muted">Guardar no asigna nada todavía. Al activar el plan, cada persona recibe las actividades con la fecha límite.</p>
-  <button className="btn">Guardar borrador</button>
- </form>;
+  <Button type="submit">Guardar borrador</Button>
+ </form></LocalizedServer>;
 }

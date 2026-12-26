@@ -58,3 +58,34 @@ test("routes check the permission each action needs and roles stay unchanged", (
   const roles = readFileSync("lib/internal-access.ts", "utf8");
   assert.match(roles, /academic: \{label:'Academic quality',permissions:\['academic\.view'\]\}/);
 });
+
+
+test("editor rejects malformed durations rather than silently changing minutes", () => {
+ for (const minutes of ["10minutes", "1.5", "1e2", "+10", "10 |", ""]) {
+  assert.equal(modulesFromForm(["Arranque"], [`## Lección | ${minutes}\n${lesson.body}`]), null, minutes);
+ }
+ assert.equal(parseCourseContent({...course, modules:modulesFromForm(["Arranque"], [`## Lección | 241\n${lesson.body}`])}),null);
+});
+
+test("editor never drops unheaded text, partially filled modules or unpaired fields", () => {
+ assert.equal(modulesFromForm(["Arranque"], ["Texto que no debe desaparecer\n"+moduleToForm(course.modules[0])]), null);
+ assert.equal(modulesFromForm(["Arranque"], ["Texto sin encabezado"]), null);
+ assert.equal(modulesFromForm(["Arranque"], [""]), null);
+ assert.equal(modulesFromForm(["Arranque"], []), null);
+ assert.equal(modulesFromForm([], [moduleToForm(course.modules[0])]), null);
+ assert.equal(modulesFromForm([""], ["Texto que no debe desaparecer"]), null);
+ assert.equal(parseCourseContent({...course,modules:modulesFromForm([""],[moduleToForm(course.modules[0])])}), null);
+ assert.deepEqual(modulesFromForm([""], ["  \n"]), []);
+});
+
+test("course form round-trip preserves pipe titles and heading-like body lines", () => {
+ const complex={...course,modules:[{title:"Módulo con contenido",lessons:[
+  {...lesson,title:"Pregunta | respuesta",body:"Contenido antes del encabezado.\n## Este es contenido, no otra lección\n\\## Una línea escapada también se conserva."},
+  {...lesson,title:"Segunda lección"}
+ ]}]};
+ const encoded=moduleToForm(complex.modules[0]);
+ const decoded=modulesFromForm([complex.modules[0].title],[encoded]);
+ assert.deepEqual(parseCourseContent({...complex,modules:decoded}),complex);
+ assert.equal(courseHash(parseCourseContent({...complex,modules:decoded})),courseHash(complex));
+ assert.deepEqual(parseCourseContent({...course, modules:modulesFromForm(["Arranque"],[moduleToForm(course.modules[0]).replace(/\n/g,"\r\n")])}),course);
+});

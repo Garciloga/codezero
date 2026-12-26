@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {readingCopyFor} from '../../lib/localization/reading-checkpoint';
+import { Button } from "../ui";
 /** Account-owned reading marker. It never completes a lesson or changes a grade. */
 export default function LessonCheckpoint({lessonId,initialPercent,locale}:{lessonId:number;initialPercent:number|null;locale:string}){
  const t=readingCopyFor(locale),started=useRef(false),busy=useRef(false);
@@ -21,8 +22,8 @@ export default function LessonCheckpoint({lessonId,initialPercent,locale}:{lesso
   <h3>{t.title}</h3><p className="muted">{t.note}</p>
   <progress max={99} value={percent} aria-label={t.label}/><p>{t.label}: {percent}%</p>
   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-   {percent>0&&<button type="button" className="btn secondary" onClick={resume}>{t.resume}</button>}
-   {[25,50,75,99].map(value=><button key={value} className="btn secondary" type="button" disabled={saving||value<=percent} onClick={()=>void saveReading(value)}>{t.save} {value}%</button>)}
+   {percent>0&&<Button variant="secondary" onClick={resume}>{t.resume}</Button>}
+   {[25,50,75,99].map(value=><Button variant="secondary" key={value} disabled={saving||value<=percent} onClick={()=>void saveReading(value)}>{t.save} {value}%</Button>)}
   </div><p role="status" aria-live="polite" className="muted">{saving?t.saving:message}</p>
  </section>;
 }

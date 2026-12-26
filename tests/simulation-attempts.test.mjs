@@ -35,7 +35,7 @@ test("route stores once per request id through the shared engine", () => {
   assert.match(route, /isUuid\(body\.request_id\)/);
   assert.doesNotMatch(route, /body\.score|body\.correct/);
   const player = readFileSync("app/components/situation-simulator-player.tsx", "utf8");
-  assert.match(player, /saved\?\.run===run/);
+  assert.match(player, /requests=useRef\(new Map/);
   assert.match(player, /setRun\(/);
 });
 

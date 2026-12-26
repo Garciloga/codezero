@@ -1,0 +1,3 @@
+# Nara V100 — laboratorio experimental del propietario
+
+Origen: paquete V100 de integración etapa 2. 18 huellas Git verificadas antes de adaptar page.tsx a main. 14 pruebas locales reproducidas sobre el paquete compilado; ahora se exige compilación estricta y la batería en prebuild. La evaluación es sintética, no independiente. No se modifican datos de clientes, motor de soporte, permisos, migraciones o pesos en producción; no hay ciclos persistentes. Requiere GARCILOGA_NARA_SITE_BRAIN_ENABLED=1 y GARCILOGA_NARA_V100_LAB_ENABLED=1. Control de frecuencia por proceso, no distribuido. Pendientes validación autenticada y certificación independiente.

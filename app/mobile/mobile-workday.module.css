@@ -1,0 +1,218 @@
+/*
+ * Garciloga Pocket · workday, modules and Time Off snapshot.
+ * Design system pass (fase 8): every colour, radius and size comes from the
+ * --gds-* tokens (tokens.css), so light/dark mode and each user's accent work.
+ * Flat surfaces, one strong element per screen (the live clock), no glows.
+ */
+.workday{display:grid;gap:var(--gds-space-4);width:100%;min-width:0;color:var(--gds-ink)}
+
+/* ---------- Greeting ---------- */
+.heading{min-width:0;display:grid;gap:var(--gds-space-2);padding:var(--gds-space-2) 2px var(--gds-space-1)}
+.headingTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--gds-space-2);margin-bottom:var(--gds-space-2)}
+.brand{color:var(--gds-primary);font-weight:800;font-size:var(--gds-text-xs);letter-spacing:.08em}
+.brand strong{font-weight:500;letter-spacing:.04em}
+.company{display:inline-flex;align-items:center;max-width:100%;min-height:32px;padding:4px 12px;overflow-wrap:anywhere;border:1px solid var(--gds-line);border-radius:var(--gds-radius-pill);background:var(--gds-surface);font-size:var(--gds-text-xs);font-weight:650;line-height:1.2}
+.overline{margin:0;color:var(--gds-muted);font-size:var(--gds-text-xs);font-weight:650;letter-spacing:.02em}
+.heading h1{margin:0;font-family:var(--font-orbit-heading,var(--fuente-titulo));font-size:var(--gds-text-2xl);font-weight:700;line-height:var(--gds-leading-tight);letter-spacing:-.025em;color:inherit;text-wrap:balance}
+.heading p:last-child{margin:0;max-width:52ch;color:var(--gds-muted);font-size:var(--gds-text-sm);line-height:var(--gds-leading-body)}
+
+/* ---------- In-page tabs ---------- */
+.sectionNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:var(--gds-radius-md);background:var(--gds-primary-soft)}
+.sectionNav a{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;text-decoration:none;color:var(--gds-ink);font-size:var(--gds-text-xs);font-weight:700}
+.sectionNav a:hover{background:var(--gds-surface)}
+
+/* ---------- Section cards ---------- */
+.attendance,.quickSection,.modulesSection,.leavePreview{min-width:0;display:grid;gap:var(--gds-space-3);padding:var(--gds-space-4);border:1px solid var(--gds-line);border-radius:var(--gds-radius-lg);background:var(--gds-surface);box-shadow:var(--gds-shadow-1);scroll-margin-top:88px}
+.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);min-width:0}
+.sectionHeading h2{margin:2px 0 0;font-size:var(--gds-text-lg);font-weight:700;line-height:var(--gds-leading-snug);letter-spacing:-.015em;color:inherit}
+.sectionHeading h2 span{font-size:var(--gds-text-xs);font-weight:600;color:var(--gds-muted)}
+.kicker{font-size:var(--gds-text-xs);font-weight:650;color:var(--gds-muted)}
+.secondaryLink{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;padding:0 var(--gds-space-3);border-radius:var(--gds-radius-pill);text-decoration:none;font-size:var(--gds-text-xs);font-weight:700;color:var(--gds-primary);border:1px solid var(--gds-line-strong);background:transparent}
+.secondaryLink:hover{background:var(--gds-tint)}
+.footnote{margin:0;font-size:var(--gds-text-xs);line-height:var(--gds-leading-body);color:var(--gds-muted)}
+
+/* ---------- Live clock: the one strong element ---------- */
+/* Fixed brand green: keeps the clock the strongest element in light and dark (white text, 9:1). */
+.clockSurface{--accent:#bcf7d4;--on-accent:#063d2d;--ink:#fff;--muted:#d3ebdf;--surface:#07513e;--line:color-mix(in srgb,#fff 22%,transparent);--good:#c8f3d8;min-height:118px;border-radius:var(--gds-radius-md);overflow:hidden;background:var(--vivo-sidebar);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
+.clockPending{margin:0;padding:var(--gds-space-6) var(--gds-space-4);text-align:center;color:#fff;font-weight:650}
+.clockSurface :global(section[data-jornada-state]){margin:0}
+.clockSurface :global(section[data-jornada-state] p[aria-live="off"]){font-size:clamp(2.25rem,11vw,3.5rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.clockSurface :global(section[data-jornada-state] :is(button,a)){min-height:44px}
+
+/* ---------- Time Off entry ---------- */
+.absenceSection{min-width:0;scroll-margin-top:88px}
+.absenceAction,.absenceActionUnavailable{min-width:0;display:flex;align-items:center;gap:var(--gds-space-3);padding:var(--gds-space-4);border:1px solid var(--gds-line);border-radius:var(--gds-radius-lg);background:var(--gds-surface);box-shadow:var(--gds-shadow-1);text-decoration:none;color:var(--gds-ink)}
+.absenceAction:hover{border-color:var(--gds-line-strong);background:var(--gds-tint)}
+.absenceActionUnavailable{background:var(--gds-tint);box-shadow:none}
+.absenceIcon{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;background:var(--gds-primary-soft);color:var(--gds-primary)}
+.absenceActionUnavailable .absenceIcon{background:var(--gds-surface);color:var(--gds-muted)}
+.absenceCopy{display:grid;gap:2px;min-width:0;flex:1}
+.absenceCopy strong{font-size:var(--gds-text-md);line-height:var(--gds-leading-snug)}
+.absenceCopy small{font-size:var(--gds-text-xs);line-height:1.4;color:var(--gds-muted)}
+.arrow{flex-shrink:0;color:var(--gds-primary);font-size:1.15rem;font-weight:700}
+.pendingPill{flex-shrink:0;padding:4px 10px;border-radius:var(--gds-radius-pill);background:var(--gds-surface);border:1px solid var(--gds-line);color:var(--gds-muted);font-size:.75rem;font-weight:700;text-align:center}
+
+/* ---------- Quick links and modules ---------- */
+.quickGrid,.moduleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gds-space-2)}
+.quickGrid a,.module,.moduleDisabled{position:relative;min-width:0;display:flex;flex-direction:column;gap:4px;padding:var(--gds-space-3);border:1px solid var(--gds-line);border-radius:var(--gds-radius-md);background:var(--gds-surface);text-decoration:none;color:var(--gds-ink)}
+.quickGrid a{min-height:96px}
+.quickGrid a>span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:4px;border-radius:10px;background:var(--gds-primary-soft);color:var(--gds-primary)}
+.quickGrid a:hover,.module:hover{border-color:var(--gds-line-strong);background:var(--gds-tint)}
+.quickGrid strong,.module strong,.moduleDisabled strong{font-size:var(--gds-text-sm);line-height:1.3}
+.quickGrid small,.module small,.moduleDisabled small{font-size:var(--gds-text-xs);line-height:1.38;color:var(--gds-muted)}
+.modulesIntro{margin:0;font-size:var(--gds-text-xs);line-height:var(--gds-leading-body);color:var(--gds-muted)}
+.module,.moduleDisabled{min-height:128px;gap:6px}
+.moduleIcon{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;margin-bottom:2px;border-radius:10px;background:var(--gds-primary-soft);color:var(--gds-primary)}
+.moduleArrow{position:absolute;right:var(--gds-space-3);top:var(--gds-space-3);color:var(--gds-muted);font-size:.95rem}
+.moduleDisabled{background:var(--gds-tint);border-style:dashed}
+.moduleDisabled .moduleIcon{background:var(--gds-surface);color:var(--gds-muted)}
+.moduleDisabled strong{color:var(--gds-muted)}
+
+.sectionNav a:focus-visible,.secondaryLink:focus-visible,.absenceAction:focus-visible,.quickGrid a:focus-visible,.module:focus-visible{outline:3px solid var(--gds-primary);outline-offset:3px}
+
+@media(min-width:760px){
+ .workday{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--gds-space-5) var(--gds-space-4)}
+ .heading,.sectionNav,.modulesSection{grid-column:1/-1}
+ .sectionNav{max-width:420px}
+ .attendance{grid-column:1}
+ .absenceSection,.quickSection{grid-column:2}
+ .absenceSection{grid-row:3}
+ .quickSection{grid-row:4}
+ .modulesSection{grid-row:5}
+ .moduleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:370px){
+ .attendance,.quickSection,.modulesSection,.leavePreview{padding:var(--gds-space-3)}
+ .absenceAction,.absenceActionUnavailable{gap:var(--gds-space-2);padding:var(--gds-space-3)}
+ .absenceIcon{width:40px;height:40px}
+ .quickGrid,.moduleGrid{gap:6px}
+ .quickGrid a,.module,.moduleDisabled{padding:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .absenceAction,.module,.quickGrid a,.sectionNav a,.secondaryLink{transition:background-color var(--gds-duration-fast) var(--gds-ease-out),border-color var(--gds-duration-fast) var(--gds-ease-out)}
+}
+
+/* ---------- Module browser (/mobile/modulos) ---------- */
+.backLink{display:inline-flex;align-items:center;gap:4px;width:fit-content;min-height:44px;margin:0 0 var(--gds-space-2) -4px;padding:0 var(--gds-space-2);border-radius:var(--gds-radius-sm);color:var(--gds-primary);font-size:var(--gds-text-xs);font-weight:700;text-decoration:none}
+.backLink:hover{background:var(--gds-tint)}
+.moduleBrowser{min-width:0;display:grid;gap:var(--gds-space-3)}
+.moduleSearchWrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--gds-space-3);align-items:center}
+.moduleSearchWrap label{grid-column:1/-1;font-weight:700;color:var(--gds-ink);font-size:var(--gds-text-xs)}
+.moduleSearchWrap input{min-width:0;width:100%;height:48px;border-radius:var(--gds-radius-sm);padding:0 var(--gds-space-3);border:1px solid var(--gds-line-strong);background:var(--gds-surface);color:var(--gds-ink);font:inherit;font-size:16px}
+.moduleSearchWrap input::placeholder{color:var(--gds-muted);opacity:1}
+.searchCount{min-width:53px;font-size:var(--gds-text-xs);text-align:right;color:var(--gds-muted);font-variant-numeric:tabular-nums}
+.noModules{margin:0;padding:var(--gds-space-4);background:var(--gds-tint);color:var(--gds-muted);border-radius:var(--gds-radius-sm);font-size:var(--gds-text-sm);text-align:center}
+.moduleSearchWrap input:focus-visible,.backLink:focus-visible{outline:3px solid var(--gds-primary);outline-offset:2px}
+.moduleFilters{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;overscroll-behavior-inline:contain}
+.moduleFilters::-webkit-scrollbar{display:none}
+.moduleFilters button{flex:0 0 auto;min-height:40px;padding:0 var(--gds-space-4);border-radius:var(--gds-radius-pill);border:1px solid var(--gds-line-strong);background:var(--gds-surface);color:var(--gds-ink);font:inherit;font-size:var(--gds-text-xs);font-weight:650;cursor:pointer}
+.moduleFilters button[aria-pressed="true"]{background:var(--gds-ink);color:var(--gds-surface);border-color:var(--gds-ink)}
+.moduleFilters button:focus-visible{outline:3px solid var(--gds-primary);outline-offset:2px}
+
+/* ---------- Focused Jornada page ---------- */
+.workday[data-pocket-page="jornada"]{grid-template-columns:minmax(0,1fr);max-width:640px;margin-inline:auto}
+.workday[data-pocket-page="jornada"]>.heading,
+.workday[data-pocket-page="jornada"]>.attendance,
+.workday[data-pocket-page="jornada"]>.absenceSection{grid-column:1;grid-row:auto}
+.workday[data-pocket-page="jornada"] .clockSurface{min-height:180px}
+
+/* ---------- Time Off snapshot (read-only, no invented balances) ---------- */
+.leavePreviewHeading{display:flex;justify-content:space-between;align-items:center;gap:var(--gds-space-3)}
+.leavePreviewHeading h2{margin:0;font-size:var(--gds-text-lg);font-weight:700;line-height:var(--gds-leading-snug);letter-spacing:-.015em}
+.leavePreviewHeading a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;flex:none;font-size:var(--gds-text-xs);font-weight:700;color:var(--gds-primary);text-decoration:underline;text-underline-offset:3px}
+.leavePreviewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gds-space-2)}
+.leavePreviewGrid>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:var(--gds-space-3);border-radius:var(--gds-radius-md);background:var(--gds-tint)}
+.leavePreviewGrid small{font-size:var(--gds-text-xs);line-height:1.35;color:var(--gds-muted)}
+.leavePreviewGrid strong{font-size:var(--gds-text-xl);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.leavePreviewGrid span{font-size:.75rem;line-height:1.35;color:var(--gds-muted);overflow-wrap:anywhere}
+.leavePreviewMuted{margin:0;font-size:var(--gds-text-sm);line-height:var(--gds-leading-body);color:var(--gds-muted)}
+.leavePreviewHeading a:focus-visible{outline:3px solid var(--gds-primary);outline-offset:2px}
+@media(min-width:760px){
+ .workday>.quickSection{grid-column:1;grid-row:4}
+ .workday>.leavePreview{grid-column:2;grid-row:4}
+ .workday>.modulesSection{grid-row:5}
+}
+@media(max-width:360px){
+ .leavePreviewGrid{grid-template-columns:minmax(0,1fr)}
+ .leavePreviewHeading{flex-wrap:wrap}
+}
+
+@media(prefers-contrast:more){
+ .absenceAction,.module,.quickGrid a,.moduleDisabled,.attendance,.quickSection,.modulesSection,.leavePreview{border-color:var(--gds-ink)}
+}
+@media(forced-colors:active){
+ .clockSurface,.absenceAction,.absenceActionUnavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+ .moduleIcon,.absenceIcon,.quickGrid a>span{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ .moduleFilters button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-3px}
+}
+
+/* Jornada Clear Glass: the shared widget owns its appearance. The Pocket
+   wrapper must not paint an opaque green panel behind the brand artwork. */
+@media (forced-colors:none){
+ :global(html:not([data-glass-effects="opaque"])) .attendance{
+  background:transparent;box-shadow:none;
+ }
+ :global(html:not([data-glass-effects="opaque"])) .clockSurface{
+  background:transparent;box-shadow:none;color:var(--gds-ink);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .clockSurface .clockPending{color:var(--gds-ink)}
+}
+@media (prefers-reduced-transparency:reduce){
+ :global(html:not([data-glass-effects="opaque"])) .attendance{background:var(--gds-surface)}
+}
+
+/* Emerald Premium 2.0 · Pocket/Clásico mobile home (custom palettes keep previous look). */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) :is(.attendance,.quickSection,.modulesSection,.leavePreview){
+ border-radius:22px;border-color:var(--ep2-line);background:var(--ep2-surface-solid);box-shadow:0 1px 2px rgba(6,46,41,.06),0 14px 30px -18px rgba(6,46,41,.28)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) :is(.attendance,.quickSection,.modulesSection,.leavePreview){background:#0D2420;border-color:var(--ep2-edge)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .module{border-radius:18px;border:1px solid var(--ep2-line);background:var(--ep2-surface-solid);box-shadow:var(--ep2-shadow-1);min-height:48px}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .module{background:rgba(167,243,208,.05)}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .moduleIcon{border-radius:14px;background:var(--ep2-accent-soft);color:var(--ep2-accent-strong)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .moduleIcon{color:#39F56A}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) :is(.sectionHeading,.heading) h2{letter-spacing:-.02em}
+
+/* Horizonte: en teléfono el paisaje abre la pantalla y las tarjetas del reloj dejan de anidarse. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ .workday{display:flex;flex-direction:column;gap:24px;padding:0;font-family:var(--hz-font)}
+ .workday .attendance,.workday .clockSurface{display:contents}
+ .workday .absenceSection{margin:0}
+ .workday .absenceAction{min-height:68px;padding:10px 16px;border:0;border-radius:24px;background:var(--hz-tint);color:var(--hz-ink);box-shadow:none}
+ .workday .absenceIcon{background:none;color:var(--hz-ink)}
+ .workday .absenceIcon svg{width:28px;height:28px;fill:var(--hz-duo)}
+ .workday .absenceCopy strong{font-size:17px}
+ .workday .absenceCopy small{color:var(--hz-muted);font-size:14px}
+ .workday :is(.quickSection,.leavePreview){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ .workday .kicker{display:none}
+ .workday :is(.sectionHeading,.leavePreviewHeading) h2{margin:0;color:var(--hz-ink);font:700 19px/1.25 var(--hz-font)!important;letter-spacing:-.01em}
+ .workday .quickGrid{display:flex;gap:10px;margin:12px -22px 0;padding:0 22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none}
+ .workday .quickGrid a{flex:none;display:flex;flex-direction:column;box-sizing:border-box;width:158px;height:158px;padding:16px;border:0;border-radius:24px;background:var(--hz-tint);color:var(--hz-ink);box-shadow:none;scroll-snap-align:start}
+ .workday .quickGrid a>span{display:block;width:auto;height:auto;padding:0;border:0;background:none;color:var(--hz-ink)}
+ .workday .quickGrid a svg{width:30px;height:30px;fill:var(--hz-duo)}
+ .workday .quickGrid a strong{margin-top:auto;font-size:16px;line-height:1.25}
+ .workday .quickGrid a small{margin-top:3px;color:var(--hz-muted);font-size:14px}
+}
+
+/* Horizonte (móvil): Módulos. Búsqueda, filtros en fila y mosaicos planos. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz) main[data-hz-clean]) .modulesSection{padding:0;border:0;background:none!important;box-shadow:none}
+ :global(html:not(#hz) main[data-hz-clean]) :is(.overline,.backLink){display:none}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleSearchWrap label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleSearchWrap input{border:0!important;border-radius:20px!important;background:var(--hz-tint)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .searchCount{color:var(--hz-muted);font:600 14px/1 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters{margin:0 -22px;padding:0 22px;gap:8px}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters button{min-height:44px;border:0!important;border-radius:22px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important;font:700 15px/1 var(--hz-font)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleFilters button[aria-pressed="true"]{background:var(--hz-primary)!important;color:var(--hz-on-primary)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleGrid{gap:10px}
+ :global(html:not(#hz) main[data-hz-clean]) .module{min-height:154px!important;padding:16px;border:0!important;border-radius:24px!important;background:var(--hz-tint)!important;color:var(--hz-ink)!important;box-shadow:none!important;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+ :global(html:not(#hz) main[data-hz-clean]) .module:active{transform:scale(.97)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon{display:block;width:auto;height:auto;background:none!important;color:var(--hz-ink)!important}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon svg{width:30px;height:30px;fill:var(--hz-duo)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleIcon svg:global(.lucide-chart-column-increasing){fill:none}
+ :global(html:not(#hz) main[data-hz-clean]) .module strong{margin-top:auto;color:inherit;font:700 16px/1.25 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .module small{color:var(--hz-muted);font:500 14px/1.35 var(--hz-font)}
+ :global(html:not(#hz) main[data-hz-clean]) .moduleArrow{display:none}
+}
+@media (max-width:350px){
+ :global(html:not(#hz) main[data-hz-clean]) .module{padding:14px 12px}
+ :global(html:not(#hz) main[data-hz-clean]) .module strong{font-size:15px;letter-spacing:-.02em}
+}

@@ -1,0 +1,128 @@
+/* Garciloga · Orbit X desktop-only technical specialization landing.
+   All catalog, entitlement, Stripe disclaimers and existing routes stay server-owned. */
+.heroGraphic,.heroActions,.benefits{display:none}
+@media screen and (min-width:901px){
+ .page{--technical-line:color-mix(in srgb,var(--vivo-text) 15%,var(--vivo-surface));}
+ .hero{
+   display:grid;
+   grid-template-columns:minmax(0,1.25fr) minmax(300px,.9fr);
+   align-items:center;
+   gap:clamp(16px,2.2vw,38px);
+   padding:clamp(28px,3.1vw,48px) 0 16px;
+   margin:0 0 10px;
+   overflow:hidden;
+   background:radial-gradient(ellipse at 86% 58%,color-mix(in srgb,var(--vivo-primary) 10%,transparent),transparent 42%);
+ }
+ .heroCopy{min-width:0;z-index:1}
+ .hero h1{
+   max-width:20ch;
+   margin:24px 0 22px;
+   font:750 clamp(2.1rem,3.5vw,3.9rem)/1.12 var(--font-orbit-heading,var(--fuente-titulo));
+   letter-spacing:-.038em;
+   text-wrap:balance;
+ }
+ .heroCopy > p{
+   max-width:75ch;
+   margin:0 0 25px;
+   font-size:clamp(.95rem,1.1vw,1.05rem);
+   line-height:1.6;
+   color:var(--vivo-text);
+ }
+ .heroActions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ .heroActions a{min-height:47px;display:inline-flex;align-items:center;gap:14px;border-radius:12px}
+ .heroGraphic{
+   display:block;position:relative;min-width:0;
+   width:100%;height:330px;isolation:isolate;
+   border-radius:12px;overflow:hidden;
+ }
+ .halo{
+   position:absolute;inset:14% 4% 0;
+   background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--vivo-primary) 18%,transparent),transparent 62%);
+   transform:none;
+ }
+ .visualGrid{
+   position:absolute;inset:0;opacity:.35;
+   background-image:radial-gradient(circle,color-mix(in srgb,var(--vivo-primary) 30%,transparent) 1px,transparent 2px);
+   background-size:19px 19px;
+   mask-image:radial-gradient(ellipse at 55% 50%,black,transparent 75%);
+ }
+ .codeWindow{
+   position:absolute;inset:18% 14% 12% 16%;
+   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+   transform:none;
+   border:1px solid color-mix(in srgb,var(--vivo-primary) 57%,transparent);
+   border-radius:12px;
+   background:linear-gradient(155deg,color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-sidebar)),
+     color-mix(in srgb,#000 26%,var(--vivo-sidebar)));
+   box-shadow:0 0 52px -29px var(--vivo-primary),
+     0 25px 45px -30px color-mix(in srgb,#000 75%,transparent),
+     inset 0 1px color-mix(in srgb,var(--vivo-primary) 20%,transparent);
+   color:color-mix(in srgb,var(--vivo-primary) 80%,white);
+ }
+ .windowHeader{position:absolute;top:15px;left:20px;right:20px;display:flex;gap:6px;align-items:center}
+ .windowHeader i{display:block;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--vivo-primary) 42%,white)}
+ .windowHeader i:first-child{background:#f18f6d}
+ .windowHeader span{font-size:9px;letter-spacing:.14em;margin-left:auto;color:color-mix(in srgb,#fff 45%,var(--vivo-primary))}
+ .codeLines{width:45%;display:grid;gap:7px}
+ .codeLines span{height:4px;border-radius:10px;background:color-mix(in srgb,var(--vivo-primary) 25%,transparent)}
+ .codeLines span:nth-child(2){width:68%}
+ .codeLines span:nth-child(3){width:80%}
+ .cloudBadge,.databaseBadge,.workflowBadge{
+   position:absolute;z-index:2;width:74px;height:70px;
+   display:grid;place-items:center;border-radius:12px;
+   background:linear-gradient(145deg,color-mix(in srgb,var(--vivo-primary) 19%,var(--vivo-sidebar)),var(--vivo-sidebar));
+   color:color-mix(in srgb,var(--vivo-primary) 68%,white);
+   border:1px solid color-mix(in srgb,var(--vivo-primary) 55%,transparent);
+   box-shadow:0 9px 27px -14px color-mix(in srgb,var(--vivo-primary) 60%,transparent);
+ }
+ .cloudBadge{right:2%;top:5%;transform:none}
+ .databaseBadge{left:1%;bottom:8%;transform:none}
+ .workflowBadge{right:1%;bottom:5%;transform:none}
+ .access{
+   display:flex;gap:22px;align-items:center;
+   padding:25px 27px;
+   margin:10px 0 30px;
+   border-radius:12px;
+   border:1px solid var(--technical-line);
+   background:linear-gradient(105deg,color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface)),var(--vivo-surface));
+ }
+ .accessMark{width:60px;height:60px;flex:none;display:grid;place-items:center;
+   border-radius:12px;
+   background:color-mix(in srgb,var(--vivo-primary) 17%,var(--vivo-surface));
+   border:1px solid color-mix(in srgb,var(--vivo-primary) 30%,transparent);
+   color:var(--vivo-primary)}
+ .accessCopy{min-width:0}
+ .accessCopy h2{margin:0 0 8px;font-size:clamp(1.12rem,1.3vw,1.35rem)}
+ .accessCopy p{margin:0;line-height:1.55;color:var(--vivo-muted)}
+ .mobileActions{display:none!important}
+ .benefits{display:block;margin:10px 0 38px}
+ .benefits > h2{font:700 clamp(1.35rem,1.75vw,1.7rem)/1.2 var(--font-orbit-heading,var(--fuente-titulo));letter-spacing:-.015em;margin:0 0 6px}
+ .benefits > p{color:var(--vivo-muted);margin:0 0 20px;line-height:1.5}
+ .benefitGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+ .benefit{
+   min-width:0;min-height:210px;padding:23px 20px;
+   border-radius:12px;border:1px solid var(--technical-line);
+   background:linear-gradient(135deg,var(--vivo-surface),color-mix(in srgb,var(--vivo-primary) 4%,var(--vivo-surface)));
+   box-shadow:0 14px 25px -25px var(--vivo-text);
+ }
+ .benefitIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;margin-bottom:18px;
+   border:1px solid color-mix(in srgb,var(--vivo-primary) 33%,transparent);
+   background:color-mix(in srgb,var(--vivo-primary) 11%,var(--vivo-surface));color:var(--vivo-primary)}
+ .benefitIcon svg{width:24px;height:24px}
+ .benefit h3{font-size:1rem;margin:0 0 9px}
+ .benefit p{font-size:.87rem;line-height:1.55;color:var(--vivo-muted);margin:0}
+ .pricing{padding-top:2px}
+}
+@media screen and (min-width:901px) and (max-width:1180px){
+ .hero{grid-template-columns:minmax(0,1.25fr) minmax(250px,.7fr)}
+ .heroGraphic{height:280px}
+ .benefitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .benefit{min-height:175px}
+}
+@media (prefers-reduced-motion:reduce){
+ .codeWindow,.cloudBadge,.databaseBadge,.workflowBadge{transform:none}
+}
+@media (forced-colors:active){
+ .codeWindow,.benefit,.access{border:1px solid CanvasText;box-shadow:none}
+ .benefitIcon,.cloudBadge,.databaseBadge,.workflowBadge{border-color:CanvasText}
+}

@@ -23,7 +23,7 @@ test("iOS native haptics are consented only within trusted web navigation",()=>{
 
 test("Mobile view only exposes native haptic control after opting in",()=>{
  const code=read("app/mobile/mobile-toolkit.tsx");
- assert.match(code,/checked=\{haptics\}/);
+ assert.match(code,/<Switch className="mobile-lab-switch" isSelected=\{haptics\} onChange=\{setHaptics\}>/);
  assert.match(code,/haptics && \(nativeAndroid \|\| nativeIOS\)/);
  assert.match(code,/href="garciloga:\/\/haptic\/tap"/);
 });

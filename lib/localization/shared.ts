@@ -10,13 +10,18 @@ export function validLocale(value: unknown): value is Locale {
 // Founder's history: the only authored copy allowed to keep the original brand name.
 export const HISTORICAL_BRAND_COPY = ["Empezó con el nombre CodeZero,", "Inicialmente comenzó como CodeZero,"];
 export function normalizeText(text: string) { return text.replace(/\s+/g, ' ').trim(); }
+// "{0} de {1}" would also match a person called "Ana de León". Templates whose fixed text is only connectors match numbers alone.
+const CONNECTORS = new Set('a al con da das de del des do dos du e el em en et la las le les los na no o ou para por sin sur u y à é'.split(' '));
+const onlyConnectors = (template: string) => (template.replace(/\{\d+\}/g, ' ').match(/\p{L}+/gu) ?? []).every(word => CONNECTORS.has(word.toLowerCase()));
+// "{0} pendientes" is a counter. With free text it would leave half of "Recordatorios pendientes" untranslated.
+const counter = (template: string) => /^\{\d+\} \p{Ll}+$/u.test(template);
 export function translator(messages: Messages) {
   const normalized = new Map(Object.entries(messages).map(([key, value]) => [normalizeText(key), value]));
   const templates = Object.entries(messages).filter(([key]) => /\{\d+\}/.test(key)).map(([key, value]) => {
-    const order: number[] = [];
+    const order: number[] = [], slot = onlyConnectors(key) || counter(key) ? '([\\d.,]+)' : '(.*?)';
     const pattern = normalizeText(key).split(/(\{\d+\})/).map(part => {
       const match = part.match(/^\{(\d+)\}$/);
-      if (match) { order.push(Number(match[1])); return '(.*?)'; }
+      if (match) { order.push(Number(match[1])); return slot; }
       return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('');
     return { pattern: new RegExp('^' + pattern + '$'), value, order };

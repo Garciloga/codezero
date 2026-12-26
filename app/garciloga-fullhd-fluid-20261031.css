@@ -1,0 +1,140 @@
+/*
+ * Garciloga · Full HD & fluid experience · 31 Oct 2026.
+ * Shared Next.js UI: desktop web, PWA and Android WebView.
+ * This is a final, scoped progressive enhancement: it does not change
+ * business data, layout geometry, safe-area insets, themes or fixed docks.
+ * Full HD means responsive, density-independent vectors and legible type,
+ * NOT a hard-coded 1920x1080 viewport or upscaling raster photos.
+ */
+html[data-design="vivo"] {
+  --g-fluid-ease:cubic-bezier(.22,1,.36,1);
+  --g-fluid-fast:160ms;
+  --g-fluid-normal:220ms;
+}
+
+/* Respect chosen light/dark/custom colors; improve the optical quality
+ * without assuming a white background or assigning black/white text. */
+html[data-design="vivo"] :is(.vivo-content,.public-site) {
+  font-synthesis:none;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(h1,h2,h3) {
+  text-rendering:optimizeLegibility;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .gx-kpi strong,.inicio-kpi-value,.gx-dashboard-metric strong,
+  .inicio-kpi strong,.gx-stat-value
+) {
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content {
+  /* Better borders on HDPI displays, derived from active theme tokens. */
+  --oxp-stroke:color-mix(in srgb,var(--user-text,var(--vivo-text)) 19%,var(--user-surface,var(--vivo-surface)));
+}
+html[data-design="vivo"][data-appearance="dark"] .vivo-content {
+  --oxp-stroke:color-mix(in srgb,var(--user-text,var(--vivo-text)) 25%,var(--user-surface,var(--vivo-surface)));
+}
+
+/* Vector graphics stay sharp at 1x, 2x and 3x density without forcing
+ * image-rendering:pixelated or stretching user-uploaded photographs. */
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  .brand-logo svg,.brand-mark,.gx-kpi-icon svg,.gx-mission-icon svg,
+  .inicio-chart svg,.gx-chart svg
+) {
+  shape-rendering:geometricPrecision;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .inicio-chart-line,.inicio-chart-grid,.inicio-ring-fill
+) {
+  vector-effect:non-scaling-stroke;
+}
+html[data-design="vivo"] .vivo-content :is(.inicio-chart,.gx-chart) > svg {
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+
+/* Precise hover and focus on mouse/keyboard, never geometry-changing on touch.
+ * Avoid transition:opacity and permanent will-change (both waste resources). */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) ,transform and permanent will-change (both waste resources). */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) ,color and permanent will-change (both waste resources). */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .btn,.gx-button,.inicio-btn
+  ) {
+    transition-timing-function:var(--g-fluid-ease);
+  }
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .card,.gx-panel,.gx-kpi,.inicio-card,.gx-dashboard-widget
+  ) {
+    transition-timing-function:var(--g-fluid-ease);
+  }
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+  a[href],button,summary,[role="button"],[role="tab"],input,select,textarea
+):focus-visible {
+  outline:3px solid var(--vivo-focus,var(--user-accent,var(--vivo-primary)));
+  outline-offset:3px;
+}
+
+/* Touch screens: no perpetual icon movement, scroll-driven reveal or layered
+ * whole-dashboard entrance. These effects repainted many surfaces on Android.
+ * Keep the one-time Garciloga G/wordmark and immediate button feedback. */
+@media (hover:none) and (pointer:coarse), (prefers-reduced-data:reduce) {
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before,
+  html[data-design="vivo"] .vivo-content .inicio-page :is(
+    .gx-kpi-icon svg,.gx-mission-icon svg,.gx-role,
+    .gx-destinations > a,.gx-executive-links > a
+  ),
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > :is(
+    .gx-heading,.gx-kpis,.gx-home-layout,.gx-progress,.gx-destinations,
+    .gx-executive-links,.gx-quiet-links,.gx-details
+  ),
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpis > .gx-kpi {
+    animation:none !important;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .inicio-ring-fill,.inicio-chart-line
+  ) {
+    filter:none !important;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .gx-kpi,.inicio-kpi,.gx-dashboard-widget
+  ) {
+    transition:border-color var(--g-fluid-fast) ease,background-color var(--g-fluid-fast) ease;
+  }
+}
+
+/* Do not blend every card in WebView or on resource-constrained devices.
+ * Existing glass capability detection drives this choice without telemetry. */
+html[data-design="vivo"][data-glass-effects="opaque"] :is(
+  .vivo-toolbar,.public-header,.garciloga-mobile-tabs
+),
+html[data-design="vivo"][data-glass-effects="subtle"] :is(
+  .vivo-toolbar,.public-header,.garciloga-mobile-tabs
+) {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+
+/* Reduced-motion preferences apply even if older styles requested a reveal. */
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
+    .btn,.gx-button,.inicio-btn,.card,.gx-panel,.gx-kpi,.inicio-card
+  ) {
+    transition:none !important;
+  }
+}
+
+/* High-contrast and print keep vectors crisp without decorative effects. */
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] .vivo-content {
+    --oxp-stroke:color-mix(in srgb,var(--user-text,var(--vivo-text)) 43%,var(--user-surface,var(--vivo-surface)));
+  }
+}
+@media print {
+  html[data-design="vivo"] .vivo-content :is(.inicio-chart-line,.inicio-ring-fill) {
+    filter:none;
+  }
+}

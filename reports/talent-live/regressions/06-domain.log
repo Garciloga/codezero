@@ -1,0 +1,24 @@
+✔ versioned complete path: support-prudent-v1 (72.691859ms)
+✔ versioned complete path: success-recovery-v1 (10.061323ms)
+✔ versioned complete path: account-pressure-v1 (6.859524ms)
+✔ all four cases, including Product Specialist, complete on every uniform branch (75.47631ms)
+✔ all 729 choice sequences per role replay and serialize without impossible branches (9021.054375ms)
+✔ early decisions cause delayed effects and alter later context and terminal branch (4.722863ms)
+✔ what-if recomputes a full future without modifying the observed transcript (16.668934ms)
+✔ invalid, stale, and conflicting commands fail; exact retry does not score twice (5.977352ms)
+✔ session signature binds actor, organization, application, expiry, and transcript (4.324183ms)
+✔ human adjustments preserve originals, require explanations, and do not automate hiring (41.579595ms)
+✔ team arena only compares distinct complete same-case versioned attempts (3.185388ms)
+✔ adapter boundary contains no writes to educational progress or privileged DB client (0.452461ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9290.238884
+(node:24316) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/simulations/adapter.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

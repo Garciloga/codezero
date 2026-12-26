@@ -1,23 +1,34 @@
 /** CRM-01: prospects, contacts and closed sales. Pure policy shared by UI, API and tests;
  * the database RPC enforces the same transitions so a client cannot skip them. */
-export const CRM_STAGES=['lead','contacted','demo','proposal','won','lost'] as const;
+export const CRM_STAGES=['lead','contacting','contacted','qualified','demo','proposal','negotiation','nurture','on_hold','won','lost'] as const;
 export type CrmStage=typeof CRM_STAGES[number];
-export const CRM_STAGE_LABELS:Record<CrmStage,string>={lead:'Prospecto',contacted:'Contactado',demo:'Demostración',proposal:'Propuesta enviada',won:'Venta cerrada',lost:'Perdido'};
+/** Main conversion path and temporary detours. All other stages remain part of the same account. */
+export const CRM_MAIN_FLOW=['lead','contacting','contacted','qualified','demo','proposal','negotiation','won'] as const;
+export const CRM_ALTERNATE_STAGES=['nurture','on_hold','lost'] as const;
+export const CRM_STAGE_LABELS:Record<CrmStage,string>={
+ lead:'Prospecto',contacting:'Intentando contactar',contacted:'Contactado',qualified:'Calificado',
+ demo:'Demostración',proposal:'Propuesta enviada',negotiation:'Negociación',
+ nurture:'Seguimiento futuro',on_hold:'En pausa',won:'Venta cerrada',lost:'Perdido'
+};
 export const CRM_SOURCES=['web','referral','event','outbound','linkedin','other'] as const;
 export const CRM_SOURCE_LABELS:Record<typeof CRM_SOURCES[number],string>={web:'Sitio web',referral:'Recomendación',event:'Evento',outbound:'Prospección directa',linkedin:'LinkedIn',other:'Otro'};
 export const CRM_LOST_REASONS=['price','timing','no_budget','competitor','no_response','not_fit','other'] as const;
 export const CRM_LOST_LABELS:Record<typeof CRM_LOST_REASONS[number],string>={price:'Precio',timing:'No es el momento',no_budget:'Sin presupuesto',competitor:'Eligió otra opción',no_response:'Sin respuesta',not_fit:'No encaja',other:'Otro'};
-const NEXT:Record<CrmStage,readonly CrmStage[]>={
- lead:['contacted','lost'],contacted:['demo','proposal','lost'],demo:['proposal','lost'],proposal:['won','lost','demo'],
- // Closed deals reopen only as a new opportunity, never by editing history.
- won:[],lost:['lead'],
+/** Every working status is available directly from the dropdown: a lead can already have
+ * contacted us, completed a demo, or been paused outside of Harkat. A sale, however, must
+ * pass through proposal/negotiation, and a won record is immutable. */
+export const crmCanMove=(from:CrmStage,to:CrmStage):boolean=>{
+ if(from==='won')return false;
+ if(from==='lost')return to==='lead';
+ if(from===to)return false;
+ if(to==='won')return from==='proposal'||from==='negotiation';
+ return isCrmStage(to);
 };
-export const crmCanMove=(from:CrmStage,to:CrmStage)=>NEXT[from].includes(to);
 export const isCrmStage=(value:unknown):value is CrmStage=>typeof value==='string'&&(CRM_STAGES as readonly string[]).includes(value);
 
 export type CrmDeal={id:string;name:string;stage:CrmStage;expected_seats:number|null;expected_mxn_cents:number|null;next_step_at:string|null;updated_at:string;closed_at:string|null};
 /** Pipeline summary in MXN cents. Weighted values are a forecast, never revenue. */
-const WEIGHT:Record<CrmStage,number>={lead:0.05,contacted:0.15,demo:0.35,proposal:0.6,won:1,lost:0};
+const WEIGHT:Record<CrmStage,number>={lead:0.05,contacting:0.08,contacted:0.15,qualified:0.25,demo:0.35,proposal:0.6,negotiation:0.75,nurture:0.03,on_hold:0.05,won:1,lost:0};
 export function crmPipeline(deals:CrmDeal[],now=new Date()){
  const byStage=Object.fromEntries(CRM_STAGES.map(s=>[s,{count:0,cents:0}])) as Record<CrmStage,{count:number;cents:number}>;
  let weighted=0,overdue=0,wonThisMonth=0;

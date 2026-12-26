@@ -1,0 +1,192 @@
+/*
+ * Sala de espera · Inicio legibility, Android and desktop · 2026-10-24.
+ * Scoped to authenticated /inicio and the fixed five-tab mobile dock.
+ * No changes to roles, navigation destinations, progress data or native permissions.
+ * Imported after earlier glass/Orbit/living-design layers on purpose.
+ */
+
+/* The learner summary switched from a dark hero to a pale glass surface while
+ * its chips retained the old white-on-dark foreground. Keep text tied to the
+ * active appearance tokens instead of inheriting hero-era white. */
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-hero {
+  background:linear-gradient(125deg,
+    color-mix(in srgb,var(--vivo-primary) 5%,var(--vivo-surface)),
+    var(--vivo-surface)) !important;
+  color:var(--vivo-text);
+  border-color:var(--vivo-border, #b9d2c5);
+}
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-hero :is(h1,.inicio-eyebrow) {
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-hero .inicio-hero-lead {
+  color:var(--vivo-muted) !important;
+  opacity:1;
+}
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-hero .inicio-chip {
+  color:#153b2f !important;
+  background:#e5f3e9 !important;
+  border:1px solid #a9cdb9 !important;
+  opacity:1 !important;
+}
+html[data-design="vivo"][data-appearance="dark"]
+  .vivo-content .inicio-page .inicio-hero .inicio-chip {
+  color:#f0fff6 !important;
+  background:#204e3e !important;
+  border:1px solid #589378 !important;
+  opacity:1 !important;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-chips {
+  gap:8px;
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-chip {
+  box-sizing:border-box;
+  max-width:100%;
+  padding:7px 11px;
+  font-weight:650;
+  font-size:clamp(.73rem,1vw,.84rem);
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+
+/* The next lesson card is a light surface in the light theme, not a leftover
+ * dark callout. Its text must not inherit the old white Orbit palette. */
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-next {
+  background:var(--vivo-surface) !important;
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-next :is(h2,.inicio-next-label) {
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"]:not([data-appearance="dark"])
+  .vivo-content .inicio-page .inicio-next :is(.inicio-muted,p:not(.inicio-next-label),small) {
+  color:var(--vivo-muted) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]
+  .vivo-content .inicio-page .inicio-next {
+  background:var(--vivo-surface) !important;
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]
+  .vivo-content .inicio-page .inicio-next :is(h2,.inicio-next-label,.inicio-muted,p,small) {
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"][data-appearance="dark"]
+  .vivo-content .inicio-page .inicio-next .inicio-muted {
+  color:var(--vivo-muted) !important;
+}
+
+/* Desktop hierarchy stays readable without disproportionately large titles. */
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero h1 {
+    font-size:clamp(1.9rem,2.7vw,2.75rem);
+    line-height:1.12;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero-lead {
+    font-size:clamp(.96rem,1.2vw,1.08rem);
+    line-height:1.5;
+  }
+}
+
+/* Shared Android WebView/PWA layout: compact typography, full-height safe
+ * hit areas, five equal columns, never break a label in the middle of a word. */
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero {
+    min-height:0;
+    gap:14px;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero h1 {
+    font-size:clamp(1.48rem,5.9vw,1.92rem);
+    line-height:1.16;
+    letter-spacing:-.035em;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero-lead {
+    font-size:clamp(.88rem,3.6vw,1rem);
+    line-height:1.48;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-next h2 {
+    font-size:clamp(1.18rem,4.75vw,1.53rem);
+    line-height:1.24;
+    overflow-wrap:break-word;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-next {
+    gap:11px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    box-sizing:border-box;
+    min-width:0;
+    min-height:60px;
+    justify-content:center;
+    padding:7px 1px 8px;
+    gap:4px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    display:block;
+    min-height:0;
+    width:100%;
+    max-width:100%;
+    font-size:clamp(.60rem,2.45vw,.72rem);
+    font-weight:650;
+    line-height:1.25;
+    text-align:center;
+    white-space:nowrap;
+    overflow-wrap:normal;
+    word-break:normal;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg {
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+  }
+  /* Native edge-to-edge: keep the wordmark, search, bell and menu beneath
+   * the Android status bar; do not add another bottom safe-area reserve. */
+  html[data-design="vivo"][data-native-insets="true"]
+    .vivo-shell > .vivo-sidebar {
+    padding-top:max(42px, env(safe-area-inset-top,0px));
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo {
+    max-width:min(36vw,155px);
+  }
+}
+@media (max-width:480px) {
+  html[data-design="vivo"] .vivo-content .inicio-page
+    .inicio-hero .inicio-hero-main .inicio-chips {
+    display:flex;
+    flex-wrap:wrap;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-chip {
+    font-size:.72rem;
+    padding:6px 10px;
+  }
+}
+@media (max-width:350px) {
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    font-size:.60rem;
+    letter-spacing:-.02em;
+  }
+}
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-chip {
+    border-width:2px !important;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-chip {
+    background:Canvas !important;
+    color:CanvasText !important;
+    border-color:CanvasText !important;
+  }
+}

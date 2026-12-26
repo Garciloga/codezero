@@ -1,0 +1,4 @@
+Supabase CLI migration creation: FAILED before migration execution.
+Unknown: FileSystem.makeDirectory (/home/agent/.supabase), read-only HOME.
+Prepared SQL manually with UTC timestamp; no remote migration applied.
+Original local log SHA256: 874b06646e05bdf727496c9619abe047326deb9f0ec058bd5e2618615de07c54

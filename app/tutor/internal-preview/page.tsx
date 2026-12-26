@@ -12,8 +12,7 @@ export default async function InternalPreviewPage(){
   if(!session)redirect("/login");
   if(session.profile?.status!=="active" || !internalTutorConfig(process.env,session.user.id))notFound();
   return <LocalizedContent><main className="wrap"><section className="card">
-    <span className="pill">Prueba interna · datos sintéticos</span>
-    <h1>Tutor IA: comparación interna de proveedores</h1>
+    <header className="gx-heading"><p className="gx-eyebrow">Prueba interna · datos sintéticos</p><h1>Tutor IA: comparación interna de proveedores</h1></header>
     <p>Este espacio no está abierto a alumnos. Utiliza escenarios inventados, no
     consulta la cuota mensual del Tutor de pago y no habilita compras ni suscripciones.</p>
     <InternalTutorPreviewClient/>

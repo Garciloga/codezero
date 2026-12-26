@@ -1,0 +1,23 @@
+{
+  "id": "nara-v34-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed actual V34 function with actual V21 causal functions and historical V9/V11/V12 repository artifacts in JS isolate, with synthetic scenario and boundary tests. Native Node suite not run.",
+  "diagnostics": {
+    "passed": 27,
+    "total": 27
+  },
+  "catalog": {
+    "groups": 8,
+    "guides": 78,
+    "faqTotal": 392,
+    "matched": 384,
+    "unmatched": 8
+  },
+  "ruleCount": 12,
+  "linkCount": 3,
+  "operationalState": "unknown_not_observed",
+  "tenantStateKnown": false,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

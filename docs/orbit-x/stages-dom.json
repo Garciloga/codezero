@@ -1,0 +1,61 @@
+{
+  "scope": "Actual ReactDOM client in LinkeDOM, synthetic media/focus/resize/storage; no layout, native browser keyboard default actions or device validation.",
+  "checks": [
+    {
+      "name": "Compact viewport defaults to bounded stage view after mount",
+      "status": "PASS"
+    },
+    {
+      "name": "Previous step updates shared inspector and roving focus",
+      "status": "PASS"
+    },
+    {
+      "name": "Keyboard Home crosses window and End returns to authorized current step",
+      "status": "PASS"
+    },
+    {
+      "name": "Switch to canvas preserves selection, minimap and known choices",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit presentation choice persists through viewport change",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing presentation preserves zoom and previous/current navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Null journey removes all historical decision content",
+      "status": "PASS"
+    },
+    {
+      "name": "Restoration of saved disclosure never overwrites persisted preference",
+      "status": "PASS"
+    },
+    {
+      "name": "Only summary activation persists manual close and open",
+      "status": "PASS"
+    },
+    {
+      "name": "Route activation opens module without replacing manually saved collapse",
+      "status": "PASS"
+    },
+    {
+      "name": "Account change does not reuse former scope preference",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked storage still allows disclosure interaction",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR canvas hydrates into compact stages without recoverable mismatch",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR disclosure hydrates and restores storage without synthetic toggle write",
+      "status": "PASS"
+    }
+  ]
+}

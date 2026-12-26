@@ -1,13 +1,13 @@
 import {NextResponse} from "next/server";
 import {workspaceUser} from "../../../../lib/workspace-server";
-import {workspaceSandboxEnabled,trustedWorkspaceMutation,isUuid} from "../../../../lib/workspace-sandbox";
-import {draftCourseAssignmentsEnabled} from "../../../../lib/draft-course-assignment-policy";
+import {trustedWorkspaceMutation,isUuid} from "../../../../lib/workspace-sandbox";
+import {draftCoursesActive} from "../../../../lib/draft-course-assignment-policy";
 import {boundedForm} from "../../../../lib/bounded-form";
 import {createAdminSupabase} from "../../../../lib/admin";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 
 export async function POST(req:Request){
- if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())return new Response(null,{status:404});
+ if(!draftCoursesActive())return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const ctx=await workspaceUser();if(!ctx)return new Response(null,{status:401});
  const rate=await consumeRateLimit("draft-review:"+ctx.user.id,20,600);

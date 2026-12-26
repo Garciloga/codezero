@@ -1,3 +1,5 @@
+> Referencia histórica del 22 de octubre. El inventario y los mensajes vigentes se mantienen en [Producto y Marketing · 2 noviembre](garciloga-current-product-20261102.md).
+
 # Garciloga · producto, portada y Marketing
 
 Corte: 22 octubre 2026. Base de código: `7f9af207f1721a978b780b8bdbc124fad1690361` (PR #212). Esta entrega de contenido está **preparada, sin despliegue**. Registro de estado compartido: `lib/product-status.ts`.
@@ -57,3 +59,4 @@ Tu desarrollo profesional necesita un siguiente paso claro. En Garciloga puedes 
 Forma a tu equipo a partir de decisiones reales del puesto. Consulta programas y evidencias de aprendizaje con visibilidad por organización y permisos. Revisa licencias, condiciones y alcance en Para empresas. Las funciones futuras se identifican en el roadmap.
 
 Estas piezas son borradores: no se envían, publican ni activan campañas desde esta entrega.
+

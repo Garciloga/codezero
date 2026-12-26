@@ -1,11 +1,12 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from '../../components/public-link';
 import { publicMetadata } from "../../../lib/public-metadata";
 
-const CONTACT_EMAIL = "codescerooficial@gmail.com";
-// Número mostrado previamente en Contacto: confirmar que corresponda a la cuenta WhatsApp Business institucional antes del release.
-const WHATSAPP_BUSINESS_URL = "https://wa.me/525533881002";
+import GarcilogaSocialLinks from "../../components/garciloga-social-links";
+import {supportContact} from '../../../lib/support-contact.mjs';
+import '../../design-system/tokens.css';
+import '../../design-system/public-components.css';
 
 export async function generateMetadata() {
   return translatedMetadata(publicMetadata(
@@ -19,42 +20,50 @@ export default async function ContactPage({ searchParams }: {
   searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string }>;
 }) {
   const q = await searchParams;
+  const contact = supportContact();
   const body = [q.name, q.company, q.size, q.positions]
     .filter((v): v is string => typeof v === "string")
     .map(v => v.slice(0, 300))
     .join("\n");
-  const emailHref = "mailto:" + CONTACT_EMAIL
+  const emailHref = contact.emailHref
+    ? contact.emailHref
     + "?subject=" + encodeURIComponent("Garciloga · Consulta")
-    + (body ? "&body=" + encodeURIComponent(body) : "");
+    + (body ? "&body=" + encodeURIComponent(body) : "") : null;
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <div className="gds-block gds-page-intro public-section contact-intro">
         <div>
           <span className="pill">CONTACTO</span>
           <h1>Contacta a Garciloga</h1>
           <p className="muted">Nuestro equipo puede atenderte por correo, WhatsApp Business o mediante un ticket de soporte.</p>
         </div>
-        <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
       </div>
-      <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
+      <section className="gds-block grid grid3" aria-label="Canales de contacto de Garciloga">
         <article className="card">
           <h2>Correo electrónico</h2>
-          <p><a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>
-          <a className="btn secondary" href={emailHref}>Enviar correo</a>
+          {emailHref ? <><p><a href={contact.emailHref!}>{contact.email}</a></p>
+          <a className="btn secondary" href={emailHref}>Enviar correo</a></> : <p>Canal no configurado</p>}
         </article>
         <article className="card">
           <h2>WhatsApp Business</h2>
           <p>Escríbenos por WhatsApp para consultas sobre Garciloga.</p>
-          <a className="btn secondary" href={WHATSAPP_BUSINESS_URL} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+          {contact.whatsappHref ? <a className="btn secondary" href={contact.whatsappHref} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a> : <p>Canal no configurado</p>}
         </article>
         <article className="card">
           <h2>Ticket de soporte</h2>
           <p>Reporta incidencias o solicita ayuda y consulta el seguimiento de tu caso.</p>
-          <Link prefetch={false} className="btn" href="/help/tickets">Crear ticket</Link>
+          <PublicLink className="btn" href="/help/tickets">Crear ticket</PublicLink>
         </article>
       </section>
-      <p className="muted">Para crear y consultar tickets necesitas iniciar sesión en Garciloga.</p>
+      <section className="gds-block card" aria-labelledby="social-contact-heading" style={{marginTop:20}}>
+        <h2 id="social-contact-heading">Síguenos en redes sociales</h2>
+        <p className="muted">Conoce nuestros contenidos, novedades y recursos de desarrollo profesional.</p>
+        <GarcilogaSocialLinks />
+      </section>
+      <p className="muted">Para crear y consultar tickets necesitas iniciar sesión en Garciloga. Incluye el apartado afectado, tu versión de la app y los pasos para reproducir el problema; evita enviar contraseñas o datos de pago.</p>
     </main></LocalizedContent>
   );
 }
+

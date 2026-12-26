@@ -2,9 +2,13 @@ import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import LocalizedContent from '../components/localization/server';
 import Radar from './radar';
-import FocusHome from './focus-home';
+import OrbitHome from './orbit-home';
+import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learning';
 
 export type StudentHomeData = {
+  locale?: 'es'|'en'|'pt'|'fr';
+  canViewTeam?:boolean;
+  organizationId: string | null;
   name: string;
   greeting: string;
   dateLabel: string;
@@ -19,6 +23,9 @@ export type StudentHomeData = {
   certificates: number | null;
   roadmap: string[];
   learningUnavailable?:boolean;
+  academic?:DashboardLearning;
+  courses?:DashboardCourses|null;
+  evidenceUnavailable?:boolean;
 };
 
 const LEVELS = ['Sin evidencia suficiente', 'Reconoce', 'Aplica con apoyo', 'Aplica solo', 'Sostiene'];
@@ -53,7 +60,7 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
           <div className="inicio-chips">
             <span className="inicio-chip">{data.unread === null ? 'Avisos no disponibles' : `${data.unread} ${data.unread === 1 ? 'aviso sin leer' : 'avisos sin leer'}`}</span>
             <span className="inicio-chip">{data.certificates === null ? 'Certificados no disponibles' : `${data.certificates} ${data.certificates === 1 ? 'certificado' : 'certificados'}`}</span>
-            <span className="inicio-chip">{data.strengths.length} {data.strengths.length === 1 ? 'fortaleza comprobada' : 'fortalezas comprobadas'}</span>
+            <span className="inicio-chip">{data.evidenceUnavailable?'Competencias no disponibles':<>{data.strengths.length} {data.strengths.length === 1 ? 'fortaleza comprobada' : 'fortalezas comprobadas'}</>}</span>
           </div>
         </div>
         <div className="inicio-next">
@@ -149,12 +156,12 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
         </div>
         <div className="inicio-kpi accent">
           <span className="inicio-kpi-label">Fortalezas</span>
-          <span className="inicio-kpi-value">{data.strengths.length}</span>
+          <span className="inicio-kpi-value">{data.evidenceUnavailable?'—':data.strengths.length}</span>
           <span className="inicio-kpi-note">{data.strengths[0]?.name ?? 'Se calculan con tus evidencias revisadas'}</span>
         </div>
         <div className="inicio-kpi">
           <span className="inicio-kpi-label">Por reforzar</span>
-          <span className="inicio-kpi-value">{data.gaps.length}</span>
+          <span className="inicio-kpi-value">{data.evidenceUnavailable?'—':data.gaps.length}</span>
           <span className="inicio-kpi-note">{data.gaps[0]?.name ?? (graded.length ? 'Sin brechas medidas contra tu puesto' : 'Aún sin competencias evaluadas')}</span>
         </div>
       </div>
@@ -166,7 +173,7 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
             <Link prefetch={false} href="/competencies">Ver detalle</Link>
           </div>
           <p className="inicio-muted">Tu nivel actual (0 a 4) contra lo esperado para tu puesto. Solo cuenta evidencia revisada.</p>
-          {graded.length >= 3 ? (
+          {data.evidenceUnavailable?<p role="status">Competencias no disponibles</p>:graded.length >= 3 ? (
             <>
               <Radar label="Radar de competencias" axes={graded.map(c => ({name: translate(c.name), value: c.level, target: c.expected}))}/>
               <div className="inicio-legend">
@@ -192,15 +199,15 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
         <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
           <section className="inicio-card" aria-labelledby="fortalezas-title">
             <h2 id="fortalezas-title">Fortalezas</h2>
-            {data.strengths.length ? data.strengths.map(s => (
+            {!data.evidenceUnavailable&&data.strengths.length ? data.strengths.map(s => (
               <div className="inicio-tag" key={s.name}><span style={{fontWeight: 600}}>{s.name}</span><span className="inicio-pill ok">{LEVELS[s.level]}</span></div>
-            )) : <p className="inicio-empty">Aparecen cuando aplicas una competencia por tu cuenta y alguien lo revisa.</p>}
+            )) : <p className="inicio-empty">{data.evidenceUnavailable?'Competencias no disponibles':'Aparecen cuando aplicas una competencia por tu cuenta y alguien lo revisa.'}</p>}
           </section>
           <section className="inicio-card" aria-labelledby="reforzar-title">
             <h2 id="reforzar-title">Por reforzar</h2>
-            {data.gaps.length ? data.gaps.map(g => (
+            {!data.evidenceUnavailable&&data.gaps.length ? data.gaps.map(g => (
               <div className="inicio-tag gap" key={g.name}><span style={{fontWeight: 600}}>{g.name}</span><span className="inicio-pill warn">{g.level} de {g.expected}</span></div>
-            )) : <p className="inicio-empty">{graded.length ? 'Sin brechas medidas contra el nivel esperado de tu puesto.' : 'Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.'}</p>}
+            )) : <p className="inicio-empty">{data.evidenceUnavailable?'Competencias no disponibles':graded.length ? 'Sin brechas medidas contra el nivel esperado de tu puesto.' : 'Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.'}</p>}
             <Link prefetch={false} className="inicio-btn ghost" href="/role-training/reinforcements">Armar mi plan de refuerzo</Link>
           </section>
         </div>
@@ -257,6 +264,7 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
 }
 
 
-export default function StudentHome(props: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
-  return <FocusHome data={props.data} details={<DetailedStudentHome {...props}/>}/>;
+export default function StudentHome(props: {data: StudentHomeData;userId?:string;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
+  return <OrbitHome data={props.data} userId={props.userId} details={<><DetailedStudentHome {...props} evidence={undefined}/>{props.evidence}</>}/>;
 }
+

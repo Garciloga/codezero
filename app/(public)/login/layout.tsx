@@ -1,3 +1,5 @@
+
+import "./login-orbit-x.css";
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import type { ReactNode } from "react";
 import { publicMetadata } from "../../../lib/public-metadata";

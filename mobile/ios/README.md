@@ -1,6 +1,12 @@
 # Garciloga iOS — prototipo de código fuente (NO publicado)
 
-Esta carpeta desarrolla la iniciativa iOS del roadmap en el mismo PR de borrador que Android y la expansión académica. Es una primera aplicación **SwiftUI + WKWebView**, no un producto verificado, firmado ni distribuido. No hay cuenta de App Store configurada, IPA compilado ni pruebas en iPhone declaradas.
+Esta carpeta contiene la iniciativa iOS del roadmap incorporada con PR #220, ya fusionado en main. Es una primera aplicación **SwiftUI + WKWebView**, no un producto verificado, firmado ni distribuido. No hay cuenta de App Store configurada, IPA compilado ni pruebas en iPhone declaradas.
+
+## Verificación del ciclo 6 · 24 octubre 2026
+
+La arquitectura SwiftUI + WKWebView y el proyecto XcodeGen ya existen; no se crea un segundo proyecto. La UI web reutilizable añade adaptación de teclado, formularios y orientación según [SHARED-VIEWPORT.md](../SHARED-VIEWPORT.md). Se conserva `contentInsetAdjustmentBehavior = .automatic` y el contenedor SwiftUI: no se añade una segunda reserva nativa de safe-area sin evidencia física.
+
+`node scripts/mobile-build-readiness.mjs` reporta macOS, xcodebuild, XcodeGen y xcrun ausentes en este entorno. `bash mobile/ios/build-ios.sh` termina con **Falta Xcode**. **No se compiló IPA ni aplicación de simulador**, ni se validó iPhone. En macOS, instalar requisitos existentes, ejecutar el script para build/tests y solo después comprobar firma/entitlements y dispositivo; el script no publica ni provisiona automáticamente.
 
 ## Alcance
 - Abre exclusivamente la web HTTPS oficial https://codezero-nine.vercel.app en WKWebView.
@@ -49,3 +55,10 @@ En una Mac con Xcode y XcodeGen: `cd mobile/ios && ./build-ios.sh`. Genera el pr
 - `aps-environment` y el App Group `group.com.garciloga.ios` están declarados en los entitlements. Para firmar en un iPhone hace falta el **Apple Developer Program**; sin él, el registro de push falla y la web lo informa.
 - El servidor envía con APNs solo si existen `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_BUNDLE_ID` (y `GARCILOGA_MOBILE_PUSH=1`). El aviso solo dice el tipo de novedad y abre la bandeja.
 - El widget usa un token propio de alcance mínimo guardado en el App Group; muestra solo conteos.
+
+
+## Endurecimiento Maestro 2 · ciclo 01
+
+Las acciones `garciloga://` requieren un clic originado en el frame principal de `/mobile` del origen oficial. El permiso de captura comprueba además el puerto HTTPS y la ruta del frame solicitante. Las pruebas XCTest correspondientes están en `OriginPolicyTests.swift`; requieren ejecución en Mac antes de aprobar el cambio nativo.
+
+`build-ios.sh` propaga los errores de cada compilación y prueba, conserva stdout/stderr por fase y selecciona el simulador por UDID (prioriza uno iniciado). Puede fijarse con `GARCILOGA_SIMULATOR_UDID`. Requiere Python 3 para leer el inventario JSON. `--device` utiliza perfiles ya configurados y no solicita aprovisionamiento automático. Un fallo devuelve un código distinto de cero y nunca imprime el mensaje final de éxito. Las pruebas Node con herramientas simuladas verifican el script; no certifican una compilación Swift ni un dispositivo.

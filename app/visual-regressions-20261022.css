@@ -6,7 +6,7 @@ html[data-design="vivo"] .vivo-content .platform-roadmap h2 { color:#fff; }
 html[data-design="vivo"] .inicio-page .platform-hero .inicio-btn {
   background:#09634d;
   color:#fff !important;
-  border:1px solid #87b7a5;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
   font-size:.875rem;
   line-height:1.3;
   padding:10px 14px;
@@ -19,7 +19,7 @@ html[data-design="vivo"] .inicio-page .platform-hero .inicio-btn {
 html[data-design="vivo"] .inicio-page .platform-hero .inicio-btn.ghost {
   background:transparent;
   color:#fff !important;
-  border-color:#87b7a5;
+  border-color:color-mix(in srgb,var(--vivo-primary) 35%,transparent);
 }
 html[data-design="vivo"] .vivo-content .profile-page,
 html[data-design="vivo"] .profile-page :is(.grid,.card,fieldset,.profile-photo-settings) {

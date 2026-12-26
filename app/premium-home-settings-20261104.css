@@ -1,0 +1,121 @@
+/* Garciloga Visual 2.0 · Frente 3: Inicio y Ajustes.
+   No routing, state, Time Tracking logic, module activation or metrics changed. */
+html[data-design="vivo"] .vivo-content main.inicio-page {
+  --gv2-home-line:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 13%,transparent);
+  --gv2-home-surface:var(--user-surface,var(--vivo-surface,#fff));
+  --gv2-home-accent:var(--user-accent,var(--vivo-primary,#09634d));
+}
+html[data-design="vivo"] .vivo-content .inicio-hero {
+  border:1px solid color-mix(in srgb,var(--vivo-sidebar-text,#fff) 14%,transparent);
+  box-shadow:0 20px 52px -36px color-mix(in srgb,var(--vivo-sidebar,#0e2a22) 54%,transparent);
+}
+html[data-design="vivo"] .vivo-content .inicio-hero :is(h1,h2) {
+  text-wrap:balance;
+  line-height:1.13;
+  letter-spacing:-.035em;
+}
+html[data-design="vivo"] .vivo-content .inicio-eyebrow {
+  letter-spacing:.11em;
+}
+html[data-design="vivo"] .vivo-content .inicio-next {
+  border:1px solid var(--gv2-home-line);
+  box-shadow:0 14px 34px -27px color-mix(in srgb,var(--vivo-sidebar,#0e2a22) 50%,transparent);
+}
+html[data-design="vivo"] .vivo-content .inicio-kpi {
+  box-shadow:0 7px 24px -20px color-mix(in srgb,var(--vivo-sidebar,#0e2a22) 38%,transparent);
+}
+/* The dark hero is a distinct brand surface. Do not apply light-card borders to it. */
+html[data-design="vivo"] .vivo-content .inicio-hero .inicio-kpi {
+  border-color:transparent;
+  box-shadow:none;
+}
+html[data-design="vivo"] .vivo-content .inicio-card-head {
+  gap:12px;
+}
+html[data-design="vivo"] .vivo-content .inicio-card :is(h2,h3) {
+  line-height:1.23;
+  letter-spacing:-.018em;
+}
+html[data-design="vivo"] .vivo-content .inicio-card :is(p,li) {
+  line-height:1.57;
+}
+html[data-design="vivo"] .vivo-content .inicio-tabs a {
+  font-weight:650;
+  min-height:44px;
+  transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease;
+}
+html[data-design="vivo"] .vivo-content .inicio-tabs a[aria-current="page"] {
+  box-shadow:0 3px 10px -8px color-mix(in srgb,var(--vivo-sidebar,#0e2a22) 70%,transparent);
+}
+html[data-design="vivo"] .vivo-content .inicio-kpi-value {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.035em;
+}
+html[data-design="vivo"] .vivo-content .inicio-empty {
+  border-radius:12px;
+  border-color:var(--gv2-home-line);
+  line-height:1.56;
+}
+html[data-design="vivo"] .vivo-content .inicio-table {
+  border-radius:12px;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+/* Settings: editorial grouping and clickable preference cards. Existing
+   form state and preference persistence remain untouched. */
+html[data-design="vivo"] .vivo-content .settings-hub {
+  --gv2-settings-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --gv2-settings-ink:var(--user-text,var(--vivo-text,#15231e));
+  --gv2-settings-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --gv2-settings-line:color-mix(in srgb,var(--gv2-settings-ink) 16%,transparent);
+}
+html[data-design="vivo"] .vivo-content .settings-hub-hero {
+  border-radius:12px;
+  box-shadow:0 10px 35px -25px color-mix(in srgb,var(--gv2-settings-ink) 28%,transparent);
+}
+html[data-design="vivo"] .vivo-content .settings-hub-hero h1 {
+  letter-spacing:-.04em;
+  line-height:1.13;
+}
+html[data-design="vivo"] .vivo-content .settings-category-head h2 {
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
+html[data-design="vivo"] .vivo-content .settings-category-head p {
+  line-height:1.57;
+}
+html[data-design="vivo"] .vivo-content .settings-entry {
+  border-radius:12px;
+  border-color:var(--gv2-settings-line);
+  box-shadow:0 2px 3px -2px color-mix(in srgb,var(--gv2-settings-ink) 12%,transparent),
+    0 12px 27px -23px color-mix(in srgb,var(--gv2-settings-ink) 25%,transparent);
+}
+html[data-design="vivo"] .vivo-content .settings-entry-body strong {
+  letter-spacing:-.01em;
+  line-height:1.32;
+}
+html[data-design="vivo"] .vivo-content .settings-entry-body > span {
+  line-height:1.55;
+}
+html[data-design="vivo"] .vivo-content .settings-entry:focus-visible {
+  outline:3px solid var(--gv2-settings-accent);
+  outline-offset:3px;
+}
+@media (min-width:1050px) and (hover:hover) {
+  html[data-design="vivo"] .vivo-content .settings-entry:hover {
+    border-color:color-mix(in srgb,var(--gv2-settings-accent) 40%,var(--gv2-settings-line));
+    background:color-mix(in srgb,var(--gv2-settings-accent) 3%,var(--gv2-settings-paper));
+    box-shadow:0 5px 8px -7px color-mix(in srgb,var(--gv2-settings-ink) 18%,transparent),
+      0 22px 40px -29px color-mix(in srgb,var(--gv2-settings-ink) 36%,transparent);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .vivo-content .inicio-tabs a {transition:none;}
+  html[data-design="vivo"] .vivo-content .settings-entry {transition:none;}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content :is(.inicio-hero,.inicio-next,.settings-hub-hero,.settings-entry) {
+    border:1px solid CanvasText;
+    box-shadow:none;
+  }
+}

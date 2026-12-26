@@ -31,4 +31,14 @@
         android:text="@string/mobile_widget_subtitle"
         android:textColor="#D8EEE4"
         android:textSize="12sp"/>
+    <TextView
+        android:id="@+id/widget_prisma"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:gravity="center_vertical"
+        android:text="@string/widget_prisma_open"
+        android:textColor="#B7F3D5"
+        android:textSize="14sp"
+        android:visibility="gone"/>
 </LinearLayout>

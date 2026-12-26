@@ -1,0 +1,40 @@
+
+> codezero-saas@0.1.0 test:portal
+> node --check scripts/portal-browser-qa.mjs && node --check scripts/portal-matrix-qa.mjs && node --test tests/public-program-explorer.test.mjs tests/portal-browser-contract.test.mjs tests/portal-console-policy.test.mjs tests/public-notifications-guard.test.mjs tests/portal-browser-matrix-contract.test.mjs
+
+✔ portal browser QA: apunta a un host QA exacto, evita mutaciones y fugas de token (2.854454ms)
+✔ portal browser QA: prueba búsquedas, navegación, cuatro tamaños y teclado (0.170908ms)
+✔ QA de teclado verifica hidratación antes de afirmar foco y errores no silenciados (1.195717ms)
+✔ QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicación (0.126771ms)
+✔ el reporte final puede leer el diagnóstico de assets después de cerrar Chromium (0.247004ms)
+✔ las comprobaciones de scope de Chromium son compatibles con CRLF de Windows (0.473686ms)
+✔ el navegador espera a que React adjunte onChange antes de enviar la búsqueda (0.136977ms)
+✔ runner soporta tres motores y WCAG 2.2 AA sin desproteger Vercel (0.127143ms)
+✔ matriz cubre Chromium Firefox WebKit y WCAG obligatoria (0.752818ms)
+✔ matriz no convierte fallos del navegador en aprobaciones (0.233663ms)
+✔ se ignora exclusivamente el bloqueo CSP conocido de comentarios de Vercel (0.991148ms)
+✔ el 401 de feedback Vercel se reconoce por origen de recurso, nunca por el código solo (0.205721ms)
+✔ TypeError de la aplicación nunca se oculta (0.101153ms)
+✔ CSP, 401 y recursos bloqueados de cualquier URL ajena permanecen visibles (0.110507ms)
+✔ sin sesión, las páginas públicas no montan la campana que solicita avisos protegidos (1.01881ms)
+✔ la API de avisos mantiene 401 cuando no hay sesión (0.127803ms)
+✔ las vistas autenticadas conservan el centro de avisos (0.15213ms)
+✔ catálogo: búsqueda insensible a acentos, mayúsculas y espacios (1.8191ms)
+✔ catálogo: sin coincidencias, sin mutar la lista y reseteable (0.184209ms)
+✔ catálogo: interfaz y ruta conectadas con resultados accesibles (11.579761ms)
+✔ temario de 15 niveles: índice accesible y destinos enlazados (0.295517ms)
+✔ catálogo: contador plural legible en los cuatro idiomas (0.329107ms)
+✔ resultados de búsqueda tienen un landmark accesible con nombre (0.183528ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1459.57415
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

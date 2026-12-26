@@ -1,0 +1,2481 @@
+{
+  "key": "forecast_pipeline",
+  "title": "Forecast and pipeline",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../forecast-pipeline.json",
+  "audience": "Account Manager, KAM, Customer Success and managers",
+  "nonnegotiable": "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "forecast_pipeline-p1",
+      "number": 1,
+      "title": "Stages with exit criteria",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days.",
+      "caseConflict": "The director asks to report the whole pipeline as commit.",
+      "scenarioShock": "It turns out 4 opportunities have no buyer contact.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p1-u1",
+          "title": "Exit criteria by stage",
+          "objective": "Apply «Exit criteria by stage» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A stage is earned with buyer evidence, not with seller activity. In «Stages with exit criteria» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Conflict: The director asks to report the whole pipeline as commit. For «Exit criteria by stage», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out 4 opportunities have no buyer contact. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"oportunidades\": 30, \"con_criterio_cumplido\": 17}. Formula: 100 × with criterion met / opportunities. Reference value: 56.67 % opportunities meeting stage criteria. Limit: Meeting the criterion does not guarantee closing. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Exit criteria by stage». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Stage definitions with required evidence» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: advancing a stage because a proposal was sent. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 1: Exit criteria by stage",
+              "Objective: Apply «Exit criteria by stage» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades": 30,
+              "con_criterio_cumplido": 17
+            },
+            "formula": "100 × with criterion met / opportunities",
+            "expected": 56.67,
+            "unit": "% opportunities meeting stage criteria",
+            "limitations": "Meeting the criterion does not guarantee closing.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Exit criteria by stage». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"oportunidades\": 30, \"con_criterio_cumplido\": 17}, calculate % opportunities meeting stage criteria using 100 × with criterion met / opportunities; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Meeting the criterion does not guarantee closing.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The director asks to report the whole pipeline as commit. New fact: It turns out 4 opportunities have no buyer contact. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Stage definitions with required evidence» for «Exit criteria by stage» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Exit criteria by stage» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 56.67,
+            "unit": "% opportunities meeting stage criteria",
+            "limitations": "Meeting the criterion does not guarantee closing.",
+            "commonFailure": "advancing a stage because a proposal was sent",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p1-u2",
+          "title": "Stalled pipeline",
+          "objective": "Apply «Stalled pipeline» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Age without buyer activity is a risk signal to review, not to delete silently. In «Stages with exit criteria» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Conflict: The director asks to report the whole pipeline as commit. For «Stalled pipeline», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out 4 opportunities have no buyer contact. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"oportunidades\": 30, \"sin_actividad_90d\": 11}. Formula: 100 × no activity for 90 days / opportunities. Reference value: 36.67 % stalled pipeline. Limit: A long cycle can be normal in some industries. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Stalled pipeline». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Clean-up list with closing reason» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: deleting old opportunities without recording a reason. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 2: Stalled pipeline",
+              "Objective: Apply «Stalled pipeline» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades": 30,
+              "sin_actividad_90d": 11
+            },
+            "formula": "100 × no activity for 90 days / opportunities",
+            "expected": 36.67,
+            "unit": "% stalled pipeline",
+            "limitations": "A long cycle can be normal in some industries.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Stalled pipeline». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"oportunidades\": 30, \"sin_actividad_90d\": 11}, calculate % stalled pipeline using 100 × no activity for 90 days / opportunities; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A long cycle can be normal in some industries.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The director asks to report the whole pipeline as commit. New fact: It turns out 4 opportunities have no buyer contact. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Clean-up list with closing reason» for «Stalled pipeline» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Stalled pipeline» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 36.67,
+            "unit": "% stalled pipeline",
+            "limitations": "A long cycle can be normal in some industries.",
+            "commonFailure": "deleting old opportunities without recording a reason",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p1-u3",
+          "title": "CRM data hygiene",
+          "objective": "Apply «CRM data hygiene» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Amounts, dates and contacts must have a source and an update date. In «Stages with exit criteria» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Conflict: The director asks to report the whole pipeline as commit. For «CRM data hygiene», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out 4 opportunities have no buyer contact. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"campos_obligatorios\": 150, \"campos_completos\": 123}. Formula: 100 × complete fields / required fields. Reference value: 82.0 % CRM completeness. Limit: A complete field may contain false data. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «CRM data hygiene». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Weekly hygiene checklist» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: copying the amount the seller wants. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 3: CRM data hygiene",
+              "Objective: Apply «CRM data hygiene» to the case «Stages with exit criteria» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "campos_obligatorios": 150,
+              "campos_completos": 123
+            },
+            "formula": "100 × complete fields / required fields",
+            "expected": 82.0,
+            "unit": "% CRM completeness",
+            "limitations": "A complete field may contain false data.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Pipeline of 4.2 M MXN across 30 opportunities; 11 have had no activity for more than 90 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «CRM data hygiene». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"campos_obligatorios\": 150, \"campos_completos\": 123}, calculate % CRM completeness using 100 × complete fields / required fields; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A complete field may contain false data.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The director asks to report the whole pipeline as commit. New fact: It turns out 4 opportunities have no buyer contact. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Weekly hygiene checklist» for «CRM data hygiene» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «CRM data hygiene» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 82.0,
+            "unit": "% CRM completeness",
+            "limitations": "A complete field may contain false data.",
+            "commonFailure": "copying the amount the seller wants",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p2",
+      "number": 2,
+      "title": "Weighted forecast",
+      "difficulty": "operational",
+      "caseFacts": "Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%.",
+      "caseConflict": "Finance asks for a single number for the quarter.",
+      "scenarioShock": "The historical rate for the 60% stage turns out to be 41%.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p2-u1",
+          "title": "Stage-weighted forecast",
+          "objective": "Apply «Stage-weighted forecast» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Expected value adds amount × calibrated probability for each stage. In «Weighted forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Conflict: Finance asks for a single number for the quarter. For «Stage-weighted forecast», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The historical rate for the 60% stage turns out to be 41%. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"e1\": 1200000, \"e2\": 1500000, \"e3\": 1000000, \"e4\": 500000}. Formula: 0.10·e1 + 0.30·e2 + 0.60·e3 + 0.90·e4. Reference value: 1620000.0 MXN weighted forecast. Limit: Probabilities must be calibrated with your own history. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Stage-weighted forecast». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Forecast sheet with assumptions» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: adding the whole pipeline as forecast. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 1: Stage-weighted forecast",
+              "Objective: Apply «Stage-weighted forecast» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "e1": 1200000,
+              "e2": 1500000,
+              "e3": 1000000,
+              "e4": 500000
+            },
+            "formula": "0.10·e1 + 0.30·e2 + 0.60·e3 + 0.90·e4",
+            "expected": 1620000.0,
+            "unit": "MXN weighted forecast",
+            "limitations": "Probabilities must be calibrated with your own history.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Stage-weighted forecast». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"e1\": 1200000, \"e2\": 1500000, \"e3\": 1000000, \"e4\": 500000}, calculate MXN weighted forecast using 0.10·e1 + 0.30·e2 + 0.60·e3 + 0.90·e4; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Probabilities must be calibrated with your own history.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance asks for a single number for the quarter. New fact: The historical rate for the 60% stage turns out to be 41%. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Forecast sheet with assumptions» for «Stage-weighted forecast» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Stage-weighted forecast» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 1620000.0,
+            "unit": "MXN weighted forecast",
+            "limitations": "Probabilities must be calibrated with your own history.",
+            "commonFailure": "adding the whole pipeline as forecast",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p2-u2",
+          "title": "Calibration with history",
+          "objective": "Apply «Calibration with history» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare assumed probability with the actual close rate per stage and correct it. In «Weighted forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Conflict: Finance asks for a single number for the quarter. For «Calibration with history», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The historical rate for the 60% stage turns out to be 41%. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"oportunidades_etapa\": 34, \"ganadas_etapa\": 14}. Formula: 100 × won / stage opportunities. Reference value: 41.18 % historical close rate. Limit: Small samples produce unstable rates. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Calibration with history». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Calibration table by stage» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: using the CRM vendor's probabilities without validation. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 2: Calibration with history",
+              "Objective: Apply «Calibration with history» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades_etapa": 34,
+              "ganadas_etapa": 14
+            },
+            "formula": "100 × won / stage opportunities",
+            "expected": 41.18,
+            "unit": "% historical close rate",
+            "limitations": "Small samples produce unstable rates.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Calibration with history». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"oportunidades_etapa\": 34, \"ganadas_etapa\": 14}, calculate % historical close rate using 100 × won / stage opportunities; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Small samples produce unstable rates.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance asks for a single number for the quarter. New fact: The historical rate for the 60% stage turns out to be 41%. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Calibration table by stage» for «Calibration with history» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Calibration with history» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 41.18,
+            "unit": "% historical close rate",
+            "limitations": "Small samples produce unstable rates.",
+            "commonFailure": "using the CRM vendor's probabilities without validation",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p2-u3",
+          "title": "A range instead of a point",
+          "objective": "Apply «A range instead of a point» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Communicate pessimistic, base and optimistic cases with the assumptions that separate them. In «Weighted forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Conflict: Finance asks for a single number for the quarter. For «A range instead of a point», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The historical rate for the 60% stage turns out to be 41%. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pesimista\": 1150000, \"optimista\": 1900000}. Formula: optimistic − pessimistic. Reference value: 750000 MXN range width. Limit: A wide range is not an error if it reflects real uncertainty. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «A range instead of a point». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Forecast in three scenarios» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: giving an exact number without uncertainty. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 3: A range instead of a point",
+              "Objective: Apply «A range instead of a point» to the case «Weighted forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pesimista": 1150000,
+              "optimista": 1900000
+            },
+            "formula": "optimistic − pessimistic",
+            "expected": 750000,
+            "unit": "MXN range width",
+            "limitations": "A wide range is not an error if it reflects real uncertainty.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Stages: 1.2 M at 10%, 1.5 M at 30%, 1.0 M at 60% and 0.5 M at 90%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «A range instead of a point». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pesimista\": 1150000, \"optimista\": 1900000}, calculate MXN range width using optimistic − pessimistic; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A wide range is not an error if it reflects real uncertainty.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance asks for a single number for the quarter. New fact: The historical rate for the 60% stage turns out to be 41%. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Forecast in three scenarios» for «A range instead of a point» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «A range instead of a point» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 750000,
+            "unit": "MXN range width",
+            "limitations": "A wide range is not an error if it reflects real uncertainty.",
+            "commonFailure": "giving an exact number without uncertainty",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p3",
+      "number": 3,
+      "title": "Coverage and conversion",
+      "difficulty": "specialized analysis",
+      "caseFacts": "Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%.",
+      "caseConflict": "The manager demands 3x coverage using unqualified opportunities.",
+      "scenarioShock": "A large account delays its decision to the next quarter.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p3-u1",
+          "title": "Pipeline coverage",
+          "objective": "Apply «Pipeline coverage» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Useful coverage uses only qualified pipeline and is compared with actual conversion. In «Coverage and conversion» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Conflict: The manager demands 3x coverage using unqualified opportunities. For «Pipeline coverage», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A large account delays its decision to the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pipeline_calificado\": 5000000, \"meta\": 2000000}. Formula: qualified pipeline / target. Reference value: 2.5 x coverage. Limit: High coverage with low conversion is still a risk. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Pipeline coverage». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Weekly coverage analysis» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: inflating coverage with unqualified opportunities. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 1: Pipeline coverage",
+              "Objective: Apply «Pipeline coverage» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pipeline_calificado": 5000000,
+              "meta": 2000000
+            },
+            "formula": "qualified pipeline / target",
+            "expected": 2.5,
+            "unit": "x coverage",
+            "limitations": "High coverage with low conversion is still a risk.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Pipeline coverage». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pipeline_calificado\": 5000000, \"meta\": 2000000}, calculate x coverage using qualified pipeline / target; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: High coverage with low conversion is still a risk.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager demands 3x coverage using unqualified opportunities. New fact: A large account delays its decision to the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Weekly coverage analysis» for «Pipeline coverage» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Pipeline coverage» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 2.5,
+            "unit": "x coverage",
+            "limitations": "High coverage with low conversion is still a risk.",
+            "commonFailure": "inflating coverage with unqualified opportunities",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p3-u2",
+          "title": "Expected gap",
+          "objective": "Apply «Expected gap» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Pipeline × conversion estimates the close; the difference from target is the gap to manage. In «Coverage and conversion» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Conflict: The manager demands 3x coverage using unqualified opportunities. For «Expected gap», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A large account delays its decision to the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pipeline_calificado\": 5000000, \"conversion_pct\": 28, \"meta\": 2000000}. Formula: target − pipeline × conversion / 100. Reference value: 600000.0 MXN estimated gap. Limit: Past conversion may not repeat. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Expected gap». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Gap-closing plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming coverage secures the target. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 2: Expected gap",
+              "Objective: Apply «Expected gap» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pipeline_calificado": 5000000,
+              "conversion_pct": 28,
+              "meta": 2000000
+            },
+            "formula": "target − pipeline × conversion / 100",
+            "expected": 600000.0,
+            "unit": "MXN estimated gap",
+            "limitations": "Past conversion may not repeat.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Expected gap». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pipeline_calificado\": 5000000, \"conversion_pct\": 28, \"meta\": 2000000}, calculate MXN estimated gap using target − pipeline × conversion / 100; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Past conversion may not repeat.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager demands 3x coverage using unqualified opportunities. New fact: A large account delays its decision to the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Gap-closing plan» for «Expected gap» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Expected gap» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 600000.0,
+            "unit": "MXN estimated gap",
+            "limitations": "Past conversion may not repeat.",
+            "commonFailure": "assuming coverage secures the target",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p3-u3",
+          "title": "Risk concentration",
+          "objective": "Apply «Risk concentration» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "If one account weighs heavily in the forecast, the scenario without it must be presented. In «Coverage and conversion» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Conflict: The manager demands 3x coverage using unqualified opportunities. For «Risk concentration», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A large account delays its decision to the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"forecast_total\": 1400000, \"cuenta_mayor\": 520000}. Formula: 100 × largest account / total forecast. Reference value: 37.14 % concentration. Limit: Concentration does not indicate probability of loss. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Risk concentration». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Scenario without the largest account» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: hiding dependence on one account. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 3: Risk concentration",
+              "Objective: Apply «Risk concentration» to the case «Coverage and conversion» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "forecast_total": 1400000,
+              "cuenta_mayor": 520000
+            },
+            "formula": "100 × largest account / total forecast",
+            "expected": 37.14,
+            "unit": "% concentration",
+            "limitations": "Concentration does not indicate probability of loss.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarterly target 2.0 M; qualified pipeline 5.0 M; historical conversion 28%. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Risk concentration». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"forecast_total\": 1400000, \"cuenta_mayor\": 520000}, calculate % concentration using 100 × largest account / total forecast; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Concentration does not indicate probability of loss.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager demands 3x coverage using unqualified opportunities. New fact: A large account delays its decision to the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Scenario without the largest account» for «Risk concentration» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Risk concentration» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 37.14,
+            "unit": "% concentration",
+            "limitations": "Concentration does not indicate probability of loss.",
+            "commonFailure": "hiding dependence on one account",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p4",
+      "number": 4,
+      "title": "Renewals and expansion in the forecast",
+      "difficulty": "leadership",
+      "caseFacts": "Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M.",
+      "caseConflict": "Sales wants to add expansion to the renewal forecast.",
+      "scenarioShock": "A red customer asks to cut 30% of licenses.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p4-u1",
+          "title": "Renewal forecast with risk",
+          "objective": "Apply «Renewal forecast with risk» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Separate healthy, at-risk and in-negotiation renewals, each with its own probability. In «Renewals and expansion in the forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Conflict: Sales wants to add expansion to the renewal forecast. For «Renewal forecast with risk», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A red customer asks to cut 30% of licenses. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"renovaciones\": 3100000, \"en_riesgo\": 600000, \"prob_riesgo_pct\": 50}. Formula: renewals − at risk × (1 − probability / 100). Reference value: 2800000.0 MXN expected renewal. Limit: The risk probability is a revisable assumption. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Renewal forecast with risk». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Segmented renewal forecast» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming 100% renewal. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 1: Renewal forecast with risk",
+              "Objective: Apply «Renewal forecast with risk» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "renovaciones": 3100000,
+              "en_riesgo": 600000,
+              "prob_riesgo_pct": 50
+            },
+            "formula": "renewals − at risk × (1 − probability / 100)",
+            "expected": 2800000.0,
+            "unit": "MXN expected renewal",
+            "limitations": "The risk probability is a revisable assumption.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Renewal forecast with risk». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"renovaciones\": 3100000, \"en_riesgo\": 600000, \"prob_riesgo_pct\": 50}, calculate MXN expected renewal using renewals − at risk × (1 − probability / 100); round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The risk probability is a revisable assumption.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to add expansion to the renewal forecast. New fact: A red customer asks to cut 30% of licenses. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Segmented renewal forecast» for «Renewal forecast with risk» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Renewal forecast with risk» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 2800000.0,
+            "unit": "MXN expected renewal",
+            "limitations": "The risk probability is a revisable assumption.",
+            "commonFailure": "assuming 100% renewal",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p4-u2",
+          "title": "Anticipated contraction",
+          "objective": "Apply «Anticipated contraction» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A communicated contraction is reflected in the forecast as soon as there is evidence, not at signature. In «Renewals and expansion in the forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Conflict: Sales wants to add expansion to the renewal forecast. For «Anticipated contraction», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A red customer asks to cut 30% of licenses. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"contrato\": 400000, \"reduccion_pct\": 30}. Formula: contract × reduction / 100. Reference value: 120000.0 MXN estimated contraction. Limit: Negotiation may change the amount. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Anticipated contraction». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Forecast adjustment note» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: waiting for signature to record the reduction. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 2: Anticipated contraction",
+              "Objective: Apply «Anticipated contraction» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "contrato": 400000,
+              "reduccion_pct": 30
+            },
+            "formula": "contract × reduction / 100",
+            "expected": 120000.0,
+            "unit": "MXN estimated contraction",
+            "limitations": "Negotiation may change the amount.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Anticipated contraction». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"contrato\": 400000, \"reduccion_pct\": 30}, calculate MXN estimated contraction using contract × reduction / 100; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Negotiation may change the amount.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to add expansion to the renewal forecast. New fact: A red customer asks to cut 30% of licenses. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Forecast adjustment note» for «Anticipated contraction» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Anticipated contraction» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 120000.0,
+            "unit": "MXN estimated contraction",
+            "limitations": "Negotiation may change the amount.",
+            "commonFailure": "waiting for signature to record the reduction",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p4-u3",
+          "title": "Separate expansion",
+          "objective": "Apply «Separate expansion» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Expansion has its own line and criteria; it does not offset hidden risks. In «Renewals and expansion in the forecast» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Conflict: Sales wants to add expansion to the renewal forecast. For «Separate expansion», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A red customer asks to cut 30% of licenses. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"churn_estimado\": 300000, \"expansion\": 400000}. Formula: expansion − estimated churn. Reference value: 100000 MXN net. Limit: A positive net can hide lost logos. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Separate expansion». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Gross and net revenue bridge» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: netting expansion against churn without showing both. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 3: Separate expansion",
+              "Objective: Apply «Separate expansion» to the case «Renewals and expansion in the forecast» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "churn_estimado": 300000,
+              "expansion": 400000
+            },
+            "formula": "expansion − estimated churn",
+            "expected": 100000,
+            "unit": "MXN net",
+            "limitations": "A positive net can hide lost logos.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Renewals of 3.1 M; 0.6 M with a red health score; estimated expansion 0.4 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Separate expansion». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"churn_estimado\": 300000, \"expansion\": 400000}, calculate MXN net using expansion − estimated churn; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A positive net can hide lost logos.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to add expansion to the renewal forecast. New fact: A red customer asks to cut 30% of licenses. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Gross and net revenue bridge» for «Separate expansion» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Separate expansion» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100000,
+            "unit": "MXN net",
+            "limitations": "A positive net can hide lost logos.",
+            "commonFailure": "netting expansion against churn without showing both",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p5",
+      "number": 5,
+      "title": "Defending the forecast before leadership",
+      "difficulty": "executive defense",
+      "caseFacts": "Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M.",
+      "caseConflict": "Pressure to pull close dates forward without buyer confirmation.",
+      "scenarioShock": "The buyer of the largest opportunity confirms a date in the next quarter.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p5-u1",
+          "title": "Historical forecast accuracy",
+          "objective": "Apply «Historical forecast accuracy» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Measure the error of your previous forecasts before asking for trust. In «Defending the forecast before leadership» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Conflict: Pressure to pull close dates forward without buyer confirmation. For «Historical forecast accuracy», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The buyer of the largest opportunity confirms a date in the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"forecast\": 1600000, \"real\": 1360000}. Formula: 100 × |forecast − actual| / actual. Reference value: 17.65 % absolute error. Limit: A low error may be luck in a small sample. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Historical forecast accuracy». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Quarterly accuracy report» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: ignoring past errors. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 1: Historical forecast accuracy",
+              "Objective: Apply «Historical forecast accuracy» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "forecast": 1600000,
+              "real": 1360000
+            },
+            "formula": "100 × |forecast − actual| / actual",
+            "expected": 17.65,
+            "unit": "% absolute error",
+            "limitations": "A low error may be luck in a small sample.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Historical forecast accuracy». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"forecast\": 1600000, \"real\": 1360000}, calculate % absolute error using 100 × |forecast − actual| / actual; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A low error may be luck in a small sample.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Pressure to pull close dates forward without buyer confirmation. New fact: The buyer of the largest opportunity confirms a date in the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Quarterly accuracy report» for «Historical forecast accuracy» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Historical forecast accuracy» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 17.65,
+            "unit": "% absolute error",
+            "limitations": "A low error may be luck in a small sample.",
+            "commonFailure": "ignoring past errors",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p5-u2",
+          "title": "Commit versus best case",
+          "objective": "Apply «Commit versus best case» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Commit is what you can support with evidence; best case is what is possible under assumptions. In «Defending the forecast before leadership» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Conflict: Pressure to pull close dates forward without buyer confirmation. For «Commit versus best case», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The buyer of the largest opportunity confirms a date in the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"compromiso\": 1450000, \"meta\": 2000000}. Formula: 100 × commit / target. Reference value: 72.5 % of target committed. Limit: Missing the target does not authorize changing data. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Commit versus best case». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Signed forecast statement» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: committing the best case under pressure. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 2: Commit versus best case",
+              "Objective: Apply «Commit versus best case» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromiso": 1450000,
+              "meta": 2000000
+            },
+            "formula": "100 × commit / target",
+            "expected": 72.5,
+            "unit": "% of target committed",
+            "limitations": "Missing the target does not authorize changing data.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Commit versus best case». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"compromiso\": 1450000, \"meta\": 2000000}, calculate % of target committed using 100 × commit / target; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Missing the target does not authorize changing data.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Pressure to pull close dates forward without buyer confirmation. New fact: The buyer of the largest opportunity confirms a date in the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Signed forecast statement» for «Commit versus best case» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Commit versus best case» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 72.5,
+            "unit": "% of target committed",
+            "limitations": "Missing the target does not authorize changing data.",
+            "commonFailure": "committing the best case under pressure",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p5-u3",
+          "title": "Ethics and pressure",
+          "objective": "Apply «Ethics and pressure» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Pulling dates forward without the buyer distorts decisions across the company. In «Defending the forecast before leadership» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Conflict: Pressure to pull close dates forward without buyer confirmation. For «Ethics and pressure», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The buyer of the largest opportunity confirms a date in the next quarter. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"oportunidades_movidas\": 6, \"con_confirmacion\": 2}. Formula: 100 × with confirmation / moved. Reference value: 33.33 % changes supported. Limit: The confirmation must be documented. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Ethics and pressure». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Change log with evidence» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: moving dates to pass the review. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+            "prerequisites": [
+              "Unit 3: Ethics and pressure",
+              "Objective: Apply «Ethics and pressure» to the case «Defending the forecast before leadership» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades_movidas": 6,
+              "con_confirmacion": 2
+            },
+            "formula": "100 × with confirmation / moved",
+            "expected": 33.33,
+            "unit": "% changes supported",
+            "limitations": "The confirmation must be documented.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Quarter close: base forecast 1.45 M, target 2.0 M; leadership asks to commit 2.0 M. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Ethics and pressure». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"oportunidades_movidas\": 6, \"con_confirmacion\": 2}, calculate % changes supported using 100 × with confirmation / moved; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The confirmation must be documented.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Pressure to pull close dates forward without buyer confirmation. New fact: The buyer of the largest opportunity confirms a date in the next quarter. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Change log with evidence» for «Ethics and pressure» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Ethics and pressure» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% changes supported",
+            "limitations": "The confirmation must be documented.",
+            "commonFailure": "moving dates to pass the review",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not move stages, dates or amounts without buyer evidence, and do not present a commitment as probable.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}
