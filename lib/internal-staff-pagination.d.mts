@@ -6,6 +6,7 @@ export declare function staffPageWindow(page: number, total: number): {
   offset: number;
   first: number;
   last: number;
+  expected: number;
   hasPrevious: boolean;
   hasNext: boolean;
 };

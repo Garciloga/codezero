@@ -37,7 +37,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
    .range(pager.offset,pager.offset+STAFF_PAGE_SIZE-1);
  if(staffResult.error||!staffResult.data)return unavailable;
  const staff=staffResult.data;
- if(staff.length!==Math.max(0,pager.last-pager.first+1))return unavailable;
+ if(staff.length!==pager.expected)return unavailable;
  const staffIds=staff.map(s=>s.user_id);
  const [usersResult,overridesResult,extraRolesResult]=await Promise.all([
    staffIds.length
