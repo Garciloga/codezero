@@ -58,11 +58,11 @@ test.describe('usuarios reales (QA)',()=>{
  });
  test('Voice: un comentario privado sólo lo ve su autor',async()=>{
   const write=async(page,text,share)=>{await page.goto(uri('voice'));const form=card(page,'Expresar una observación');await form.getByLabel('Comentario').fill(text);if(share)await form.getByText('Compartir explícitamente con líderes de mi organización').click();await submit(page,form.getByRole('button',{name:'Guardar comentario'}));};
-  const secret='Comentario privado '+stamp,shared='Comentario compartido '+stamp,leaders='Nota privada del líder '+stamp;
-  await write(member,secret);await write(member,shared,true);await write(lead,leaders);
-  await member.goto(uri('voice'));await expect(row(history(member),secret)).toContainText('Privado');await expect(row(history(member),shared)).toContainText('Compartido con líderes');await expect(member.getByText(leaders)).toHaveCount(0);
-  await lead.goto(uri('voice'));await expect(lead.getByText(shared)).toBeVisible();await expect(lead.getByText(secret)).toHaveCount(0);await expect(lead.getByText(leaders)).toBeVisible();
-  if(env.owner){const owner=await as(lead.context().browser(),test.info(),env.owner);await owner.goto(uri('voice'));await expect(owner.getByText(shared)).toBeVisible();for(const t of [secret,leaders])await expect(owner.getByText(t)).toHaveCount(0);await owner.context().close();}
+  const privado='Comentario privado '+stamp,shared='Comentario compartido '+stamp,leaders='Nota privada del líder '+stamp;
+  await write(member,privado);await write(member,shared,true);await write(lead,leaders);
+  await member.goto(uri('voice'));await expect(row(history(member),privado)).toContainText('Privado');await expect(row(history(member),shared)).toContainText('Compartido con líderes');await expect(member.getByText(leaders)).toHaveCount(0);
+  await lead.goto(uri('voice'));await expect(lead.getByText(shared)).toBeVisible();await expect(lead.getByText(privado)).toHaveCount(0);await expect(lead.getByText(leaders)).toBeVisible();
+  if(env.owner){const owner=await as(lead.context().browser(),test.info(),env.owner);await owner.goto(uri('voice'));await expect(owner.getByText(shared)).toBeVisible();for(const t of [privado,leaders])await expect(owner.getByText(t)).toHaveCount(0);await owner.context().close();}
   await hidden('voice',new RegExp(stamp));
  });
  test('Business Services: solicitar, atender y resolver',async()=>{
