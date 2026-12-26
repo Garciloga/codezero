@@ -239,5 +239,18 @@ export const learningGuides:UsageGuide[]=[
   sections:[
    {heading:'Pasos',steps:['Abre el Simulador Prisma.','Elige escenario, tipo de cliente, industria y dificultad, y pulsa «Empezar».','Decide en cada situación; si quieres, usa «Investigar» antes de decidir.','Al terminar, revisa el cierre, los epílogos a 3 meses y a 1 año, y el debrief.','Pulsa «Repetir la simulación» o «Siguiente escenario encadenado» para continuar con el estado final.']},
    {heading:'Qué esperar',paragraphs:['Hay efectos inmediatos y efectos diferidos que llegan después; algunos dilemas no tienen opción buena. Pueden aparecer imprevistos como una falla del sistema o un cambio de interlocutor.']}
+  ]},
+ {slug:'inscribirme-a-cursos',audience:'aprendizaje',title:'Cómo inscribirme o darme de baja de un curso',
+  summary:'Guarda un curso publicado en «Mis cursos», date de baja sin perder tu avance y continúa donde ibas.',
+  keywords:['inscribirme','inscripción a cursos','mis cursos','darme de baja','baja de curso'],
+  faqs:[
+   {q:'¿Cómo me inscribo a un curso?',a:'Abre «Cursos publicados» y pulsa «Inscribirme» en el curso que te interese. Aparecerá en «Mis cursos». Si no ves «Cursos publicados», tu cuenta todavía no lo tiene activo.'},
+   {q:'¿Dónde veo los cursos en los que estoy inscrito?',a:'En «Cursos publicados», en la sección «Mis cursos». Ahí están los cursos en los que te inscribiste, los que te asignó tu empresa y los que ya habías empezado a leer.'},
+   {q:'¿Cómo me doy de baja de un curso?',a:'En «Mis cursos», pulsa «Darme de baja» en el curso. Tu avance se conserva: si te inscribes de nuevo, continúas donde ibas.'},
+   {q:'¿Por qué no puedo darme de baja de un curso?',a:'Porque te lo asignó tu empresa. Verás la etiqueta «Asignado por tu empresa» y no aparece la opción de baja. Si crees que es un error, consulta a quien te lo asignó.'},
+   {q:'¿Necesito inscribirme para leer un curso publicado?',a:'No. Puedes leerlo y guardar tu avance sin inscribirte. Inscribirte solo lo guarda en «Mis cursos». En los cursos propios de tu empresa sí necesitas inscribirte o que te lo asignen.'}
+  ],
+  sections:[
+   {heading:'Pasos',steps:['Abre «Cursos publicados».','Pulsa «Inscribirme» en el curso que elegiste.','Vuelve cuando quieras a «Mis cursos» y pulsa «Continuar».']}
   ]}
 ];

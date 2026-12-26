@@ -39,7 +39,7 @@ const expectedText=new Map(usageGuides.map(g=>[
 ]));
 const live=()=>({
  siteOrigin:'https://garciloga.com',
- publicSitemapParsed:true,guideCount:130,
+ publicSitemapParsed:true,guideCount:132,
  crawlCompletedAt:'2026-11-16T21:30:00Z',
  pages:EXPECTED_PUBLIC_GUIDES.map(url=>({
   url,text:url===GUIDE?EXCERPT+'\n'+expectedText.get(url):expectedText.get(url),

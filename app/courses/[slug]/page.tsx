@@ -9,6 +9,8 @@ import {getPublishedCourse} from '../../../lib/published-courses-server';
 import {unmetPrerequisites} from '../../../lib/course-prerequisites';
 import {publishedCourseRouteMap} from '../../../lib/learning-route-map';
 import LearningRouteMapDisclosure from '../../components/learning-route-map-disclosure';
+import {ENROLLMENT_DONE,ENROLLMENT_ERRORS,enrollmentView} from '../../../lib/course-enrollments';
+import {loadEnrollments} from '../../../lib/course-enrollments-server';
 import {Button} from '../../ui';
 import styles from '../published-learning.module.css';
 export const dynamic='force-dynamic';
@@ -26,6 +28,8 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  const reads=await session.supabase.from('course_lesson_reads').select('module_index,lesson_index').eq('user_id',session.user.id).eq('version_id',course.versionId);
  const readRefs=(reads.data??[]).map(r=>({module:r.module_index,lesson:r.lesson_index})),done=new Set(readRefs.filter(r=>!unmetPrerequisites(course.content,r,readRefs).length).map(lessonKey));
  const progress=courseProgress(course.content,readRefs);
+ const own=await loadEnrollments(session.user.id,[course.courseId]);
+ const enrollment=own&&enrollmentView({assigned:own.dueByCourse.has(course.courseId),enrolled:own.enrolled.has(course.courseId),everEnrolled:own.ever.has(course.courseId),read:progress.read});
  const requested=parseLessonRef(q.m,q.l),current=requested&&lessonExists(course.content,requested)?requested:progress.next??{module:0,lesson:0};
  const missing=unmetPrerequisites(course.content,current,readRefs);
  const lesson=course.content.modules[current.module].lessons[current.lesson],isRead=done.has(lessonKey(current));
@@ -35,9 +39,13 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
   <p><Button variant="ghost" href="/courses">← Cursos publicados</Button></p>
   <header className="published-course-header"><header className="gx-heading"><p className="gx-eyebrow">Versión {course.version}</p><h1>{course.content.title}</h1></header><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
    <p className="published-course-meta">{totalMinutes(course.content)} min en total</p>
-   {reads.error?<p className="published-course-progress" role="status">Avance no disponible</p>:<p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p>}</header>
+   {reads.error?<p className="published-course-progress" role="status">Avance no disponible</p>:<p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p>}
+   {enrollment&&<div className={styles.enrollment}>{enrollment.badge==='assigned'?<span className="pill">Asignado por tu empresa</span>:<>{enrollment.badge==='enrolled'&&<span className="pill">Inscrito</span>}
+    <form method="post" action="/api/courses/enroll"><input type="hidden" name="slug" value={slug}/><input type="hidden" name="from" value="course"/>
+     <Button type="submit" name="action" value={enrollment.action!} variant={enrollment.action==='enroll'?'primary':'ghost'}>{enrollment.action==='enroll'?'Inscribirme':'Darme de baja'}</Button></form>
+    <span className="muted">{enrollment.action==='enroll'?'Puedes leerlo sin inscribirte; al hacerlo lo guardas en «Mis cursos».':'Si te das de baja, tu avance se conserva.'}</span></>}</div>}</header>
   {reads.error&&<p role="alert">No pudimos cargar tu avance. Lo que ves puede no incluir tus lecturas.</p>}
-  {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{q.done==='read'?'Lección marcada como leída.':'Lección marcada como pendiente.'}</p>}
+  {q.error&&<p role="alert">{ERRORS[q.error]??ENROLLMENT_ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{ENROLLMENT_DONE[q.done]??(q.done==='read'?'Lección marcada como leída.':'Lección marcada como pendiente.')}</p>}
   <LearningRouteMapDisclosure map={publishedCourseRouteMap(course.content,slug,reads.error?null:readRefs)}/>
   <div className="published-course-layout">
    <details className="learning-outline" open><summary>Índice del curso</summary>

@@ -5,7 +5,8 @@
   "mobile/modulos": "mis-activos",
   "asistencia/rotaciones": "turnos-rotativos",
   "business/intelligence/[organizationId]/[module]": "business-intelligence",
-  "business/operations/[organizationId]/knowledge": "nara-y-knowledge"
+  "business/operations/[organizationId]/knowledge": "nara-y-knowledge",
+  "teams/[organizationId]/company-courses": "abrir-inscripcion-formacion-propia"
  },
  "guided": {
   "service-360": "garciloga-service-360-tickets",
@@ -68,13 +69,13 @@
   "time-off": "pedir-vacaciones",
   "weekly-cases": "casos-semanales",
   "desempeno": "ciclos-de-evaluacion-90-180-360",
-  "retro": "evaluadores-externos"
+  "retro": "evaluadores-externos",
+  "courses": "inscribirme-a-cursos"
  },
  "exempt": {
   "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
   "beta": "Programa beta por invitación; sus instrucciones llegan con la invitación.",
   "consentimiento": "Enlace privado de consentimiento para personas candidatas de Screening; apagado mientras GARCILOGA_SCREENING_BACKGROUND no sea 1. No se indexa. Sus instrucciones están en la propia página.",
-  "courses": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_PUBLISHED_COURSES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
   "customer-success": "Revisión interna de proyectos Customer Success para administración, no es una pantalla de personas usuarias.",
   "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
   "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",

@@ -188,6 +188,7 @@ const RULES:Rule[]=[
  {match:/^public\.(eco_progress|eco_sync_ops|eco_pulse_cards|eco_pulse_preferences|eco_session_seats|eco_portal_members|eco_launch_plans|eco_launch_tasks|eco_guild_members|eco_posts|eco_post_reports|eco_offline_grants|eco_assets|eco_portal_invites|eco_network_guild_members)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.organization_playbook_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.organization_course_assignments$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(course_enrollments|company_course_enrollments|company_course_own_reads)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.course_lesson_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.workshop_participants$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.opportunity_(profiles|records)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},

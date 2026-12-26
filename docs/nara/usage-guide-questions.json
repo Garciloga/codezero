@@ -1375,6 +1375,18 @@
     {
       "question": "¿Nara puede leer los artículos de Knowledge de mi empresa?",
       "guide": "nara-y-knowledge"
+    },
+    {
+      "question": "¿Cómo me inscribo a un curso?",
+      "guide": "inscribirme-a-cursos"
+    },
+    {
+      "question": "¿Cómo me doy de baja de un curso?",
+      "guide": "inscribirme-a-cursos"
+    },
+    {
+      "question": "¿Cómo abro la inscripción de un curso propio?",
+      "guide": "abrir-inscripcion-formacion-propia"
     }
   ],
   "mustAbstain": [

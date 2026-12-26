@@ -13,11 +13,11 @@
     },
     {
       "path": "lib/usage-guides/learning.ts",
-      "blobSha": "7ee5e8922f41cbe3e82f5d7c80f9c93427d12fe1"
+      "blobSha": "468e3a5c7e830f206e6a6879ac19bdd955406a6b"
     },
     {
       "path": "lib/usage-guides/leaders.ts",
-      "blobSha": "3d884ad1465fbcc1b201f9b38d29b108defd6a64"
+      "blobSha": "dbbd544a488dacf970db03ab8806d2055a516aa1"
     },
     {
       "path": "lib/usage-guides/admin.ts",
@@ -176,7 +176,7 @@
       "categoryId": 13,
       "sourceGuideUrl": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
       "guideSlug": "carpetas-y-documentos-del-equipo",
-      "guideBlobSha": "3d884ad1465fbcc1b201f9b38d29b108defd6a64",
+      "guideBlobSha": "dbbd544a488dacf970db03ab8806d2055a516aa1",
       "sourceFile": "lib/usage-guides/leaders.ts",
       "sourceLine": 97,
       "faqQuestion": "¿Cómo se organizan documentos por empleado?",

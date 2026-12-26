@@ -174,5 +174,17 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Qué veo de cada simulación compartida?',a:'El escenario y el puesto, cómo terminó, el punto de no retorno, la industria, la dificultad, la situación de la industria y las competencias practicadas. No ves cada respuesta.'},
    {q:'¿Las simulaciones compartidas sirven para evaluar el desempeño?',a:'No. Son práctica: sirven para conversar sobre decisiones y no cuentan como evidencia de competencia. Cada consulta queda registrada.'}
   ],
-  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]}
+  sections:[{heading:'Pasos',steps:['Abre la página de tu equipo.','Pulsa «Simulaciones compartidas · Prisma».','Revisa el resumen del equipo y las simulaciones de cada persona.']}]},
+ {slug:'abrir-inscripcion-formacion-propia',audience:'lider',title:'Cómo abrir la inscripción de una formación propia',
+  summary:'Decide si cualquier persona activa de tu empresa puede inscribirse por su cuenta en un curso propio.',
+  keywords:['cursos de la empresa','curso propio','abierto a inscripción','inscripción abierta'],
+  faqs:[
+   {q:'¿Cómo abro la inscripción de un curso propio?',a:'Entra a «Cursos de tu empresa», abre el curso y, en «Abierto a inscripción», pulsa «Abrir a inscripción». Está apagado por defecto.'},
+   {q:'¿Quién puede abrir o cerrar la inscripción de un curso propio?',a:'Quien creó el curso, mientras conserve un rol que gestiona formación, y las personas con rol de Owner o Admin de la empresa.'},
+   {q:'¿Qué pasa con los inscritos si cierro la inscripción?',a:'Conservan su acceso y su avance. Solo deja de recibir inscripciones nuevas.'},
+   {q:'¿Qué pasa si asigno un curso a alguien que ya se había inscrito?',a:'Su avance pasa a la asignación y ya no puede darse de baja por su cuenta: verá «Asignado por tu empresa». Si retiras la asignación, conserva su avance.'}
+  ],
+  sections:[
+   {heading:'Dónde se cambia',paragraphs:['La inscripción se abre desde la academia privada de tu empresa. Al entrar al detalle verás el apartado «Abierto a inscripción» con el botón «Abrir a inscripción» o «Cerrar la inscripción», según su estado actual. Mientras no esté «Publicado» nadie puede inscribirse, aunque lo dejes abierto.']}
+  ]}
 ];

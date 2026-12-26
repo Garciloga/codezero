@@ -5,7 +5,7 @@ import {companyContentFromForm} from '../../../../lib/company-course-content';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 
-const ERRORS=['FORBIDDEN_TARGET','FOUR_EYES','FORBIDDEN','INVALID_CONTENT','INVALID_TRANSITION','INVALID_ACTION','INVALID_DUE','INVALID_LESSON','INVALID_TARGETS','INVALID_COURSE','COURSE_UNAVAILABLE','NO_TARGETS','NO_LESSONS','UNKNOWN_TEAM','NOTE_REQUIRED','NOT_FOUND'];
+const ERRORS=['FORBIDDEN_TARGET','FOUR_EYES','FORBIDDEN','INVALID_CONTENT','INVALID_TRANSITION','INVALID_ACTION','INVALID_DUE','INVALID_LESSON','INVALID_TARGETS','INVALID_COURSE','COURSE_UNAVAILABLE','NO_TARGETS','NO_LESSONS','UNKNOWN_TEAM','NOTE_REQUIRED','NOT_FOUND','ASSIGNED_BY_COMPANY','ENROLLMENT_CLOSED'];
 export async function POST(req:Request){
  if(!workspaceEnabled()||process.env.GARCILOGA_COMPANY_COURSES!=='1')return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
@@ -43,6 +43,24 @@ export async function POST(req:Request){
    p_org:org,p_actor:session.user.id,p_course:course,p_targets:targets,p_team:team||null,p_due:due
   });
   return error?redirectTo(home+'/'+course,{error:errorCode(error)}):redirectTo(home+'/'+course,{done:'assigned',count:String(data??0)});
+ }
+ if(action==='enroll'||action==='withdraw'){
+  if(!course)return new Response(null,{status:400});
+  const {error}=await admin.rpc(action==='enroll'?'company_course_enroll':'company_course_withdraw',{p_org:org,p_actor:session.user.id,p_course:course});
+  // Tras la baja el curso puede dejar de ser visible: se vuelve a la lista.
+  const path=form.get('from')==='list'||action==='withdraw'&&!error?home:home+'/'+course;
+  return redirectTo(path,error?{error:errorCode(error)}:{done:action});
+ }
+ if(action==='open'||action==='close'){
+  if(!course)return new Response(null,{status:400});
+  const {error}=await admin.rpc('company_course_set_open',{p_org:org,p_actor:session.user.id,p_course:course,p_open:action==='open'});
+  return redirectTo(home+'/'+course,error?{error:errorCode(error)}:{done:action==='open'?'opened':'closed'});
+ }
+ if((action==='mark'||action==='unmark')&&!form.get('assignment_id')){
+  const index=String(form.get('lesson_index')??'');
+  if(!course||!/^\d{1,2}$/.test(index)||Number(index)>11)return new Response(null,{status:400});
+  const {error}=await admin.rpc('company_course_own_mark',{p_org:org,p_actor:session.user.id,p_course:course,p_lesson:Number(index),p_mark:action==='mark'});
+  return redirectTo(home+'/'+course,error?{error:errorCode(error)}:{done:'progress'});
  }
  if(action==='mark'||action==='unmark'){
   const assignment=String(form.get('assignment_id')??''),index=String(form.get('lesson_index')??'');
