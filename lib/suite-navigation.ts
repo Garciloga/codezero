@@ -33,7 +33,7 @@ const TEAM_DESTINATIONS: Readonly<Record<string, SuiteId>> = {
   'growth-plan': 'growth', 'mentor-match': 'growth', 'mentoring-sessions': 'growth',
   organization: 'people', people: 'people', progress: 'people', tasks: 'people',
   onboarding: 'people', 'my-onboarding': 'people', 'one-on-ones': 'people',
-  messages: 'people',
+  messages: 'people', endorsements: 'people',
   impact: 'intelligence', radar: 'intelligence', readiness: 'intelligence',
   succession: 'intelligence', monthly: 'intelligence',
   invite: 'account', permissions: 'account', billing: 'account',

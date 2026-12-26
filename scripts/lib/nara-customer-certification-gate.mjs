@@ -33,7 +33,7 @@ const EXPECTED_FAQ_ANCHORS=new Map(usageGuides.map(g=>[
  'https://garciloga.com/guias/'+g.slug,
  [g.faqs[0]?.q,g.faqs.at(-1)?.q].filter(Boolean)
 ]));
-if(EXPECTED_PUBLIC_GUIDES.length!==132||new Set(EXPECTED_PUBLIC_GUIDES).size!==132)
+if(EXPECTED_PUBLIC_GUIDES.length!==133||new Set(EXPECTED_PUBLIC_GUIDES).size!==133)
  throw Error('CERTIFICATION_PUBLIC_GUIDE_INVENTORY_CHANGED');
 const reviewersValid=(entry,decision,now)=>{
  const approvals=entry?.reviewers;

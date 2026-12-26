@@ -213,6 +213,8 @@ const RULES:Rule[]=[
  {match:/^public\.notification_suppressions$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.(operation_events|api_rate_limits)$/,c:{domain:'operations',pii:'none',role:'log',retention:'30 días'}},
  {match:/^public\.(orbit_skill_endorsement_consent|orbit_skill_endorsements)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.orbit_kudos$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.orbit_kudos_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.client_demo_share_links$/,c:{domain:'crm',pii:'none',role:'truth',retention:'Hasta su vencimiento o revocación; auditoría del creador'}},
  {match:/^public\.p0_discount_adjustments$/,c:{domain:'billing',pii:'financial',role:'log',retention:R.fiscal}},
  {match:/^public\.(platform_presence_state|platform_presence_daily)$/,c:{domain:'analytics',pii:'personal',role:'derived',retention:'93 días (historial diario, cron); estado actual mientras exista la cuenta'}},

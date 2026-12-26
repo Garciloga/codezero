@@ -6,7 +6,8 @@
   "asistencia/rotaciones": "turnos-rotativos",
   "business/intelligence/[organizationId]/[module]": "business-intelligence",
   "business/operations/[organizationId]/knowledge": "nara-y-knowledge",
-  "teams/[organizationId]/company-courses": "abrir-inscripcion-formacion-propia"
+  "teams/[organizationId]/company-courses": "abrir-inscripcion-formacion-propia",
+  "teams/[organizationId]/endorsements": "kudos-entre-personas"
  },
  "guided": {
   "service-360": "garciloga-service-360-tickets",

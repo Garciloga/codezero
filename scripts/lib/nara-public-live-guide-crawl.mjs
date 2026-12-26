@@ -15,7 +15,7 @@ const guideUrl=guide=>GUIDE_SITE+'/guias/'+guide.slug;
 const normalize=s=>String(s??'').replace(/\s+/gu,' ').trim();
 const exactlyExpected=usageGuides.map(guideUrl);
 /** Reviewed inventory size: publishing or removing a guide must update it here on purpose. */
-const EXPECTED_GUIDE_COUNT=132;
+const EXPECTED_GUIDE_COUNT=133;
 if(exactlyExpected.length!==EXPECTED_GUIDE_COUNT||new Set(exactlyExpected).size!==EXPECTED_GUIDE_COUNT)
  throw Error('INVALID_PUBLIC_GUIDE_INVENTORY');
 

@@ -393,4 +393,18 @@ export const employeeGuides:UsageGuide[]=[
    {q:'¿Dónde veo si ya atendieron mi incidencia?',a:'En «Mis activos» abre «Mis incidencias». Cada reporte aparece como «Abierta» o «Atendida», con la nota del responsable. Escribe el código o nombre del equipo y pulsa «Buscar incidencias». Usa «Anterior» y «Siguiente» para cambiar de página.'}
   ],
   sections:[{heading:'Reportar',steps:['Abre «Mis activos» desde «Módulos» en Pocket o desde «Mi trabajo» en Clásico.','En «Reportar incidencia» elige el equipo y el tipo.','Describe lo ocurrido y pulsa «Enviar incidencia».']}]},
+ {slug:'kudos-entre-personas',audience:'empleado',title:'Cómo enviar y recibir kudos',
+  summary:'Agradece algo concreto a una persona de tu empresa y decide quién ve los kudos que recibes.',
+  keywords:['kudos','kudo','agradecer','enviar kudo','reportar kudo'],
+  faqs:[
+   {q:'¿Cómo envío un kudo?',a:'Abre «Reconocimientos» de tu empresa y ve a «Enviar un kudo». Elige a la persona y la etiqueta, escribe un mensaje de 10 a 280 caracteres y pulsa «Enviar kudo». Si no ves esa sección, tu empresa todavía no la tiene activa.'},
+   {q:'¿Quién puede ver un kudo?',a:'Solo quien lo envía y quien lo recibe. Quien lo recibe puede pulsar «Compartir con mi equipo» para que su equipo también lo vea, y «Dejar de compartir» cuando quiera.'},
+   {q:'¿Por qué no aparece una persona para enviarle un kudo?',a:'Solo aparecen personas activas de tu empresa que aceptaron recibir reconocimientos en «Mi privacidad». Tampoco puedes enviarte kudos a ti.'},
+   {q:'¿Cómo borro, oculto o reporto un kudo?',a:'El kudo que enviaste se borra con «Borrar». El que recibiste puedes ocultarlo con «Ocultar» o usar «Reportar» con un motivo; lo revisa una persona administradora que no participó.'},
+   {q:'¿Cuántos kudos puedo enviar al día?',a:'Hasta 10 al día por persona. Borrar un kudo no te devuelve el envío.'},
+   {q:'¿Los kudos cuentan para mi evaluación de desempeño?',a:'No. Los kudos no influyen en evaluaciones, competencias ni compensación.'}
+  ],
+  sections:[
+   {heading:'Recibir kudos',steps:['Abre «Reconocimientos» y busca «Mi privacidad».','Marca que aceptas recibir reconocimientos y pulsa «Guardar consentimiento».','Consulta lo que te envíen en «Kudos que recibí».']}
+  ]}
 ];

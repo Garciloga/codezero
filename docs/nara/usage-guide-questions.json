@@ -1387,6 +1387,14 @@
     {
       "question": "¿Cómo abro la inscripción de un curso propio?",
       "guide": "abrir-inscripcion-formacion-propia"
+    },
+    {
+      "question": "¿Cómo envío un kudo?",
+      "guide": "kudos-entre-personas"
+    },
+    {
+      "question": "¿Quién puede ver un kudo?",
+      "guide": "kudos-entre-personas"
     }
   ],
   "mustAbstain": [
