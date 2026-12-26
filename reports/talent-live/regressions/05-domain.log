@@ -1,0 +1,21 @@
+✔ exactly the nine published programs with pinned curriculum provenance (793.901412ms)
+✔ invalid rubrics cannot introduce competencies or lose provenance (1.696285ms)
+✔ missing evidence stays unobserved, never a failing score (0.699243ms)
+✔ weighted results, strengths, gaps and coverage are derived only from observations (0.489998ms)
+✔ human validation requires explicit coverage, recommendation and justification (0.956911ms)
+✔ automatic knowledge scoring is preliminary and cannot infer observable skills (0.324959ms)
+✔ comparison requires distinct candidates in the same vacancy and immutable rubric (0.677541ms)
+✔ document size, signature, encoding, MIME and filenames are validated (5.480857ms)
+✔ calendar adapter preserves UTC and cancellation without personal information (0.82966ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 818.394739
+(node:24286) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/assessment/domain.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

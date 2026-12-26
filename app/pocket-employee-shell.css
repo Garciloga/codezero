@@ -1,0 +1,18 @@
+/* Pocket-only employee shell: persistent across desktop, Android and browser navigation. */
+.pocket-employee-shell{min-height:100dvh;display:flex;flex-direction:column;color:inherit}
+.pocket-employee-header{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:clamp(.75rem,2vw,1.25rem) clamp(1rem,3vw,2.25rem);border-bottom:1px solid rgba(40,124,94,.22);background:color-mix(in srgb,var(--vivo-surface,#fff) 88%,transparent);backdrop-filter:blur(16px);position:sticky;top:0;z-index:55}
+.pocket-employee-brand{display:inline-flex;gap:.75rem;align-items:center;font-weight:800;letter-spacing:.035em;text-decoration:none;color:inherit}
+.pocket-employee-brand svg,.pocket-employee-brand img{max-width:42px;max-height:42px}
+.pocket-employee-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.pocket-employee-nav a{padding:.62rem .86rem;border-radius:1rem;color:inherit;text-decoration:none;border:1px solid transparent}
+.pocket-employee-nav a[aria-current="page"]{background:rgba(35,133,93,.17);border-color:rgba(35,133,93,.35);font-weight:700}
+.pocket-employee-nav a:hover,.pocket-employee-nav a:focus-visible{border-color:rgba(35,133,93,.55)}
+.pocket-employee-content{width:100%;max-width:1160px;margin-inline:auto;padding:clamp(.5rem,2vw,1.5rem);flex:1;min-width:0}
+.pocket-employee-content .wrap{max-width:100%}
+.pocket-employee-actions{display:flex;align-items:center;gap:.75rem}
+.pocket-employee-actions form{width:auto;margin:0}
+@media(max-width:900px){
+ .pocket-employee-header{padding:.65rem 1rem}
+ .pocket-employee-nav{display:none}
+ .pocket-employee-content{padding:.4rem .4rem calc(7rem + env(safe-area-inset-bottom,0px))}
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {loadTs} from './helpers/load-typescript.mjs';
+const {verifiedCheckoutPlan}=loadTs('lib/stripe-checkout-verification.ts'),{claimStripeEvent,finishStripeEvent}=loadTs('lib/stripe-event-lease.ts');
+const session={mode:'subscription',payment_status:'paid',metadata:{plan_name:'pro',user_id:'user'},client_reference_id:'user',subscription:'sub_1',customer:'cus_1',livemode:false};
+const sub={id:'sub_1',status:'active',customer:'cus_1',livemode:false,metadata:{user_id:'user'},items:{data:[{price:{id:'price_pro'}}]}};
+test('actual authorized price activates matching plan',()=>assert.equal(verifiedCheckoutPlan(session,sub,{price_pro:'pro'}),'pro'));
+for(const [label,change] of [['price',s=>s.items.data[0].price.id='other'],['customer',s=>s.customer='cus_other'],['user',s=>s.metadata.user_id='other'],['status',s=>s.status='past_due'],['mode',s=>s.livemode=true],['subscription',s=>s.id='sub_other']])test('rejects mismatched '+label,()=>{const s=structuredClone(sub);change(s);assert.throws(()=>verifiedCheckoutPlan(session,s,{price_pro:'pro'}));});
+test('metadata alone cannot promote starter to pro',()=>assert.throws(()=>verifiedCheckoutPlan(session,sub,{price_pro:'starter'})));
+test('claim returns unique token and preserves busy',async()=>{let args;const r=await claimStripeEvent({rpc:async(n,a)=>{args=a;return {data:'busy',error:null}}},{id:'evt_1234',type:'invoice.paid'});assert.equal(r.state,'busy');assert.equal(args.p_claim,r.token);});
+test('claim failure never becomes success',async()=>{await assert.rejects(()=>claimStripeEvent({rpc:async()=>({data:null,error:new Error()})},{id:'evt_1234',type:'invoice.paid'}));});
+test('lost lease cannot mark an event processed',async()=>{await assert.rejects(()=>finishStripeEvent({rpc:async()=>({data:false,error:null})},'evt_1234','token',true));});
+test('failed event stores sanitized reason',async()=>{let args;await finishStripeEvent({rpc:async(n,a)=>{args=a;return {data:true,error:null}}},'evt_1234','token',false);assert.equal(args.p_error,'WEBHOOK_PROCESSING_FAILED');});

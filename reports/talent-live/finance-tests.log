@@ -1,0 +1,48 @@
+
+> codezero-saas@0.1.0 test:talent:finance
+> node --experimental-strip-types --test tests/talent-finance.test.mjs tests/talent-finance-webhook.test.mjs && node --experimental-strip-types scripts/talent-finance-db-check.mjs
+
+(node:24014) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/webhook-handler.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real SDK signature verification rejects tampering and live events before DB (33.623819ms)
+✔ invoice object mapping, duplicate delivery, durable lease namespace (3.749877ms)
+✔ transient failures return retry and release lease, subsequent delivery succeeds (4.572589ms)
+✔ busy events retry; missing TEST setup cannot process any event (1.264986ms)
+✔ live webhook uses its own namespace and rejects sandbox events before claiming (1.521131ms)
+(node:24022) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/domain.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixed annual salary, approved rates and contractual minima (2.233555ms)
+✔ discount authorization, tax configuration and minimum after discount (0.602979ms)
+✔ included assessments never billed twice; duplicate lines rejected (1.607361ms)
+✔ exclusive 30/40/30 consumes fee exactly, rounding never adds a success fee (1.704307ms)
+✔ RPO retainers separate work from success fee and require negotiated minimum (0.218098ms)
+✔ negotiated Enterprise RPO and monthly module addons keep exact nonnegative allocations (2.312644ms)
+✔ annual 15%, independent Products and entitlements (0.492402ms)
+✔ terms, expiry, contract snapshot and milestone evidence (4.976287ms)
+✔ profitability excludes IVA and refunds, includes hours, fees and commissions (1.026937ms)
+✔ one replacement, no cash refund, exclusions and dates (0.439001ms)
+✔ CFDI remains a draft with explicit receiver and tax data (0.532843ms)
+✔ fail closed on missing or live keys/resources (0.405892ms)
+✔ Stripe invoice adapter excludes pending items, stays draft and uses stable retry keys (0.415285ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1133.321504
+(node:24030) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/domain.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS finance DB: tenant isolation, RBAC, grants, atomic audit, CAS races, request replay, duplicate invoice/event and receipt fencing, rollback and stale events
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

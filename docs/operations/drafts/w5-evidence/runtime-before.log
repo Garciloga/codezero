@@ -1,0 +1,82 @@
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (24.909579ms)
+✖ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (195.937461ms)
+✔ ticket route compensates confirmed RPC failure (41.414797ms)
+✖ ticket route compensates thrown transport failure without leaking an orphan (20.39776ms)
+✖ ticket route reconciles uncertain commit before deleting its screenshot (19.996744ms)
+✖ ticket route preserves evidence on failed reconciliation and reports unavailable (13.438758ms)
+✖ ticket route handles failed compensating deletion without unhandled rejection (12.084378ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (13.903392ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 3
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 724.475668
+
+✖ failing tests:
+
+test at tests/support-evidence-runtime.test.mjs:20:1
+✖ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (195.937461ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:28:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-evidence-runtime.test.mjs:56:1
+✖ ticket route compensates thrown transport failure without leaking an orphan (20.39776ms)
+  Error: Synthetic connection reset
+      at rpc (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:57:37)
+      at Object.rpc (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:34:55)
+      at Object.POST (eval at load (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:9:28), <anonymous>:68:51)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:57:86)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/support-evidence-runtime.test.mjs:60:1
+✖ ticket route reconciles uncertain commit before deleting its screenshot (19.996744ms)
+  Error: Synthetic lost commit response
+      at rpc (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:61:37)
+      at Object.rpc (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:34:55)
+      at Object.POST (eval at load (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:9:28), <anonymous>:68:51)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:62:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/support-evidence-runtime.test.mjs:64:1
+✖ ticket route preserves evidence on failed reconciliation and reports unavailable (13.438758ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  303 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:66:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 303,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-evidence-runtime.test.mjs:68:1
+✖ ticket route handles failed compensating deletion without unhandled rejection (12.084378ms)
+  Error: Storage unavailable
+      at remove (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:69:82)
+      at Object.remove (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:34:181)
+      at Object.POST (eval at load (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:9:28), <anonymous>:74:82)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:70:16)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

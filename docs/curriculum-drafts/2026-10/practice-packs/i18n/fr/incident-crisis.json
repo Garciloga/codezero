@@ -1,0 +1,2478 @@
+{
+  "key": "incident_crisis",
+  "title": "Incidents et gestion de crise",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "fr",
+  "localeStates": {
+    "es": "es",
+    "fr": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../incident-crisis.json",
+  "audience": "Technical Support, Customer Support, CS et managers",
+  "nonnegotiable": "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "incident_crisis-p1",
+      "number": 1,
+      "title": "Détection et gravité",
+      "difficulty": "fondamentaux appliqués",
+      "caseFacts": "Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes.",
+      "caseConflict": "L'équipe hésite à déclarer un incident.",
+      "scenarioShock": "Une plainte arrive d'un client réglementé.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 1 pour le niveau 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p1-u1",
+          "title": "Classer la gravité",
+          "objective": "Appliquer « Classer la gravité » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La gravité dépend de l'impact, de la portée et de l'urgence, pas de qui se plaint. Dans « Détection et gravité », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Conflit : L'équipe hésite à déclarer un incident. Pour « Classer la gravité », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Une plainte arrive d'un client réglementé. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}. Formule : 100 × affectés / région. Valeur de référence : 18.0 % utilisateurs affectés. Limite : L'impact par utilisateur peut varier. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Classer la gravité ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Matrice de gravité » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : augmenter la gravité selon la taille du client. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 1 : Classer la gravité",
+              "Objectif : Appliquer « Classer la gravité » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "usuarios_afectados": 1800,
+              "usuarios_region": 10000
+            },
+            "formula": "100 × affectés / région",
+            "expected": 18.0,
+            "unit": "% utilisateurs affectés",
+            "limitations": "L'impact par utilisateur peut varier.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Classer la gravité ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}, calculez % utilisateurs affectés à l'aide de 100 × affectés / région ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : L'impact par utilisateur peut varier.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe hésite à déclarer un incident. Nouveau fait : Une plainte arrive d'un client réglementé. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Matrice de gravité » pour « Classer la gravité » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Classer la gravité » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 18.0,
+            "unit": "% utilisateurs affectés",
+            "limitations": "L'impact par utilisateur peut varier.",
+            "commonFailure": "augmenter la gravité selon la taille du client",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u2",
+          "title": "Déclarer à temps",
+          "objective": "Appliquer « Déclarer à temps » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Déclarer tôt et réduire la gravité ensuite coûte moins que déclarer tard. Dans « Détection et gravité », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Conflit : L'équipe hésite à déclarer un incident. Pour « Déclarer à temps », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Une plainte arrive d'un client réglementé. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}. Formule : minutes de détection − objectif. Valeur de référence : 10 min de retard. Limite : L'objectif doit être convenu. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Déclarer à temps ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Registre de déclaration » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : attendre la certitude pour déclarer. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 2 : Déclarer à temps",
+              "Objectif : Appliquer « Déclarer à temps » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_deteccion": 25,
+              "minutos_objetivo": 15
+            },
+            "formula": "minutes de détection − objectif",
+            "expected": 10,
+            "unit": "min de retard",
+            "limitations": "L'objectif doit être convenu.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Déclarer à temps ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}, calculez min de retard à l'aide de minutes de détection − objectif ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : L'objectif doit être convenu.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe hésite à déclarer un incident. Nouveau fait : Une plainte arrive d'un client réglementé. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Registre de déclaration » pour « Déclarer à temps » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Déclarer à temps » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 10,
+            "unit": "min de retard",
+            "limitations": "L'objectif doit être convenu.",
+            "commonFailure": "attendre la certitude pour déclarer",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u3",
+          "title": "Rôles de l'incident",
+          "objective": "Appliquer « Rôles de l'incident » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Commandant, communication et technique sont des rôles distincts. Dans « Détection et gravité », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Conflit : L'équipe hésite à déclarer un incident. Pour « Rôles de l'incident », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Une plainte arrive d'un client réglementé. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"roles\": 3, \"roles_asignados\": 2}. Formule : 100 × attribués / rôles. Valeur de référence : 66.67 % rôles couverts. Limite : Attribuer ne garantit pas la disponibilité. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Rôles de l'incident ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Fiche des rôles » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : qu'une seule personne fasse tout. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 3 : Rôles de l'incident",
+              "Objectif : Appliquer « Rôles de l'incident » au cas « Détection et gravité » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "roles": 3,
+              "roles_asignados": 2
+            },
+            "formula": "100 × attribués / rôles",
+            "expected": 66.67,
+            "unit": "% rôles couverts",
+            "limitations": "Attribuer ne garantit pas la disponibilité.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Erreurs de connexion pour 18 % des utilisateurs d'une région pendant 25 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Rôles de l'incident ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"roles\": 3, \"roles_asignados\": 2}, calculez % rôles couverts à l'aide de 100 × attribués / rôles ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Attribuer ne garantit pas la disponibilité.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe hésite à déclarer un incident. Nouveau fait : Une plainte arrive d'un client réglementé. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Fiche des rôles » pour « Rôles de l'incident » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Rôles de l'incident » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% rôles couverts",
+            "limitations": "Attribuer ne garantit pas la disponibilité.",
+            "commonFailure": "qu'une seule personne fasse tout",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p2",
+      "number": 2,
+      "title": "Communication pendant l'incident",
+      "difficulty": "opérationnel",
+      "caseFacts": "Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes.",
+      "caseConflict": "La direction demande de ne rien publier avant de connaître la cause.",
+      "scenarioShock": "Un client cite une rumeur des réseaux sociaux.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 2 pour le niveau 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p2-u1",
+          "title": "Cadence des mises à jour",
+          "objective": "Appliquer « Cadence des mises à jour » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "On communique le connu, l'inconnu et l'heure de la prochaine mise à jour. Dans « Communication pendant l'incident », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Conflit : La direction demande de ne rien publier avant de connaître la cause. Pour « Cadence des mises à jour », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client cite une rumeur des réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}. Formule : 100 × minutes sans mise à jour / cadence. Valeur de référence : 233.33 % de la cadence. Limite : La cadence dépend de la gravité. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Cadence des mises à jour ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Modèle de mise à jour » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : se taire jusqu'à connaître la cause. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 1 : Cadence des mises à jour",
+              "Objectif : Appliquer « Cadence des mises à jour » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_sin_actualizar": 70,
+              "cadencia_objetivo": 30
+            },
+            "formula": "100 × minutes sans mise à jour / cadence",
+            "expected": 233.33,
+            "unit": "% de la cadence",
+            "limitations": "La cadence dépend de la gravité.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Cadence des mises à jour ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}, calculez % de la cadence à l'aide de 100 × minutes sans mise à jour / cadence ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La cadence dépend de la gravité.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de ne rien publier avant de connaître la cause. Nouveau fait : Un client cite une rumeur des réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Modèle de mise à jour » pour « Cadence des mises à jour » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Cadence des mises à jour » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 233.33,
+            "unit": "% de la cadence",
+            "limitations": "La cadence dépend de la gravité.",
+            "commonFailure": "se taire jusqu'à connaître la cause",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u2",
+          "title": "Sans spéculer",
+          "objective": "Appliquer « Sans spéculer » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Une cause non confirmée n'est pas publiée. Dans « Communication pendant l'incident », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Conflit : La direction demande de ne rien publier avant de connaître la cause. Pour « Sans spéculer », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client cite une rumeur des réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"afirmaciones\": 10, \"confirmadas\": 6}. Formule : 100 × confirmées / affirmations. Valeur de référence : 60.0 % affirmations confirmées. Limite : Il faut consigner qui a confirmé. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Sans spéculer ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Revue du message » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : désigner un fournisseur comme coupable sans preuve. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 2 : Sans spéculer",
+              "Objectif : Appliquer « Sans spéculer » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "afirmaciones": 10,
+              "confirmadas": 6
+            },
+            "formula": "100 × confirmées / affirmations",
+            "expected": 60.0,
+            "unit": "% affirmations confirmées",
+            "limitations": "Il faut consigner qui a confirmé.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Sans spéculer ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"afirmaciones\": 10, \"confirmadas\": 6}, calculez % affirmations confirmées à l'aide de 100 × confirmées / affirmations ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Il faut consigner qui a confirmé.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de ne rien publier avant de connaître la cause. Nouveau fait : Un client cite une rumeur des réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Revue du message » pour « Sans spéculer » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Sans spéculer » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% affirmations confirmées",
+            "limitations": "Il faut consigner qui a confirmé.",
+            "commonFailure": "désigner un fournisseur comme coupable sans preuve",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u3",
+          "title": "Canaux et publics",
+          "objective": "Appliquer « Canaux et publics » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Des messages distincts pour utilisateurs, dirigeants et régulateurs, cohérents sur les faits. Dans « Communication pendant l'incident », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Conflit : La direction demande de ne rien publier avant de connaître la cause. Pour « Canaux et publics », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client cite une rumeur des réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"canales\": 4, \"canales_consistentes\": 3}. Formule : 100 × cohérents / canaux. Valeur de référence : 75.0 % cohérence. Limite : La revue doit être préalable. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Canaux et publics ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Matrice de communication » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : contradictions entre canaux. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 3 : Canaux et publics",
+              "Objectif : Appliquer « Canaux et publics » au cas « Communication pendant l'incident » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "canales": 4,
+              "canales_consistentes": 3
+            },
+            "formula": "100 × cohérents / canaux",
+            "expected": 75.0,
+            "unit": "% cohérence",
+            "limitations": "La revue doit être préalable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident actif depuis 2 heures ; la page de statut n'a pas été mise à jour depuis 70 minutes. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Canaux et publics ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"canales\": 4, \"canales_consistentes\": 3}, calculez % cohérence à l'aide de 100 × cohérents / canaux ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La revue doit être préalable.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La direction demande de ne rien publier avant de connaître la cause. Nouveau fait : Un client cite une rumeur des réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Matrice de communication » pour « Canaux et publics » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Canaux et publics » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% cohérence",
+            "limitations": "La revue doit être préalable.",
+            "commonFailure": "contradictions entre canaux",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p3",
+      "number": 3,
+      "title": "Confinement et rétablissement",
+      "difficulty": "analyse spécialisée",
+      "caseFacts": "Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque.",
+      "caseConflict": "L'ingénierie préfère corriger.",
+      "scenarioShock": "Le correctif échoue dans l'environnement de test.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 3 pour le niveau 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p3-u1",
+          "title": "Revenir en arrière ou corriger",
+          "objective": "Appliquer « Revenir en arrière ou corriger » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Privilégiez l'option la moins susceptible d'aggraver la situation, même si elle est plus lente. Dans « Confinement et rétablissement », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Conflit : L'ingénierie préfère corriger. Pour « Revenir en arrière ou corriger », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le correctif échoue dans l'environnement de test. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}. Formule : minutes du correctif + probabilité d'échec × minutes de retour arrière / 100. Valeur de référence : 27.0 min attendues du correctif. Limite : La valeur attendue ignore la gravité du pire cas. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Revenir en arrière ou corriger ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Décision de confinement documentée » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : choisir l'option rapide sans évaluer le risque. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 1 : Revenir en arrière ou corriger",
+              "Objectif : Appliquer « Revenir en arrière ou corriger » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_revertir": 40,
+              "minutos_parche": 15,
+              "prob_fallo_parche_pct": 30
+            },
+            "formula": "minutes du correctif + probabilité d'échec × minutes de retour arrière / 100",
+            "expected": 27.0,
+            "unit": "min attendues du correctif",
+            "limitations": "La valeur attendue ignore la gravité du pire cas.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Revenir en arrière ou corriger ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}, calculez min attendues du correctif à l'aide de minutes du correctif + probabilité d'échec × minutes de retour arrière / 100 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La valeur attendue ignore la gravité du pire cas.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'ingénierie préfère corriger. Nouveau fait : Le correctif échoue dans l'environnement de test. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Décision de confinement documentée » pour « Revenir en arrière ou corriger » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Revenir en arrière ou corriger » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 27.0,
+            "unit": "min attendues du correctif",
+            "limitations": "La valeur attendue ignore la gravité du pire cas.",
+            "commonFailure": "choisir l'option rapide sans évaluer le risque",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u2",
+          "title": "RTO et RPO",
+          "objective": "Appliquer « RTO et RPO » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Comparez le rétablissement réel aux objectifs convenus. Dans « Confinement et rétablissement », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Conflit : L'ingénierie préfère corriger. Pour « RTO et RPO », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le correctif échoue dans l'environnement de test. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}. Formule : minutes de rétablissement − RTO. Valeur de référence : 20 min au-delà du RTO. Limite : Respecter le RTO ne prouve pas l'intégrité. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « RTO et RPO ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Rapport de rétablissement » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : déclarer le rétablissement sans vérifier les données. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 2 : RTO et RPO",
+              "Objectif : Appliquer « RTO et RPO » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_recuperacion": 140,
+              "rto_minutos": 120
+            },
+            "formula": "minutes de rétablissement − RTO",
+            "expected": 20,
+            "unit": "min au-delà du RTO",
+            "limitations": "Respecter le RTO ne prouve pas l'intégrité.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « RTO et RPO ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}, calculez min au-delà du RTO à l'aide de minutes de rétablissement − RTO ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Respecter le RTO ne prouve pas l'intégrité.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'ingénierie préfère corriger. Nouveau fait : Le correctif échoue dans l'environnement de test. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Rapport de rétablissement » pour « RTO et RPO » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « RTO et RPO » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 20,
+            "unit": "min au-delà du RTO",
+            "limitations": "Respecter le RTO ne prouve pas l'intégrité.",
+            "commonFailure": "déclarer le rétablissement sans vérifier les données",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u3",
+          "title": "Vérification de clôture",
+          "objective": "Appliquer « Vérification de clôture » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Un incident se clôt avec des indicateurs normaux et la validation des clients affectés. Dans « Confinement et rétablissement », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Conflit : L'ingénierie préfère corriger. Pour « Vérification de clôture », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le correctif échoue dans l'environnement de test. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"clientes_afectados\": 25, \"clientes_validados\": 19}. Formule : 100 × validés / affectés. Valeur de référence : 76.0 % validation de clôture. Limite : La validation doit être indépendante. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Vérification de clôture ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Checklist de clôture » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : clôturer dès le retour arrière. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 3 : Vérification de clôture",
+              "Objectif : Appliquer « Vérification de clôture » au cas « Confinement et rétablissement » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 25,
+              "clientes_validados": 19
+            },
+            "formula": "100 × validés / affectés",
+            "expected": 76.0,
+            "unit": "% validation de clôture",
+            "limitations": "La validation doit être indépendante.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un changement de configuration a causé la panne ; revenir en arrière prend 40 min, corriger prend 15 min avec un risque. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Vérification de clôture ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"clientes_afectados\": 25, \"clientes_validados\": 19}, calculez % validation de clôture à l'aide de 100 × validés / affectés ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La validation doit être indépendante.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'ingénierie préfère corriger. Nouveau fait : Le correctif échoue dans l'environnement de test. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Checklist de clôture » pour « Vérification de clôture » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Vérification de clôture » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 76.0,
+            "unit": "% validation de clôture",
+            "limitations": "La validation doit être indépendante.",
+            "commonFailure": "clôturer dès le retour arrière",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p4",
+      "number": 4,
+      "title": "Postmortem sans coupable",
+      "difficulty": "leadership",
+      "caseFacts": "Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais.",
+      "caseConflict": "Un manager veut nommer le responsable.",
+      "scenarioShock": "Un incident similaire se reproduit un mois plus tard.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 4 pour le niveau 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p4-u1",
+          "title": "Analyse des causes",
+          "objective": "Appliquer « Analyse des causes » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Cherchez les causes systémiques : processus, outils, pression. Dans « Postmortem sans coupable », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Conflit : Un manager veut nommer le responsable. Pour « Analyse des causes », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un incident similaire se reproduit un mois plus tard. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}. Formule : 100 × systémiques / identifiées. Valeur de référence : 80.0 % causes systémiques. Limite : Classer est un jugement révisable. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Analyse des causes ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Postmortem structuré » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : s'arrêter à l'erreur humaine. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 1 : Analyse des causes",
+              "Objectif : Appliquer « Analyse des causes » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "causas_identificadas": 5,
+              "causas_sistemicas": 4
+            },
+            "formula": "100 × systémiques / identifiées",
+            "expected": 80.0,
+            "unit": "% causes systémiques",
+            "limitations": "Classer est un jugement révisable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Analyse des causes ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}, calculez % causes systémiques à l'aide de 100 × systémiques / identifiées ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Classer est un jugement révisable.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Un manager veut nommer le responsable. Nouveau fait : Un incident similaire se reproduit un mois plus tard. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Postmortem structuré » pour « Analyse des causes » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Analyse des causes » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 80.0,
+            "unit": "% causes systémiques",
+            "limitations": "Classer est un jugement révisable.",
+            "commonFailure": "s'arrêter à l'erreur humaine",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u2",
+          "title": "Actions avec responsable",
+          "objective": "Appliquer « Actions avec responsable » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Chaque action a un responsable, une date et un test d'efficacité. Dans « Postmortem sans coupable », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Conflit : Un manager veut nommer le responsable. Pour « Actions avec responsable », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un incident similaire se reproduit un mois plus tard. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"acciones\": 7, \"acciones_cerradas\": 3}. Formule : 100 × clôturées / actions. Valeur de référence : 42.86 % actions clôturées. Limite : Clôturer ne prouve pas l'efficacité. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Actions avec responsable ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan d'actions » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : actions génériques sans suivi. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 2 : Actions avec responsable",
+              "Objectif : Appliquer « Actions avec responsable » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acciones": 7,
+              "acciones_cerradas": 3
+            },
+            "formula": "100 × clôturées / actions",
+            "expected": 42.86,
+            "unit": "% actions clôturées",
+            "limitations": "Clôturer ne prouve pas l'efficacité.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Actions avec responsable ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"acciones\": 7, \"acciones_cerradas\": 3}, calculez % actions clôturées à l'aide de 100 × clôturées / actions ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Clôturer ne prouve pas l'efficacité.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Un manager veut nommer le responsable. Nouveau fait : Un incident similaire se reproduit un mois plus tard. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan d'actions » pour « Actions avec responsable » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Actions avec responsable » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 42.86,
+            "unit": "% actions clôturées",
+            "limitations": "Clôturer ne prouve pas l'efficacité.",
+            "commonFailure": "actions génériques sans suivi",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u3",
+          "title": "Récurrence",
+          "objective": "Appliquer « Récurrence » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La récurrence indique des actions inefficaces et fait l'objet d'une escalade. Dans « Postmortem sans coupable », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Conflit : Un manager veut nommer le responsable. Pour « Récurrence », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un incident similaire se reproduit un mois plus tard. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"incidentes_trim\": 4, \"recurrentes\": 2}. Formule : 100 × récurrents / incidents. Valeur de référence : 50.0 % récurrence. Limite : Petit échantillon. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Récurrence ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Revue d'efficacité » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : traiter la récurrence comme un nouveau cas. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 3 : Récurrence",
+              "Objectif : Appliquer « Récurrence » au cas « Postmortem sans coupable » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "incidentes_trim": 4,
+              "recurrentes": 2
+            },
+            "formula": "100 × récurrents / incidents",
+            "expected": 50.0,
+            "unit": "% récurrence",
+            "limitations": "Petit échantillon.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le postmortem montre que le changement n'est pas passé en revue à cause de la pression des délais. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Récurrence ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"incidentes_trim\": 4, \"recurrentes\": 2}, calculez % récurrence à l'aide de 100 × récurrents / incidents ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Petit échantillon.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Un manager veut nommer le responsable. Nouveau fait : Un incident similaire se reproduit un mois plus tard. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Revue d'efficacité » pour « Récurrence » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Récurrence » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% récurrence",
+            "limitations": "Petit échantillon.",
+            "commonFailure": "traiter la récurrence comme un nouveau cas",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p5",
+      "number": 5,
+      "title": "Gestion de crise par la direction",
+      "difficulty": "défense de direction",
+      "caseFacts": "Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions.",
+      "caseConflict": "Le commercial demande de minimiser auprès des grands clients.",
+      "scenarioShock": "Un régulateur demande un rapport sous 72 heures.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 5 pour le niveau 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p5-u1",
+          "title": "Comité de crise",
+          "objective": "Appliquer « Comité de crise » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Définissez qui décide, qui informe et à quelle fréquence ; documentez les décisions. Dans « Gestion de crise par la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Conflit : Le commercial demande de minimiser auprès des grands clients. Pour « Comité de crise », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un régulateur demande un rapport sous 72 heures. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"decisiones\": 12, \"decisiones_registradas\": 9}. Formule : 100 × consignées / décisions. Valeur de référence : 75.0 % décisions consignées. Limite : La consignation doit être contemporaine. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Comité de crise ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Journal de crise » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : décisions sans trace. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 1 : Comité de crise",
+              "Objectif : Appliquer « Comité de crise » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisiones": 12,
+              "decisiones_registradas": 9
+            },
+            "formula": "100 × consignées / décisions",
+            "expected": 75.0,
+            "unit": "% décisions consignées",
+            "limitations": "La consignation doit être contemporaine.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Comité de crise ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"decisiones\": 12, \"decisiones_registradas\": 9}, calculez % décisions consignées à l'aide de 100 × consignées / décisions ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La consignation doit être contemporaine.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial demande de minimiser auprès des grands clients. Nouveau fait : Un régulateur demande un rapport sous 72 heures. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Journal de crise » pour « Comité de crise » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Comité de crise » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% décisions consignées",
+            "limitations": "La consignation doit être contemporaine.",
+            "commonFailure": "décisions sans trace",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u2",
+          "title": "Délais réglementaires",
+          "objective": "Appliquer « Délais réglementaires » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Les délais légaux sont respectés avec les informations disponibles, puis mis à jour. Dans « Gestion de crise par la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Conflit : Le commercial demande de minimiser auprès des grands clients. Pour « Délais réglementaires », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un régulateur demande un rapport sous 72 heures. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"horas_transcurridas\": 50, \"plazo_horas\": 72}. Formule : délai − écoulées. Valeur de référence : 22 heures restantes. Limite : Le délai applicable dépend de la juridiction et doit être confirmé par le juridique. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Délais réglementaires ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Projet de notification » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : attendre l'analyse complète pour notifier. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 2 : Délais réglementaires",
+              "Objectif : Appliquer « Délais réglementaires » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_transcurridas": 50,
+              "plazo_horas": 72
+            },
+            "formula": "délai − écoulées",
+            "expected": 22,
+            "unit": "heures restantes",
+            "limitations": "Le délai applicable dépend de la juridiction et doit être confirmé par le juridique.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Délais réglementaires ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"horas_transcurridas\": 50, \"plazo_horas\": 72}, calculez heures restantes à l'aide de délai − écoulées ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le délai applicable dépend de la juridiction et doit être confirmé par le juridique.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial demande de minimiser auprès des grands clients. Nouveau fait : Un régulateur demande un rapport sous 72 heures. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Projet de notification » pour « Délais réglementaires » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Délais réglementaires » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 22,
+            "unit": "heures restantes",
+            "limitations": "Le délai applicable dépend de la juridiction et doit être confirmé par le juridique.",
+            "commonFailure": "attendre l'analyse complète pour notifier",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u3",
+          "title": "Égalité de traitement des clients",
+          "objective": "Appliquer « Égalité de traitement des clients » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Toutes les personnes concernées reçoivent la même information pertinente. Dans « Gestion de crise par la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Conflit : Le commercial demande de minimiser auprès des grands clients. Pour « Égalité de traitement des clients », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un régulateur demande un rapport sous 72 heures. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"clientes_afectados\": 3, \"clientes_notificados\": 3}. Formule : 100 × notifiés / affectés. Valeur de référence : 100.0 % notification. Limite : Notifier n'éteint pas l'obligation. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Égalité de traitement des clients ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de notification » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : informer plus tôt ou mieux les grands clients. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+            "prerequisites": [
+              "Unité 3 : Égalité de traitement des clients",
+              "Objectif : Appliquer « Égalité de traitement des clients » au cas « Gestion de crise par la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 3,
+              "clientes_notificados": 3
+            },
+            "formula": "100 × notifiés / affectés",
+            "expected": 100.0,
+            "unit": "% notification",
+            "limitations": "Notifier n'éteint pas l'obligation.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Incident de sécurité avec exposition possible des données de 3 clients ; la presse pose des questions. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Égalité de traitement des clients ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"clientes_afectados\": 3, \"clientes_notificados\": 3}, calculez % notification à l'aide de 100 × notifiés / affectés ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Notifier n'éteint pas l'obligation.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial demande de minimiser auprès des grands clients. Nouveau fait : Un régulateur demande un rapport sous 72 heures. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de notification » pour « Égalité de traitement des clients » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Égalité de traitement des clients » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% notification",
+            "limitations": "Notifier n'éteint pas l'obligation.",
+            "commonFailure": "informer plus tôt ou mieux les grands clients",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas cacher d'incidents, ne pas spéculer publiquement sur les causes ni conditionner la réparation à des décisions commerciales.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

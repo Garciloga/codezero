@@ -1,0 +1,1 @@
+export declare function inspectNaraSensitiveDetails(turns:readonly string[]):readonly string[];

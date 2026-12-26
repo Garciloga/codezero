@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "execution": "none; inspect current objects and history before using any bundle",
+  "excluded": [
+    "finance",
+    "email",
+    "ios",
+    "partner invitation migration 20261026130000",
+    "Pulse email migration 20261026150000"
+  ],
+  "sources": {
+    "20261025160000_draft_courses_practice_flow.sql": "f952f4c5d0f8e782c11ef2cf2ab453c6a84d558dbe8890766444ef3896a5293b",
+    "20261026090000_learning_ecosystem_360.sql": "652fa67268ef5bf1ce307f11543bfd6205bb01716603bcfedab89c446fdc58c0",
+    "20261026100000_learning_ecosystem_automation.sql": "870f8c4307e273b6ac3a78140c77c503b8e37dbc4306aeafef8d130c8e0eee23",
+    "20261026110000_learning_ecosystem_assets.sql": "746773e21a0652e233604a428b4e4fb3b497a0bb3ef1709a87139ee3d2ede9dc",
+    "20261026120000_learning_ecosystem_credentials.sql": "7fff2cfa8559e21f5571008fa6bd1adcb42e9358fa297a8dbdb6318fad43c898",
+    "20261026140000_learning_ecosystem_public_guilds.sql": "225823c16689be6a3e320e3061b086b9b1215db29c7e95b09952a57caa110dd1",
+    "20261026150001_academy_automation_schedule_disabled.sql": "b8a6b3d37a829df90b8ed5b422cef1979afc1f389c451fde0b233915053a8542",
+    "20261026150002_academy_live_attendance_partner_revocation_no_email.sql": "f3d9efadd693de27d8c7f2272228c8b61490ec0c85087bfe6e34b5f757bb8d7d"
+  },
+  "bundles": {
+    "qa-incremental": {
+      "sha256": "e932f8a866d6a2b3c816af2d251c99b57b2b6b6e17112a6ec64da75cd25e1515",
+      "bytes": 13659
+    },
+    "production-courses": {
+      "sha256": "f952f4c5d0f8e782c11ef2cf2ab453c6a84d558dbe8890766444ef3896a5293b",
+      "bytes": 42899
+    },
+    "production-ecosystem": {
+      "sha256": "09b2a26f83394c85ebc0e21968738b6ea326a7abbf1b475ac89ea355e521d1f0",
+      "bytes": 81604
+    }
+  }
+}

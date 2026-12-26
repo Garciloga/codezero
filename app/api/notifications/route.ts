@@ -9,7 +9,7 @@ import {consumeRateLimit} from '../../../lib/rate-limit';
 import {workspaceUser} from '../../../lib/workspace-server';
 import {disabledFromEnabled} from '../../../lib/notice-preference-values';
 const headers={'Cache-Control':'private, no-store'};
-export async function GET(){try{const d=await loadNotices();const t=d?await serverTranslator():null;return d?Response.json({notices:d.notices.map(n=>({...n,title:t!(n.title)}))},{headers}):new Response(null,{status:401,headers});}catch{return Response.json({error:'NOTIFICATIONS_UNAVAILABLE'},{status:503,headers});}}
+export async function GET(){try{const d=await loadNotices();const t=d?await serverTranslator():null;return d?Response.json({notices:d.notices.map(n=>({...n,title:t!(n.title)})),incomplete:Boolean(d.unavailable?.length)},{headers}):new Response(null,{status:401,headers});}catch{return Response.json({error:'NOTIFICATIONS_UNAVAILABLE'},{status:503,headers});}}
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req)||await supportSession())return new Response(null,{status:403,headers});
  let form:FormData;try{form=await boundedForm(req,16000);}catch{return new Response(null,{status:413,headers});}
@@ -30,8 +30,8 @@ export async function POST(req:Request){
     {user_id:session.user.id,disabled_types:disabled,updated_at:new Date().toISOString()},
     {onConflict:'user_id'}
    ));
-  }catch{return Response.redirect(new URL('/profile?avisos=error',req.url),303);}
-  return Response.redirect(new URL(error?'/profile?avisos=error':'/profile?avisos=guardado',req.url),303);
+  }catch{return Response.redirect(new URL('/ajustes?avisos=error#avisos',req.url),303);}
+  return Response.redirect(new URL(error?'/ajustes?avisos=error#avisos':'/ajustes?avisos=guardado#avisos',req.url),303);
  }
  if(action!=='read'&&action!=='read_all')return new Response(null,{status:400,headers});
  let d;try{d=await loadNotices();}catch{return new Response(null,{status:503,headers});}
@@ -50,3 +50,4 @@ export async function POST(req:Request){
  if(error)return new Response(null,{status:503,headers});
  return Response.redirect(new URL('/notifications',req.url),303);
 }
+

@@ -1,0 +1,29 @@
+{
+  "preview": {
+    "id": "dpl_GgYYJ1n1X9Ygtsu2LwsRiHJohg8F",
+    "url": "https://codezero-5hv4lw9xf-codezerov1.vercel.app",
+    "state": "READY",
+    "environment": "preview",
+    "apiTarget": "staging",
+    "sourceSha": "a9dd21993096c0a6cfde77249f8f2b1d25483607",
+    "configurationBranch": "qa/f6-portal-integrated-20261019",
+    "productionChanged": false
+  },
+  "realAuthSetup": [
+    {
+      "qa_auth_users": 4
+    }
+  ],
+  "cleanup": [
+    {
+      "cleanup": {
+        "active_profiles": 7,
+        "fixture_courses": 0,
+        "fixture_profiles": 0,
+        "fixture_sessions": 0,
+        "fixture_auth_users": 0
+      }
+    }
+  ],
+  "temporaryPreviewAccessRevoked": true
+}

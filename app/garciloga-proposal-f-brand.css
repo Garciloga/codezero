@@ -1,0 +1,145 @@
+/* Garciloga · Proposal F · approved green-ribbon brand, original G silhouette.
+   Glyph is integrated in the wordmark; background is decorative only. */
+html[data-design="vivo"] .brand-logo, html[data-design="vivo"] .brand-mark {
+  display:block;flex-shrink:0;max-width:100%;overflow:visible;
+}
+html[data-design="vivo"] .vivo-logo .brand-logo {width:min(100%,220px);height:auto;}
+html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .brand-mark {width:34px;height:35px;}
+html[data-design="vivo"] .vivo-sidebar .brand-logo,
+html[data-design="vivo"] .vivo-sidebar .brand-mark {filter:brightness(1.2) saturate(1.15);}
+html[data-design="vivo"] .public-brand .brand-logo {width:min(100%,185px);height:auto;}
+
+/* G Aurora · owner's approved A light / D dark directions.
+   A large, visible green-ribbon watermark is placed on the right of the
+   Inicio canvas. Masks taper its intensity before it reaches left-aligned
+   text. Gradient glow stays behind all controls; no image or overlay receives
+   pointer events. Light and dark modes use the same official mark. */
+html[data-design="vivo"] main.wrap.inicio-page {
+  position:relative;
+  isolation:isolate;
+  --garciloga-g-aurora-opacity:.16;
+  --garciloga-g-aurora-glow:rgba(48,190,136,.065);
+}
+html[data-design="vivo"] main.wrap.inicio-page::before {
+  content:"";
+  position:absolute;
+  top:clamp(52px,9vh,120px);
+  right:clamp(-50px,1.2vw,30px);
+  width:clamp(310px,45vw,720px);
+  aspect-ratio:463/475;
+  background:url("/brand-g.svg") center / contain no-repeat;
+  opacity:var(--garciloga-g-aurora-opacity);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.36) 23%,#000 58%);
+  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.36) 23%,#000 58%);
+  pointer-events:none;
+  z-index:0;
+}
+html[data-design="vivo"] main.wrap.inicio-page::after {
+  content:"";
+  position:absolute;
+  top:clamp(35px,8vh,100px);
+  right:0;
+  width:min(55vw,790px);
+  height:min(72vw,690px);
+  background:radial-gradient(ellipse at 65% 38%,var(--garciloga-g-aurora-glow),transparent 72%);
+  pointer-events:none;
+  z-index:0;
+}
+html[data-design="vivo"] main.wrap.inicio-page > * {position:relative;z-index:1;}
+html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page {
+  --garciloga-g-aurora-opacity:.22;
+  --garciloga-g-aurora-glow:rgba(69,217,155,.16);
+}
+html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page::before {
+  filter:brightness(1.12) saturate(.85);
+}
+@media (max-width:900px) {
+  html[data-design="vivo"] main.wrap.inicio-page {
+    --garciloga-g-aurora-opacity:.115;
+    --garciloga-g-aurora-glow:rgba(48,190,136,.05);
+  }
+  html[data-design="vivo"] main.wrap.inicio-page::before {
+    top:clamp(30px,5vh,70px);
+    right:-18px;
+    width:min(82vw,410px);
+    -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 65%);
+    mask-image:linear-gradient(to right,transparent 0%,#000 65%);
+  }
+  html[data-design="vivo"] main.wrap.inicio-page::after {
+    top:30px;
+    right:0;
+    width:85vw;
+    height:65vw;
+  }
+  html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page {
+    --garciloga-g-aurora-opacity:.15;
+    --garciloga-g-aurora-glow:rgba(69,217,155,.095);
+  }
+  html[data-design="vivo"] .public-brand .brand-logo {width:min(100%,170px);}
+}
+@media (prefers-contrast:more) {
+  html[data-design="vivo"] main.wrap.inicio-page {
+    --garciloga-g-aurora-opacity:.045;
+    --garciloga-g-aurora-glow:transparent;
+  }
+  html[data-design="vivo"] main.wrap.inicio-page::after {display:none;}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] main.wrap.inicio-page::before,
+  html[data-design="vivo"] main.wrap.inicio-page::after {display:none;}
+  html[data-design="vivo"] .brand-logo,
+  html[data-design="vivo"] .brand-mark {filter:grayscale(1);}
+}
+
+/* Cinta Viva · entry motion applied only to the approved G inside Garciloga.
+   The ribbon and wordmark do not leave the document flow or duplicate a letter.
+   "backwards" applies the entrance pose before motion but releases the final
+   transform afterward, so hover and keyboard-focus feedback can take over. */
+@keyframes garciloga-g-arrive {
+  0% {opacity:0;transform:translateY(8px) scale(.88);}
+  65% {opacity:1;transform:translateY(-2px) scale(1);}
+  100% {opacity:1;transform:translateY(0) scale(1);}
+}
+@keyframes garciloga-word-arrive {
+  0% {opacity:0;transform:translateX(7px);}
+  100% {opacity:1;transform:translateX(0);}
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > svg,
+html[data-design="vivo"] .vivo-logo .vivo-compact-mark .brand-mark {
+  transform-box:fill-box;
+  transform-origin:center center;
+  animation:garciloga-g-arrive 700ms cubic-bezier(.19,.82,.29,1) backwards;
+  transition:transform 250ms cubic-bezier(.2,.8,.2,1),filter 250ms ease;
+  will-change:auto;
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path {
+  animation:garciloga-word-arrive 480ms ease-out 125ms backwards;
+}
+/* No hover-activated animation on touchscreens or on unrelated icons. */
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .brand-logo > svg,
+  html[data-design="vivo"] .vivo-logo:hover .vivo-compact-mark .brand-mark {
+    transform:translateY(-1px) scale(1.02);
+    filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
+  }
+}
+/* Keyboard users receive the same visual affordance without an endless pulse. */
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .brand-logo > svg,
+html[data-design="vivo"] .vivo-logo:focus-visible .vivo-compact-mark .brand-mark {
+  transform:translateY(-1px) scale(1.02);
+  filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > svg,
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path,
+  html[data-design="vivo"] .vivo-logo .vivo-compact-mark .brand-mark {
+    animation:none;
+    transition:none;
+    transform:none;
+  }
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):is(:hover,:focus-visible) .brand-logo > svg,
+  html[data-design="vivo"] .vivo-logo:is(:hover,:focus-visible) .vivo-compact-mark .brand-mark {
+    transform:none;
+    filter:none;
+  }
+}

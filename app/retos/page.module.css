@@ -1,0 +1,14 @@
+.h2{font-family:var(--fuente-cuerpo);font-size:1.1rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.chips li{font-size:.8rem;padding:3px 10px;border-radius:999px;background:rgba(61,220,151,.12)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.actions button,.form button{min-height:44px;border-radius:10px;padding:0 14px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:.85rem}
+.form input,.form select,.form textarea{min-height:40px;border-radius:8px;padding:6px 8px;font:inherit;max-width:100%}
+.form fieldset{border:1px solid rgba(13,59,46,.14);border-radius:10px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.checks label{display:flex!important;align-items:center;gap:6px;min-height:40px}
+.inline{display:flex!important;align-items:center;gap:8px}
+.manage{display:grid;gap:12px}

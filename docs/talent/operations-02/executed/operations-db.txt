@@ -1,0 +1,29 @@
+
+> codezero-saas@0.1.0 test:talent:02:db
+> node --experimental-strip-types scripts/talent-02/db-check.mjs
+
+(node:9431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/operations/http.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS preflight rejects existing non-draft publication; extension applies on reconciled stub
+PASS commercial CRM capture creates no vacancy, candidate, consent or charge
+PASS server-only scope provisioning requires business approval; platform operator stays recruiter
+PASS client links real CRM account/contact; contact mismatch rejected; repeated creation returns same client
+PASS RLS scopes CRM by account, tenant and client; commercial stage cannot be changed through Talent
+PASS draft + Architect persist; create retry is idempotent; direct and RPC publication without authorization denied
+PASS CAS, review prerequisite and explicit business publication permission enforced
+PASS editing invalidates authorization; revoked approver blocks publication; authorized publish and retry work
+PASS application links existing authorized candidate; duplicate and unauthorized candidate rejected
+PASS real shared SQL pipeline move, replay, version conflict and idempotency conflict
+PASS cross-tenant/client candidate and application isolation; audit append-only for users
+PASS commercial capture → scoped CRM followup → explicit client/vacancy action
+PASS org flag, account grant and membership revocation deny next operation
+PASS closed vacancy cannot publish or edit
+PASS rollback preserves shared candidates/applications/CRM; proposal reapplies after explicit reconciliation
+ALL 15 TALENT 02 DB BLOCKS PASSED (PGlite; baseline stub, not hosted QA)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

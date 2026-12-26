@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveMultisitePresence} from '../lib/time-tracking/multisite-presence-policy.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const org=id(1), emp=id(2), a=id(3), b=id(4), c=id(5);
+const branch=(id,active=true,presence_enabled=true)=>({id,organization_id:org,active,presence_enabled});
+const input={organizationId:org,employeeId:emp,employee:{id:emp,organization_id:org,active:true},policy:{organization_id:org,employee_id:emp,mode:'REQUIRED',authorized_branch_ids:[a,b]},branches:[branch(a),branch(b),branch(c)]};
+test('employee can attempt verification at either authorized center, not a third',()=>{for(const requestedBranchId of [a,b])assert.equal(resolveMultisitePresence({...input,requestedBranchId}).decision,'VERIFY_GPS_QR');assert.equal(resolveMultisitePresence({...input,requestedBranchId:c}).reason,'BRANCH_NOT_AUTHORIZED');});
+test('missing branch never bypasses required presence',()=>{assert.equal(resolveMultisitePresence(input).reason,'AUTHORIZED_BRANCH_REQUIRED');assert.equal(resolveMultisitePresence({...input,requestedBranchId:null}).decision,'BLOCKED');});
+test('disabled, inactive and foreign centers cannot verify',()=>{assert.equal(resolveMultisitePresence({...input,requestedBranchId:a,branches:[branch(a,true,false),branch(b)]}).reason,'BRANCH_PRESENCE_NOT_CONFIGURED');assert.equal(resolveMultisitePresence({...input,requestedBranchId:a,branches:[branch(a,false),branch(b)]}).reason,'BRANCH_NOT_AUTHORIZED');assert.equal(resolveMultisitePresence({...input,requestedBranchId:a,branches:[{...branch(a),organization_id:id(6)},branch(b)]}).reason,'INVALID_BRANCH_CONTEXT');});
+test('explicitly exempt employees need no location, but cannot claim unauthorized center',()=>{const x={...input,policy:{...input.policy,mode:'NOT_REQUIRED'}};assert.equal(resolveMultisitePresence(x).decision,'NOT_REQUIRED');assert.equal(resolveMultisitePresence({...x,requestedBranchId:c}).decision,'BLOCKED');});
+test('inactive employee and absent or foreign policy fail closed',()=>{assert.equal(resolveMultisitePresence({...input,employee:{...input.employee,active:false}}).reason,'EMPLOYEE_INACTIVE');assert.equal(resolveMultisitePresence({...input,policy:null}).reason,'PRESENCE_POLICY_UNAVAILABLE');assert.equal(resolveMultisitePresence({...input,policy:{...input.policy,organization_id:id(6)}}).reason,'PRESENCE_POLICY_UNAVAILABLE');});

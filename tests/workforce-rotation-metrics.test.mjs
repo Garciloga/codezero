@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {summarizeWorkforceRotation} from '../lib/workforce/rotation-metrics.mjs';
+const input={organizationId:'org',startUtc:'2026-11-01T00:00:00Z',endUtc:'2026-12-01T00:00:00Z',openingHeadcount:860,closingHeadcount:860,complete:true};
+const event=(id,type,extra={})=>({id:String(id),employeeId:'e'+id,organizationId:'org',effectiveAtUtc:'2026-11-15T00:00:00Z',type,...extra});
+test('100 replacements keep headcount steady; transfers excluded',()=>{const events=[...Array.from({length:100},(_,i)=>event(i,'DEPARTURE')),...Array.from({length:100},(_,i)=>event(i+100,'HIRE')),event(200,'TRANSFER')];const r=summarizeWorkforceRotation({...input,events});assert.equal(r.status,'AVAILABLE');assert.equal(r.departures,100);assert.equal(r.transfers,1);assert.equal(r.rotationPercent,100*100/860);});
+test('rehire is a separate entrance',()=>{const r=summarizeWorkforceRotation({...input,events:[event(1,'DEPARTURE'),event(2,'REHIRE')]});assert.equal(r.rehires,1);assert.equal(r.status,'AVAILABLE');});
+test('missing or inconsistent data never returns zero turnover',()=>{assert.equal(summarizeWorkforceRotation({...input,complete:false,events:[]}).status,'UNAVAILABLE');assert.equal(summarizeWorkforceRotation({...input,events:[event(1,'DEPARTURE')]}).reason,'HEADCOUNT_NOT_RECONCILED');});
+test('reject duplicate, foreign and out-of-period events',()=>{for(const events of [[event(1,'TRANSFER'),event(1,'TRANSFER')],[event(1,'TRANSFER',{organizationId:'other'})],[event(1,'TRANSFER',{effectiveAtUtc:input.endUtc})]])assert.equal(summarizeWorkforceRotation({...input,events}).status,'UNAVAILABLE');});
+test('zero denominator is null',()=>{assert.equal(summarizeWorkforceRotation({...input,openingHeadcount:0,closingHeadcount:0,events:[]}).rotationPercent,null);});

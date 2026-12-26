@@ -1,0 +1,4 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Review page state: Versión 2 · En revisión · Publicada: v1 · 15 min
+PASS version 2 approved and published through browser
+PASS new version resets reads and stays locked

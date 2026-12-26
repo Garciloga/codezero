@@ -1,0 +1,2 @@
+/** Explicit client labels registered in the learning-section catalog. */
+export const DASHBOARD_WIDGET_LABELS={academic:'Evaluaciones y proyectos',recent:'Actividad reciente de mi ruta',courses:'Cursos publicados',priorities:'Asignaciones y objetivos',charts:'Gráficas y evolución',skills:'Competencias y objetivos',teams:'Resumen por equipos',up:'Subir widget',down:'Bajar widget',emptyRecent:'Sin entregas registradas en esta ruta.'} as const;

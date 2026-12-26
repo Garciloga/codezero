@@ -1,0 +1,21 @@
+✔ preview defaults off, production forbidden, explicit core kill switch (1.491666ms)
+✔ all locales have complete authored content and fallback (1.426408ms)
+✔ signed tokens reject tampering, early submit, expiry and hourly replay (1.120868ms)
+✔ strict input, consent and tenant/actor fields cannot control CRM ownership (39.101932ms)
+✔ HTTP rejects bad origins, honeypot, duplicated fields, oversize, unapproved capture (13.484897ms)
+✔ no false success on rate/storage failure; no SQL details in response (39.207171ms)
+✔ configurable proposed pricing validates overrides without live prices (0.79043ms)
+✔ actual CSS palette meets AA text contrast across gradient and translucent card bounds (0.664972ms)
+✔ HTTP → real disposable CRM SQL: lead, contact, consent, no duplicate parallel submission (5417.567692ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5522.385485
+(node:24428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/commercial/intake.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

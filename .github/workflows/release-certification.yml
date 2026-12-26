@@ -1,0 +1,52 @@
+name: Release certification evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: release
+          POSTGRES_PASSWORD: release
+          POSTGRES_DB: release_certification
+        ports: ['5496:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: npx playwright install --with-deps chromium webkit
+      # Existing E2E advisory policy is retained. The JSON always records failures;
+      # this job gathers evidence and does not deploy or configure providers.
+      - name: Collect certification evidence
+        id: certify
+        continue-on-error: true
+        run: npm run release:certify
+      - name: Publish result
+        if: always()
+        run: |
+          if [ "${{ steps.certify.outcome }}" = "failure" ]; then
+            echo "::warning::Release certification incomplete; inspect certification.json and logs."
+          fi
+          echo 'Local certification evidence only. USD, fiscal provider, Stripe acceptance, native iOS, physical Android and a real production session remain external acceptance items.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'RV-4: authenticated journeys use synthetic Auth/PostgREST personas; see docs/qa/RV4_CALIDAD_CERTIFICACION_20261023.md.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-certification-${{ github.sha }}
+          path: reports/release/
+          if-no-files-found: error
+          retention-days: 14

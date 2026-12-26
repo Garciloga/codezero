@@ -8,6 +8,11 @@ on:
     paths:
       - .github/workflows/android-apk.yml
       - mobile/android/**
+  # PR #220: compila el código Kotlin nuevo (push, widget) en cada PR que toque Android.
+  pull_request:
+    paths:
+      - .github/workflows/android-apk.yml
+      - mobile/android/**
   workflow_dispatch:
 
 permissions:
@@ -20,6 +25,10 @@ concurrency:
 jobs:
   android-debug-apk:
     name: Assemble debug APK
+    # Orbit X F3 is evaluated offline until the owner authorizes paid CI/device
+    # certification. Do not spend runner minutes or upload a default-app APK
+    # for its isolated DRAFT PR; all other PRs/pushes keep existing behavior.
+    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'feat/orbit-x-f3-mobile-android' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

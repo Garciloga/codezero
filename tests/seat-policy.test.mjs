@@ -15,8 +15,8 @@ test('only activated releases leave coming soon; mentoring and community remain 
  const inactive=pendingProductRoadmap({companyMessaging:false,codePractice:false,roleTraining:false});
  const active=pendingProductRoadmap({companyMessaging:true,codePractice:true,roleTraining:true});
  assert.ok(inactive.some(p=>p.key==='enterprise_communicator'));
- for(const key of ['enterprise_communicator','executable_code','leadership_courses','route_operations'])assert.ok(!active.some(p=>p.key===key));
- for(const key of ['mentoring','learner_community','route_growth'])assert.ok(active.some(p=>p.key===key));
+ for(const key of ['enterprise_communicator','executable_code','leadership_courses','route_operations','route_growth'])assert.ok(!active.some(p=>p.key===key));
+ for(const key of ['mentoring','learner_community'])assert.ok(active.some(p=>p.key===key));
 });
 
 // Brand normalization must not rewrite the authored historical name.

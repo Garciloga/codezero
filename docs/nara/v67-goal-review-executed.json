@@ -1,0 +1,81 @@
+{
+  "id": "nara-v67-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V61–V64/V66/V67 source modules executed with export transformation in isolated JavaScript; frozen lifecycle and injected fault scenarios, not independent.",
+  "rows": [
+    {
+      "name": "accept",
+      "passed": true
+    },
+    {
+      "name": "reject",
+      "passed": true
+    },
+    {
+      "name": "duplicate",
+      "passed": true
+    },
+    {
+      "name": "wrong_ticket",
+      "passed": true
+    },
+    {
+      "name": "wrong_revision",
+      "passed": true
+    },
+    {
+      "name": "advance_invalidates",
+      "passed": true
+    },
+    {
+      "name": "expire_invalidates",
+      "passed": true
+    },
+    {
+      "name": "cancel_invalidates",
+      "passed": true
+    },
+    {
+      "name": "unsafe_proposal",
+      "passed": true
+    },
+    {
+      "name": "exception",
+      "passed": true
+    },
+    {
+      "name": "execution_rejected",
+      "passed": true
+    },
+    {
+      "name": "defensive_copy",
+      "passed": true
+    }
+  ],
+  "diagnostics": {
+    "passed": 12,
+    "total": 12
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "plan": "b0c653620de06061bd6a59852746e438948793c8",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0",
+    "integrated": "e463630573678975d01d714a6214336e88c68782",
+    "coordinated": "54096e805d86fbd4da64706c5e62826c21eb9747",
+    "supervised": "47520f56c068555f9347373386e24fd639ce25b2",
+    "initiative": "e9d28d0da84c8a58d192b1598555522689b39aa9",
+    "goal": "cc646e6d75bbf02d4ca233ab3b44ce2d49f075e2"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "operationalAutonomyApproved": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

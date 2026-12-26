@@ -9,11 +9,12 @@ import PrintDiploma from "../../components/print-diploma";
 import BlockDiplomaDocument from "../../components/block-diploma-document";
 import { workspaceEnabled } from "../../../lib/workspace-sandbox";
 import "../diploma.css";
+import { Button } from "../../ui";
 export async function generateMetadata() { return translatedMetadata({ title: "Diploma de bloque", robots: { index: false, follow: false } }); }
 function Diploma({level,name,title,id,issuedAt,canSave}: {level:number;name:string;title:string;id?:string;issuedAt?:string;canSave?:boolean}) {
   return <LocalizedContent><main className="wrap diploma-page">
-    <div className="diploma-controls"><Link className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link><PrintDiploma />
-      {canSave && <form action="/api/diplomas/issue" method="post"><input type="hidden" name="level" value={level}/><button className="btn" type="submit">Guardar diploma en mi cuenta</button></form>}
+    <div className="diploma-controls"><Link className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link><PrintDiploma />{id&&<a className="btn secondary" href={`/api/diplomas/${level}/pdf`} download>Descargar PDF</a>}
+      {canSave && <form action="/api/diplomas/issue" method="post"><input type="hidden" name="level" value={level}/><Button type="submit">Guardar diploma en mi cuenta</Button></form>}
     </div>
     <BlockDiplomaDocument level={level} name={name} title={title} id={id} issuedAt={issuedAt}/>
   </main></LocalizedContent>;

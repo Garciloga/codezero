@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import {deliverCompanyInvitation} from "../../../../lib/company-invitation-delivery";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "../../../../lib/admin";
@@ -5,7 +6,7 @@ import { workspaceUser } from "../../../../lib/workspace-server";
 import { isUuid, isTestInvitationEmail, validInvitationEmail, workspaceProductionEnabled, trustedWorkspaceMutation, workspaceEnabled } from "../../../../lib/workspace-sandbox";
 import { parseAssignedActivity } from "../../../../lib/team-report";
 import { boundedForm } from "../../../../lib/bounded-form";
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!workspaceEnabled()) return new Response(null,{status:404});
   if (!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL)) return new Response(null,{status:403});
   const context = await workspaceUser();
@@ -39,8 +40,16 @@ export async function POST(req: Request) {
     const reports = String(form.get("reports_to") ?? "") || null;
     if (!(workspaceProductionEnabled() ? validInvitationEmail(email) : isTestInvitationEmail(email)) || (reports && !isUuid(reports)) || !["admin","manager","supervisor","learner"].includes(role)) return new Response(null,{status:400});
     const teamId=String(form.get("team_id")??"")||null;
+    const jobTitle=String(form.get("job_title")??"").trim();
+    const careerGoal=String(form.get("career_target_title")??"").trim();
     if(teamId&&!isUuid(teamId))return new Response(null,{status:400});
-    const {data:invite,error} = await admin.rpc("create_company_invitation",{p_org:org,p_actor:context.user.id,p_email:email,p_role:role,p_reports:reports,p_team:teamId});
+    if(jobTitle.length>120||(jobTitle.length>0&&jobTitle.length<2)||careerGoal.length>120||(careerGoal.length>0&&(!jobTitle||careerGoal.length<2)))return new Response(null,{status:400});
+    // Keep legacy callers working; the new form supplies an actual job title.
+    // The profile-aware RPC commits invitation and the title/goal atomically.
+    const args={p_org:org,p_actor:context.user.id,p_email:email,p_role:role,p_reports:reports,p_team:teamId};
+    const {data:invite,error} = jobTitle
+      ? await admin.rpc("create_company_invitation_with_profile",{...args,p_job_title:jobTitle,p_career_goal:careerGoal})
+      : await admin.rpc("create_company_invitation",args);
     failed = Boolean(error);
     // Auth email delivery is restricted to a locally captured test SMTP service.
     // A hosted sandbox can prepare invitations but cannot send mail via this path.
@@ -61,3 +70,5 @@ export async function POST(req: Request) {
   return NextResponse.redirect(new URL(`/teams/${org}?result=${failed?"failed":"saved"}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
 }
 
+
+export const POST=observeOperation("team",handlePOST,true);

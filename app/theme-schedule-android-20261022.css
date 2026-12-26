@@ -1,0 +1,70 @@
+/* Garciloga scheduled appearance and Android gesture-area continuity. */
+html[data-design="vivo"] {
+  background-color:var(--vivo-bg);
+}
+html[data-design="vivo"] body {
+  background-color:var(--vivo-bg);
+  min-height:100dvh;
+}
+@media(max-width:900px) {
+  html[data-design="vivo"] .vivo-shell {
+    background-color:var(--vivo-bg);
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    background-color:var(--vivo-surface);
+    border-bottom:0;
+  }
+}
+/* All four display modes are accessible without narrow two-column clipping. */
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice {
+  display:grid;
+  grid-template-columns:24px 32px minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  min-height:82px;
+  padding:14px;
+  overflow-wrap:anywhere;
+  border-radius:12px;
+}
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice > input {
+  align-self:center;
+  width:20px;
+  height:20px;
+  min-height:20px;
+  margin:0;
+}
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice > span:last-child {
+  display:grid;
+  align-content:center;
+  gap:5px;
+  min-width:0;
+}
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice strong {
+  font-size:clamp(14px,2vw,16px);
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice small {
+  font-size:13px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+@media(max-width:650px) {
+  html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-options {
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+  }
+  html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice {
+    min-height:66px;
+    padding:11px 13px;
+  }
+  html[data-design="vivo"] .appearance-settings > fieldset:first-of-type .appearance-choice strong {
+    font-size:15px;
+  }
+}

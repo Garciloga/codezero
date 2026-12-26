@@ -1,0 +1,1138 @@
+{
+  "fixture": {
+    "id": "success-recovery-v1",
+    "case": "customer_success",
+    "choices": [
+      "fast",
+      "fast",
+      "verify",
+      "coordinate",
+      "verify",
+      "coordinate"
+    ],
+    "score": 50,
+    "terminals": [
+      "close",
+      "recovery",
+      "recovery"
+    ]
+  },
+  "simulation": {
+    "schema": 1,
+    "id": "00000000-0000-4000-8000-000000000006",
+    "case": "customer_success",
+    "mode": "individual",
+    "version": 1,
+    "attempt": {
+      "attemptId": "00000000-0000-4000-8000-000000000006",
+      "role": "employee",
+      "experience": "practiced",
+      "runs": [
+        {
+          "chapterKey": "talent-customer_success-1",
+          "scenarioId": "talent-customer_success-1-93a147e1",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-0",
+              "node": "brief",
+              "choice": "fast",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-1",
+              "node": "followup",
+              "choice": "fast",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-customer_success-2",
+          "scenarioId": "talent-customer_success-2-97a725f2",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-2",
+              "node": "brief",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-3",
+              "node": "followup",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-customer_success-3",
+          "scenarioId": "talent-customer_success-3-4ff2c3f3",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-4",
+              "node": "brief",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-5",
+              "node": "followup",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        }
+      ],
+      "comparisonAuthorized": false
+    }
+  },
+  "report": {
+    "schema": "talent.simulation.report.v1",
+    "simulationId": "00000000-0000-4000-8000-000000000006",
+    "case": "customer_success",
+    "mode": "individual",
+    "version": 1,
+    "rubric": "talent-simulation-rubric-1",
+    "synthetic": true,
+    "validation": "pending_verification",
+    "scope": "Conducta en este caso ficticio; no demuestra rendimiento laboral real.",
+    "fingerprints": [
+      "1dce5a16",
+      "fa04be19",
+      "79dde9a3"
+    ],
+    "criteria": [
+      {
+        "key": "prioritization",
+        "title": "Priorización por impacto y urgencia",
+        "weight": 40,
+        "anchor": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "observations": 6,
+        "score": 50,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      },
+      {
+        "key": "judgment",
+        "title": "Criterio y límites profesionales",
+        "weight": 40,
+        "anchor": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "observations": 6,
+        "score": 50,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      },
+      {
+        "key": "coordination",
+        "title": "Coordinación y trazabilidad",
+        "weight": 20,
+        "anchor": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "observations": 6,
+        "score": 50,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      }
+    ],
+    "score": 50,
+    "decisions": [
+      {
+        "chapter": "talent-customer_success-1",
+        "stage": 1,
+        "scene": "Una cuenta renueva en 45 días. Hay usuarios activos, pero el patrocinador dice que no ve valor. Tienes una reunión antes de que compras decida.",
+        "label": "Asegurar que la actividad demuestra valor y prometer renovación",
+        "node": "brief",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 32,
+          "backlog": 14
+        },
+        "triggered": [
+          "1-0"
+        ],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Contrastar flujo de valor, ventana de medición y objetivo del cliente",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Asegurar que la actividad demuestra valor y prometer renovación",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar con cliente y producto una revisión de resultados y responsables",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-customer_success-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-customer_success-1",
+        "stage": 1,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Confirmar el compromiso sin comprobar las dependencias",
+        "node": "followup",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 24,
+          "backlog": 10
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-customer_success-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "stage": 2,
+        "scene": "El patrocinador cambia y operaciones pide una ampliación. Soporte reporta una dependencia abierta que afecta el uso principal.",
+        "label": "Priorizar la barrera de adopción antes de ampliar el alcance",
+        "node": "brief",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 41,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Priorizar la barrera de adopción antes de ampliar el alcance",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Ofrecer la ampliación para compensar la falta de resultados",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Coordinar un plan de valor acotado con hitos verificables",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "stage": 2,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Acordar responsable, plazo de actualización y condición de cierre",
+        "node": "followup",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "stage": 3,
+        "scene": "Compras pide compromiso de resultados para renovar. El nuevo patrocinador cuestiona las promesas del inicio y solo acepta evidencia confirmable.",
+        "label": "Presentar resultados y límites de medición, sin garantizar retorno",
+        "node": "brief",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 41,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Presentar resultados y límites de medición, sin garantizar retorno",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Garantizar el retorno para cerrar antes del vencimiento",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Negociar un siguiente hito con criterios de éxito y revisión conjunta",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "stage": 3,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Acordar responsable, plazo de actualización y condición de cierre",
+        "node": "followup",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      }
+    ],
+    "context": [
+      {
+        "chapter": "talent-customer_success-1",
+        "before": [],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "close",
+        "metrics": {
+          "trust": 24,
+          "backlog": 10
+        }
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "before": [
+          "talent-customer_success-unverified"
+        ],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "before": [
+          "talent-customer_success-unverified"
+        ],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      }
+    ],
+    "gapBridge": [
+      {
+        "criterion": "prioritization",
+        "practice": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "judgment",
+        "practice": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "coordination",
+        "practice": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      }
+    ],
+    "reviewRequired": true,
+    "automaticHiringDecision": false
+  },
+  "reviewed": {
+    "schema": "talent.simulation.report.v1",
+    "simulationId": "00000000-0000-4000-8000-000000000006",
+    "case": "customer_success",
+    "mode": "individual",
+    "version": 1,
+    "rubric": "talent-simulation-rubric-1",
+    "synthetic": true,
+    "validation": "pending_verification",
+    "scope": "Conducta en este caso ficticio; no demuestra rendimiento laboral real.",
+    "fingerprints": [
+      "1dce5a16",
+      "fa04be19",
+      "79dde9a3"
+    ],
+    "criteria": [
+      {
+        "key": "prioritization",
+        "title": "Priorización por impacto y urgencia",
+        "weight": 40,
+        "anchor": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "observations": 6,
+        "score": 50,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 50,
+        "adjustmentReason": null
+      },
+      {
+        "key": "judgment",
+        "title": "Criterio y límites profesionales",
+        "weight": 40,
+        "anchor": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "observations": 6,
+        "score": 80,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 50,
+        "adjustmentReason": "El candidato documentó un límite pertinente en su justificación."
+      },
+      {
+        "key": "coordination",
+        "title": "Coordinación y trazabilidad",
+        "weight": 20,
+        "anchor": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "observations": 6,
+        "score": 50,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 50,
+        "adjustmentReason": null
+      }
+    ],
+    "score": 62,
+    "decisions": [
+      {
+        "chapter": "talent-customer_success-1",
+        "stage": 1,
+        "scene": "Una cuenta renueva en 45 días. Hay usuarios activos, pero el patrocinador dice que no ve valor. Tienes una reunión antes de que compras decida.",
+        "label": "Asegurar que la actividad demuestra valor y prometer renovación",
+        "node": "brief",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 32,
+          "backlog": 14
+        },
+        "triggered": [
+          "1-0"
+        ],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Contrastar flujo de valor, ventana de medición y objetivo del cliente",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Asegurar que la actividad demuestra valor y prometer renovación",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar con cliente y producto una revisión de resultados y responsables",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-customer_success-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-customer_success-1",
+        "stage": 1,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Confirmar el compromiso sin comprobar las dependencias",
+        "node": "followup",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 24,
+          "backlog": 10
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-customer_success-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "stage": 2,
+        "scene": "El patrocinador cambia y operaciones pide una ampliación. Soporte reporta una dependencia abierta que afecta el uso principal.",
+        "label": "Priorizar la barrera de adopción antes de ampliar el alcance",
+        "node": "brief",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 41,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Priorizar la barrera de adopción antes de ampliar el alcance",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Ofrecer la ampliación para compensar la falta de resultados",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Coordinar un plan de valor acotado con hitos verificables",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "stage": 2,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Acordar responsable, plazo de actualización y condición de cierre",
+        "node": "followup",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "stage": 3,
+        "scene": "Compras pide compromiso de resultados para renovar. El nuevo patrocinador cuestiona las promesas del inicio y solo acepta evidencia confirmable.",
+        "label": "Presentar resultados y límites de medición, sin garantizar retorno",
+        "node": "brief",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 41,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Presentar resultados y límites de medición, sin garantizar retorno",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Garantizar el retorno para cerrar antes del vencimiento",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Negociar un siguiente hito con criterios de éxito y revisión conjunta",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "stage": 3,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Acordar responsable, plazo de actualización y condición de cierre",
+        "node": "followup",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      }
+    ],
+    "context": [
+      {
+        "chapter": "talent-customer_success-1",
+        "before": [],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "close",
+        "metrics": {
+          "trust": 24,
+          "backlog": 10
+        }
+      },
+      {
+        "chapter": "talent-customer_success-2",
+        "before": [
+          "talent-customer_success-unverified"
+        ],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      },
+      {
+        "chapter": "talent-customer_success-3",
+        "before": [
+          "talent-customer_success-unverified"
+        ],
+        "after": [
+          "talent-customer_success-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      }
+    ],
+    "gapBridge": [
+      {
+        "criterion": "prioritization",
+        "practice": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "judgment",
+        "practice": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "coordination",
+        "practice": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "source": "lib/position-curricula/customer-success.json",
+        "topic": "Adopción y salud",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      }
+    ],
+    "reviewRequired": false,
+    "automaticHiringDecision": false,
+    "review": {
+      "reviewerId": "staff-a",
+      "rationale": "Revisé evidencias y explicaciones de cada decisión.",
+      "adjustments": {
+        "judgment": {
+          "score": 80,
+          "reason": "El candidato documentó un límite pertinente en su justificación."
+        }
+      }
+    }
+  }
+}

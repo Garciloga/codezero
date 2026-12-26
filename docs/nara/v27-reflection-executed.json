@@ -1,0 +1,17 @@
+{
+  "id": "nara-v27-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed V27 pure function with actual repository V21–V23 functions and historical V9/V11/V12 artifacts in JS isolate. Synthetic scenario checks; native Node suite and full V24 integration not executed.",
+  "diagnostics": {
+    "passed": 26,
+    "total": 26
+  },
+  "scope": "single_variable_counterfactual_sensitivity",
+  "budgetMaximum": 64,
+  "goalCount": 7,
+  "globalRobustnessProven": false,
+  "verifiedFactsAdded": 0,
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

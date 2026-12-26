@@ -1,0 +1,86 @@
+-- QA ONLY: garciloga-qa (lfbviwinvgcydgcpfezp). No account/password changes or mail.
+-- All synthetic rows are reverted by a deliberate exception subtransaction.
+create or replace function pg_temp.pm2_academy_acceptance() returns jsonb
+language plpgsql security invoker as $test$
+declare
+ author uuid; reviewer uuid; learner uuid; other_learner uuid;
+ c uuid:=gen_random_uuid(); v public.course_draft_versions; v2 public.course_draft_versions;
+ checks jsonb:='[]'; rejected boolean; n integer;
+ content jsonb:='{"title":"PM2 rollback QA","summary":"Synthetic academic content for reversible QA only.","audience":"QA only","modules":[{"title":"Module","lessons":[{"title":"First","body":"Synthetic first lesson, QA only.","minutes":5},{"title":"Second","body":"Synthetic second lesson, QA only.","minutes":5},{"title":"Third","body":"Synthetic third lesson, QA only.","minutes":5}]}],"prerequisites":[{"module":0,"lesson":1,"requires":[{"module":0,"lesson":0}]},{"module":0,"lesson":2,"requires":[{"module":0,"lesson":1}]}]}';
+begin
+ select id into author from public.profiles p where codezero_private.is_editorial_staff(p.id) order by id limit 1;
+ select id into reviewer from public.profiles p where p.id<>author and codezero_private.is_editorial_staff(p.id) order by id limit 1;
+ select id into learner from public.profiles where status='active' and deleted_at is null and id not in(author,reviewer) order by id limit 1;
+ select id into other_learner from public.profiles where status='active' and deleted_at is null and id not in(author,reviewer,learner) order by id limit 1;
+ if author is null or reviewer is null or learner is null or other_learner is null then raise exception 'QA_IDENTITIES_MISSING';end if;
+ begin
+  insert into public.course_drafts(id,slug,created_by) values(c,'pm2-qa-'||replace(c::text,'-',''),author);
+  execute 'set local role service_role';
+  select * into v from public.course_editorial_save(author,c,content,repeat('a',64),'');
+  checks:=checks||'"create version through real editorial save"'::jsonb;
+  rejected:=false;begin perform public.course_editorial_save(author,c,content,repeat('b',64),repeat('b',64));exception when others then if sqlerrm='STALE_CONTENT' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'STALE_WRITE_ACCEPTED';end if;checks:=checks||'"stale hash rejected"'::jsonb;
+  perform public.course_editorial_transition(author,v.id,'submit','draft','');
+  rejected:=false;begin perform public.course_editorial_transition(author,v.id,'approve','in_review','');exception when others then if sqlerrm='FOUR_EYES' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'SELF_APPROVAL_ACCEPTED';end if;checks:=checks||'"four eyes enforced"'::jsonb;
+  perform public.course_editorial_transition(reviewer,v.id,'approve','in_review','');
+  perform public.course_editorial_transition(reviewer,v.id,'publish','approved','');
+  checks:=checks||'"second editor approves and publishes"'::jsonb;
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v.id,0,2);exception when others then if sqlerrm='PREREQUISITES_REQUIRED' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'LOCK_BYPASSED';end if;checks:=checks||'"dependent read denied before prerequisites"'::jsonb;
+  perform public.mark_course_lesson_read(learner,v.id,0,0);
+  perform public.mark_course_lesson_read(learner,v.id,0,1);
+  perform public.mark_course_lesson_read(learner,v.id,0,2);
+  perform public.mark_course_lesson_read(learner,v.id,0,2);
+  select count(*) into n from public.course_lesson_reads where user_id=learner and version_id=v.id;
+  if n<>3 then raise exception 'READ_NOT_IDEMPOTENT';end if;checks:=checks||'"sequential read and idempotent retry"'::jsonb;
+  rejected:=false;begin perform public.mark_course_lesson_read(other_learner,v.id,0,2);exception when others then if sqlerrm='PREREQUISITES_REQUIRED' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'OTHER_LEARNER_REUSED_READS';end if;checks:=checks||'"other learner cannot reuse progress"'::jsonb;
+  execute 'reset role';execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub',learner::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',learner,'role','authenticated')::text,true);
+  select count(*) into n from public.course_lesson_reads where version_id=v.id;
+  if n<>3 then raise exception 'OWN_READS_HIDDEN';end if;checks:=checks||'"RLS own reads visible"'::jsonb;
+  delete from public.course_lesson_reads where version_id=v.id and module_index=0 and lesson_index=0;
+  checks:=checks||'"own prerequisite can be unmarked"'::jsonb;
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v.id,0,0);exception when insufficient_privilege then rejected:=true;end;
+  if not rejected then raise exception 'CLIENT_RPC_ALLOWED';end if;checks:=checks||'"authenticated server RPC denied"'::jsonb;
+  perform set_config('request.jwt.claim.sub',other_learner::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',other_learner,'role','authenticated')::text,true);
+  select count(*) into n from public.course_lesson_reads where version_id=v.id;
+  if n<>0 then raise exception 'RLS_OTHER_READS_LEAKED';end if;checks:=checks||'"RLS other learner reads hidden"'::jsonb;
+  execute 'reset role';execute 'set local role anon';
+  rejected:=false;begin perform * from public.course_lesson_reads;exception when insufficient_privilege then rejected:=true;end;
+  if not rejected then raise exception 'ANONYMOUS_READS_ALLOWED';end if;checks:=checks||'"anonymous reads denied"'::jsonb;
+  execute 'reset role';execute 'set local role service_role';
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v.id,0,2);exception when others then if sqlerrm='PREREQUISITES_REQUIRED' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'TRANSITIVE_LOCK_BYPASSED';end if;checks:=checks||'"unmarking ancestor locks stale descendant"'::jsonb;
+  perform public.mark_course_lesson_read(learner,v.id,0,0);
+  perform public.mark_course_lesson_read(learner,v.id,0,2);
+  checks:=checks||'"restored ancestor unlocks descendant"'::jsonb;
+  select * into v2 from public.course_editorial_save(author,c,content,repeat('b',64),'');
+  perform public.course_editorial_transition(author,v2.id,'submit','draft','');
+  perform public.course_editorial_transition(reviewer,v2.id,'approve','in_review','');
+  perform public.course_editorial_transition(reviewer,v2.id,'publish','approved','');
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v2.id,0,2);exception when others then if sqlerrm='PREREQUISITES_REQUIRED' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'NEW_VERSION_REUSED_READS';end if;checks:=checks||'"new published version starts without reads"'::jsonb;
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v.id,0,0);exception when others then if sqlerrm='COURSE_UNAVAILABLE' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'SUPERSEDED_VERSION_READ_ALLOWED';end if;checks:=checks||'"superseded version rejected"'::jsonb;
+  execute 'reset role';
+  update public.course_drafts set archived_at=now() where id=c;
+  execute 'set local role service_role';
+  rejected:=false;begin perform public.mark_course_lesson_read(learner,v2.id,0,0);exception when others then if sqlerrm='COURSE_UNAVAILABLE' then rejected:=true;else raise;end if;end;
+  if not rejected then raise exception 'ARCHIVED_COURSE_READ_ALLOWED';end if;checks:=checks||'"archived course rejected"'::jsonb;
+  execute 'reset role';
+  rejected:=false;begin update public.course_draft_versions as cv set content=jsonb_set(cv.content,'{prerequisites}','[{"module":0,"lesson":0,"requires":[{"module":0,"lesson":1}]}]') where cv.id=v2.id;exception when check_violation then rejected:=true;end;
+  if not rejected then raise exception 'FORWARD_REFERENCE_SAVED';end if;checks:=checks||'"database CHECK rejects forward references and cycles"'::jsonb;
+  raise exception using errcode='P0002',message='PM2_QA_ROLLBACK';
+ exception when sqlstate 'P0002' then if sqlerrm<>'PM2_QA_ROLLBACK' then raise;end if;
+ end;
+ execute 'reset role';
+ select count(*) into n from public.course_drafts where id=c;
+ if n<>0 then raise exception 'QA_RESIDUE';end if;
+ checks:=checks||'"all synthetic rows rolled back"'::jsonb;
+ return jsonb_build_object('status','PASS','count',jsonb_array_length(checks),'checks',checks,'residue',n,'scope','real QA SQL/RPC/RLS, no browser login');
+end $test$;
+select pg_temp.pm2_academy_acceptance() as qa_result;

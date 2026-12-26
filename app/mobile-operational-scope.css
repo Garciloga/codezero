@@ -1,0 +1,13 @@
+/* Presentation only; no changes to web routes or permissions. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)) {
+  [data-web-only="true"] { display:none !important; }
+  :is(.vivo-content,.pocket-employee-content) a:is(
+    [href^="/asistencia/configuracion"],[href^="/asistencia/rotaciones"],
+    [href^="/asistencia/personal-sin-correo"],[href^="/asistencia/cumplimiento"],
+    [href^="/time-off/configuracion"],[href^="/time-off/operaciones"],
+    [href^="/asistencia/ausencias/configuracion"],[href^="/asistencia/ausencias/operaciones"],
+    [href^="/desempeno/analitica"],[href^="/desempeno/360"],[href^="/desempeno/externos"],
+    [href^="/organizations/free"],[href^="/teams/seats"],
+    [href^="/ajustes?empresa="],[href^="/ajustes?vista=admin"]
+  ) { display:none !important; }
+}

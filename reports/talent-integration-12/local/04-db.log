@@ -1,0 +1,11 @@
+PASS enrolment service-only; own profiles isolated from candidates, recruiters and anon
+PASS unconfirmed email cannot enrol
+PASS profile rectification persists atomically; ownership and verified email cannot change
+PASS unpublished and foreign vacancies rejected; consent transaction rolls back
+PASS application persists, duplicate rejected, candidate can withdraw but cannot advance stage
+PASS closed vacancy cannot accept applications
+PASS integration consent append-only, candidate-owned, invisible to recruiters
+PASS private storage isolates tenants, candidates and recruiters
+PASS case submission persists; foreign, duplicate and expired cases rejected; internal assessments invisible
+PASS database kill switch revokes profile and document access
+10 candidate DB scenarios passed (disposable PGlite; not production certification).

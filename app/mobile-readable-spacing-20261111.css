@@ -1,0 +1,48 @@
+/* Lectura cómoda en teléfono (2026-11-11).
+   Corrige tres causas de pantallas "amontonadas":
+   1. palabras partidas con guion o letra por letra,
+   2. tablas cuyas columnas se encogen hasta ser ilegibles,
+   3. marcos anidados que le quitan ancho al contenido. */
+
+/* 1. Las palabras se mantienen enteras; solo se parte una palabra que por sí
+      sola no cabe en su renglón (URL, correo, identificador). */
+html[data-design="vivo"] :is(.vivo-content,.public-site,main) :where(h1,h2,h3,h4,p,li,span,strong,b,label,small,dd,dt,td,th,summary,a,button){
+  -webkit-hyphens:manual;hyphens:manual;word-break:normal;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :where(h1,h2,h3,h4){overflow-wrap:break-word}
+
+/* 2. Tablas: las columnas conservan el ancho de sus palabras y la tabla se
+      desplaza dentro de su propio marco en vez de comprimirse. */
+html[data-design="vivo"] .vivo-content :where(td,th){overflow-wrap:break-word}
+html[data-design="vivo"] .vivo-content table[data-compact] :is(td,th){white-space:nowrap}
+@media (max-width:767px){
+  html[data-design="vivo"] .vivo-content main table:not([class]){
+    display:block;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  html[data-design="vivo"] .vivo-content main table:not([class]) :is(td,th){padding:.7rem .75rem}
+  html[data-design="vivo"] .vivo-content main table:not([class]) th{white-space:nowrap}
+  /* Con pocas columnas la tabla ocupa todo el ancho y reparte el espacio. */
+  html[data-design="vivo"] .vivo-content main table[data-compact]:not([class]){display:table;width:100%}
+  html[data-design="vivo"] .vivo-content main table[data-compact] :is(td,th):last-child{text-align:right}
+}
+
+/* 3. Tablero comercial en teléfono: cada etapa es un grupo plano y cada
+      oportunidad una sola tarjeta a todo el ancho (antes eran tres marcos). */
+@media (max-width:720px){
+  html[data-design="vivo"] .vivo-content .crm-board{gap:22px;padding-bottom:0}
+  html[data-design="vivo"] .vivo-content .crm-col{
+    padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:10px;
+  }
+  html[data-design="vivo"] .vivo-content .crm-col>header{
+    padding-bottom:8px;border-bottom:1px solid var(--crm-line,var(--vivo-border));
+  }
+  html[data-design="vivo"] .vivo-content .crm-deal{padding:14px 16px;gap:4px;border-radius:12px}
+  html[data-design="vivo"] .vivo-content .crm-deal b{overflow-wrap:break-word;line-height:1.3}
+}
+
+/* Tarjetas dentro de tarjetas: en teléfono la interior no repite el margen. */
+@media (max-width:600px){
+  html[data-design="vivo"] .vivo-content .card .card:not(.primary):not(.accent):not(.board){padding:12px}
+  html[data-design="vivo"] .vivo-content main.wrap :is(.grid,.grid2,.grid3,.grid4){gap:14px}
+}

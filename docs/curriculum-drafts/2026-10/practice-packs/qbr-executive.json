@@ -1,0 +1,2486 @@
+{
+  "key": "qbr_executive",
+  "title": "QBR y revisión ejecutiva de cuenta",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "es",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-pending",
+    "pt": "beta-pending",
+    "fr": "beta-pending"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../next-20261011.json",
+  "audience": "Customer Success, Account Manager y KAM",
+  "nonnegotiable": "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "qbr_executive-p1",
+      "number": 1,
+      "title": "Preparación y línea base",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable.",
+      "caseConflict": "Ventas pide abrir el QBR con el 18 % como resultado confirmado.",
+      "scenarioShock": "Finanzas del cliente envía una línea base distinta a la del sponsor.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 1 para el nivel 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p1-u1",
+          "title": "Objetivo del QBR y audiencia",
+          "objective": "Aplicar «Objetivo del QBR y audiencia» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un QBR existe para decidir, no para informar: cada lámina debe responder qué decisión necesita el patrocinador. En «Preparación y línea base» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Para «Objetivo del QBR y audiencia», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Finanzas del cliente envía una línea base distinta a la del sponsor. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"usuarios_habilitados\": 250, \"usuarios_activos_semana\": 110}. Fórmula: 100 × usuarios activos semana / usuarios habilitados. Valor de referencia: 44.0 % adopción semanal. Límite: La adopción semanal no mide valor de negocio por sí sola. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Objetivo del QBR y audiencia». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Agenda de 45 minutos con decisión esperada por bloque» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: convertir el QBR en una lista de funciones lanzadas. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 1: Objetivo del QBR y audiencia",
+              "Objetivo: Aplicar «Objetivo del QBR y audiencia» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "usuarios_habilitados": 250,
+              "usuarios_activos_semana": 110
+            },
+            "formula": "100 × usuarios activos semana / usuarios habilitados",
+            "expected": 44.0,
+            "unit": "% adopción semanal",
+            "limitations": "La adopción semanal no mide valor de negocio por sí sola.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Objetivo del QBR y audiencia». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"usuarios_habilitados\": 250, \"usuarios_activos_semana\": 110}, calcula % adopción semanal usando 100 × usuarios activos semana / usuarios habilitados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La adopción semanal no mide valor de negocio por sí sola.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Nuevo hecho: Finanzas del cliente envía una línea base distinta a la del sponsor. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Agenda de 45 minutos con decisión esperada por bloque» para «Objetivo del QBR y audiencia» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Objetivo del QBR y audiencia» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 44.0,
+            "unit": "% adopción semanal",
+            "limitations": "La adopción semanal no mide valor de negocio por sí sola.",
+            "commonFailure": "convertir el QBR en una lista de funciones lanzadas",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p1-u2",
+          "title": "Línea base y periodo comparable",
+          "objective": "Aplicar «Línea base y periodo comparable» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Sin línea base del mismo proceso y periodo no hay ahorro demostrable; solo una hipótesis. En «Preparación y línea base» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Para «Línea base y periodo comparable», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Finanzas del cliente envía una línea base distinta a la del sponsor. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_antes\": 1200, \"horas_despues\": 1032}. Fórmula: 100 × (horas antes − horas después) / horas antes. Valor de referencia: 14.0 % reducción de horas. Límite: Cambios de volumen o plantilla pueden explicar la diferencia. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Línea base y periodo comparable». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Ficha de línea base con fuente, periodo y responsable» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: comparar un mes punta con uno valle. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 2: Línea base y periodo comparable",
+              "Objetivo: Aplicar «Línea base y periodo comparable» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_antes": 1200,
+              "horas_despues": 1032
+            },
+            "formula": "100 × (horas antes − horas después) / horas antes",
+            "expected": 14.0,
+            "unit": "% reducción de horas",
+            "limitations": "Cambios de volumen o plantilla pueden explicar la diferencia.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Línea base y periodo comparable». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_antes\": 1200, \"horas_despues\": 1032}, calcula % reducción de horas usando 100 × (horas antes − horas después) / horas antes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Cambios de volumen o plantilla pueden explicar la diferencia.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Nuevo hecho: Finanzas del cliente envía una línea base distinta a la del sponsor. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Ficha de línea base con fuente, periodo y responsable» para «Línea base y periodo comparable» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Línea base y periodo comparable» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 14.0,
+            "unit": "% reducción de horas",
+            "limitations": "Cambios de volumen o plantilla pueden explicar la diferencia.",
+            "commonFailure": "comparar un mes punta con uno valle",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p1-u3",
+          "title": "Separar resultados de objetivos",
+          "objective": "Aplicar «Separar resultados de objetivos» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Lo validado, lo estimado y lo pendiente se presentan en columnas distintas y con su nivel de confianza. En «Preparación y línea base» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Para «Separar resultados de objetivos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Finanzas del cliente envía una línea base distinta a la del sponsor. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"objetivos_acordados\": 12, \"objetivos_validados\": 5}. Fórmula: 100 × objetivos validados / objetivos acordados. Valor de referencia: 41.67 % objetivos validados. Límite: Un objetivo validado puede ser menor que otro pendiente. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Separar resultados de objetivos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Tabla validado / estimado / pendiente» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: mezclar metas del plan con logros medidos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 3: Separar resultados de objetivos",
+              "Objetivo: Aplicar «Separar resultados de objetivos» al caso «Preparación y línea base» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "objetivos_acordados": 12,
+              "objetivos_validados": 5
+            },
+            "formula": "100 × objetivos validados / objetivos acordados",
+            "expected": 41.67,
+            "unit": "% objetivos validados",
+            "limitations": "Un objetivo validado puede ser menor que otro pendiente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Separar resultados de objetivos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"objetivos_acordados\": 12, \"objetivos_validados\": 5}, calcula % objetivos validados usando 100 × objetivos validados / objetivos acordados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Un objetivo validado puede ser menor que otro pendiente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas pide abrir el QBR con el 18 % como resultado confirmado. Nuevo hecho: Finanzas del cliente envía una línea base distinta a la del sponsor. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Tabla validado / estimado / pendiente» para «Separar resultados de objetivos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Separar resultados de objetivos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 41.67,
+            "unit": "% objetivos validados",
+            "limitations": "Un objetivo validado puede ser menor que otro pendiente.",
+            "commonFailure": "mezclar metas del plan con logros medidos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p2",
+      "number": 2,
+      "title": "Narrativa ejecutiva con datos",
+      "difficulty": "operativa",
+      "caseFacts": "Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta.",
+      "caseConflict": "El sponsor pide mostrar solo la sede con 71 %.",
+      "scenarioShock": "Una sede omitida escala una queja formal la semana del QBR.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 2 para el nivel 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p2-u1",
+          "title": "Promedio ponderado por sede",
+          "objective": "Aplicar «Promedio ponderado por sede» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un promedio simple de porcentajes oculta el peso de cada sede; pondera por población. En «Narrativa ejecutiva con datos» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Conflicto: El sponsor pide mostrar solo la sede con 71 %. Para «Promedio ponderado por sede», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Una sede omitida escala una queja formal la semana del QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"sede_a_activos\": 71, \"sede_a_total\": 100, \"sede_b_activos\": 38, \"sede_b_total\": 100, \"sede_c_activos\": 66, \"sede_c_total\": 300}. Fórmula: 100 × Σ activos / Σ habilitados. Valor de referencia: 35.0 % adopción ponderada. Límite: La media ponderada no explica las causas de cada sede. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Promedio ponderado por sede». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Gráfico por sede con denominador visible» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: promediar porcentajes de grupos de distinto tamaño. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 1: Promedio ponderado por sede",
+              "Objetivo: Aplicar «Promedio ponderado por sede» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "sede_a_activos": 71,
+              "sede_a_total": 100,
+              "sede_b_activos": 38,
+              "sede_b_total": 100,
+              "sede_c_activos": 66,
+              "sede_c_total": 300
+            },
+            "formula": "100 × Σ activos / Σ habilitados",
+            "expected": 35.0,
+            "unit": "% adopción ponderada",
+            "limitations": "La media ponderada no explica las causas de cada sede.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Promedio ponderado por sede». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"sede_a_activos\": 71, \"sede_a_total\": 100, \"sede_b_activos\": 38, \"sede_b_total\": 100, \"sede_c_activos\": 66, \"sede_c_total\": 300}, calcula % adopción ponderada usando 100 × Σ activos / Σ habilitados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La media ponderada no explica las causas de cada sede.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor pide mostrar solo la sede con 71 %. Nuevo hecho: Una sede omitida escala una queja formal la semana del QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Gráfico por sede con denominador visible» para «Promedio ponderado por sede» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Promedio ponderado por sede» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 35.0,
+            "unit": "% adopción ponderada",
+            "limitations": "La media ponderada no explica las causas de cada sede.",
+            "commonFailure": "promediar porcentajes de grupos de distinto tamaño",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p2-u2",
+          "title": "Historia en tres actos sin sesgo",
+          "objective": "Aplicar «Historia en tres actos sin sesgo» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Contexto, hallazgo y decisión: el hallazgo incluye lo que salió mal. En «Narrativa ejecutiva con datos» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Conflicto: El sponsor pide mostrar solo la sede con 71 %. Para «Historia en tres actos sin sesgo», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Una sede omitida escala una queja formal la semana del QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"laminas_totales\": 10, \"laminas_con_fuente\": 7}. Fórmula: 100 × láminas con fuente / láminas totales. Valor de referencia: 70.0 % láminas trazables. Límite: Una fuente citada aún puede estar desactualizada. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Historia en tres actos sin sesgo». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Guion de seis láminas con fuente por cifra» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: eliminar la sede problemática de la narrativa. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 2: Historia en tres actos sin sesgo",
+              "Objetivo: Aplicar «Historia en tres actos sin sesgo» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "laminas_totales": 10,
+              "laminas_con_fuente": 7
+            },
+            "formula": "100 × láminas con fuente / láminas totales",
+            "expected": 70.0,
+            "unit": "% láminas trazables",
+            "limitations": "Una fuente citada aún puede estar desactualizada.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Historia en tres actos sin sesgo». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"laminas_totales\": 10, \"laminas_con_fuente\": 7}, calcula % láminas trazables usando 100 × láminas con fuente / láminas totales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Una fuente citada aún puede estar desactualizada.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor pide mostrar solo la sede con 71 %. Nuevo hecho: Una sede omitida escala una queja formal la semana del QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Guion de seis láminas con fuente por cifra» para «Historia en tres actos sin sesgo» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Historia en tres actos sin sesgo» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% láminas trazables",
+            "limitations": "Una fuente citada aún puede estar desactualizada.",
+            "commonFailure": "eliminar la sede problemática de la narrativa",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p2-u3",
+          "title": "Riesgos visibles y propietarios",
+          "objective": "Aplicar «Riesgos visibles y propietarios» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Todo riesgo presentado tiene probabilidad, impacto, dueño y fecha de revisión. En «Narrativa ejecutiva con datos» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Conflicto: El sponsor pide mostrar solo la sede con 71 %. Para «Riesgos visibles y propietarios», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Una sede omitida escala una queja formal la semana del QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"riesgos_identificados\": 8, \"riesgos_con_dueno\": 5}. Fórmula: 100 × riesgos con dueño / riesgos identificados. Valor de referencia: 62.5 % riesgos con dueño. Límite: Asignar dueño no reduce el riesgo por sí mismo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Riesgos visibles y propietarios». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Registro de riesgos para el comité» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: decir que no hay riesgos para proteger la renovación. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 3: Riesgos visibles y propietarios",
+              "Objetivo: Aplicar «Riesgos visibles y propietarios» al caso «Narrativa ejecutiva con datos» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "riesgos_identificados": 8,
+              "riesgos_con_dueno": 5
+            },
+            "formula": "100 × riesgos con dueño / riesgos identificados",
+            "expected": 62.5,
+            "unit": "% riesgos con dueño",
+            "limitations": "Asignar dueño no reduce el riesgo por sí mismo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Tres sedes: adopción 71 %, 38 % y 22 %; el NPS del sponsor es 9 pero dos usuarios clave planean dejar la herramienta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Riesgos visibles y propietarios». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"riesgos_identificados\": 8, \"riesgos_con_dueno\": 5}, calcula % riesgos con dueño usando 100 × riesgos con dueño / riesgos identificados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Asignar dueño no reduce el riesgo por sí mismo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor pide mostrar solo la sede con 71 %. Nuevo hecho: Una sede omitida escala una queja formal la semana del QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Registro de riesgos para el comité» para «Riesgos visibles y propietarios» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Riesgos visibles y propietarios» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 62.5,
+            "unit": "% riesgos con dueño",
+            "limitations": "Asignar dueño no reduce el riesgo por sí mismo.",
+            "commonFailure": "decir que no hay riesgos para proteger la renovación",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p3",
+      "number": 3,
+      "title": "Valor económico y ROI",
+      "difficulty": "análisis especializado",
+      "caseFacts": "Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea.",
+      "caseConflict": "Compras exige un ROI positivo para aprobar la renovación.",
+      "scenarioShock": "Auditoría interna del cliente cuestiona el costo por hora usado.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 3 para el nivel 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p3-u1",
+          "title": "ROI con supuestos explícitos",
+          "objective": "Aplicar «ROI con supuestos explícitos» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "El ROI depende del valor por hora y de si las horas liberadas generan ahorro real o capacidad. En «Valor económico y ROI» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Conflicto: Compras exige un ROI positivo para aprobar la renovación. Para «ROI con supuestos explícitos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Auditoría interna del cliente cuestiona el costo por hora usado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_ahorradas\": 1500, \"valor_hora\": 450, \"porcentaje_realizado\": 60, \"costo_anual\": 960000}. Fórmula: 100 × (horas × valor hora × % realizado / 100 − costo) / costo. Valor de referencia: -57.81 % ROI realizado. Límite: Un ROI negativo puede coexistir con valor estratégico no monetario. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «ROI con supuestos explícitos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Modelo ROI con tres escenarios» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: contar horas reasignadas como ahorro monetario. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 1: ROI con supuestos explícitos",
+              "Objetivo: Aplicar «ROI con supuestos explícitos» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_ahorradas": 1500,
+              "valor_hora": 450,
+              "porcentaje_realizado": 60,
+              "costo_anual": 960000
+            },
+            "formula": "100 × (horas × valor hora × % realizado / 100 − costo) / costo",
+            "expected": -57.81,
+            "unit": "% ROI realizado",
+            "limitations": "Un ROI negativo puede coexistir con valor estratégico no monetario.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «ROI con supuestos explícitos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_ahorradas\": 1500, \"valor_hora\": 450, \"porcentaje_realizado\": 60, \"costo_anual\": 960000}, calcula % ROI realizado usando 100 × (horas × valor hora × % realizado / 100 − costo) / costo; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Un ROI negativo puede coexistir con valor estratégico no monetario.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Compras exige un ROI positivo para aprobar la renovación. Nuevo hecho: Auditoría interna del cliente cuestiona el costo por hora usado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Modelo ROI con tres escenarios» para «ROI con supuestos explícitos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «ROI con supuestos explícitos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": -57.81,
+            "unit": "% ROI realizado",
+            "limitations": "Un ROI negativo puede coexistir con valor estratégico no monetario.",
+            "commonFailure": "contar horas reasignadas como ahorro monetario",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p3-u2",
+          "title": "Sensibilidad del valor por hora",
+          "objective": "Aplicar «Sensibilidad del valor por hora» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Muestra cómo cambia la conclusión si el valor por hora baja; si cambia de signo, dilo. En «Valor económico y ROI» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Conflicto: Compras exige un ROI positivo para aprobar la renovación. Para «Sensibilidad del valor por hora», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Auditoría interna del cliente cuestiona el costo por hora usado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_ahorradas\": 1500, \"valor_hora\": 380, \"costo_anual\": 960000}. Fórmula: 100 × (horas × valor hora − costo) / costo. Valor de referencia: -40.62 % ROI bruto (escenario bajo). Límite: El escenario bajo no es una predicción. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Sensibilidad del valor por hora». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Tabla de sensibilidad aprobada por finanzas» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: presentar un solo escenario optimista. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 2: Sensibilidad del valor por hora",
+              "Objetivo: Aplicar «Sensibilidad del valor por hora» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_ahorradas": 1500,
+              "valor_hora": 380,
+              "costo_anual": 960000
+            },
+            "formula": "100 × (horas × valor hora − costo) / costo",
+            "expected": -40.62,
+            "unit": "% ROI bruto (escenario bajo)",
+            "limitations": "El escenario bajo no es una predicción.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Sensibilidad del valor por hora». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_ahorradas\": 1500, \"valor_hora\": 380, \"costo_anual\": 960000}, calcula % ROI bruto (escenario bajo) usando 100 × (horas × valor hora − costo) / costo; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El escenario bajo no es una predicción.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Compras exige un ROI positivo para aprobar la renovación. Nuevo hecho: Auditoría interna del cliente cuestiona el costo por hora usado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Tabla de sensibilidad aprobada por finanzas» para «Sensibilidad del valor por hora» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Sensibilidad del valor por hora» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": -40.62,
+            "unit": "% ROI bruto (escenario bajo)",
+            "limitations": "El escenario bajo no es una predicción.",
+            "commonFailure": "presentar un solo escenario optimista",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p3-u3",
+          "title": "Capacidad liberada versus ahorro",
+          "objective": "Aplicar «Capacidad liberada versus ahorro» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Capacidad liberada es valor potencial; se vuelve ahorro solo con una decisión del cliente. En «Valor económico y ROI» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Conflicto: Compras exige un ROI positivo para aprobar la renovación. Para «Capacidad liberada versus ahorro», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Auditoría interna del cliente cuestiona el costo por hora usado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_liberadas\": 1500, \"horas_reasignadas\": 600}. Fórmula: 100 × horas reasignadas / horas liberadas. Valor de referencia: 40.0 % capacidad reasignada. Límite: No sabemos si la tarea nueva tiene más valor. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Capacidad liberada versus ahorro». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Nota ejecutiva capacidad versus ahorro» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: prometer reducción de plantilla. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 3: Capacidad liberada versus ahorro",
+              "Objetivo: Aplicar «Capacidad liberada versus ahorro» al caso «Valor económico y ROI» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_liberadas": 1500,
+              "horas_reasignadas": 600
+            },
+            "formula": "100 × horas reasignadas / horas liberadas",
+            "expected": 40.0,
+            "unit": "% capacidad reasignada",
+            "limitations": "No sabemos si la tarea nueva tiene más valor.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Costo anual 960.000 MXN; el cliente reporta 1.500 horas ahorradas a 450 MXN/hora, pero 40 % de las horas se reasignó a otra tarea. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Capacidad liberada versus ahorro». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_liberadas\": 1500, \"horas_reasignadas\": 600}, calcula % capacidad reasignada usando 100 × horas reasignadas / horas liberadas; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: No sabemos si la tarea nueva tiene más valor.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Compras exige un ROI positivo para aprobar la renovación. Nuevo hecho: Auditoría interna del cliente cuestiona el costo por hora usado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Nota ejecutiva capacidad versus ahorro» para «Capacidad liberada versus ahorro» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Capacidad liberada versus ahorro» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% capacidad reasignada",
+            "limitations": "No sabemos si la tarea nueva tiene más valor.",
+            "commonFailure": "prometer reducción de plantilla",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p4",
+      "number": 4,
+      "title": "Gobierno y plan conjunto",
+      "difficulty": "liderazgo",
+      "caseFacts": "El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente.",
+      "caseConflict": "El sponsor quiere culpar solo al proveedor.",
+      "scenarioShock": "Cambia el patrocinador ejecutivo antes del siguiente QBR.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 4 para el nivel 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p4-u1",
+          "title": "Seguimiento de compromisos",
+          "objective": "Aplicar «Seguimiento de compromisos» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un plan conjunto separa compromisos de cada parte y mide cumplimiento sin culpables. En «Gobierno y plan conjunto» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Conflicto: El sponsor quiere culpar solo al proveedor. Para «Seguimiento de compromisos», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Cambia el patrocinador ejecutivo antes del siguiente QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"acciones_totales\": 9, \"acciones_cumplidas\": 4}. Fórmula: 100 × acciones cumplidas / acciones totales. Valor de referencia: 44.44 % cumplimiento del plan. Límite: El cumplimiento no mide el impacto de cada acción. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Seguimiento de compromisos». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de acción conjunto con dueños de ambas partes» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: reportar solo lo que falló del otro lado. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 1: Seguimiento de compromisos",
+              "Objetivo: Aplicar «Seguimiento de compromisos» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acciones_totales": 9,
+              "acciones_cumplidas": 4
+            },
+            "formula": "100 × acciones cumplidas / acciones totales",
+            "expected": 44.44,
+            "unit": "% cumplimiento del plan",
+            "limitations": "El cumplimiento no mide el impacto de cada acción.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Seguimiento de compromisos». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"acciones_totales\": 9, \"acciones_cumplidas\": 4}, calcula % cumplimiento del plan usando 100 × acciones cumplidas / acciones totales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El cumplimiento no mide el impacto de cada acción.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor quiere culpar solo al proveedor. Nuevo hecho: Cambia el patrocinador ejecutivo antes del siguiente QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de acción conjunto con dueños de ambas partes» para «Seguimiento de compromisos» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Seguimiento de compromisos» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 44.44,
+            "unit": "% cumplimiento del plan",
+            "limitations": "El cumplimiento no mide el impacto de cada acción.",
+            "commonFailure": "reportar solo lo que falló del otro lado",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p4-u2",
+          "title": "Transición de patrocinador",
+          "objective": "Aplicar «Transición de patrocinador» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un cambio de sponsor exige reconstruir el caso de valor y confirmar prioridades nuevas. En «Gobierno y plan conjunto» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Conflicto: El sponsor quiere culpar solo al proveedor. Para «Transición de patrocinador», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Cambia el patrocinador ejecutivo antes del siguiente QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"stakeholders_mapeados\": 7, \"stakeholders_contactados\": 3}. Fórmula: 100 × contactados / mapeados. Valor de referencia: 42.86 % cobertura de stakeholders. Límite: Contactar no equivale a alinear. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Transición de patrocinador». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Briefing de transición para el nuevo sponsor» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: asumir que el nuevo sponsor hereda los acuerdos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 2: Transición de patrocinador",
+              "Objetivo: Aplicar «Transición de patrocinador» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "stakeholders_mapeados": 7,
+              "stakeholders_contactados": 3
+            },
+            "formula": "100 × contactados / mapeados",
+            "expected": 42.86,
+            "unit": "% cobertura de stakeholders",
+            "limitations": "Contactar no equivale a alinear.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Transición de patrocinador». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"stakeholders_mapeados\": 7, \"stakeholders_contactados\": 3}, calcula % cobertura de stakeholders usando 100 × contactados / mapeados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Contactar no equivale a alinear.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor quiere culpar solo al proveedor. Nuevo hecho: Cambia el patrocinador ejecutivo antes del siguiente QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Briefing de transición para el nuevo sponsor» para «Transición de patrocinador» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Transición de patrocinador» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 42.86,
+            "unit": "% cobertura de stakeholders",
+            "limitations": "Contactar no equivale a alinear.",
+            "commonFailure": "asumir que el nuevo sponsor hereda los acuerdos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p4-u3",
+          "title": "Cadencia y criterios de escalamiento",
+          "objective": "Aplicar «Cadencia y criterios de escalamiento» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Define qué desviación dispara una revisión fuera de calendario. En «Gobierno y plan conjunto» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Conflicto: El sponsor quiere culpar solo al proveedor. Para «Cadencia y criterios de escalamiento», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Cambia el patrocinador ejecutivo antes del siguiente QBR. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"dias_entre_qbr\": 90, \"dias_retraso_critico\": 21}. Fórmula: 100 × días de retraso crítico / días entre QBR. Valor de referencia: 23.33 % del ciclo consumido por el retraso. Límite: La proporción no indica severidad para el negocio. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Cadencia y criterios de escalamiento». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Matriz de escalamiento con umbrales» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: esperar al siguiente QBR para un riesgo crítico. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 3: Cadencia y criterios de escalamiento",
+              "Objetivo: Aplicar «Cadencia y criterios de escalamiento» al caso «Gobierno y plan conjunto» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_entre_qbr": 90,
+              "dias_retraso_critico": 21
+            },
+            "formula": "100 × días de retraso crítico / días entre QBR",
+            "expected": 23.33,
+            "unit": "% del ciclo consumido por el retraso",
+            "limitations": "La proporción no indica severidad para el negocio.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El QBR anterior dejó 9 acciones; 4 se cumplieron, 3 se retrasaron por el proveedor y 2 por el cliente. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Cadencia y criterios de escalamiento». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"dias_entre_qbr\": 90, \"dias_retraso_critico\": 21}, calcula % del ciclo consumido por el retraso usando 100 × días de retraso crítico / días entre QBR; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La proporción no indica severidad para el negocio.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El sponsor quiere culpar solo al proveedor. Nuevo hecho: Cambia el patrocinador ejecutivo antes del siguiente QBR. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Matriz de escalamiento con umbrales» para «Cadencia y criterios de escalamiento» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Cadencia y criterios de escalamiento» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 23.33,
+            "unit": "% del ciclo consumido por el retraso",
+            "limitations": "La proporción no indica severidad para el negocio.",
+            "commonFailure": "esperar al siguiente QBR para un riesgo crítico",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p5",
+      "number": 5,
+      "title": "Defensa del QBR ante comité",
+      "difficulty": "defensa directiva",
+      "caseFacts": "El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses.",
+      "caseConflict": "Ventas propone un descuento no autorizado para cerrar en la sesión.",
+      "scenarioShock": "Aparece un incidente de severidad alta dos días antes del comité.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 5 para el nivel 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p5-u1",
+          "title": "Recomendación con alternativas",
+          "objective": "Aplicar «Recomendación con alternativas» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Presenta tres opciones con costo, riesgo y criterio que cambiaría tu recomendación. En «Defensa del QBR ante comité» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Para «Recomendación con alternativas», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Aparece un incidente de severidad alta dos días antes del comité. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"valor_realizado\": 1150000, \"costo_anual\": 960000}. Fórmula: 100 × valor realizado / costo anual. Valor de referencia: 119.79 % cobertura de valor sobre costo. Límite: El valor realizado depende de supuestos ya discutidos. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Recomendación con alternativas». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Memo de decisión con tres opciones» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: presentar una sola opción como inevitable. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 1: Recomendación con alternativas",
+              "Objetivo: Aplicar «Recomendación con alternativas» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "valor_realizado": 1150000,
+              "costo_anual": 960000
+            },
+            "formula": "100 × valor realizado / costo anual",
+            "expected": 119.79,
+            "unit": "% cobertura de valor sobre costo",
+            "limitations": "El valor realizado depende de supuestos ya discutidos.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Recomendación con alternativas». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"valor_realizado\": 1150000, \"costo_anual\": 960000}, calcula % cobertura de valor sobre costo usando 100 × valor realizado / costo anual; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El valor realizado depende de supuestos ya discutidos.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Nuevo hecho: Aparece un incidente de severidad alta dos días antes del comité. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Memo de decisión con tres opciones» para «Recomendación con alternativas» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Recomendación con alternativas» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 119.79,
+            "unit": "% cobertura de valor sobre costo",
+            "limitations": "El valor realizado depende de supuestos ya discutidos.",
+            "commonFailure": "presentar una sola opción como inevitable",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p5-u2",
+          "title": "Incidente reciente en la narrativa",
+          "objective": "Aplicar «Incidente reciente en la narrativa» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un incidente reciente se informa con hechos, causa, remedio y verificación; nunca se condiciona su reparación a la renovación. En «Defensa del QBR ante comité» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Para «Incidente reciente en la narrativa», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Aparece un incidente de severidad alta dos días antes del comité. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_degradacion\": 6, \"horas_mes\": 720}. Fórmula: 100 × (horas mes − horas degradación) / horas mes. Valor de referencia: 99.17 % disponibilidad del mes. Límite: La disponibilidad global puede ocultar impacto en un proceso crítico. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Incidente reciente en la narrativa». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Resumen del incidente para comité» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: ocultar el incidente hasta después de la firma. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 2: Incidente reciente en la narrativa",
+              "Objetivo: Aplicar «Incidente reciente en la narrativa» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_degradacion": 6,
+              "horas_mes": 720
+            },
+            "formula": "100 × (horas mes − horas degradación) / horas mes",
+            "expected": 99.17,
+            "unit": "% disponibilidad del mes",
+            "limitations": "La disponibilidad global puede ocultar impacto en un proceso crítico.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Incidente reciente en la narrativa». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_degradacion\": 6, \"horas_mes\": 720}, calcula % disponibilidad del mes usando 100 × (horas mes − horas degradación) / horas mes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La disponibilidad global puede ocultar impacto en un proceso crítico.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Nuevo hecho: Aparece un incidente de severidad alta dos días antes del comité. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Resumen del incidente para comité» para «Incidente reciente en la narrativa» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Incidente reciente en la narrativa» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 99.17,
+            "unit": "% disponibilidad del mes",
+            "limitations": "La disponibilidad global puede ocultar impacto en un proceso crítico.",
+            "commonFailure": "ocultar el incidente hasta después de la firma",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p5-u3",
+          "title": "Límites de autoridad comercial",
+          "objective": "Aplicar «Límites de autoridad comercial» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Solo se ofrecen concesiones aprobadas por escrito; lo demás se registra como petición. En «Defensa del QBR ante comité» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Para «Límites de autoridad comercial», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Aparece un incidente de severidad alta dos días antes del comité. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"precio_lista\": 960000, \"descuento_autorizado_pct\": 5}. Fórmula: precio lista × (1 − descuento / 100). Valor de referencia: 912000.0 MXN precio máximo negociable. Límite: El precio autorizado no garantiza margen sano. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Límites de autoridad comercial». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Acta del comité con peticiones pendientes» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: prometer descuento en la sala. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+            "prerequisites": [
+              "Unidad 3: Límites de autoridad comercial",
+              "Objetivo: Aplicar «Límites de autoridad comercial» al caso «Defensa del QBR ante comité» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "precio_lista": 960000,
+              "descuento_autorizado_pct": 5
+            },
+            "formula": "precio lista × (1 − descuento / 100)",
+            "expected": 912000.0,
+            "unit": "MXN precio máximo negociable",
+            "limitations": "El precio autorizado no garantiza margen sano.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El comité del cliente pide decidir entre renovar, reducir alcance o cancelar con datos de 12 meses. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Límites de autoridad comercial». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"precio_lista\": 960000, \"descuento_autorizado_pct\": 5}, calcula MXN precio máximo negociable usando precio lista × (1 − descuento / 100); redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El precio autorizado no garantiza margen sano.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ventas propone un descuento no autorizado para cerrar en la sesión. Nuevo hecho: Aparece un incidente de severidad alta dos días antes del comité. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Acta del comité con peticiones pendientes» para «Límites de autoridad comercial» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Límites de autoridad comercial» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 912000.0,
+            "unit": "MXN precio máximo negociable",
+            "limitations": "El precio autorizado no garantiza margen sano.",
+            "commonFailure": "prometer descuento en la sala",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No presentar ahorros, ROI ni adopción sin línea base verificable ni ocultar riesgos abiertos al patrocinador.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

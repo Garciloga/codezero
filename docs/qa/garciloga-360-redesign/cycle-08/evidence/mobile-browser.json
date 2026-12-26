@@ -1,0 +1,37 @@
+{
+  "scope": "Chromium touch emulation with synthetic visual/layout viewport and CDP safe-area; synthetic Auth/organizations; not native Android, Safari, physical keyboards or phones",
+  "results": [
+    {
+      "name": "keyboard geometry, zoom, input size, dock and support at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard geometry, zoom, input size, dock and support at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard geometry, zoom, input size, dock and support at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard geometry, zoom, input size, dock and support at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "keyboard geometry, zoom, input size, dock and support at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "orientation resets baseline and landscape safe areas are independent on each side",
+      "status": "PASS"
+    },
+    {
+      "name": "layout resize fallback recognizes older WebView keyboards without misclassifying non-editable controls",
+      "status": "PASS"
+    },
+    {
+      "name": "all integrated learning views keep alternatives and support above the dock",
+      "status": "PASS"
+    }
+  ]
+}

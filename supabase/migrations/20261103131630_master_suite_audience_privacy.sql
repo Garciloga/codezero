@@ -1,0 +1,6 @@
+-- Intentionally empty compatibility marker.
+-- Production already uses the canonical global communications contract:
+-- platform_announcements.status/expires_at, platform_announcement_audit,
+-- and app/api/admin/announcements routes. Never grant obsolete
+-- 'tone', 'ends_at', 'state', or 'dismissible' columns on that table.
+-- Privacy and audience scoping remain with the canonical global center.

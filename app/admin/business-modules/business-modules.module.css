@@ -1,0 +1,55 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.page > header { max-width: 80ch; }
+.page > header h1 { margin: 0; }
+.page > header p { margin-bottom: 0; line-height: 1.6; }
+.page > [role="status"], .page > [role="alert"] {
+  margin: 0;
+  padding: var(--gds-space-4, 16px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+}
+.page :global(.card) {
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.page :global(.card) h2 { margin: 0 0 8px; font-size: var(--gds-text-xl, 1.5rem); overflow-wrap: anywhere; }
+.page :global(.card) p { margin-block: 0 var(--gds-space-3, 12px); line-height: 1.6; overflow-wrap: anywhere; }
+.page :global(.card) > small { color: var(--gds-muted, var(--vivo-muted)); }
+.organizations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-4, 16px); }
+.organizations > :global(.card) { display: grid; align-content: start; gap: 8px; }
+.form { display: grid; gap: var(--gds-space-3, 12px); min-width: 0; margin-block: var(--gds-space-3, 12px); }
+.form label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.form label:has(input[name="reason"]) { display: grid; align-content: start; gap: 8px; }
+.form input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--gds-primary, var(--vivo-primary)); }
+.form input[name="reason"] { width: 100%; min-width: 0; min-height: 48px; padding: 12px; border: 1px solid var(--gds-line-strong, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); background: var(--gds-surface, var(--vivo-surface)); color: var(--gds-ink, var(--vivo-text)); font: inherit; font-size: 16px; }
+.form > :global(.btn) { justify-self: start; }
+.page :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.audit { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.audit li { padding: var(--gds-space-3, 12px) 0; border-top: 1px solid var(--gds-line, var(--vivo-border)); line-height: 1.6; overflow-wrap: anywhere; }
+.audit li:first-child { border-top: 0; }
+.page :is(a, button, input):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 760px) { .organizations { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .page { gap: var(--gds-space-4, 16px); } .page :global(.card) { padding: var(--gds-space-4, 16px); } .form > :global(.btn) { width: 100%; justify-self: stretch; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page > header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .organizations{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .page :global(.card){padding:12px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .form{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .audit li{font-size:.85rem}
+}

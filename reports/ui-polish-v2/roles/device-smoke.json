@@ -1,0 +1,109 @@
+{
+  "results": [
+    {
+      "engine": "chromium",
+      "role": "learner",
+      "h1": "Hola, Synthetic.",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "role": "manager",
+      "h1": "Competencias con evidencia validada",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "role": "skills",
+      "h1": "Avance por puesto",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "role": "bi",
+      "h1": "Tablero ejecutivo",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "role": "learner",
+      "h1": "Hola, Synthetic.",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "role": "manager",
+      "h1": "Competencias con evidencia validada",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "role": "skills",
+      "h1": "Avance por puesto",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "role": "bi",
+      "h1": "Tablero ejecutivo",
+      "header": {
+        "position": "sticky",
+        "top": 0,
+        "height": 61
+      },
+      "cssTextScale": "200% (does not certify OS text settings)",
+      "overflow": false,
+      "errors": []
+    }
+  ],
+  "mutationProxyStatus": 405
+}

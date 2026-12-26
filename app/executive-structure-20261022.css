@@ -1,0 +1,60 @@
+/* Garciloga Executive · structure layer (typography, density, width, sidebar, KPI cards).
+ * Loaded after executive-design-20261022.css, which owns color. Mobile WebView apps inherit it. */
+html[data-design="vivo"] {
+  --exec-serif: var(--font-editorial,"Libre Caslon Text"), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --radio-tarjeta: 14px;
+  --radio-bloque: 16px;
+}
+
+/* Serif display headings, sans body. */
+html[data-design="vivo"] .vivo-content :is(h1, .gx-heading h1),
+html[data-design="vivo"] .vivo-content :is(.gx-home, .gx-page) h1,
+html[data-design="vivo"] .vivo-content .card > h2,
+html[data-design="vivo"] .vivo-content :is(.gx-mission, .inicio-card, .inicio-hero) h2 {
+  font-family: var(--exec-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+html[data-design="vivo"] .vivo-content h1 { font-size: clamp(1.75rem, 2.4vw, 2.45rem); line-height: 1.15; }
+html[data-design="vivo"] .vivo-content .gx-heading h1 { font-size: clamp(1.9rem, 2.6vw, 2.6rem); font-weight: 400; letter-spacing: -0.015em; }
+html[data-design="vivo"] .vivo-content :is(.gx-mission) h2 { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+html[data-design="vivo"] .vivo-sidebar .vivo-logo, html[data-design="vivo"] .vivo-logo { font-family: var(--exec-serif); font-weight: 400; letter-spacing: 0; }
+
+/* Use the available width: wider pages, tighter vertical rhythm. */
+html[data-design="vivo"] .vivo-content main.wrap,
+html[data-design="vivo"] .vivo-content main.wrap.gx-page { max-width: 1440px; margin-inline: auto; padding: 22px clamp(16px, 2.4vw, 36px) 32px; }
+html[data-design="vivo"] :is(.gx-home, .gx-page) { gap: 18px; }
+html[data-design="vivo"] .gx-heading { gap: 6px; max-width: none; }
+html[data-design="vivo"] .gx-mission { padding: clamp(18px, 2.4vw, 28px); gap: 12px; }
+html[data-design="vivo"] .gx-home-layout { gap: 16px; }
+html[data-design="vivo"] .gx-destinations { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+html[data-design="vivo"] .gx-destinations > a { padding: 16px; border-radius: var(--radio-tarjeta); }
+html[data-design="vivo"] .vivo-content .card { padding: 18px; border-radius: var(--radio-tarjeta); }
+html[data-design="vivo"] .vivo-content .grid { gap: 14px; }
+
+/* KPI strip (Inicio). */
+.gx-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html[data-design="vivo"] .gx-kpi { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--vivo-surface); border: 1px solid var(--gx-line, var(--vivo-soft)); min-width: 0; }
+.gx-kpi > div { display: grid; gap: 4px; min-width: 0; flex: 1; }
+html[data-design="vivo"] .gx-kpi h2 { font-family: var(--fuente-cuerpo); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; color: var(--vivo-text); }
+.gx-kpi strong { font-family: var(--exec-serif); font-size: 1.9rem; font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gx-kpi p { font-size: 0.8rem; color: var(--vivo-muted); }
+.gx-kpi progress { width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--vivo-primary); background: var(--vivo-soft); }
+.gx-kpi progress::-webkit-progress-bar { background: var(--vivo-soft); }
+.gx-kpi progress::-webkit-progress-value { background: var(--vivo-primary); border-radius: 999px; }
+.gx-kpi-icon { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: var(--vivo-soft); color: var(--vivo-primary); }
+.gx-kpi-icon svg { width: 20px; height: 20px; }
+
+/* Sidebar: denser items, clear active state as in the Executive mockup. */
+html[data-design="vivo"] .vivo-sidebar nav a { min-height: 44px; padding-block: 8px; border-radius: var(--ds-radius-sm); }
+/* Active navigation foreground is configured earlier in custom-appearance.css;
+ * its default is the readable sidebar text rather than a dark background token. */
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] { background: var(--vivo-sidebar-card); box-shadow: inset 3px 0 0 #73d5bf; }
+
+@media (max-width: 1100px) { .gx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .gx-kpis { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+  html[data-design="vivo"] .vivo-content main.wrap, html[data-design="vivo"] .vivo-content main.wrap.gx-page { padding: 16px 16px 24px; }
+  html[data-design="vivo"] .vivo-content .gx-heading h1 { font-size: 1.9rem; }
+  .gx-kpi strong { font-size: 1.55rem; }
+}

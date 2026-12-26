@@ -1,0 +1,106 @@
+.studio {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px);
+  color: #ecf4ff;
+  background: var(--vivo-sidebar);
+  line-height: 1.6;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.studio section {
+  margin: 24px 0;
+  padding: clamp(12px, 3vw, 28px);
+  border: 1px solid var(--g-border-strong);
+  border-radius: 12px;
+  background: #17263e;
+}
+.studio h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.15;
+}
+.studio h2 {
+  font-size: 1.4rem;
+}
+.studio h3 {
+  font-size: 1.1rem;
+}
+.studio fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.studio label {
+  display: block;
+}
+.studio input:not([type="checkbox"]):not([type="radio"]),
+.studio textarea,
+.studio select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: var(--vivo-sidebar);
+  color: #f8fafc;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font: inherit;
+}
+.studio textarea {
+  min-height: 100px;
+}
+.studio button {
+  min-height: 48px;
+  padding: 12px 20px;
+  margin: 12px 8px 4px 0;
+  background: var(--vivo-primary);
+  color: var(--vivo-text);
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+}
+.studio button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.studio :focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 4px;
+}
+.option {
+  padding: 16px;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.option input {
+  margin-right: 12px;
+}
+.studio summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.studio pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  max-width: 100%;
+}
+.studio progress {
+  width: 100%;
+  accent-color: #ade8dc;
+}
+@media (min-width: 760px) {
+  .studio section:first-of-type fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio section:first-of-type legend {
+    grid-column: 1/-1;
+  }
+}

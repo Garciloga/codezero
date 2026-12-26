@@ -1,0 +1,14 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {valid,makePredictor,OFFLINE_RANKING_INTERNALS as h} from './lib/nara-neural-intents-v7.mjs';
+import {evaluateFrozen} from './lib/nara-neural-evaluation-v44.mjs';
+const root=new URL('../docs/nara/',import.meta.url);
+const pins={'neural-intents-v7-candidate.json':'f151ec627bbec2290d53614ed2f5fec3a2bd04e1','learning-v10-candidate.json':'7fc1090126dde04c13a5ca484b29e994fa8dd74c','v44-frozen-diagnostic.json':'ab8837096d3f5c03d76b8ad43ff0bff3beb7b34b','customer-questions-1000.json':'5fdf2b05c3d961f2fa2fa6b925b446042678c5b4','neural-intents-v5-examples.json':'488846d9b8d5cb52e076dac1d85dd053c2b38d7e','neural-intents-v6-hierarchy.json':'8f12ca813da425f5577fd4069e5861497c5e4ff3','neural-intents-v7-challenge.json':'60f4b65f9eb1619d7c75211b136adc83a768ce2d','learning-v10-public-batch.json':'cd2054a273536f9d211c6d1ee05594bc9d705e6e'};
+const hash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const source=readFileSync(new URL('./lib/nara-neural-intents-v7.mjs',import.meta.url));
+if(hash(source)!=='7d0602fc116b620ec58af9b85c08718a11620094')throw Error('V44_RANKER_PIN');
+const [a,b,d,bank,v5,v6,v7,batch]=Object.entries(pins).map(([name,sha])=>{const raw=readFileSync(new URL(name,root));if(hash(raw)!==sha)throw Error('V44_PIN:'+name);return JSON.parse(raw);});
+const prior=[...bank.cases,...v5.training,...v5.challenge,...v6.challenge,...v7.challenge,...batch.examples,...batch.diagnostic,...[...v5.outOfScope,...v6.outOfScope,...v7.outOfScope,...v7.ambiguous,...batch.negative].map(question=>({question}))];
+const result=evaluateFrozen(a,b,d,prior,h,valid,makePredictor);
+console.log(JSON.stringify(result,null,2));
+if(result.gateAbstained!==65||result.decision!=='retain_disabled_neural_gate'||JSON.stringify(result.modes.map(x=>[x.correct,x.top3,x.accepted,x.acceptedCorrect,x.negativeAccepted]))!==JSON.stringify([[39,48,18,18,0],[38,47,31,29,5],[38,48,19,19,0],[37,48,34,31,3]]))process.exitCode=1;

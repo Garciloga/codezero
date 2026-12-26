@@ -9,6 +9,7 @@ import {boundedForm} from '../../../../lib/bounded-form';
 import {validScores} from '../../../../lib/competency-matrix';
 import {TOOL_FIELDS} from '../../../../lib/mixed-role-scenarios';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
+import {positionLockEnabled} from '../../../../lib/p0/position-lock-server';
 export async function POST(req:Request){
  if(!await mixedReleaseEnabled())return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req))return new Response(null,{status:403});
@@ -19,6 +20,16 @@ export async function POST(req:Request){
  const key=String(f.get('step')),unit=MIXED_UNITS.find(u=>u.steps.some(s=>s.key===key)),step=unit?.steps.find(s=>s.key===key);
  const request=f.get('request_id'),org=String(f.get('organization_id')??'')||null;
  if(!step||!unit||!isUuid(request)||org&&!isUuid(org))return new Response(null,{status:400});
+ // Mixed exercises have no verified one-position entitlement. Company users
+ // must use /positions; omitting organization_id cannot bypass this rule.
+ if(positionLockEnabled()){
+  if(org)return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY'},{status:403});
+  const {data:teams,error:teamError}=await session.supabase.from('organization_memberships')
+   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
+   .or('role.eq.learner,learning_position_key.not.is.null').limit(1);
+  if(teamError)return Response.json({error:'MEMBERSHIP_UNAVAILABLE'},{status:503});
+  if(teams?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
+ }
  const source=findTrainingActivity(step.sourceKey)!;
  const answers=source.decisions.map((_,i)=>Number(f.get('decision_'+i)));
  if(source.decisions.some((_,i)=>!f.has('decision_'+i)))return new Response(null,{status:400});

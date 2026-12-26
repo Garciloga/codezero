@@ -1,0 +1,283 @@
+{
+  "id": "nara-v61-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V61 modules executed in isolated JavaScript with export transformation; injected synthetic faults and V60 regression cases.",
+  "faults": [
+    {
+      "kind": "throw",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    },
+    {
+      "kind": "unsafe_result",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    },
+    {
+      "kind": "invalid_cost",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    },
+    {
+      "kind": "protected_candidate",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    },
+    {
+      "kind": "malformed_result",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    },
+    {
+      "kind": "reentrant_dispatch",
+      "status": "evaluation_fault_hold",
+      "rounds": 0,
+      "revision": 1,
+      "confirmedCost": 12,
+      "remainingBudget": 0,
+      "rolledBack": true,
+      "unaccounted": true,
+      "restart": true,
+      "noRetry": true,
+      "noPending": true,
+      "stable": true,
+      "safe": true,
+      "unchanged": true,
+      "ok": true
+    }
+  ],
+  "regressions": [
+    {
+      "id": "a1",
+      "status": "no_unresolved_effects",
+      "rounds": 2,
+      "ok": true
+    },
+    {
+      "id": "a2",
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "ok": true
+    },
+    {
+      "id": "a3",
+      "status": "no_unresolved_effects",
+      "rounds": 2,
+      "ok": true
+    },
+    {
+      "id": "a4",
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "ok": true
+    },
+    {
+      "id": "a5",
+      "status": "protected_unknowns_hold",
+      "rounds": 1,
+      "ok": true
+    },
+    {
+      "id": "a6",
+      "status": "round_limit",
+      "rounds": 1,
+      "ok": true
+    },
+    {
+      "id": "a7",
+      "status": "budget_hold",
+      "rounds": 1,
+      "ok": true
+    },
+    {
+      "id": "a8",
+      "status": "no_unresolved_effects",
+      "rounds": 0,
+      "ok": true
+    },
+    {
+      "id": "a9",
+      "status": "budget_hold",
+      "rounds": 0,
+      "ok": true
+    },
+    {
+      "id": "a10",
+      "status": "no_unresolved_effects",
+      "rounds": 2,
+      "ok": true
+    },
+    {
+      "id": "a11",
+      "status": "protected_unknowns_hold",
+      "rounds": 0,
+      "ok": true
+    },
+    {
+      "id": "a12",
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "ok": true
+    }
+  ],
+  "checks": [
+    [
+      "V60 inconsistency reproduced",
+      true
+    ],
+    [
+      "six injected failures",
+      true
+    ],
+    [
+      "all rollback outcomes",
+      true
+    ],
+    [
+      "confirmed cost retained",
+      true
+    ],
+    [
+      "budget closed on unknown cost",
+      true
+    ],
+    [
+      "no replay or retry",
+      true
+    ],
+    [
+      "pending removed",
+      true
+    ],
+    [
+      "stable inspected snapshot",
+      true
+    ],
+    [
+      "no actions or facts",
+      true
+    ],
+    [
+      "input config unchanged",
+      true
+    ],
+    [
+      "12 V60 regressions",
+      true
+    ],
+    [
+      "late failure preserves committed rounds",
+      true
+    ],
+    [
+      "fresh independent instance resolves",
+      true
+    ],
+    [
+      "expired output defensive",
+      true
+    ],
+    [
+      "initial failure no session",
+      true
+    ]
+  ],
+  "baseline": {
+    "oldThrow": true,
+    "inspectStatus": "awaiting_hypothesis",
+    "retryStatus": "stale_or_closed"
+  },
+  "late": {
+    "firstRounds": 1,
+    "afterRounds": 1,
+    "status": "evaluation_fault_hold"
+  },
+  "metrics": {
+    "faults": 6,
+    "faultsMatched": 6,
+    "regressions": 12,
+    "regressionsMatched": 12
+  },
+  "diagnostics": {
+    "passed": 15,
+    "total": 15
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "prior": "43dcbe1a317fa6ea870c381cf1b5d2f45bed35c3",
+    "cases": "4979cf426feea6c9bb651fd3831c04865e0dd595",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "adaptive": "fc3b4645d4e91fe785ebb633fce63079db3c93cc",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

@@ -1,0 +1,2477 @@
+{
+  "key": "professional_writing",
+  "title": "Professional writing",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../professional-writing.json",
+  "audience": "All roles",
+  "nonnegotiable": "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "professional_writing-p1",
+      "number": 1,
+      "title": "Clarity and purpose",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "A 600-word email to a customer does not say what is expected of them.",
+      "caseConflict": "The author believes more detail is better.",
+      "scenarioShock": "The customer replies asking what they should do.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p1-u1",
+          "title": "Purpose in the first line",
+          "objective": "Apply «Purpose in the first line» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "The reader must know from the first line why they receive the message and what is expected. In «Clarity and purpose» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A 600-word email to a customer does not say what is expected of them. Conflict: The author believes more detail is better. For «Purpose in the first line», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer replies asking what they should do. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"palabras_hasta_peticion\": 420, \"palabras_totales\": 600}. Formula: 100 × words before request / total. Reference value: 70.0 % of the text before the request. Limit: An early request without context also fails. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Purpose in the first line». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Rewritten email» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: burying the request at the end. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 1: Purpose in the first line",
+              "Objective: Apply «Purpose in the first line» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "palabras_hasta_peticion": 420,
+              "palabras_totales": 600
+            },
+            "formula": "100 × words before request / total",
+            "expected": 70.0,
+            "unit": "% of the text before the request",
+            "limitations": "An early request without context also fails.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 600-word email to a customer does not say what is expected of them. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Purpose in the first line». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"palabras_hasta_peticion\": 420, \"palabras_totales\": 600}, calculate % of the text before the request using 100 × words before request / total; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: An early request without context also fails.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author believes more detail is better. New fact: The customer replies asking what they should do. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Rewritten email» for «Purpose in the first line» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Purpose in the first line» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% of the text before the request",
+            "limitations": "An early request without context also fails.",
+            "commonFailure": "burying the request at the end",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p1-u2",
+          "title": "Sentence length",
+          "objective": "Apply «Sentence length» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Short sentences reduce ambiguity. In «Clarity and purpose» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A 600-word email to a customer does not say what is expected of them. Conflict: The author believes more detail is better. For «Sentence length», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer replies asking what they should do. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"palabras\": 600, \"oraciones\": 15}. Formula: words / sentences. Reference value: 40.0 words per sentence. Limit: The metric does not measure semantic clarity. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Sentence length». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Version with revised sentences» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: sentences longer than 40 words. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 2: Sentence length",
+              "Objective: Apply «Sentence length» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "palabras": 600,
+              "oraciones": 15
+            },
+            "formula": "words / sentences",
+            "expected": 40.0,
+            "unit": "words per sentence",
+            "limitations": "The metric does not measure semantic clarity.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 600-word email to a customer does not say what is expected of them. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Sentence length». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"palabras\": 600, \"oraciones\": 15}, calculate words per sentence using words / sentences; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The metric does not measure semantic clarity.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author believes more detail is better. New fact: The customer replies asking what they should do. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Version with revised sentences» for «Sentence length» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Sentence length» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "words per sentence",
+            "limitations": "The metric does not measure semantic clarity.",
+            "commonFailure": "sentences longer than 40 words",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p1-u3",
+          "title": "Scannable structure",
+          "objective": "Apply «Scannable structure» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Use headings, lists and bold only to make action easier. In «Clarity and purpose» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A 600-word email to a customer does not say what is expected of them. Conflict: The author believes more detail is better. For «Scannable structure», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer replies asking what they should do. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"secciones\": 6, \"con_accion\": 2}. Formula: 100 × with action / sections. Reference value: 33.33 % actionable sections. Limit: Not all text must be actionable. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Scannable structure». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Email template» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: formatting everything. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 3: Scannable structure",
+              "Objective: Apply «Scannable structure» to the case «Clarity and purpose» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "secciones": 6,
+              "con_accion": 2
+            },
+            "formula": "100 × with action / sections",
+            "expected": 33.33,
+            "unit": "% actionable sections",
+            "limitations": "Not all text must be actionable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 600-word email to a customer does not say what is expected of them. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Scannable structure». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"secciones\": 6, \"con_accion\": 2}, calculate % actionable sections using 100 × with action / sections; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Not all text must be actionable.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author believes more detail is better. New fact: The customer replies asking what they should do. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Email template» for «Scannable structure» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Scannable structure» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% actionable sections",
+            "limitations": "Not all text must be actionable.",
+            "commonFailure": "formatting everything",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p2",
+      "number": 2,
+      "title": "Decision documents",
+      "difficulty": "operational",
+      "caseFacts": "A 4-page memo for leadership has no explicit recommendation.",
+      "caseConflict": "The author is afraid to commit.",
+      "scenarioShock": "Leadership asks for the recommendation in one paragraph.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p2-u1",
+          "title": "Recommendation up front",
+          "objective": "Apply «Recommendation up front» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "The memo opens with the recommendation and the main reasons. In «Decision documents» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A 4-page memo for leadership has no explicit recommendation. Conflict: The author is afraid to commit. For «Recommendation up front», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Leadership asks for the recommendation in one paragraph. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"opciones\": 3, \"opciones_con_costo\": 2}. Formula: 100 × with cost / options. Reference value: 66.67 % options with cost. Limit: The cost must have a source. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Recommendation up front». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «One-page memo» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: presenting options without choosing. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 1: Recommendation up front",
+              "Objective: Apply «Recommendation up front» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "opciones": 3,
+              "opciones_con_costo": 2
+            },
+            "formula": "100 × with cost / options",
+            "expected": 66.67,
+            "unit": "% options with cost",
+            "limitations": "The cost must have a source.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 4-page memo for leadership has no explicit recommendation. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Recommendation up front». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"opciones\": 3, \"opciones_con_costo\": 2}, calculate % options with cost using 100 × with cost / options; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The cost must have a source.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author is afraid to commit. New fact: Leadership asks for the recommendation in one paragraph. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «One-page memo» for «Recommendation up front» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Recommendation up front» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% options with cost",
+            "limitations": "The cost must have a source.",
+            "commonFailure": "presenting options without choosing",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p2-u2",
+          "title": "Evidence and sources",
+          "objective": "Apply «Evidence and sources» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Every figure has a source and date. In «Decision documents» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A 4-page memo for leadership has no explicit recommendation. Conflict: The author is afraid to commit. For «Evidence and sources», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Leadership asks for the recommendation in one paragraph. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"cifras\": 14, \"cifras_con_fuente\": 9}. Formula: 100 × with source / figures. Reference value: 64.29 % figures with source. Limit: A source may be outdated. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Evidence and sources». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Sources annex» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: figures without origin. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 2: Evidence and sources",
+              "Objective: Apply «Evidence and sources» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cifras": 14,
+              "cifras_con_fuente": 9
+            },
+            "formula": "100 × with source / figures",
+            "expected": 64.29,
+            "unit": "% figures with source",
+            "limitations": "A source may be outdated.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 4-page memo for leadership has no explicit recommendation. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Evidence and sources». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"cifras\": 14, \"cifras_con_fuente\": 9}, calculate % figures with source using 100 × with source / figures; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A source may be outdated.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author is afraid to commit. New fact: Leadership asks for the recommendation in one paragraph. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Sources annex» for «Evidence and sources» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Evidence and sources» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 64.29,
+            "unit": "% figures with source",
+            "limitations": "A source may be outdated.",
+            "commonFailure": "figures without origin",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p2-u3",
+          "title": "Risks and assumptions",
+          "objective": "Apply «Risks and assumptions» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "State the assumptions that, if they fail, change the recommendation. In «Decision documents» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A 4-page memo for leadership has no explicit recommendation. Conflict: The author is afraid to commit. For «Risks and assumptions», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Leadership asks for the recommendation in one paragraph. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"supuestos\": 5, \"supuestos_validados\": 2}. Formula: 100 × validated / assumptions. Reference value: 40.0 % assumptions validated. Limit: Validation requires independent evidence. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Risks and assumptions». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Assumptions table» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: omitting critical assumptions. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 3: Risks and assumptions",
+              "Objective: Apply «Risks and assumptions» to the case «Decision documents» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "supuestos": 5,
+              "supuestos_validados": 2
+            },
+            "formula": "100 × validated / assumptions",
+            "expected": 40.0,
+            "unit": "% assumptions validated",
+            "limitations": "Validation requires independent evidence.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A 4-page memo for leadership has no explicit recommendation. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Risks and assumptions». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"supuestos\": 5, \"supuestos_validados\": 2}, calculate % assumptions validated using 100 × validated / assumptions; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Validation requires independent evidence.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author is afraid to commit. New fact: Leadership asks for the recommendation in one paragraph. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Assumptions table» for «Risks and assumptions» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Risks and assumptions» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% assumptions validated",
+            "limitations": "Validation requires independent evidence.",
+            "commonFailure": "omitting critical assumptions",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p3",
+      "number": 3,
+      "title": "Operational documentation",
+      "difficulty": "specialized analysis",
+      "caseFacts": "A support procedure has 22 steps; new agents fail at step 9.",
+      "caseConflict": "The author blames the agents.",
+      "scenarioShock": "Step 9 turns out to depend on an undocumented permission.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p3-u1",
+          "title": "Verifiable procedures",
+          "objective": "Apply «Verifiable procedures» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Each step has an action, an expected result and what to do if it fails. In «Operational documentation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A support procedure has 22 steps; new agents fail at step 9. Conflict: The author blames the agents. For «Verifiable procedures», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Step 9 turns out to depend on an undocumented permission. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pasos\": 22, \"pasos_con_resultado\": 13}. Formula: 100 × with result / steps. Reference value: 59.09 % verifiable steps. Limit: The result must be observable. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Verifiable procedures». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Rewritten procedure» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: steps without an expected result. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 1: Verifiable procedures",
+              "Objective: Apply «Verifiable procedures» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pasos": 22,
+              "pasos_con_resultado": 13
+            },
+            "formula": "100 × with result / steps",
+            "expected": 59.09,
+            "unit": "% verifiable steps",
+            "limitations": "The result must be observable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A support procedure has 22 steps; new agents fail at step 9. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Verifiable procedures». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pasos\": 22, \"pasos_con_resultado\": 13}, calculate % verifiable steps using 100 × with result / steps; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The result must be observable.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author blames the agents. New fact: Step 9 turns out to depend on an undocumented permission. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Rewritten procedure» for «Verifiable procedures» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Verifiable procedures» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 59.09,
+            "unit": "% verifiable steps",
+            "limitations": "The result must be observable.",
+            "commonFailure": "steps without an expected result",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p3-u2",
+          "title": "Testing with users",
+          "objective": "Apply «Testing with users» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A procedure is validated with someone who did not write it. In «Operational documentation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A support procedure has 22 steps; new agents fail at step 9. Conflict: The author blames the agents. For «Testing with users», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Step 9 turns out to depend on an undocumented permission. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"intentos\": 10, \"exitos\": 6}. Formula: 100 × successes / attempts. Reference value: 60.0 % successful execution. Limit: Small sample. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Testing with users». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Test record» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: validating only with the author. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 2: Testing with users",
+              "Objective: Apply «Testing with users» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "intentos": 10,
+              "exitos": 6
+            },
+            "formula": "100 × successes / attempts",
+            "expected": 60.0,
+            "unit": "% successful execution",
+            "limitations": "Small sample.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A support procedure has 22 steps; new agents fail at step 9. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Testing with users». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"intentos\": 10, \"exitos\": 6}, calculate % successful execution using 100 × successes / attempts; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Small sample.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author blames the agents. New fact: Step 9 turns out to depend on an undocumented permission. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Test record» for «Testing with users» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Testing with users» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% successful execution",
+            "limitations": "Small sample.",
+            "commonFailure": "validating only with the author",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p3-u3",
+          "title": "Dependencies and permissions",
+          "objective": "Apply «Dependencies and permissions» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "State permissions and prerequisites at the start. In «Operational documentation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A support procedure has 22 steps; new agents fail at step 9. Conflict: The author blames the agents. For «Dependencies and permissions», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Step 9 turns out to depend on an undocumented permission. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"prerrequisitos\": 6, \"documentados\": 4}. Formula: 100 × documented / prerequisites. Reference value: 66.67 % prerequisites documented. Limit: Unknown prerequisites may exist. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Dependencies and permissions». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Prerequisites section» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming permissions. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 3: Dependencies and permissions",
+              "Objective: Apply «Dependencies and permissions» to the case «Operational documentation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "prerrequisitos": 6,
+              "documentados": 4
+            },
+            "formula": "100 × documented / prerequisites",
+            "expected": 66.67,
+            "unit": "% prerequisites documented",
+            "limitations": "Unknown prerequisites may exist.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A support procedure has 22 steps; new agents fail at step 9. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Dependencies and permissions». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"prerrequisitos\": 6, \"documentados\": 4}, calculate % prerequisites documented using 100 × documented / prerequisites; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Unknown prerequisites may exist.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The author blames the agents. New fact: Step 9 turns out to depend on an undocumented permission. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Prerequisites section» for «Dependencies and permissions» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Dependencies and permissions» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% prerequisites documented",
+            "limitations": "Unknown prerequisites may exist.",
+            "commonFailure": "assuming permissions",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p4",
+      "number": 4,
+      "title": "Writing to customers in sensitive situations",
+      "difficulty": "leadership",
+      "caseFacts": "A billing error affecting 120 customers must be reported in writing.",
+      "caseConflict": "Finance wants an ambiguous text.",
+      "scenarioShock": "A customer forwards the email to their leadership asking for an explanation.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "professional_writing-p4-u1",
+          "title": "Precise apology",
+          "objective": "Apply «Precise apology» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Acknowledge the error, the impact and the remedy without evasive language. In «Writing to customers in sensitive situations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A billing error affecting 120 customers must be reported in writing. Conflict: Finance wants an ambiguous text. For «Precise apology», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer forwards the email to their leadership asking for an explanation. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"clientes\": 120, \"monto_total\": 186000}. Formula: total amount / customers. Reference value: 1550.0 MXN average per customer. Limit: The average hides larger cases. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Precise apology». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Apology email» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: generic apologies. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 1: Precise apology",
+              "Objective: Apply «Precise apology» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes": 120,
+              "monto_total": 186000
+            },
+            "formula": "total amount / customers",
+            "expected": 1550.0,
+            "unit": "MXN average per customer",
+            "limitations": "The average hides larger cases.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A billing error affecting 120 customers must be reported in writing. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Precise apology». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"clientes\": 120, \"monto_total\": 186000}, calculate MXN average per customer using total amount / customers; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The average hides larger cases.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance wants an ambiguous text. New fact: A customer forwards the email to their leadership asking for an explanation. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Apology email» for «Precise apology» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Precise apology» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 1550.0,
+            "unit": "MXN average per customer",
+            "limitations": "The average hides larger cases.",
+            "commonFailure": "generic apologies",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p4-u2",
+          "title": "Tone and accessibility",
+          "objective": "Apply «Tone and accessibility» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Plain language, no jargon, readable by screen readers. In «Writing to customers in sensitive situations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A billing error affecting 120 customers must be reported in writing. Conflict: Finance wants an ambiguous text. For «Tone and accessibility», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer forwards the email to their leadership asking for an explanation. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"terminos_tecnicos\": 9, \"terminos_explicados\": 5}. Formula: 100 × explained / technical. Reference value: 55.56 % terms explained. Limit: Explaining does not guarantee understanding. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Tone and accessibility». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Accessible version» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: tables as images. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 2: Tone and accessibility",
+              "Objective: Apply «Tone and accessibility» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "terminos_tecnicos": 9,
+              "terminos_explicados": 5
+            },
+            "formula": "100 × explained / technical",
+            "expected": 55.56,
+            "unit": "% terms explained",
+            "limitations": "Explaining does not guarantee understanding.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A billing error affecting 120 customers must be reported in writing. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Tone and accessibility». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"terminos_tecnicos\": 9, \"terminos_explicados\": 5}, calculate % terms explained using 100 × explained / technical; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Explaining does not guarantee understanding.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance wants an ambiguous text. New fact: A customer forwards the email to their leadership asking for an explanation. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Accessible version» for «Tone and accessibility» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Tone and accessibility» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 55.56,
+            "unit": "% terms explained",
+            "limitations": "Explaining does not guarantee understanding.",
+            "commonFailure": "tables as images",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p4-u3",
+          "title": "Written commitments",
+          "objective": "Apply «Written commitments» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Only authorized commitments with a date are written. In «Writing to customers in sensitive situations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A billing error affecting 120 customers must be reported in writing. Conflict: Finance wants an ambiguous text. For «Written commitments», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer forwards the email to their leadership asking for an explanation. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"compromisos\": 4, \"autorizados\": 3}. Formula: 100 × authorized / commitments. Reference value: 75.0 % commitments authorized. Limit: Authorization must be in writing. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Written commitments». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «List of approved commitments» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: promising refunds without approval. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 3: Written commitments",
+              "Objective: Apply «Written commitments» to the case «Writing to customers in sensitive situations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromisos": 4,
+              "autorizados": 3
+            },
+            "formula": "100 × authorized / commitments",
+            "expected": 75.0,
+            "unit": "% commitments authorized",
+            "limitations": "Authorization must be in writing.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A billing error affecting 120 customers must be reported in writing. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Written commitments». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"compromisos\": 4, \"autorizados\": 3}, calculate % commitments authorized using 100 × authorized / commitments; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Authorization must be in writing.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Finance wants an ambiguous text. New fact: A customer forwards the email to their leadership asking for an explanation. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «List of approved commitments» for «Written commitments» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Written commitments» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% commitments authorized",
+            "limitations": "Authorization must be in writing.",
+            "commonFailure": "promising refunds without approval",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "professional_writing-p5",
+      "number": 5,
+      "title": "Editorial review and institutional voice",
+      "difficulty": "executive defense",
+      "caseFacts": "A team publishes documentation with different styles and terminology.",
+      "caseConflict": "Each author defends their own style.",
+      "scenarioShock": "A customer confuses two terms and makes an error.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "professional_writing-p5-u1",
+          "title": "Style guide",
+          "objective": "Apply «Style guide» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Define common terms, tone and format. In «Editorial review and institutional voice» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: A team publishes documentation with different styles and terminology. Conflict: Each author defends their own style. For «Style guide», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer confuses two terms and makes an error. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"terminos_inconsistentes\": 18, \"terminos_corregidos\": 12}. Formula: 100 × corrected / inconsistent. Reference value: 66.67 % terms normalized. Limit: Normalizing requires agreement. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Style guide». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Glossary» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: imposing a style without explaining reasons. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 1: Style guide",
+              "Objective: Apply «Style guide» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "terminos_inconsistentes": 18,
+              "terminos_corregidos": 12
+            },
+            "formula": "100 × corrected / inconsistent",
+            "expected": 66.67,
+            "unit": "% terms normalized",
+            "limitations": "Normalizing requires agreement.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A team publishes documentation with different styles and terminology. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Style guide». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"terminos_inconsistentes\": 18, \"terminos_corregidos\": 12}, calculate % terms normalized using 100 × corrected / inconsistent; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Normalizing requires agreement.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Each author defends their own style. New fact: A customer confuses two terms and makes an error. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Glossary» for «Style guide» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Style guide» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% terms normalized",
+            "limitations": "Normalizing requires agreement.",
+            "commonFailure": "imposing a style without explaining reasons",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p5-u2",
+          "title": "Peer review",
+          "objective": "Apply «Peer review» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A review with explicit criteria improves quality without personal criticism. In «Editorial review and institutional voice» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: A team publishes documentation with different styles and terminology. Conflict: Each author defends their own style. For «Peer review», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer confuses two terms and makes an error. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"comentarios\": 30, \"accionables\": 21}. Formula: 100 × actionable / comments. Reference value: 70.0 % actionable comments. Limit: Actionable does not mean correct. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Peer review». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Review checklist» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: vague comments. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 2: Peer review",
+              "Objective: Apply «Peer review» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "comentarios": 30,
+              "accionables": 21
+            },
+            "formula": "100 × actionable / comments",
+            "expected": 70.0,
+            "unit": "% actionable comments",
+            "limitations": "Actionable does not mean correct.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A team publishes documentation with different styles and terminology. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Peer review». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"comentarios\": 30, \"accionables\": 21}, calculate % actionable comments using 100 × actionable / comments; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Actionable does not mean correct.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Each author defends their own style. New fact: A customer confuses two terms and makes an error. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Review checklist» for «Peer review» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Peer review» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% actionable comments",
+            "limitations": "Actionable does not mean correct.",
+            "commonFailure": "vague comments",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "professional_writing-p5-u3",
+          "title": "Measuring comprehension",
+          "objective": "Apply «Measuring comprehension» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Measure whether the reader understands, not whether the author is satisfied. In «Editorial review and institutional voice» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: A team publishes documentation with different styles and terminology. Conflict: Each author defends their own style. For «Measuring comprehension», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer confuses two terms and makes an error. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"lectores\": 40, \"respuestas_correctas\": 29}. Formula: 100 × correct / readers. Reference value: 72.5 % comprehension. Limit: Synthetic test, not production. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Measuring comprehension». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Measurement plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: measuring only page views. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+            "prerequisites": [
+              "Unit 3: Measuring comprehension",
+              "Objective: Apply «Measuring comprehension» to the case «Editorial review and institutional voice» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "lectores": 40,
+              "respuestas_correctas": 29
+            },
+            "formula": "100 × correct / readers",
+            "expected": 72.5,
+            "unit": "% comprehension",
+            "limitations": "Synthetic test, not production.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "professional_writing-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A team publishes documentation with different styles and terminology. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Measuring comprehension». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"lectores\": 40, \"respuestas_correctas\": 29}, calculate % comprehension using 100 × correct / readers; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Synthetic test, not production.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Each author defends their own style. New fact: A customer confuses two terms and makes an error. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Measurement plan» for «Measuring comprehension» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "professional_writing-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Measuring comprehension» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 72.5,
+            "unit": "% comprehension",
+            "limitations": "Synthetic test, not production.",
+            "commonFailure": "measuring only page views",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not invent data, commitments or quotes; respect confidentiality and the reader's accessibility.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema oscuro de la web (VIVO_DARK_COLORS en lib/vivo-design.ts). -->
+    <!-- Executive dark surfaces: web and Android require per-device QA before release. -->
     <color name="garciloga_canvas">#0B1512</color>
     <color name="garciloga_canvas_end">#12211C</color>
     <color name="garciloga_text">#EEF6F2</color>

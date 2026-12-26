@@ -1,3 +1,4 @@
+import {buildAssessmentDebrief} from "../../../../lib/assessment-debrief";
 import {trustedWorkspaceMutation} from "../../../../lib/workspace-sandbox";
 import {advancedLearner,decodeAdvancedInputs} from "../../../../lib/advanced-assessment-server";
 import {ADVANCED_STAGES,replayAdvancedPartial,sceneFor,advancedSummary,recommendAdvanced} from "../../../../lib/advanced-assessment";
@@ -16,7 +17,7 @@ export async function POST(req:Request){
   const state=replayAdvancedPartial(validated.inputs);
   const complete=state.step===ADVANCED_STAGES.length;
   return Response.json({step:state.step,scene:sceneFor(state),metrics:state.metrics,complete,
-    ...(complete?{summary:advancedSummary(state),recommendations:recommendAdvanced(state),
+    ...(complete?{summary:advancedSummary(state),debrief:buildAssessmentDebrief(state),recommendations:recommendAdvanced(state),
       ...(process.env.GARCILOGA_ASSESSMENT_FEEDBACK==="1"?{developmentFeedback:buildDevelopmentFeedback(state)}:{})}:{})},{
      headers:{"Cache-Control":"no-store"}
     });

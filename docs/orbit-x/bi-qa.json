@@ -1,0 +1,57 @@
+{
+  "scope": "React SSR and ReactDOM in LinkeDOM. BI service, session, localization, routing, media/layout and icons mocked or absent; no remote data, RLS, browser or Android validation.",
+  "checks": [
+    {
+      "name": "SSR: real-count fixture renders four scoped metrics and canonical comparison",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: reports retain dates and show only summary/trend exports",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: unknown values draw no corporate line and no zero-valued metric",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: stale snapshot labels and partial flow coverage remain visible",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: 90-day report and export preserve the actual queried dates",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: a report from another tenant fails closed before serialization",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: source fallback cannot turn simulated data into an Orbit report",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: service response from a different date range is unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: unauthorized member cannot cause a corporate read",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: inactive account cannot cause a corporate read",
+      "status": "PASS"
+    },
+    {
+      "name": "Server SSR: approved source failure does not expose download controls",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: corporate trend hydrates without recoverable mismatch",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: indicator selection updates the chart, unit and table together",
+      "status": "PASS"
+    }
+  ]
+}

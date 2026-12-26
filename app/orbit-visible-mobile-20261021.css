@@ -1,0 +1,245 @@
+/*
+ * Orbit Pro · Corrección visual verificable en portada + escritorio/móvil.
+ * Los tonos de la marca se heredan de los tokens, no se sustituyen preferencias.
+ * Esta capa se importa después de todos los estilos históricos.
+ */
+html[data-design="vivo"] .public-site .btn.accent,
+html[data-design="vivo"] .public-home .public-hero .btn.accent {
+  background-color: var(--vivo-primary);
+  color: var(--user-accent-foreground, #fff);
+  border-color: color-mix(in srgb, var(--vivo-primary) 75%, #fff);
+}
+html[data-design="vivo"] .public-site .btn.accent:hover,
+html[data-design="vivo"] .public-home .public-hero .btn.accent:hover {
+  background-color: var(--vivo-hover);
+  color: var(--user-accent-foreground, #fff);
+}
+html[data-design="vivo"] .public-home .public-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: clamp(20px, 3.8vw, 52px);
+  margin-block: clamp(14px, 2.8vw, 34px) 0;
+  padding: clamp(24px, 4.3vw, 58px);
+  border-radius: clamp(24px, 3vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--vivo-primary) 42%, #759d8b);
+  background:
+    radial-gradient(ellipse at 85% 4%, color-mix(in srgb, var(--vivo-primary) 19%, transparent), transparent 62%),
+    linear-gradient(135deg, #071e18 0%, #10392d 65%, #0a281f 100%);
+  color: #F1F8F4;
+  box-shadow: 0 28px 65px -44px rgba(4, 30, 21, .68);
+}
+html[data-design="vivo"] .public-home .public-hero > div {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+html[data-design="vivo"] .public-home .public-hero h1 {
+  color: #F5FBF7;
+  max-width: 15ch;
+  margin-block: 0 22px;
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  letter-spacing: -.042em;
+  line-height: 1.08;
+}
+html[data-design="vivo"] .public-home .public-hero > div > p {
+  color: #CFDED6;
+  max-width: 62ch;
+  line-height: 1.6;
+}
+html[data-design="vivo"] .public-home .public-hero .public-actions {
+  margin-block: 22px 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html[data-design="vivo"] .public-home .public-hero .public-actions .btn.secondary {
+  color: #F5FBF7;
+  border-color: var(--g-border-strong);
+  background: var(--vivo-sidebar);
+}
+html[data-design="vivo"] .public-home .public-hero .public-actions .btn.secondary:hover {
+  background: var(--vivo-hover);
+  color: #fff;
+}
+html[data-design="vivo"] .public-home .public-hero .public-example {
+  background: var(--vivo-sidebar);
+  color: #F5FBF7;
+  border: 1px solid var(--vivo-primary) !important;
+  box-shadow: 0 22px 56px -34px rgba(0, 0, 0, .66);
+  border-radius: 12px;
+  min-width: 0;
+}
+html[data-design="vivo"] .public-home .public-hero .public-example :is(h2,p,li) {
+  color: inherit;
+}
+html[data-design="vivo"] .public-home .public-hero .example-options .example-correct {
+  border-color: var(--vivo-primary);
+  background: var(--vivo-hover);
+  box-shadow: inset 3px 0 0 #4FAE83;
+}
+html[data-design="vivo"] .public-home .public-hero .example-options .example-correct b {
+  background: var(--vivo-hover);
+  color: #fff;
+}
+html[data-design="vivo"] .public-home .public-section {
+  min-width: 0;
+  margin-top: clamp(36px, 6vw, 72px);
+}
+html[data-design="vivo"] .public-home .public-value-section .grid3 {
+  gap: clamp(12px, 2vw, 18px);
+}
+html[data-design="vivo"] .public-home .public-value-section .card {
+  min-width: 0;
+  background: var(--vivo-surface);
+  border: 1px solid color-mix(in srgb, var(--vivo-text) 11%, transparent) !important;
+  border-radius: 12px;
+  box-shadow: 0 12px 34px -28px rgba(0, 22, 12, .44);
+  padding: clamp(18px, 2.2vw, 26px);
+}
+html[data-design="vivo"] .public-home .public-value-section .public-step-number {
+  min-inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--vivo-soft);
+  color: var(--vivo-primary);
+}
+html[data-design="vivo"] .public-home .public-paths {
+  gap: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--vivo-text) 15%, transparent);
+  padding-top: 20px;
+}
+html[data-design="vivo"] .public-home .public-paths > article {
+  min-width: 0;
+  padding-inline: clamp(12px, 2vw, 20px);
+}
+html[data-design="vivo"] .public-home .public-paths .btn.secondary {
+  color: var(--vivo-text);
+  border: 1px solid color-mix(in srgb, var(--vivo-primary) 35%, transparent);
+  background: var(--vivo-soft);
+}
+html[data-design="vivo"] .public-header {
+  border-bottom-color: color-mix(in srgb, var(--vivo-primary) 28%, transparent);
+}
+html[data-design="vivo"] .public-header-inner {
+  min-width: 0;
+}
+/* Responsible layout in phone-sized browser windows (not an arbitrary desktop shrink). */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .public-home .public-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  html[data-design="vivo"] .vivo-shell {
+    display: block;
+    grid-template-columns: minmax(0,1fr);
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    position: relative;
+    top: auto;
+    max-height: none;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content {
+    min-width: 0;
+    width: 100%;
+  }
+  html[data-design="vivo"] .vivo-mobile-navigation > summary { display: flex; }
+  html[data-design="vivo"] .vivo-menu-toggle { display: none; }
+  html[data-design="vivo"] .inicio .inicio-visuals { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 767px) {
+  html[data-design="vivo"] .public-site .wrap.public-home {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    padding-inline: clamp(10px, 3vw, 16px);
+  }
+  html[data-design="vivo"] .public-home .public-hero {
+    padding: 22px 16px;
+    border-radius: 12px;
+    margin-block: 8px 0;
+  }
+  html[data-design="vivo"] .public-home .public-hero h1 {
+    font-size: clamp(1.86rem, 7.1vw, 2.32rem);
+    max-width: 22ch;
+    margin-bottom: 16px;
+  }
+  html[data-design="vivo"] .public-home .public-hero .public-example {
+    border-radius: 12px;
+    padding: 18px 16px;
+  }
+  html[data-design="vivo"] .public-home .public-value-section > .grid,
+  html[data-design="vivo"] .public-home .public-value-section .grid3,
+  html[data-design="vivo"] .public-home .public-paths {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  html[data-design="vivo"] .public-home .public-paths > article {
+    padding: 16px 4px;
+    border-inline: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--vivo-text) 15%, transparent);
+  }
+  html[data-design="vivo"] .public-home .public-section {
+    margin-top: 34px;
+  }
+  html[data-design="vivo"] .vivo-content .wrap,
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    box-sizing: border-box;
+    padding-inline: 8px;
+    margin-inline: 0;
+    width: 100%;
+    max-width: none;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero {
+    padding: 16px 12px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-next,
+  html[data-design="vivo"] .inicio-page .inicio-card {
+    padding: 15px 12px;
+  }
+}
+@media (max-width: 420px) {
+  html[data-design="vivo"] .public-home .public-hero .public-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-design="vivo"] .public-home .public-hero .public-actions .btn {
+    width: 100%;
+    max-width: 100%;
+  }
+  html[data-design="vivo"] .public-home .public-value-section .card {
+    padding: 18px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .public-home .public-hero,
+  html[data-design="vivo"] .public-home .public-hero * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Consistent Orbit rail on every authenticated page, without diagonal wallpaper. */
+html[data-design="vivo"] .vivo-shell .vivo-sidebar {
+  background-color: var(--vivo-sidebar);
+  background-image:
+    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--vivo-primary) 14%, transparent), transparent 55%),
+    linear-gradient(170deg, var(--vivo-sidebar), color-mix(in srgb, var(--vivo-sidebar) 82%, #000));
+}
+html[data-design="vivo"] .vivo-shell .vivo-sidebar nav a[aria-current="page"] {
+  background-color: var(--vivo-primary);
+  background-image: none;
+  color: var(--user-accent-foreground,#fff);
+}
+@media(max-width:900px) {
+  html[data-design="vivo"] .vivo-sidebar {
+    box-shadow: none;
+    border-bottom: 1px solid color-mix(in srgb,var(--vivo-primary) 24%,transparent);
+  }
+}

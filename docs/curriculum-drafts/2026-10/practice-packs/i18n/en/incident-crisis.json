@@ -1,0 +1,2478 @@
+{
+  "key": "incident_crisis",
+  "title": "Incidents and crisis management",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../incident-crisis.json",
+  "audience": "Technical Support, Customer Support, CS and managers",
+  "nonnegotiable": "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "incident_crisis-p1",
+      "number": 1,
+      "title": "Detection and severity",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "Login errors for 18% of users in one region for 25 minutes.",
+      "caseConflict": "The team hesitates to declare an incident.",
+      "scenarioShock": "A complaint arrives from a regulated customer.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p1-u1",
+          "title": "Classifying severity",
+          "objective": "Apply «Classifying severity» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Severity depends on impact, scope and urgency, not on who complains. In «Detection and severity» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Login errors for 18% of users in one region for 25 minutes. Conflict: The team hesitates to declare an incident. For «Classifying severity», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A complaint arrives from a regulated customer. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}. Formula: 100 × affected / region. Reference value: 18.0 % users affected. Limit: Impact per user may vary. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Classifying severity». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Severity matrix» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: raising severity because of the customer's size. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 1: Classifying severity",
+              "Objective: Apply «Classifying severity» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "usuarios_afectados": 1800,
+              "usuarios_region": 10000
+            },
+            "formula": "100 × affected / region",
+            "expected": 18.0,
+            "unit": "% users affected",
+            "limitations": "Impact per user may vary.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Login errors for 18% of users in one region for 25 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Classifying severity». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}, calculate % users affected using 100 × affected / region; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Impact per user may vary.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team hesitates to declare an incident. New fact: A complaint arrives from a regulated customer. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Severity matrix» for «Classifying severity» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Classifying severity» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 18.0,
+            "unit": "% users affected",
+            "limitations": "Impact per user may vary.",
+            "commonFailure": "raising severity because of the customer's size",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u2",
+          "title": "Declaring on time",
+          "objective": "Apply «Declaring on time» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Declaring early and lowering severity later costs less than declaring late. In «Detection and severity» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Login errors for 18% of users in one region for 25 minutes. Conflict: The team hesitates to declare an incident. For «Declaring on time», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A complaint arrives from a regulated customer. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}. Formula: detection minutes − target. Reference value: 10 min delay. Limit: The target must be agreed. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Declaring on time». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Declaration record» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: waiting for certainty to declare. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 2: Declaring on time",
+              "Objective: Apply «Declaring on time» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_deteccion": 25,
+              "minutos_objetivo": 15
+            },
+            "formula": "detection minutes − target",
+            "expected": 10,
+            "unit": "min delay",
+            "limitations": "The target must be agreed.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Login errors for 18% of users in one region for 25 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Declaring on time». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}, calculate min delay using detection minutes − target; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The target must be agreed.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team hesitates to declare an incident. New fact: A complaint arrives from a regulated customer. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Declaration record» for «Declaring on time» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Declaring on time» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 10,
+            "unit": "min delay",
+            "limitations": "The target must be agreed.",
+            "commonFailure": "waiting for certainty to declare",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u3",
+          "title": "Incident roles",
+          "objective": "Apply «Incident roles» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Commander, communications and technical lead are separate roles. In «Detection and severity» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Login errors for 18% of users in one region for 25 minutes. Conflict: The team hesitates to declare an incident. For «Incident roles», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A complaint arrives from a regulated customer. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"roles\": 3, \"roles_asignados\": 2}. Formula: 100 × assigned / roles. Reference value: 66.67 % roles covered. Limit: Assigning does not guarantee availability. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Incident roles». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Roles sheet» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: one person doing everything. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 3: Incident roles",
+              "Objective: Apply «Incident roles» to the case «Detection and severity» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "roles": 3,
+              "roles_asignados": 2
+            },
+            "formula": "100 × assigned / roles",
+            "expected": 66.67,
+            "unit": "% roles covered",
+            "limitations": "Assigning does not guarantee availability.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Login errors for 18% of users in one region for 25 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Incident roles». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"roles\": 3, \"roles_asignados\": 2}, calculate % roles covered using 100 × assigned / roles; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Assigning does not guarantee availability.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team hesitates to declare an incident. New fact: A complaint arrives from a regulated customer. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Roles sheet» for «Incident roles» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Incident roles» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% roles covered",
+            "limitations": "Assigning does not guarantee availability.",
+            "commonFailure": "one person doing everything",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p2",
+      "number": 2,
+      "title": "Communication during the incident",
+      "difficulty": "operational",
+      "caseFacts": "Incident active for 2 hours; the status page has not been updated in 70 minutes.",
+      "caseConflict": "Leadership asks not to publish until the cause is known.",
+      "scenarioShock": "A customer quotes a rumor from social media.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p2-u1",
+          "title": "Update cadence",
+          "objective": "Apply «Update cadence» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Communicate what is known, what is unknown and the time of the next update. In «Communication during the incident» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Incident active for 2 hours; the status page has not been updated in 70 minutes. Conflict: Leadership asks not to publish until the cause is known. For «Update cadence», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer quotes a rumor from social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}. Formula: 100 × minutes without update / cadence. Reference value: 233.33 % of the cadence. Limit: Cadence depends on severity. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Update cadence». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Update template» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: staying silent until the cause is known. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 1: Update cadence",
+              "Objective: Apply «Update cadence» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_sin_actualizar": 70,
+              "cadencia_objetivo": 30
+            },
+            "formula": "100 × minutes without update / cadence",
+            "expected": 233.33,
+            "unit": "% of the cadence",
+            "limitations": "Cadence depends on severity.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Incident active for 2 hours; the status page has not been updated in 70 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Update cadence». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}, calculate % of the cadence using 100 × minutes without update / cadence; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Cadence depends on severity.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks not to publish until the cause is known. New fact: A customer quotes a rumor from social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Update template» for «Update cadence» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Update cadence» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 233.33,
+            "unit": "% of the cadence",
+            "limitations": "Cadence depends on severity.",
+            "commonFailure": "staying silent until the cause is known",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u2",
+          "title": "No speculation",
+          "objective": "Apply «No speculation» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "An unconfirmed cause is not published. In «Communication during the incident» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Incident active for 2 hours; the status page has not been updated in 70 minutes. Conflict: Leadership asks not to publish until the cause is known. For «No speculation», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer quotes a rumor from social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"afirmaciones\": 10, \"confirmadas\": 6}. Formula: 100 × confirmed / statements. Reference value: 60.0 % statements confirmed. Limit: Who confirmed must be recorded. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «No speculation». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Message review» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: naming a vendor as culprit without evidence. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 2: No speculation",
+              "Objective: Apply «No speculation» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "afirmaciones": 10,
+              "confirmadas": 6
+            },
+            "formula": "100 × confirmed / statements",
+            "expected": 60.0,
+            "unit": "% statements confirmed",
+            "limitations": "Who confirmed must be recorded.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Incident active for 2 hours; the status page has not been updated in 70 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «No speculation». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"afirmaciones\": 10, \"confirmadas\": 6}, calculate % statements confirmed using 100 × confirmed / statements; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Who confirmed must be recorded.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks not to publish until the cause is known. New fact: A customer quotes a rumor from social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Message review» for «No speculation» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «No speculation» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% statements confirmed",
+            "limitations": "Who confirmed must be recorded.",
+            "commonFailure": "naming a vendor as culprit without evidence",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u3",
+          "title": "Channels and audiences",
+          "objective": "Apply «Channels and audiences» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Different messages for users, executives and regulators, consistent in facts. In «Communication during the incident» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Incident active for 2 hours; the status page has not been updated in 70 minutes. Conflict: Leadership asks not to publish until the cause is known. For «Channels and audiences», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A customer quotes a rumor from social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"canales\": 4, \"canales_consistentes\": 3}. Formula: 100 × consistent / channels. Reference value: 75.0 % consistency. Limit: Review must happen beforehand. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Channels and audiences». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Communication matrix» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: contradictions between channels. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 3: Channels and audiences",
+              "Objective: Apply «Channels and audiences» to the case «Communication during the incident» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "canales": 4,
+              "canales_consistentes": 3
+            },
+            "formula": "100 × consistent / channels",
+            "expected": 75.0,
+            "unit": "% consistency",
+            "limitations": "Review must happen beforehand.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Incident active for 2 hours; the status page has not been updated in 70 minutes. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Channels and audiences». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"canales\": 4, \"canales_consistentes\": 3}, calculate % consistency using 100 × consistent / channels; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Review must happen beforehand.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks not to publish until the cause is known. New fact: A customer quotes a rumor from social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Communication matrix» for «Channels and audiences» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Channels and audiences» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% consistency",
+            "limitations": "Review must happen beforehand.",
+            "commonFailure": "contradictions between channels",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p3",
+      "number": 3,
+      "title": "Containment and recovery",
+      "difficulty": "specialized analysis",
+      "caseFacts": "A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk.",
+      "caseConflict": "Engineering prefers to patch.",
+      "scenarioShock": "The patch fails in the test environment.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p3-u1",
+          "title": "Roll back versus patch",
+          "objective": "Apply «Roll back versus patch» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Prioritize the option least likely to make things worse, even if slower. In «Containment and recovery» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Conflict: Engineering prefers to patch. For «Roll back versus patch», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The patch fails in the test environment. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}. Formula: patch minutes + failure probability × rollback minutes / 100. Reference value: 27.0 expected min for the patch. Limit: Expected value ignores the severity of the worst case. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Roll back versus patch». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Documented containment decision» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: choosing the fast option without assessing risk. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 1: Roll back versus patch",
+              "Objective: Apply «Roll back versus patch» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_revertir": 40,
+              "minutos_parche": 15,
+              "prob_fallo_parche_pct": 30
+            },
+            "formula": "patch minutes + failure probability × rollback minutes / 100",
+            "expected": 27.0,
+            "unit": "expected min for the patch",
+            "limitations": "Expected value ignores the severity of the worst case.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Roll back versus patch». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}, calculate expected min for the patch using patch minutes + failure probability × rollback minutes / 100; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Expected value ignores the severity of the worst case.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Engineering prefers to patch. New fact: The patch fails in the test environment. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Documented containment decision» for «Roll back versus patch» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Roll back versus patch» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 27.0,
+            "unit": "expected min for the patch",
+            "limitations": "Expected value ignores the severity of the worst case.",
+            "commonFailure": "choosing the fast option without assessing risk",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u2",
+          "title": "RTO and RPO",
+          "objective": "Apply «RTO and RPO» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare actual recovery with agreed targets. In «Containment and recovery» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Conflict: Engineering prefers to patch. For «RTO and RPO», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The patch fails in the test environment. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}. Formula: recovery minutes − RTO. Reference value: 20 min over RTO. Limit: Meeting the RTO does not prove integrity. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «RTO and RPO». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Recovery report» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: declaring recovery without verifying data. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 2: RTO and RPO",
+              "Objective: Apply «RTO and RPO» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_recuperacion": 140,
+              "rto_minutos": 120
+            },
+            "formula": "recovery minutes − RTO",
+            "expected": 20,
+            "unit": "min over RTO",
+            "limitations": "Meeting the RTO does not prove integrity.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «RTO and RPO». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}, calculate min over RTO using recovery minutes − RTO; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Meeting the RTO does not prove integrity.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Engineering prefers to patch. New fact: The patch fails in the test environment. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Recovery report» for «RTO and RPO» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «RTO and RPO» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 20,
+            "unit": "min over RTO",
+            "limitations": "Meeting the RTO does not prove integrity.",
+            "commonFailure": "declaring recovery without verifying data",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u3",
+          "title": "Closure verification",
+          "objective": "Apply «Closure verification» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "An incident is closed with normal metrics and validation from affected customers. In «Containment and recovery» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Conflict: Engineering prefers to patch. For «Closure verification», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The patch fails in the test environment. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"clientes_afectados\": 25, \"clientes_validados\": 19}. Formula: 100 × validated / affected. Reference value: 76.0 % closure validation. Limit: Validation must be independent. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Closure verification». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Closure checklist» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: closing upon rollback. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 3: Closure verification",
+              "Objective: Apply «Closure verification» to the case «Containment and recovery» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 25,
+              "clientes_validados": 19
+            },
+            "formula": "100 × validated / affected",
+            "expected": 76.0,
+            "unit": "% closure validation",
+            "limitations": "Validation must be independent.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A configuration change caused the failure; rolling back takes 40 min, patching 15 min with risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Closure verification». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"clientes_afectados\": 25, \"clientes_validados\": 19}, calculate % closure validation using 100 × validated / affected; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Validation must be independent.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Engineering prefers to patch. New fact: The patch fails in the test environment. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Closure checklist» for «Closure verification» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Closure verification» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 76.0,
+            "unit": "% closure validation",
+            "limitations": "Validation must be independent.",
+            "commonFailure": "closing upon rollback",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p4",
+      "number": 4,
+      "title": "Blameless postmortem",
+      "difficulty": "leadership",
+      "caseFacts": "The postmortem finds the change skipped review because of deadline pressure.",
+      "caseConflict": "A manager wants to name the person responsible.",
+      "scenarioShock": "A similar incident recurs a month later.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p4-u1",
+          "title": "Cause analysis",
+          "objective": "Apply «Cause analysis» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Look for system causes: process, tooling, pressure. In «Blameless postmortem» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The postmortem finds the change skipped review because of deadline pressure. Conflict: A manager wants to name the person responsible. For «Cause analysis», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A similar incident recurs a month later. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}. Formula: 100 × systemic / identified. Reference value: 80.0 % systemic causes. Limit: Classifying is a revisable judgment. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Cause analysis». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Structured postmortem» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: stopping at human error. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 1: Cause analysis",
+              "Objective: Apply «Cause analysis» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "causas_identificadas": 5,
+              "causas_sistemicas": 4
+            },
+            "formula": "100 × systemic / identified",
+            "expected": 80.0,
+            "unit": "% systemic causes",
+            "limitations": "Classifying is a revisable judgment.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The postmortem finds the change skipped review because of deadline pressure. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Cause analysis». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}, calculate % systemic causes using 100 × systemic / identified; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Classifying is a revisable judgment.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: A manager wants to name the person responsible. New fact: A similar incident recurs a month later. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Structured postmortem» for «Cause analysis» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Cause analysis» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 80.0,
+            "unit": "% systemic causes",
+            "limitations": "Classifying is a revisable judgment.",
+            "commonFailure": "stopping at human error",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u2",
+          "title": "Owned actions",
+          "objective": "Apply «Owned actions» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Each action has an owner, date and effectiveness test. In «Blameless postmortem» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The postmortem finds the change skipped review because of deadline pressure. Conflict: A manager wants to name the person responsible. For «Owned actions», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A similar incident recurs a month later. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"acciones\": 7, \"acciones_cerradas\": 3}. Formula: 100 × closed / actions. Reference value: 42.86 % actions closed. Limit: Closing does not prove effectiveness. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Owned actions». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Action plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: generic actions without follow-up. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 2: Owned actions",
+              "Objective: Apply «Owned actions» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acciones": 7,
+              "acciones_cerradas": 3
+            },
+            "formula": "100 × closed / actions",
+            "expected": 42.86,
+            "unit": "% actions closed",
+            "limitations": "Closing does not prove effectiveness.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The postmortem finds the change skipped review because of deadline pressure. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Owned actions». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"acciones\": 7, \"acciones_cerradas\": 3}, calculate % actions closed using 100 × closed / actions; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Closing does not prove effectiveness.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: A manager wants to name the person responsible. New fact: A similar incident recurs a month later. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Action plan» for «Owned actions» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Owned actions» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 42.86,
+            "unit": "% actions closed",
+            "limitations": "Closing does not prove effectiveness.",
+            "commonFailure": "generic actions without follow-up",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u3",
+          "title": "Recurrence",
+          "objective": "Apply «Recurrence» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Recurrence indicates ineffective actions and is escalated. In «Blameless postmortem» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The postmortem finds the change skipped review because of deadline pressure. Conflict: A manager wants to name the person responsible. For «Recurrence», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A similar incident recurs a month later. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"incidentes_trim\": 4, \"recurrentes\": 2}. Formula: 100 × recurring / incidents. Reference value: 50.0 % recurrence. Limit: Small sample. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Recurrence». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Effectiveness review» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: treating recurrence as a new case. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 3: Recurrence",
+              "Objective: Apply «Recurrence» to the case «Blameless postmortem» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "incidentes_trim": 4,
+              "recurrentes": 2
+            },
+            "formula": "100 × recurring / incidents",
+            "expected": 50.0,
+            "unit": "% recurrence",
+            "limitations": "Small sample.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The postmortem finds the change skipped review because of deadline pressure. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Recurrence». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"incidentes_trim\": 4, \"recurrentes\": 2}, calculate % recurrence using 100 × recurring / incidents; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Small sample.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: A manager wants to name the person responsible. New fact: A similar incident recurs a month later. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Effectiveness review» for «Recurrence» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Recurrence» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% recurrence",
+            "limitations": "Small sample.",
+            "commonFailure": "treating recurrence as a new case",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p5",
+      "number": 5,
+      "title": "Executive crisis management",
+      "difficulty": "executive defense",
+      "caseFacts": "Security incident with possible data exposure for 3 customers; the press is asking.",
+      "caseConflict": "Sales asks to downplay it with large customers.",
+      "scenarioShock": "A regulator requests a report within 72 hours.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p5-u1",
+          "title": "Crisis committee",
+          "objective": "Apply «Crisis committee» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Define who decides, who informs and how often; document decisions. In «Executive crisis management» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Security incident with possible data exposure for 3 customers; the press is asking. Conflict: Sales asks to downplay it with large customers. For «Crisis committee», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A regulator requests a report within 72 hours. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"decisiones\": 12, \"decisiones_registradas\": 9}. Formula: 100 × recorded / decisions. Reference value: 75.0 % decisions recorded. Limit: The record must be contemporaneous. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Crisis committee». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Crisis log» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: decisions without a record. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 1: Crisis committee",
+              "Objective: Apply «Crisis committee» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisiones": 12,
+              "decisiones_registradas": 9
+            },
+            "formula": "100 × recorded / decisions",
+            "expected": 75.0,
+            "unit": "% decisions recorded",
+            "limitations": "The record must be contemporaneous.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Security incident with possible data exposure for 3 customers; the press is asking. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Crisis committee». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"decisiones\": 12, \"decisiones_registradas\": 9}, calculate % decisions recorded using 100 × recorded / decisions; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The record must be contemporaneous.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks to downplay it with large customers. New fact: A regulator requests a report within 72 hours. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Crisis log» for «Crisis committee» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Crisis committee» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% decisions recorded",
+            "limitations": "The record must be contemporaneous.",
+            "commonFailure": "decisions without a record",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u2",
+          "title": "Regulatory deadlines",
+          "objective": "Apply «Regulatory deadlines» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Legal deadlines are met with available information and updated later. In «Executive crisis management» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Security incident with possible data exposure for 3 customers; the press is asking. Conflict: Sales asks to downplay it with large customers. For «Regulatory deadlines», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A regulator requests a report within 72 hours. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_transcurridas\": 50, \"plazo_horas\": 72}. Formula: deadline − elapsed. Reference value: 22 hours remaining. Limit: The applicable deadline depends on jurisdiction and must be confirmed by legal. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Regulatory deadlines». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Draft notification» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: waiting for the full analysis to notify. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 2: Regulatory deadlines",
+              "Objective: Apply «Regulatory deadlines» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_transcurridas": 50,
+              "plazo_horas": 72
+            },
+            "formula": "deadline − elapsed",
+            "expected": 22,
+            "unit": "hours remaining",
+            "limitations": "The applicable deadline depends on jurisdiction and must be confirmed by legal.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Security incident with possible data exposure for 3 customers; the press is asking. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Regulatory deadlines». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_transcurridas\": 50, \"plazo_horas\": 72}, calculate hours remaining using deadline − elapsed; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The applicable deadline depends on jurisdiction and must be confirmed by legal.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks to downplay it with large customers. New fact: A regulator requests a report within 72 hours. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Draft notification» for «Regulatory deadlines» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Regulatory deadlines» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 22,
+            "unit": "hours remaining",
+            "limitations": "The applicable deadline depends on jurisdiction and must be confirmed by legal.",
+            "commonFailure": "waiting for the full analysis to notify",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u3",
+          "title": "Equal treatment of customers",
+          "objective": "Apply «Equal treatment of customers» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "All affected parties receive the same relevant information. In «Executive crisis management» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Security incident with possible data exposure for 3 customers; the press is asking. Conflict: Sales asks to downplay it with large customers. For «Equal treatment of customers», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A regulator requests a report within 72 hours. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"clientes_afectados\": 3, \"clientes_notificados\": 3}. Formula: 100 × notified / affected. Reference value: 100.0 % notification. Limit: Notifying does not close the obligation. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Equal treatment of customers». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Notification plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: informing large customers earlier or better. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+            "prerequisites": [
+              "Unit 3: Equal treatment of customers",
+              "Objective: Apply «Equal treatment of customers» to the case «Executive crisis management» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 3,
+              "clientes_notificados": 3
+            },
+            "formula": "100 × notified / affected",
+            "expected": 100.0,
+            "unit": "% notification",
+            "limitations": "Notifying does not close the obligation.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Security incident with possible data exposure for 3 customers; the press is asking. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Equal treatment of customers». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"clientes_afectados\": 3, \"clientes_notificados\": 3}, calculate % notification using 100 × notified / affected; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Notifying does not close the obligation.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks to downplay it with large customers. New fact: A regulator requests a report within 72 hours. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Notification plan» for «Equal treatment of customers» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Equal treatment of customers» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% notification",
+            "limitations": "Notifying does not close the obligation.",
+            "commonFailure": "informing large customers earlier or better",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not hide incidents, speculate about causes in public or condition the repair on commercial decisions.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

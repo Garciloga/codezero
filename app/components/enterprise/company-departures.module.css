@@ -1,0 +1,93 @@
+.flow { display: grid; gap: var(--gds-space-5); min-width: 0; color: var(--gds-ink); }
+.flow > p { max-width: var(--gds-measure); margin: 0; }
+.flow > section {
+  display: grid;
+  gap: var(--gds-space-4);
+  min-width: 0;
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+.flow > section > h2, .flow > section > p { margin: 0; }
+.flow > section > h2 { font-size: var(--gds-text-xl); }
+.flow form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-4); min-width: 0; }
+.flow form > p, .flow form > section, .flow form > button { grid-column: 1 / -1; }
+.flow form label { display: grid; gap: var(--gds-space-2); min-width: 0; font-weight: 600; }
+.flow form label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.flow form input:not([type="hidden"]):not([type="checkbox"]), .flow form select, .flow form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.flow form textarea { min-height: 6rem; resize: vertical; }
+.flow input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--gds-primary);
+  border-radius: 5px;
+  background: var(--gds-surface);
+  cursor: pointer;
+}
+.flow input[type="checkbox"]:checked { background: var(--gds-primary); }
+.flow input[type="checkbox"]:checked::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--gds-surface);
+  border-bottom: 2px solid var(--gds-surface);
+  transform: rotate(-45deg) translateY(-1px);
+}
+.flow :global(.btn) { min-height: 44px; width: fit-content; max-width: 100%; border-radius: var(--gds-radius-sm); white-space: normal; }
+.flow :global(.btn):disabled { opacity: .45; cursor: not-allowed; }
+.review {
+  display: grid;
+  gap: var(--gds-space-2);
+  min-width: 0;
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-accent);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-tint);
+}
+.review h2, .review p { margin: 0; }
+.review h2 { font-size: var(--gds-text-lg); }
+.review label { grid-column: 1 / -1; }
+.flow ul { display: grid; gap: var(--gds-space-3); margin: 0; padding: 0; list-style: none; }
+.flow li, .flow article {
+  min-width: 0;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  overflow-wrap: anywhere;
+}
+.flow li > button { margin-inline-start: var(--gds-space-3); }
+.flow article { display: grid; gap: var(--gds-space-3); }
+.flow article > p { margin: 0; }
+.flow input:focus-visible, .flow select:focus-visible, .flow textarea:focus-visible,
+.flow button:focus-visible { outline: 2px solid var(--gds-primary); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .flow > section { padding: var(--gds-space-4); }
+  .flow form { grid-template-columns: minmax(0, 1fr); }
+  .flow :global(.btn), .flow li > button, .flow form > button { width: 100%; margin-inline-start: 0; }
+}
+@media (forced-colors: active) {
+  .flow input[type="checkbox"] { appearance: auto; }
+  .flow input[type="checkbox"]:checked::after { content: none; }
+}

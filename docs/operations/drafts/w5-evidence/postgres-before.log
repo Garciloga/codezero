@@ -1,0 +1,16 @@
+▶ support evidence SQL: PostgreSQL, privacy and legacy workflow
+  ✔ existing public bucket becomes private with file restrictions (4.038539ms)
+  ✔ ticket works without image; legacy calls retain default module (11.985815ms)
+  ✔ valid image UUID generates private WebP storage path (2.697403ms)
+  ✔ rejects malformed image IDs and module types without partial writes (17.43343ms)
+  ✔ ticket RLS isolates identities and clients cannot invoke privileged RPC (5.932128ms)
+  ✔ existing admin update and customer reply preserve history (7.475912ms)
+✔ support evidence SQL: PostgreSQL, privacy and legacy workflow (1580.674736ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1688.152097

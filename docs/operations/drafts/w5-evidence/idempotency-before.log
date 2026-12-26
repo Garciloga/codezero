@@ -1,0 +1,144 @@
+▶ support integrated PostgreSQL order 91 → 67 → 75
+  ✔ module, image, SLA and private notes coexist (31.526663ms)
+  ✖ legacy update cannot bypass mandatory operator resolution (8.49264ms)
+  ✖ customer reply reopens resolution without stale summary and records actor (15.403862ms)
+  ✔ customer explicit reopen clears summary and attributes its event (13.674787ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (15.892261ms)
+  ✔ revoked profile and missing identity cannot operate (10.161757ms)
+  ✖ creation retry returns same ticket and rejects changed payload for that key (7.38486ms)
+  ✔ repeated close is idempotent without duplicated audit or history (12.188049ms)
+  ✔ audit failure rolls back message, state and history atomically (10.895717ms)
+✖ support integrated PostgreSQL order 91 → 67 → 75 (1690.328651ms)
+▶ support integrated PostgreSQL order 67 → 75 → 91
+  ✔ module, image, SLA and private notes coexist (18.796216ms)
+  ✖ legacy update cannot bypass mandatory operator resolution (6.233105ms)
+  ✖ customer reply reopens resolution without stale summary and records actor (11.192634ms)
+  ✔ customer explicit reopen clears summary and attributes its event (8.826882ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (15.133474ms)
+  ✔ revoked profile and missing identity cannot operate (7.823475ms)
+  ✖ creation retry returns same ticket and rejects changed payload for that key (5.431424ms)
+  ✔ repeated close is idempotent without duplicated audit or history (11.36034ms)
+  ✔ audit failure rolls back message, state and history atomically (10.969596ms)
+✖ support integrated PostgreSQL order 67 → 75 → 91 (1286.462651ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 12
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3107.945935
+
+✖ failing tests:
+
+test at tests/support-integration-postgres.test.mjs:49:10
+✖ legacy update cannot bypass mandatory operator resolution (8.49264ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:51:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:49:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /SUPPORT_OPERATOR_REQUIRED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:54:10
+✖ customer reply reopens resolution without stale summary and records actor (15.403862ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - '00000000-0000-4000-8000-000000000001'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:59:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:54:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '00000000-0000-4000-8000-000000000001',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:82:10
+✖ creation retry returns same ticket and rejects changed payload for that key (7.38486ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  8 !== 7
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:87:46)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:82:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:49:10
+✖ legacy update cannot bypass mandatory operator resolution (6.233105ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:51:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:49:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /SUPPORT_OPERATOR_REQUIRED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:54:10
+✖ customer reply reopens resolution without stale summary and records actor (11.192634ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - '00000000-0000-4000-8000-000000000001'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:59:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:54:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '00000000-0000-4000-8000-000000000001',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:82:10
+✖ creation retry returns same ticket and rejects changed payload for that key (5.431424ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  8 !== 7
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:87:46)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:82:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

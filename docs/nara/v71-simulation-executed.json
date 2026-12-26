@@ -1,0 +1,75 @@
+{
+  "environment": "isolated JavaScript",
+  "lowerLayer": "synthetic V70 fixture",
+  "nativeNode": "not run",
+  "results": [
+    {
+      "name": "no acceptance",
+      "pass": true
+    },
+    {
+      "name": "rejected decision",
+      "pass": true
+    },
+    {
+      "name": "three ordered tasks",
+      "pass": true
+    },
+    {
+      "name": "dependency hold",
+      "pass": true
+    },
+    {
+      "name": "duplicate step",
+      "pass": true
+    },
+    {
+      "name": "synthetic obstacle",
+      "pass": true
+    },
+    {
+      "name": "explicit stop",
+      "pass": true
+    },
+    {
+      "name": "revision invalidation",
+      "pass": true
+    },
+    {
+      "name": "cancel invalidation",
+      "pass": true
+    },
+    {
+      "name": "replacement",
+      "pass": true
+    },
+    {
+      "name": "wrong review ID",
+      "pass": true
+    },
+    {
+      "name": "wrong revision",
+      "pass": true
+    },
+    {
+      "name": "duplicate start",
+      "pass": true
+    },
+    {
+      "name": "unsafe lower layer",
+      "pass": true
+    },
+    {
+      "name": "defensive copies",
+      "pass": true
+    },
+    {
+      "name": "real execution forbidden",
+      "pass": true
+    },
+    {
+      "name": "invalid scenario forbidden",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+/*
+ * Garciloga Orbit Pro · release candidate 2026-10-21.
+ * Scoped to the authenticated shell. Honors user-custom palettes,
+ * OS reduced-motion settings and Next.js responsive navigation.
+ */
+html[data-design="vivo"]:not([data-custom-palette="true"]) {
+  --vivo-theme-bg: #F1F6F4;
+  --vivo-theme-surface: #FAFCFB;
+  --vivo-theme-text: #172B26;
+  --vivo-theme-muted: #4C665D;
+  --vivo-theme-sidebar: #0C3027;
+  --vivo-theme-sidebar-card: #184538;
+  --vivo-theme-sidebar-muted: #C7DDD4;
+  --vivo-theme-soft: #DFEEE8;
+  --vivo-theme-positive: #087F60;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) {
+  --vivo-theme-bg: #081C18;
+  --vivo-theme-surface: #102922;
+  --vivo-theme-text: #EDF7F2;
+  --vivo-theme-muted: #BED8CD;
+  --vivo-theme-sidebar: #071D18;
+  --vivo-theme-sidebar-card: #14372D;
+  --vivo-theme-sidebar-muted: #C1D8CC;
+  --vivo-theme-soft: #1A3A31;
+  --vivo-theme-positive: #56C8A1;
+  --vivo-theme-reinforce: #FFAC93;
+}
+/* Green is the primary action; secondary colors are reserved for information. */
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] {
+  background: var(--vivo-primary);
+  color: var(--user-accent-foreground,#fff);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, #fff 50%, transparent);
+}
+@media (hover:hover) {
+  html[data-design="vivo"] .vivo-sidebar nav a:not([aria-current="page"]):hover {
+    background: color-mix(in srgb, var(--vivo-primary) 24%, var(--vivo-sidebar));
+    color: #fff;
+  }
+}
+html[data-design="vivo"] :is(.inicio-btn, .garciloga-mobile-cta) {
+  background: var(--vivo-primary);
+  color: var(--user-accent-foreground,#fff) !important;
+}
+html[data-design="vivo"] :is(.inicio-btn, .garciloga-mobile-cta):hover {
+  background: var(--vivo-hover);
+}
+html[data-design="vivo"] .inicio-tabs a[aria-current="page"] {
+  background: var(--vivo-primary);
+  color: var(--user-accent-foreground,#fff);
+}
+html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] {
+  background: color-mix(in srgb, var(--vivo-primary) 15%, var(--vivo-surface));
+  color: var(--vivo-primary);
+}
+/* All real application surfaces inherit the original logo's green and darker depth. */
+html[data-design="vivo"] .vivo-content {
+  min-width: 0;
+  background: var(--vivo-bg);
+}
+html[data-design="vivo"] .vivo-content .card,
+html[data-design="vivo"] .inicio :is(.inicio-card,.inicio-kpi,.inicio-next) {
+  border: 1px solid color-mix(in srgb, var(--vivo-text) 10%, transparent);
+  box-shadow: 0 6px 22px -16px color-mix(in srgb, #061C16 50%, transparent);
+}
+html[data-design="vivo"] .inicio {
+  width: 100%;
+  min-width: 0;
+}
+html[data-design="vivo"] .inicio-hero {
+  background-color: var(--vivo-sidebar);
+  background-image:
+    radial-gradient(ellipse at 88% 9%, color-mix(in srgb, var(--vivo-primary) 19%, transparent), transparent 64%),
+    linear-gradient(125deg, var(--vivo-sidebar), color-mix(in srgb, var(--vivo-sidebar) 76%, #000));
+  border: 1px solid color-mix(in srgb, var(--vivo-primary) 23%, transparent);
+}
+html[data-design="vivo"] .inicio .inicio-next {
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+}
+html[data-design="vivo"] .inicio .inicio-bar > i {
+  background: var(--vivo-primary);
+}
+html[data-design="vivo"] .inicio .inicio-bar.bad > i {
+  background: var(--vivo-reinforce);
+}
+html[data-design="vivo"] .vivo-content :is(.card,.inicio-card,.inicio-kpi) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+html[data-design="vivo"] .vivo-content :is(a,button,select,input,summary):focus-visible {
+  outline: 3px solid var(--vivo-primary);
+  outline-offset: 3px;
+}
+/* Permanent desktop option: compact side rail, saved on this device. */
+.vivo-menu-toggle {
+  display: none;
+}
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell {
+    transition: grid-template-columns 180ms ease;
+  }
+  html[data-design="vivo"] .vivo-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    margin: -2px 0 -8px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb,#fff 23%,transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb,#fff 8%,transparent);
+    color: #fff;
+    cursor: pointer;
+  }
+  html[data-design="vivo"] .vivo-menu-toggle:hover {
+    background: color-mix(in srgb,var(--vivo-primary) 32%,var(--vivo-sidebar));
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] {
+    grid-template-columns: 82px minmax(0,1fr);
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar {
+    padding-inline: 13px;
+    align-items: center;
+    gap: 14px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo {
+    width: 42px;
+    overflow: hidden;
+    flex: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo .brand-logo {
+    width: 168px;
+    min-width: 168px;
+    height: 44px;
+    max-width: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation {
+    width: 100%;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav h2,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a span,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] :is(.vivo-position,.vivo-account > div) {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a {
+    justify-content: center;
+    padding-inline: 6px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-account {
+    justify-content: center;
+  }
+}
+/* Small screens: whole width, no involuntary sideways scroll or heavy paint effects. */
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-content .wrap,
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding-inline: clamp(10px,3vw,18px);
+  }
+  html[data-design="vivo"] .vivo-content :is(.grid,.inicio,.inicio-grid3) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width:480px) {
+  html[data-design="vivo"] .inicio-hero { border-radius: 12px; padding: 17px; }
+  html[data-design="vivo"] .inicio :is(.inicio-next,.inicio-card) { border-radius: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-design="vivo"] :is(.vivo-sidebar nav a,.garciloga-mobile-tabs a,.btn,.inicio-btn,.inicio-card) {
+    transition: background-color 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease;
+  }
+  @media (hover:hover) {
+    html[data-design="vivo"] .vivo-content :is(.card,.inicio-card):hover {
+      box-shadow: 0 8px 24px -16px color-mix(in srgb,var(--vivo-primary) 28%,transparent);
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .vivo-shell,
+  html[data-design="vivo"] .vivo-content *,
+  html[data-design="vivo"] .vivo-sidebar * { transition:none !important; animation:none !important; }
+}

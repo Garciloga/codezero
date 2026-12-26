@@ -1,0 +1,43 @@
+name: Prisma Team Map Check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/components/prisma-team-decision-map/**'
+      - 'app/analytics/prisma/equipo/**'
+      - 'app/api/detroid/management/team-decision-map/**'
+      - 'lib/detroid/team-decision-map*'
+      - 'lib/detroid/enterprise/management-server.ts'
+      - 'tests/prisma-team-*.test.mjs'
+      - '.github/workflows/prisma-team-map-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prisma-team-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prisma map projection, privacy and layout tests
+        run: node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs tests/prisma-team-individual-season.test.mjs
+      - name: TypeScript compile checks
+        run: npm run typecheck
+      - name: Next.js production build (isolated placeholders)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          CODEZERO_PRISMA_TEAM_DECISION_MAP_PREVIEW: '0'
+          CODEZERO_PRISMA_TEAM_DECISION_MAP_CORPORATE: '0'
+        run: npm run build

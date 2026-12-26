@@ -1,0 +1,40 @@
+{
+  "scope": "protected Vercel Preview, real Supabase QA Auth and PostgreSQL",
+  "browser": "webkit",
+  "base": "https://codezero-5hv4lw9xf-codezerov1.vercel.app",
+  "results": [
+    {
+      "name": "real QA Auth users authenticate through the Preview login form",
+      "status": "PASS"
+    },
+    {
+      "name": "author creates a version with reading prerequisites through the real editor form",
+      "status": "PASS"
+    },
+    {
+      "name": "reviewer sees rules and author cannot approve their own version",
+      "status": "PASS"
+    },
+    {
+      "name": "direct navigation and a forged read cannot bypass prerequisites",
+      "status": "PASS"
+    },
+    {
+      "name": "reading ancestors unlocks the third lesson and unmarking relocks it",
+      "status": "PASS"
+    },
+    {
+      "name": "another learner cannot inherit readings and cannot open the editor",
+      "status": "PASS"
+    },
+    {
+      "name": "six viewport widths keep the editor and locked course within the page",
+      "status": "PASS"
+    },
+    {
+      "name": "newly published version does not reuse old progress",
+      "status": "FAIL",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Aprobar', exact: true })\u001b[22m\n"
+    }
+  ]
+}

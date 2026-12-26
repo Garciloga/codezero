@@ -6,6 +6,7 @@ import { createServerSupabase } from "../../../lib/supabase-server";
 import { getPassedLevelNumbers, isLevelUnlocked, isLevelIncludedInPlan } from "../../../lib/learning";
 
 import { LESSON_STATE_LABELS, isLessonUnlocked, lessonPercent, lessonState } from "../../../lib/lesson-rules";
+import styles from './level.module.css';
 
 type PageProps = {
   params: Promise<{
@@ -193,14 +194,13 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
     allLessonsCompleted && (!project || projectApproved);
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
-        <div>
-          <span className="pill">
+    <LocalizedContent><main className={`wrap ${styles.page}`}>
+      <div className={styles.header}>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">
             NIVEL {currentLevel.level_number} · {levelPassed ? "APROBADO" : "EN CURSO"}
-          </span>
-          <h1 style={{ marginBottom: 8 }}>{currentLevel.title}</h1>
-          <p className="muted" style={{ maxWidth: 760 }}>
+          </p><h1>{currentLevel.title}</h1>
+          <p className="muted">
             {currentLevel.description}
           </p>
         </div>
@@ -210,63 +210,61 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
         </Link>
       </div>
 
-      <div className="grid grid4" style={{ marginTop: 28 }}>
-        <div className="card">
+      <div className={styles.stats}>
+        <div className={styles.stat}>
           <div className="muted">Nivel</div>
           <div className="stat">{currentLevel.level_number} / 15</div>
         </div>
-        <div className="card">
+        <div className={styles.stat}>
           <div className="muted">Duración estimada</div>
           <div className="stat">{currentLevel.estimated_hours}h*</div>
         </div>
-        <div className="card">
+        <div className={styles.stat}>
           <div className="muted">Lecciones</div>
           <div className="stat">{lessonList.length}</div>
         </div>
-        <div className="card">
+        <div className={styles.stat}>
           <div className="muted">Progreso</div>
           <div className="stat">{progressPercent}%</div>
         </div>
       </div>
 
-      <p className="muted" style={{ marginTop: 14, fontSize: 13 }}>
+      <p className={`muted ${styles.note}`}>
         *Incluye estudio, práctica, ejercicios, evaluación y trabajo independiente del nivel.
       </p>
 
-      <section style={{ marginTop: 32 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, marginBottom: 16 }}>
+      <section className={styles.section}>
+        <div className={styles.sectionHead}>
           <div>
             <span className="pill">CONTENIDO DEL NIVEL</span>
-            <h2 style={{ marginBottom: 4 }}>Lecciones</h2>
+            <h2>Lecciones</h2>
             <p className="muted">{completedCount} de {lessonList.length} completadas</p>
           </div>
           <strong>{progressPercent}%</strong>
         </div>
 
-        <div className="bar" style={{ marginBottom: 22 }}>
-          <i style={{ width: `${progressPercent}%` }} />
-        </div>
+        <progress className={styles.progress} value={progressPercent} max={100} aria-label="Progreso del nivel" />
 
-        <p className="muted" style={{ marginBottom: 16 }}>
+        <p className="muted">
           Actividades intentadas: {activitiesAttempted} de {activitiesTotal} · Actividades aprobadas: {activitiesPassed} de {activitiesTotal}
         </p>
 
         {locked === "1" && (
-          <div className="card" role="alert" style={{ marginBottom: 16 }}>
+          <div className={styles.notice} role="alert">
             <b>Esa lección todavía está bloqueada.</b>
-            <p className="muted" style={{ marginBottom: 0 }}>
+            <p className="muted">
               Completa las lecciones anteriores en orden. Las que ya completaste siguen abiertas para repasar.
             </p>
           </div>
         )}
 
         {toReinforce.length > 0 && (
-          <div className="card" style={{ marginBottom: 16 }}>
+          <div className={styles.notice}>
             <b>Áreas por reforzar</b>
-            <ul style={{ marginBottom: 0 }}>
+            <ul>
               {toReinforce.map((lesson) => (
                 <li key={lesson.id}>
-                  <Link href={`/learn/${currentLevel.level_number}/${lesson.slug}#practica`} style={{ textDecoration: "underline" }}>{lesson.title}</Link>
+                  <Link href={`/learn/${currentLevel.level_number}/${lesson.slug}#practica`}>{lesson.title}</Link>
                 </li>
               ))}
             </ul>
@@ -274,13 +272,13 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
         )}
 
         {lessonsError && (
-          <div className="card" style={{ marginBottom: 16 }}>
+          <div className={styles.notice}>
             <b>No se pudieron cargar las lecciones.</b>
             <p className="muted">{lessonsError.message}</p>
           </div>
         )}
 
-        <div style={{ display: "grid", gap: 14 }}>
+        <div className={styles.lessonList}>
           {lessonList.map((lesson, index) => {
             const completed = completedLessonIds.has(lesson.id);
             const evidence = evidenceFor(lesson.id);
@@ -288,19 +286,19 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
             const unlocked = isLessonUnlocked(lessonIds, completedLessonIds, lesson.id);
 
             return (
-              <div className="card" key={lesson.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-                  <div style={{ flex: "1 1 520px" }}>
-                    <div className="muted" style={{ marginBottom: 6 }}>
+              <div className={styles.lesson} key={lesson.id}>
+                <div className={styles.lessonRow}>
+                  <div className={styles.lessonCopy}>
+                    <div className="muted">
                       LECCIÓN {index + 1} · {lesson.estimated_minutes} min
                     </div>
-                    <h3 style={{ marginTop: 0, marginBottom: 8 }}>{lesson.title}</h3>
+                    <h3>{lesson.title}</h3>
                     {lesson.description && (
-                      <p className="muted" style={{ marginBottom: 0 }}>{lesson.description}</p>
+                      <p className="muted">{lesson.description}</p>
                     )}
                   </div>
 
-                  <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <div className={styles.lessonActions}>
                     <span className="pill" data-lesson-state={unlocked ? state : "locked"}>{unlocked ? LESSON_STATE_LABELS[state] : "Bloqueada"}</span>
                     <span className="muted">{lessonPercent(evidence)}%</span>
                     {unlocked ? (
@@ -322,8 +320,8 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
       </section>
 
       {project && (
-        <section style={{ marginTop: 32 }}>
-          <div className="card">
+        <section className={styles.section}>
+          <div className={styles.callout}>
             <span className="pill">PROYECTO CAPSTONE</span>
             <h2>{project.title}</h2>
             <p className="muted">{project.brief}</p>
@@ -334,8 +332,8 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
         </section>
       )}
 
-      <section style={{ marginTop: 32 }}>
-        <div className="card">
+      <section className={styles.section}>
+        <div className={styles.callout}>
           <span className="pill">EVALUACIÓN FINAL</span>
           <h2>Demuestra dominio del Nivel {currentLevel.level_number}</h2>
 
@@ -358,7 +356,7 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
               </Link>
             </>
           ) : (
-            <p className="muted" style={{ marginBottom: 0 }}>
+            <p className="muted">
               Completa todas las lecciones{project ? " y obtén la aprobación del proyecto" : ""} para desbloquear la evaluación final.
             </p>
           )}

@@ -1,0 +1,233 @@
+{
+  "scope": "Real public header; synthetic signed-in header and finance data, no authenticated E2E.",
+  "results": [
+    {
+      "width": 320,
+      "account": "guest",
+      "overflow": false,
+      "header": 173,
+      "menu": 44
+    },
+    {
+      "width": 320,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 132.78125,
+      "menu": 55.78125
+    },
+    {
+      "width": 360,
+      "account": "guest",
+      "overflow": false,
+      "header": 173,
+      "menu": 44
+    },
+    {
+      "width": 360,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 121,
+      "menu": 44
+    },
+    {
+      "width": 390,
+      "account": "guest",
+      "overflow": false,
+      "header": 171,
+      "menu": 44
+    },
+    {
+      "width": 390,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 121,
+      "menu": 44
+    },
+    {
+      "width": 412,
+      "account": "guest",
+      "overflow": false,
+      "header": 171,
+      "menu": 44
+    },
+    {
+      "width": 412,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 121,
+      "menu": 44
+    },
+    {
+      "width": 768,
+      "account": "guest",
+      "overflow": false,
+      "header": 121,
+      "menu": 44
+    },
+    {
+      "width": 768,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 121,
+      "menu": 44
+    },
+    {
+      "width": 1440,
+      "account": "guest",
+      "overflow": false,
+      "header": 114.796875,
+      "menu": 0
+    },
+    {
+      "width": 1440,
+      "account": "authenticated",
+      "overflow": false,
+      "header": 114.796875,
+      "menu": 0
+    },
+    {
+      "width": 320,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 16,
+      "right": 16
+    },
+    {
+      "width": 360,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 16,
+      "right": 16
+    },
+    {
+      "width": 390,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 16,
+      "right": 16
+    },
+    {
+      "width": 412,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 16,
+      "right": 16
+    },
+    {
+      "width": 768,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 16,
+      "right": 16
+    },
+    {
+      "width": 1440,
+      "fixture": "hero",
+      "overflow": false,
+      "left": 144,
+      "right": 144
+    },
+    {
+      "width": 320,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "width": 360,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "width": 390,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "width": 412,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "width": 768,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1440,
+      "fixture": "finance",
+      "overflow": false,
+      "nav": 63,
+      "display": "flex",
+      "direction": "row",
+      "wrap": "nowrap",
+      "buttons": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ]
+    }
+  ]
+}

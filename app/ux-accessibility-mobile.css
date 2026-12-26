@@ -1,0 +1,59 @@
+/* UX-07/UX-08: keyboard-visible, compact, theme-aware responsive dashboards.
+   Scrollable tables stay scrollable; never crop charts or silently drop controls. */
+html[data-design="vivo"] .inicio-page :is(.inicio-hero,.inicio-card,.inicio-kpi,.inicio-row,.inicio-hero-main,.inicio-next){
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+html[data-design="vivo"] .inicio-page .inicio-tabs a,
+html[data-design="vivo"] .inicio-page .inicio-chips a,
+html[data-design="vivo"] .inicio-page .inicio-btn,
+html[data-design="vivo"] .inicio-page .inicio-people-pick a{
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+}
+html[data-design="vivo"] .inicio-page :is(a,button,input,select,summary,[role="region"][tabindex]):focus-visible{
+  outline:3px solid var(--vivo-focus,var(--g-focus));
+  outline-offset:3px;
+}
+html[data-design="vivo"] .inicio-page .inicio-hero :is(a,button):focus-visible,
+html[data-design="vivo"] .inicio-page .inicio-card.board :is(a,button):focus-visible{
+  outline-color:var(--g-focus);
+}
+html[data-design="vivo"] .inicio-page :is(.inicio-table,.inicio-heat-scroll){
+  max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+}
+html[data-design="vivo"] .inicio-page .inicio-table:focus-visible{
+  outline:3px solid var(--g-focus);outline-offset:2px;border-radius:8px;
+}
+html[data-design="vivo"] .inicio-page .inicio-heat-row{min-width:max-content}
+html[data-design="vivo"] .inicio-page .inicio-kpi-label{line-height:1.35}
+html[data-design="vivo"] .inicio-page .inicio-kpi-note{line-height:1.5}
+@media(max-width:900px){
+  html[data-design="vivo"] .inicio-page .inicio-hero,
+  html[data-design="vivo"] .inicio-page .inicio-next,
+  html[data-design="vivo"] .inicio-page .inicio-row,
+  html[data-design="vivo"] .inicio-page .inicio-kpis{width:100%}
+  html[data-design="vivo"] .inicio-page .inicio-card-head{align-items:flex-start}
+}
+@media(max-width:420px){
+  html[data-design="vivo"] .inicio-page .inicio-chips{display:flex;flex-wrap:wrap;gap:8px}
+  html[data-design="vivo"] .inicio-page .inicio-kpi-value{font-size:clamp(1.65rem,7vw,2.05rem)}
+  html[data-design="vivo"] .inicio-page .inicio-hero h1{font-size:clamp(1.6rem,7.4vw,2rem);line-height:1.16}
+  html[data-design="vivo"] .inicio-page .inicio-card h2{font-size:clamp(1.15rem,5vw,1.38rem)}
+  html[data-design="vivo"] .inicio-page .inicio-row>*{flex-basis:100%;min-width:0}
+}
+@media(prefers-contrast:more){
+  html[data-design="vivo"] .gx-enterprise-layout-settings > summary,
+  html[data-design="vivo"] .gx-enterprise-layout-menu,
+  html[data-design="vivo"] .inicio-page .inicio-card,
+  html[data-design="vivo"] .inicio-page .inicio-kpi{
+    border-width:2px;border-color:var(--vivo-border-strong,var(--vivo-text))
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .gx-enterprise-layout,
+  html[data-design="vivo"] .gx-enterprise-layout *,
+  html[data-design="vivo"] .inicio-page :is(a,button,summary){
+    animation-duration:0.01ms!important;transition-duration:0.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}

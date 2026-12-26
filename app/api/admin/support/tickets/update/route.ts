@@ -1,4 +1,6 @@
+import {observeOperation} from "../../../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
+import {queueNotificationEmail} from "../../../../../../lib/notification-email-server";
 import { createServerSupabase } from "../../../../../../lib/supabase-server";
 import { createAdminSupabase, requireAdmin } from "../../../../../../lib/admin";
 import { isTrustedBrowserRequest } from "../../../../../../lib/security";
@@ -8,7 +10,10 @@ import { boundedForm, FORM_LIMIT_BYTES } from "../../../../../../lib/bounded-for
 const statuses = new Set(["open","in_progress","waiting_user","resolved","closed"]);
 const priorities = new Set(["low","normal","high","urgent"]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
+  if (process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1") {
+    return NextResponse.json({ error: "USE_OPERATOR_DESK" }, { status: 409 });
+  }
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -17,8 +22,9 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/login", req.url), 303);
 
+  let operatorRole:string;
   try {
-    await requireAdmin(user.id);
+    operatorRole=(await requireAdmin(user.id)).role;
   } catch {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
@@ -39,14 +45,33 @@ export async function POST(req: Request) {
   const priorityRaw = String(form.get("priority") ?? "");
   const reply = String(form.get("reply") ?? "").trim();
 
-  if (!Number.isInteger(ticketId) || !statuses.has(statusRaw) || !priorities.has(priorityRaw) || reply.length > 8000) {
+  if ((!Number.isSafeInteger(ticketId) || ticketId <= 0) || !statuses.has(statusRaw) || !priorities.has(priorityRaw) || reply.length > 8000) {
     return NextResponse.json({ error: "INVALID_UPDATE" }, { status: 400 });
   }
 
-  const { error } = await createAdminSupabase().rpc("mutate_support_ticket", {
+  // Fail closed before using an admin RPC for confidential privacy cases.
+  const admin=createAdminSupabase();
+  const {data:target,error:scopeError}=await admin.from("support_tickets")
+    .select("id,category").eq("id",ticketId).maybeSingle();
+  if(scopeError)return NextResponse.json({error:"UNAVAILABLE"},{status:503});
+  if(!target||(target.category==="privacidad"&&operatorRole!=="owner"))
+    return NextResponse.json({error:"TICKET_NOT_FOUND"},{status:404});
+
+  const { error } = await admin.rpc("mutate_support_ticket", {
     p_actor: user.id, p_action: "update", p_ticket: ticketId,
     p_payload: { status: statusRaw, priority: priorityRaw, body: reply },
   });
   if (error) return NextResponse.json({ error: "UPDATE_FAILED" }, { status: 500 });
+  // Best-effort, consent-gated and sandbox-only. A successful ticket update
+  // must not be rolled back because an optional email queue is unavailable.
+  try {
+    const {data:ticket}=await createAdminSupabase().from("support_tickets")
+      .select("user_id,updated_at").eq("id",ticketId).single();
+    if(ticket?.user_id&&ticket.updated_at)await queueNotificationEmail(
+      ticket.user_id,"ticket","ticket:"+ticketId+":"+Date.parse(ticket.updated_at)
+    );
+  } catch { /* optional notification, support mutation remains authoritative */ }
   return NextResponse.redirect(new URL("/admin?ticket=updated", req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

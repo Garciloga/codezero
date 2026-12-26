@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-28",
+  "timezone": "America/Mexico_City",
+  "branch": "feat/orbit-x-integral-20261028",
+  "parent": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5",
+  "codeSha": "3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079",
+  "mainObserved": "59387850a9ace2fa2a8c97e5a95df7294fa77a31",
+  "checks": {
+    "nodeDirected": {
+      "status": "PASS",
+      "pass": 178,
+      "fail": 0,
+      "skip": 0,
+      "new": 15
+    },
+    "inspectorIsolated": {
+      "status": "PASS",
+      "pass": 11,
+      "SSR": 7,
+      "ReactDOM": 4
+    },
+    "previousReactDOMRegression": {
+      "status": "PASS",
+      "pass": 14
+    },
+    "syntaxAndImports": {
+      "status": "PASS",
+      "typedFiles": 5
+    },
+    "cssModules": {
+      "status": "PASS",
+      "references": 47,
+      "tsxFiles": 3
+    },
+    "scriptSyntax": "PASS",
+    "whitespace": "PASS",
+    "fullBuildAndSemanticTypecheck": "BLOCKED",
+    "realSessionsAndRLS": "NOT_RUN",
+    "screenshotsNativeBrowserAndAPK": "BLOCKED"
+  },
+  "sourceSha256": {
+    "app/components/detroid/experience/decision-inspector-model.ts": "d89871922344d2587dcd4ab0fe65efa79a112c00a1dad33ac9d7600ffc6f69a8",
+    "app/components/detroid/experience/decision-inspector.tsx": "030e6a840e810940e51d2a89827fbd0a10c2920cd454992db1de437b192f264e",
+    "app/components/detroid/experience/decision-inspector.module.css": "68e104fa41ea8406f161fcd992def32a441f603564aa2ae87ec5e14ff6ab71db",
+    "app/components/detroid/experience/inspector-copy.ts": "f5b2af61ff4be499ef77656679cd63265a2edc26a225a41ebd4d3a1d5d711111",
+    "app/components/detroid/experience/decision-tree.tsx": "2617fa59cab3be70dc0f0d34d8d74346fd00adef3bfc9ff22e4321b9b8a615b5",
+    "app/components/detroid/experience/decision-tree.module.css": "b917e5283ce939e7a2e85ea9a2b43cdfe8ceea2e39bcae4c480f06a62975ba51",
+    "app/components/detroid/experience/experience-surface.tsx": "2a69786a12454f548407d229339e870bb82e600a32b6f4df85b4a005985d300f"
+  },
+  "reused": [
+    "authorized publicExperienceView Journey",
+    "gateExperienceViews",
+    "publicMetricNames",
+    "comparisonMetricBars",
+    "existing tree navigation and projection"
+  ],
+  "implementation": {
+    "catalogVersion": 1,
+    "implemented": 29,
+    "partial": 6,
+    "missing": 3,
+    "total": 38,
+    "coveragePercent": 76.3,
+    "currentTask": "OX-37 remains partial: no authorized per-decision canonical competency association in current contract"
+  },
+  "limits": [
+    "Synthetic authorized DTO fixtures, not real account data",
+    "ReactDOM in LinkeDOM with media/focus/resize/scroll substituted; no native layout or Android",
+    "No integrated Next build, target lockfile or real session/RLS claim",
+    "No scenario reconstruction or new competency/decision engine"
+  ],
+  "productionChanged": false,
+  "remoteSupabaseChanged": false,
+  "migrationsChanged": false,
+  "billingChanged": false,
+  "publicAPKReplaced": false,
+  "mergeOrDeploy": false
+}

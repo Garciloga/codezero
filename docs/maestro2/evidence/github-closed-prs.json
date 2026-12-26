@@ -1,0 +1,72 @@
+[
+  {
+    "number": 226,
+    "title": "Corregir portada móvil y finanzas a partir de capturas de producción",
+    "branch": "fix/mobile-layout-finance-20261023",
+    "sha": "fcf18ddfca52df788c73fd153d9d1ab636ac8f38",
+    "merged_at": "2026-10-23T22:32:16Z"
+  },
+  {
+    "number": 225,
+    "title": "Completar publicación PR 666: traducciones nuevas y pruebas móviles",
+    "branch": "release/pr666-production-final-20261023",
+    "sha": "0936fcfb6e05b03ee5f8fd97c88ad113959492d4",
+    "merged_at": "2026-10-23T20:59:50Z"
+  },
+  {
+    "number": 224,
+    "title": "Descargas Android · página oficial y enlace protegido por firma/huella",
+    "branch": "release/android-download-page-20261023",
+    "sha": "02e390d6541614e77d4d88d65db00d3b74b35609",
+    "merged_at": "2026-10-23T20:39:55Z"
+  },
+  {
+    "number": 223,
+    "title": "Integración Garciloga · Academia + UI Executive + Mobile 1.2.0 (release controlado)",
+    "branch": "release/integrated-academy-mobile-20261023",
+    "sha": "153b6d6477af4085559bef983f6d63d436b8a70c",
+    "merged_at": "2026-10-23T20:32:38Z"
+  },
+  {
+    "number": 222,
+    "title": "Marketing: retirar demostraciones comerciales del sitio público",
+    "branch": "fix/no-sales-demos-20261023",
+    "sha": "22a0d3d91d5402a2e2b19712062ddf4b8b11ebdc",
+    "merged_at": "2026-10-23T19:46:07Z"
+  },
+  {
+    "number": 221,
+    "title": "[Integrado en #223] PR 666 · Academia y diseño Executive",
+    "branch": "ccr-767e5725-190zdo",
+    "sha": "e63a6d3dab7e40487e8276b5814a8148ea33faa0",
+    "merged_at": null
+  },
+  {
+    "number": 220,
+    "title": "[DRAFT · QA migrada y offline cifrado] Garciloga Mobile Android 1.2.0 + Web READY · gates físicos pendientes",
+    "branch": "feat/mobile-adaptive-workspace-20261023",
+    "sha": "f941ed85a3af168a5296284dcab85721c19e7dba",
+    "merged_at": "2026-10-23T20:15:12Z"
+  },
+  {
+    "number": 219,
+    "title": "Unifica el sistema visual y mejora la experiencia móvil/PWA",
+    "branch": "design/ui-polish-v2",
+    "sha": "e2c5f6ecbcaef000156cb9c8096a6888fc1174ae",
+    "merged_at": "2026-10-23T04:30:23Z"
+  },
+  {
+    "number": 218,
+    "title": "RV-4 · Calidad y certificación del release (no hacer merge hasta «despliega todo»)",
+    "branch": "ccr-404b1519-jv02v3",
+    "sha": "84c47cdf5fb4bfd0c8f01f0e4de8556ed572b61a",
+    "merged_at": "2026-10-23T04:39:25Z"
+  },
+  {
+    "number": 216,
+    "title": "Publicar portada, contenido de producto y soporte MXN/USD protegido",
+    "branch": "codex/deploy-all-20261022",
+    "sha": "4ffabdc4e4a42dbc15bca5aadeb00e453d6b7183",
+    "merged_at": "2026-10-23T01:06:21Z"
+  }
+]

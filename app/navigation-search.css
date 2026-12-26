@@ -1,0 +1,95 @@
+/* Bloque 1 · navegación directa. Scoped, themed and safe-area aware. */
+html[data-design="vivo"] .gx-search-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:44px;max-width:100%;padding:8px 12px;
+  border:1px solid var(--vivo-border, color-mix(in srgb,var(--vivo-text) 18%,transparent));
+  border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);
+  font:inherit;font-weight:650;cursor:pointer;
+}
+html[data-design="vivo"] .gx-search-trigger:hover{background:var(--vivo-soft)}
+.gx-search-trigger .gx-search-icon{font-size:1.4rem;line-height:1}
+.gx-search-trigger kbd{
+  margin-left:8px;padding:3px 6px;font-size:.72rem;font-family:var(--fuente-cuerpo);
+  background:var(--vivo-soft);color:var(--vivo-muted);border-radius:7px;
+}
+.gx-search-overlay{
+  position:fixed;inset:0;z-index:10000;display:flex;justify-content:center;
+  align-items:flex-start;overflow-y:auto;
+  padding:calc(10vh + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
+    calc(24px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+  background:rgba(2,14,10,.72);backdrop-filter:blur(6px);
+}
+html[data-design="vivo"] .gx-search-modal{
+  width:min(100%,620px);max-height:min(72dvh,690px);min-width:0;
+  display:flex;flex-direction:column;gap:14px;
+  background:var(--vivo-surface);color:var(--vivo-text);
+  border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 20%,transparent));
+  border-radius:var(--ds-radius-lg);box-shadow:var(--ds-elevation-4);
+  padding:clamp(16px,3vw,24px);font-family:var(--fuente-cuerpo);
+}
+.gx-search-modal header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+html[data-design="vivo"] .gx-search-modal h2{margin:0;font-family:var(--fuente-cuerpo);font-size:clamp(1.2rem,3vw,1.6rem);letter-spacing:-.02em;color:var(--vivo-text)}
+.gx-search-modal header p{margin:5px 0 0;color:var(--vivo-muted);font-size:.8rem}
+html[data-design="vivo"] .gx-search-close{
+  flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;
+  padding:0;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 18%,transparent));
+  border-radius:12px;background:var(--vivo-soft);color:var(--vivo-text);font-size:1.55rem;cursor:pointer;
+}
+html[data-design="vivo"] .gx-search-modal input[type="search"]{
+  width:100%;min-height:52px;padding:13px 16px;
+  border-radius:12px!important;border:1px solid var(--vivo-border-strong,var(--vivo-text));
+  background:var(--vivo-bg);color:var(--vivo-text);
+  font:inherit;outline-offset:3px;
+}
+.gx-search-modal nav{overflow-y:auto;overscroll-behavior:contain;min-height:0;display:grid;align-content:start;gap:6px}
+html[data-design="vivo"] .gx-search-result{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  min-height:56px;padding:10px 14px;border-radius:12px;text-decoration:none;
+  background:transparent;color:var(--vivo-text);border:1px solid transparent;
+}
+.gx-search-result>span:first-child{min-width:0;display:grid;gap:3px}
+.gx-search-result strong{font-size:.92rem;overflow-wrap:anywhere}
+.gx-search-result small{color:var(--vivo-muted);font-size:.75rem}
+html[data-design="vivo"] .gx-search-result:hover,html[data-design="vivo"] .gx-search-result.gx-search-active{
+  border-color:var(--vivo-border,transparent);background:var(--vivo-soft);
+}
+.gx-search-empty{padding:18px 12px;color:var(--vivo-muted)}
+html[data-design="vivo"] .gx-search-modal :focus-visible,
+html[data-design="vivo"] .gx-search-trigger:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
+@media(max-width:500px){
+  html[data-design="vivo"] .gx-search-trigger{padding:8px 10px}
+  .gx-search-trigger kbd{display:none}
+  .gx-search-overlay{padding:env(safe-area-inset-top,0px) 0 0;align-items:stretch}
+  html[data-design="vivo"] .gx-search-modal{width:100%;max-height:none;min-height:0;border-radius:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.gx-search-overlay{backdrop-filter:none}}
+
+/* Unified with F6 single-row header (PR #191): one search instance for all viewports. */
+html[data-design="vivo"] .vivo-search-slot{min-width:0;width:100%;margin-block:4px 8px}
+html[data-design="vivo"] .vivo-search-slot .gx-search-trigger{
+  width:100%;justify-content:flex-start;background:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 7%,transparent);
+  border-color:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 16%,transparent);
+  color:var(--vivo-sidebar-text,#fff);border-radius:12px;
+}
+html[data-design="vivo"] .vivo-search-slot .gx-search-trigger kbd{margin-left:auto;background:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 11%,transparent);color:var(--vivo-sidebar-muted,#fff)}
+@media(max-width:900px){
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar{grid-template-columns:minmax(0,1fr) 44px 44px auto;column-gap:5px;}
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo{grid-column:1;max-width:min(34vw,145px)}
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-search-slot{
+    grid-column:2;grid-row:1;width:44px;margin:0;display:flex;align-items:center;justify-content:center;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-mobile-header-actions{grid-column:3;grid-row:1}
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-mobile-navigation{grid-column:4;grid-row:1}
+  html[data-design="vivo"] .vivo-search-slot .gx-search-trigger{
+    flex:none;min-width:44px;width:44px;height:44px;min-height:44px;
+    padding:0;justify-content:center;border-radius:12px;gap:0;
+  }
+  html[data-design="vivo"] .vivo-search-slot .gx-search-trigger .gx-search-icon{font-size:1.6rem}
+  html[data-design="vivo"] .vivo-search-slot .gx-search-trigger > span:not(.gx-search-icon),
+  html[data-design="vivo"] .vivo-search-slot .gx-search-trigger kbd{display:none}
+}
+@media(max-width:360px){
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar{gap:3px;padding-inline:10px;}
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo{max-width:min(31vw,110px)}
+}
+@media print{html[data-design="vivo"] .vivo-search-slot{display:none}}

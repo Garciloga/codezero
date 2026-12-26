@@ -1,0 +1,58 @@
+/*
+ * Optional-measurement banner: a compact bar pinned to the bottom of the screen.
+ * It never covers the main content or the primary calls to action.
+ * Uses Garciloga tokens with fallbacks, because it renders on every page.
+ */
+html[data-design="vivo"] .card.consent-banner {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  gap: 1rem 2rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--vivo-text, #142B24) 14%, transparent);
+  border-radius: 12px;
+  background: var(--vivo-surface, #FFFEFB);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--vivo-text, #142B24) 6%, transparent), 0 24px 48px -24px color-mix(in srgb, var(--vivo-text, #142B24) 35%, transparent);
+  animation: consent-in 320ms cubic-bezier(.22, 1, .36, 1) both;
+}
+html[data-design="vivo"] .card.consent-banner .consent-copy { flex: 1 1 auto; min-width: 0; }
+html[data-design="vivo"] .card.consent-banner h2 {
+  margin: 0 0 .2rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+html[data-design="vivo"] .card.consent-banner p {
+  margin: 0;
+  max-width: none;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+html[data-design="vivo"] .card.consent-banner .consent-actions { flex: none; flex-wrap: nowrap; }
+html[data-design="vivo"] .card.consent-banner .btn {
+  min-height: 40px;
+  padding: .5rem 1rem;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+@keyframes consent-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 760px) {
+  html[data-design="vivo"] .card.consent-banner {
+    inset: auto 8px 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+    padding: .9rem 1rem;
+  }
+  html[data-design="vivo"] .card.consent-banner .consent-actions { flex-wrap: nowrap; }
+  html[data-design="vivo"] .card.consent-banner .btn { flex: 1 1 0; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .card.consent-banner { animation: none; }
+}

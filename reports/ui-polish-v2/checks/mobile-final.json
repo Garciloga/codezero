@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "name": "typecheck",
+      "code": 0
+    },
+    {
+      "name": "test",
+      "code": 0,
+      "tests": 1027,
+      "pass": 1027,
+      "log": "mobile-final-test.log"
+    },
+    {
+      "name": "focused-tests",
+      "code": 0,
+      "tests": 18
+    },
+    {
+      "name": "production-build",
+      "code": 0,
+      "fixture": "role-training-browser-check.mjs; GARCILOGA_TOOL_LABS=1"
+    }
+  ],
+  "roleScreens": 70,
+  "text200Screens": 8,
+  "deviceChecks": "User reported navigation, filters, screen readers, system text and HTTPS PWA installation/startup/offline/recovery passed on iPhone and Android; versions unspecified",
+  "preview": {
+    "url": "https://codezero-byu1jy06g-codezerov1.vercel.app",
+    "id": "dpl_EnnuZNKGNqhUf9FbcR6ayuVW9Lhi",
+    "sourceCommit": "3e20115e757a22699f1100859ab2ee4ec4d9ba8c",
+    "state": "READY",
+    "offlineHttp": 200,
+    "productionDeployed": false
+  }
+}

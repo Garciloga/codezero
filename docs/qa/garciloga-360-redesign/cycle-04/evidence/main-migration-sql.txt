@@ -1,0 +1,5 @@
+PASS production migration applies cleanly on the base schema
+PASS imports the 19 courses with translations
+PASS publishing requires the owner's recorded approval
+PASS authenticated users cannot call import, approval or publication
+4 checks passed

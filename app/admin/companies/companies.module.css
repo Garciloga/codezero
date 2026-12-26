@@ -1,0 +1,79 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.page > header h1 { margin: 0; }
+.page > p { max-width: 80ch; margin: 0; line-height: 1.6; }
+.page > p[role="status"] {
+  max-width: none;
+  padding: var(--gds-space-4, 16px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+}
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.page :global(.card) {
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.page :global(.card) h2 { margin: 0 0 var(--gds-space-3, 12px); font-size: var(--gds-text-xl, 1.5rem); overflow-wrap: anywhere; }
+.page :global(.card) p { max-width: 76ch; line-height: 1.6; overflow-wrap: anywhere; }
+.page :global(.card) ul { display: grid; gap: 8px; padding-inline-start: 22px; }
+.page :global(.card) li { overflow-wrap: anywhere; }
+.page form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3, 12px) var(--gds-space-4, 16px); min-width: 0; margin-block: var(--gds-space-4, 16px); }
+.page form label { display: grid; align-content: start; gap: 8px; min-width: 0; font-weight: 600; }
+.page form :is(input:not([type="hidden"], [type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--gds-line-strong, var(--vivo-border));
+  border-radius: var(--gds-radius-sm, 10px);
+  background: var(--gds-surface, var(--vivo-surface));
+  color: var(--gds-ink, var(--vivo-text));
+  font: inherit;
+  font-size: 16px;
+}
+.page form textarea { min-height: 120px; resize: vertical; }
+.page form label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; }
+.page input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--gds-primary, var(--vivo-primary)); }
+.page :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.page :global(.btn):disabled { opacity: .45; cursor: not-allowed; }
+.page form > :global(.btn) { grid-column: 1 / -1; justify-self: start; }
+.setup > nav ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.setup > nav li { min-width: 0; padding: 12px; border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); background: var(--gds-surface, var(--vivo-surface)); font-weight: 600; overflow-wrap: anywhere; }
+.setup > nav li:has([aria-current="step"]) { border-color: var(--gds-primary, var(--vivo-primary)); }
+.setup > nav a { display: block; color: inherit; text-decoration: none; }
+.setup > nav a[aria-current="step"] { color: var(--gds-primary, var(--vivo-primary)); }
+.setup :global(.card) > form + form { padding-top: var(--gds-space-4, 16px); border-top: 1px solid var(--gds-line, var(--vivo-border)); }
+.setup :global(.card) > form h3 { grid-column: 1 / -1; margin: 0; }
+.setup fieldset { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); }
+.setup fieldset legend { padding-inline: 4px; font-weight: 600; }
+.page :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 800px) { .setup > nav ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .page { gap: var(--gds-space-4, 16px); }
+  .page :global(.card) { padding: var(--gds-space-4, 16px); }
+  .page form { grid-template-columns: minmax(0, 1fr); }
+  .page form > :global(.btn), .actions > :global(.btn), .setup > p > :global(.btn) { width: 100%; justify-self: stretch; }
+}
+@media (forced-colors: active) { .setup > nav li:has([aria-current="step"]) { border-color: Highlight; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-inline:12px}
+ :global(html[data-mobile-experience="classic"]) .page > header h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page :global(.card){padding:12px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .page form{grid-template-columns:minmax(0,1fr);gap:10px}
+ :global(html[data-mobile-experience="classic"]) .setup > nav ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :global(html[data-mobile-experience="classic"]) .setup > nav li{padding:10px;overflow-wrap:anywhere}
+}

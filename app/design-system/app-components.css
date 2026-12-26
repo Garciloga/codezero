@@ -1,0 +1,409 @@
+/*
+ * Private learner pages · Garciloga design system (tokens in tokens.css).
+ *
+ * Applies to <main class="... gds-app"> inside the signed-in shell (.vivo-content).
+ * It is the last word for the shared "gx" page pieces, which several dated sheets
+ * style in competing ways (fonts, heading sizes, spacing). One scope prefix keeps
+ * every rule at the same strength; no !important, no backdrop-filter.
+ */
+
+/* ---------- Page heading: same look on every learner page ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading {
+  gap: var(--gds-space-3);
+  max-width: none;
+  padding-top: clamp(var(--gds-space-4), 3vw, var(--gds-space-6));
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading h1 {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+  color: var(--vivo-text);
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading > p:not(.gx-eyebrow) {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-md);
+  line-height: 1.55;
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading .gx-eyebrow {
+  margin: 0;
+  color: var(--vivo-primary);
+  font-size: var(--gds-text-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* Heading with a side action (Mi cuenta, Mis tickets). */
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row > div:first-child {
+  display: grid;
+  flex: 1 1 28rem;
+  gap: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row > :not(:first-child) { flex: none; }
+
+/* ---------- Section headings inside cards: brand heading font, one weight ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app :is(.gx-mission, .gx-panel, .card) :is(h2, h3) {
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gx-mission h2 { font-size: var(--gds-text-xl); }
+html[data-design="vivo"] .vivo-content main.gds-app .gx-panel h2 { font-size: var(--gds-text-lg); }
+
+/* ---------- First steps (Primeros pasos) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gds-space-4);
+  margin: var(--gds-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  margin: 0;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li > :is(h3, p) { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li > .btn { margin-top: auto; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-note {
+  margin: var(--gds-space-4) 0 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-3);
+}
+
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Toolbar: filters on the left, page action on the right ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar > :is(nav, div) { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar form { margin: 0; }
+
+/* ---------- Card grid: lists of equal items (cases, resources) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: var(--gds-space-4);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  margin: 0;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > :is(h2, h3, p) { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > .btn { margin-top: auto; }
+
+/* ---------- Link grid: related tools as tiles instead of a cloud of buttons ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--gds-space-2);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 3.25rem;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--gds-duration-fast, 140ms) ease, transform var(--gds-duration-fast, 140ms) ease;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a::after { content: "→"; color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a:hover { border-color: var(--vivo-primary); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a { transition: none; } }
+
+/* ---------- Bulk import: seats + checklist side by side, then numbered steps ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-import-intro {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: var(--gds-space-4);
+  align-items: start;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-check-list > li {
+  padding: var(--gds-space-1) var(--gds-space-3);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-pill);
+  background: var(--vivo-surface);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps {
+  display: grid;
+  gap: var(--gds-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: gds-step;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li {
+  position: relative;
+  padding-inline-start: 3.5rem;
+  counter-increment: gds-step;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::before {
+  content: counter(gds-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--gds-space-4);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--vivo-primary);
+  color: #fff;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-weight: 700;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1.25rem;
+  top: calc(var(--gds-space-4) + 2.75rem);
+  bottom: calc(-1 * var(--gds-space-5));
+  border-inline-start: 2px dashed var(--gds-line-strong);
+}
+@media (max-width: 760px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-import-intro { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li { padding-inline-start: 0; padding-top: 3rem; }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::before { top: 0; }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::after { display: none; }
+}
+
+/* ---------- People overview: avatar, role, progress (onboarding, growth plans) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--gds-space-2) var(--gds-space-3);
+  margin: 0;
+  padding: var(--gds-space-4);
+  color: var(--vivo-text);
+  text-decoration: none;
+  transition: transform var(--gds-duration-fast) ease, border-color var(--gds-duration-fast) ease;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person:hover { transform: translateY(-2px); border-color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vivo-primary) 14%, var(--vivo-surface));
+  color: var(--vivo-primary);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-weight: 700;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person-text { display: grid; min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person-text small, html[data-design="vivo"] .vivo-content main.gds-app .gds-person-meta { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person .gds-progress, html[data-design="vivo"] .vivo-content main.gds-app .gds-person-meta { grid-column: 1 / -1; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-progress {
+  display: block;
+  height: .5rem;
+  overflow: hidden;
+  border-radius: var(--gds-radius-pill);
+  background: color-mix(in srgb, var(--vivo-primary) 12%, var(--vivo-surface));
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--vivo-primary); }
+
+/* ---------- 30/60/90 phases side by side ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-phase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--gds-space-3);
+  margin-top: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-phase {
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: color-mix(in srgb, var(--vivo-primary) 3%, var(--vivo-surface));
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-phase h3 { margin: 0 0 var(--gds-space-2); font-size: var(--gds-text-md); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-phase ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: var(--gds-space-2); }
+
+/* ---------- Reference material folded at the end (manager kit) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app details.gds-kit > summary { cursor: pointer; font-weight: 700; font-family: var(--font-orbit-heading, var(--fuente-titulo)); }
+html[data-design="vivo"] .vivo-content main.gds-app details.gds-kit[open] > summary { margin-bottom: var(--gds-space-3); }
+@media (prefers-reduced-motion: reduce) { html[data-design="vivo"] .vivo-content main.gds-app .gds-person { transition: none; } html[data-design="vivo"] .vivo-content main.gds-app .gds-person:hover { transform: none; } }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person[aria-current="true"] { border-color: var(--vivo-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivo-primary) 30%, transparent); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person[aria-current="true"] .gds-avatar { background: var(--vivo-primary); color: #fff; }
+
+/* ---------- Choices as cards (radios / checkboxes) and inline callouts ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice-group { display: grid; gap: var(--gds-space-2); margin: var(--gds-space-3) 0; padding: 0; border: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice-group > legend { margin-bottom: var(--gds-space-2); padding: 0; font-weight: 700; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice-group:has(> .gds-choice) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--gds-space-2); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-3);
+  min-height: 3rem;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--vivo-surface);
+  cursor: pointer;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice:has(input:checked) { border-color: var(--vivo-primary); background: color-mix(in srgb, var(--vivo-primary) 6%, var(--vivo-surface)); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-choice input { accent-color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-callout { padding: var(--gds-space-3) var(--gds-space-4); border-inline-start: 4px solid var(--gds-accent); border-radius: var(--gds-radius-sm); background: color-mix(in srgb, var(--gds-accent) 10%, var(--vivo-surface)); color: var(--vivo-text); }
+
+/* ---------- Workspace split: what exists on the left, "create" on the right ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+  gap: var(--gds-space-5);
+  align-items: start;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-main { display: grid; gap: var(--gds-space-4); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side { display: grid; gap: var(--gds-space-4); position: sticky; top: var(--gds-space-5); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split :is(.gds-split-main, .gds-split-side) > .card { margin: 0; }
+@media (max-width: 1080px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-split { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side { position: static; }
+}
+
+/* ---------- Forms in cards: short fields side by side, long fields full width ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app form.card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gds-space-3) var(--gds-space-4);
+  align-items: end;
+}
+html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(h2, h3, p, fieldset, details, textarea, .gds-callout, div, ul, ol, table), html[data-design="vivo"] .vivo-content main.gds-app form.card > label:has(textarea, select[multiple]), html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(button, .btn) { grid-column: 1 / -1; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(button, .btn) { justify-self: start; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > label { display: grid; gap: var(--gds-space-1); margin: 0; font-weight: 600; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > label > :is(input, select, textarea) { width: 100%; font-weight: 400; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side form.card { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  html[data-design="vivo"] .vivo-content main.gds-app form.card { grid-template-columns: minmax(0, 1fr); }
+}
+/* Several actions on the right of a heading row. */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-heading-actions { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); align-items: center; }
+/* Message feed (Comunicador): one row per message with a divider, author and time on top. */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list ol { list-style: none; margin: var(--gds-space-3) 0 0; padding: 0; display: grid; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li { padding: var(--gds-space-3) 0; border-top: 1px solid var(--vivo-border, #e6eae7); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li time { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li > p { margin: .35rem 0 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li form { margin-top: .5rem; }
+/* Form fields fill their grid cell; labels that wrap their control stack label over control. */
+html[data-design="vivo"] .vivo-content main.gds-app form.card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset { display: grid; gap: var(--gds-space-3); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset label { display: grid; gap: 6px; align-items: start; }
+/* ---------- Garciloga Talent plans: pricing cards side by side ----------
+ * /talent/planes renders in the public layout (no .vivo-content), so these rules are scoped to the page itself. */
+body main.gds-app:not(#_) form.card.talent-manage { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 18px; }
+body main.gds-app:not(#_) form.card.talent-manage > label { display: grid; gap: 6px; flex: 1 1 22rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-note { padding: 12px 14px; border-radius: 12px; border-inline-start: 4px solid #d97706; background: color-mix(in srgb, #d97706 10%, transparent); }
+body main.gds-app:not(#_) .talent-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; align-items: start; margin-top: var(--gds-space-4); }
+body main.gds-app:not(#_) .talent-plan { display: grid; gap: 12px; margin: 0; padding: 20px 22px; }
+body main.gds-app:not(#_) .talent-plan.is-selected { border-color: var(--vivo-primary, #09634d); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivo-primary, #09634d) 25%, transparent); }
+body main.gds-app:not(#_) .talent-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body main.gds-app:not(#_) .talent-plan-head h2 { margin: 0; font-size: 1.3rem; }
+body main.gds-app:not(#_) .talent-plan-badge { padding: 3px 10px; border-radius: 999px; background: var(--vivo-primary, #09634d); color: var(--user-accent-foreground, #fff); font-size: .75rem; font-weight: 700; }
+body main.gds-app:not(#_) .talent-plan-price { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+body main.gds-app:not(#_) .talent-plan-price strong { font-family: var(--font-orbit-heading, var(--fuente-titulo)); font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+body main.gds-app:not(#_) .talent-plan-price span { color: var(--vivo-muted, #5d6a63); font-size: .9rem; }
+body main.gds-app:not(#_) .talent-plan-specs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body main.gds-app:not(#_) .talent-plan-specs li { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--vivo-primary, #09634d) 8%, transparent); font-size: .82rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-prices { display: grid; gap: 6px; margin: 0; padding: 12px 0; border-block: 1px solid var(--vivo-border, #e3e7e4); }
+body main.gds-app:not(#_) .talent-plan-prices > div { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; }
+body main.gds-app:not(#_) .talent-plan-prices dt { color: var(--vivo-muted, #5d6a63); }
+body main.gds-app:not(#_) .talent-plan-prices dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+body main.gds-app:not(#_) .talent-plan-tax { margin: 0; color: var(--vivo-muted, #5d6a63); font-size: .8rem; }
+body main.gds-app:not(#_) form.talent-plan-form { display: block !important; margin: 0; }
+body main.gds-app:not(#_) .talent-plan-form fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+body main.gds-app:not(#_) .talent-plan-form legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
+body main.gds-app:not(#_) .talent-plan-form label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-form select { width: 100%; box-sizing: border-box; }
+body main.gds-app:not(#_) .talent-plan-form label.talent-plan-terms { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; font-weight: 400; font-size: .82rem; color: var(--vivo-muted, #5d6a63); line-height: 1.5; }
+body main.gds-app:not(#_) .talent-plan-form .btn { width: 100%; justify-content: center; min-height: 44px; }
+body main.gds-app:not(#_) .talent-plan-form fieldset:disabled .btn { opacity: .55; cursor: not-allowed; }
+
+/* ---------- Accounts (free organizations, notification sandbox): rows with an action on the right ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list { display: grid; margin: var(--gds-space-3) 0 0; padding: 0; list-style: none; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gds-space-2) var(--gds-space-4); padding: var(--gds-space-3) 0; border-top: 1px solid var(--gds-line); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li:first-child { border-top: 0; padding-top: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li > span:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 14rem; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li > span:not(.gds-heading-actions) { overflow-wrap: anywhere; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list small { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li > span:last-child:not(:first-child):not(.gds-heading-actions) { display: grid; justify-items: end; gap: 2px; text-align: end; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list form, html[data-design="vivo"] .vivo-content main.gds-app .gds-heading-actions form { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-status-pill { padding: 2px var(--gds-space-3); border: 1px solid var(--gds-line); border-radius: var(--gds-radius-pill); background: var(--vivo-surface); font-size: var(--gds-text-sm); font-weight: 600; white-space: nowrap; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person.gds-person-static:hover { transform: none; border-color: var(--gds-line); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-person form.gds-person-meta { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-kpi .gds-progress { margin-top: auto; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a { overflow-wrap: anywhere; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-clock-actions { display: flex; flex-wrap: wrap; gap: var(--gds-space-3); align-items: end; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-clock-form { display: grid; gap: var(--gds-space-2); margin: 0; flex: 1 1 16rem; max-width: 28rem; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-clock-form label { display: grid; gap: var(--gds-space-1); font-weight: 600; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-clock-form textarea { width: 100%; box-sizing: border-box; font-weight: 400; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-clock-form > .btn { justify-self: start; }
+html[data-design="vivo"] .vivo-content main.gds-app form.gds-stack-form label.gds-check { display: flex; align-items: flex-start; gap: var(--gds-space-2); font-weight: 400; }
+html[data-design="vivo"] .vivo-content main.gds-app form.gds-stack-form label.gds-check > input { flex: none; width: auto; margin-top: .2em; accent-color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-price-line strong { font-family: var(--font-orbit-heading, var(--fuente-titulo)); font-size: var(--gds-text-lg); }
+html[data-design="vivo"] .vivo-content main.gds-app .card.gds-narrow-card { max-width: 40rem; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-table-scroll { overflow-x: auto; }
+html[data-design="vivo"] .vivo-content main.gds-app .card > .gds-check-list { margin-block: var(--gds-space-3); }
+@media (max-width: 760px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li > span:last-child:not(:first-child):not(.gds-heading-actions) { justify-items: start; text-align: start; }
+}
+/* ---------- Admin: filter row, ticket queue ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-filter-row { display: flex; flex-wrap: wrap; gap: var(--gds-space-3); align-items: end; margin: 0 0 var(--gds-space-4); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-filter-row label { display: grid; gap: var(--gds-space-1); font-weight: 600; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket-list { display: grid; gap: var(--gds-space-3); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket { display: grid; gap: var(--gds-space-1); margin: 0; color: var(--vivo-text); text-decoration: none; transition: border-color var(--gds-duration-fast) ease; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket:hover { border-color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket > p { margin: 0; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .card details > summary { cursor: pointer; font-weight: 600; margin-top: var(--gds-space-3); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack { display: grid; gap: var(--gds-space-4); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack > .gds-split-main { display: grid; gap: var(--gds-space-4); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack > .gds-split-main > .card { margin: 0; }

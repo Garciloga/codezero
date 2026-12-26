@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createPreview} from '../scripts/lib/nara-orchestrator-v12.mjs';
+import {createEditorialPreview,evaluateReview} from '../scripts/lib/nara-editorial-v13.mjs';
+const root=new URL('../docs/nara/',import.meta.url),read=p=>readFileSync(new URL(p,root)),load=p=>JSON.parse(read(p));
+const bytes=read('answers-v11-candidate.json'),candidateSha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const inputs={a:JSON.parse(bytes),graph:load('semantic-v8-candidate.json'),neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha};
+const aliases=load('v13-editorial-paraphrases.json'),bank=load('customer-questions-1000.json'),prior=load('orchestrator-v12-evaluation.json'),get=createEditorialPreview(inputs,aliases,bank);
+test('bank and review queue reproduce',()=>{const e=evaluateReview(createPreview(inputs),get,bank,prior,aliases);assert.deepEqual(e,load('v13-editorial-evaluation.json').evaluation);assert.equal(e.before,16);assert.equal(e.after,51);assert.equal(e.lost,0);assert.ok(e.negatives.every(x=>x.abstained));assert.ok(e.negativeChecks.every(x=>x.abstained));});
+test('aliases cannot select a different corpus or invalid FAQ',()=>{assert.throws(()=>createEditorialPreview(inputs,{...aliases,candidateBlobSha:'0'.repeat(40)},bank));assert.throws(()=>createEditorialPreview(inputs,{...aliases,entries:[{...aliases.entries[0],faqIndex:999}]},bank));});
+test('new previews preserve literal evidence and approval boundaries',()=>{for(const row of bank.cases){const p=get(row.question);assert.equal(p.productionApproved,false);assert.equal(p.requiresLiveSourceCheck,true);assert.deepEqual(p.actions,[]);if(p.mode==='editorial_exact_alias'){const e=aliases.entries.find(x=>x.id===row.id),g=inputs.a.guides.find(x=>x.slug===e.slug);assert.equal(p.sections[0].text,g.faqs[e.faqIndex].answer);assert.equal(p.requiresHumanReview,true);}}});

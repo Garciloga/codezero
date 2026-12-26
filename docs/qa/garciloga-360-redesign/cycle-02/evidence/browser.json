@@ -1,0 +1,41 @@
+{
+  "scope": "local Next + synthetic Auth + real PGlite; not remote or physical",
+  "results": [
+    {
+      "name": "all nine professional routes expose only their own real catalog and retain server plan gates",
+      "status": "PASS"
+    },
+    {
+      "name": "professional map preserves pending prerequisites and selection never posts progress",
+      "status": "PASS"
+    },
+    {
+      "name": "course setup uses existing editorial approval and published version",
+      "status": "PASS"
+    },
+    {
+      "name": "course map is navigable without overflow or writes at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "course map is navigable without overflow or writes at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "course map is navigable without overflow or writes at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "course map is navigable without overflow or writes at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "course map is navigable without overflow or writes at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit read updates map while another account and version stay independent",
+      "status": "PASS"
+    }
+  ]
+}

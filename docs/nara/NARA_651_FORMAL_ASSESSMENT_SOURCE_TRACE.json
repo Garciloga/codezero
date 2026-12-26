@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-17",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Code trace for candidate #651; the two practice types and feature flags must not be conflated. Not certification.",
+  "totalCases": 1,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 651,
+      "question": "¿Puedo evaluar una habilidad mediante una actividad práctica?",
+      "sourceGuideUrl": "https://garciloga.com/guias/practica-guiada",
+      "codeEvidence": [
+        {
+          "path": "app/practice/page.tsx",
+          "blobSha": "59996847764f31c9050db6a14a3f3520211cf938",
+          "matchedLine": 26,
+          "needle": "<p>Trabaja con casos ficticios de Customer Success, soporte e integraciones. Este progreso es privad",
+          "sourceExcerpt": "<p>Trabaja con casos ficticios de Customer Success, soporte e integraciones. Este progreso es privado y no sustituye las evaluaciones del curso.</p>"
+        },
+        {
+          "path": "lib/role-training-policy.ts",
+          "blobSha": "bc543fd7577730a10a7212f76d8d04f5993f5d98",
+          "matchedLine": 3,
+          "needle": "export function roleTrainingEnabled(env:Record<string,string|undefined>=process.env){",
+          "sourceExcerpt": "export function roleTrainingEnabled(env:Record<string,string|undefined>=process.env){"
+        },
+        {
+          "path": "lib/role-training-policy.ts",
+          "blobSha": "bc543fd7577730a10a7212f76d8d04f5993f5d98",
+          "matchedLine": 4,
+          "needle": "return env.CODEZERO_ROLE_TRAINING==='1'&&(workspaceSandboxEnabled(env)||(env.CODEZERO_ROLE_TRAINING_",
+          "sourceExcerpt": "return env.CODEZERO_ROLE_TRAINING==='1'&&(workspaceSandboxEnabled(env)||(env.CODEZERO_ROLE_TRAINING_PRODUCTION==='1'&&workspaceProductionEnabled(env)));"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 74,
+          "needle": "{params.result&&<p role=\"status\">{diploma?.data?'Diploma de ruta registrado en tus certificados.':'C",
+          "sourceExcerpt": "{params.result&&<p role=\"status\">{diploma?.data?'Diploma de ruta registrado en tus certificados.':'Cambios guardados. La autoevaluación permanece provisional hasta revisión.'}</p>}"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 85,
+          "needle": "{activities.map(a=><section className=\"card\" key={a.key} id={a.key} style={{marginTop:20}}><h2>{a.ti",
+          "sourceExcerpt": "{activities.map(a=><section className=\"card\" key={a.key} id={a.key} style={{marginTop:20}}><h2>{a.title}</h2><p>{a.route==='common'?'Tronco común':`${routeTitle} · nivel ${a.level}`} · {a.hours} h estimadas · {a.kind}</p><p>Competencias: {a.competencies.map(k=>COMPETENCIES[k]).join(' · ')}</p>{a.key.startsWith('solutions-project-')&&<details open><"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 86,
+          "needle": "{a.sourceRubric&&<details><summary>Criterios canónicos de Cuenta Faro</summary><ul>{a.sourceRubric.m",
+          "sourceExcerpt": "{a.sourceRubric&&<details><summary>Criterios canónicos de Cuenta Faro</summary><ul>{a.sourceRubric.map(r=><li key={r}>{r}</li>)}</ul><p>La revisión nueva registra cada competencia en escala 0–4; no convierte automáticamente la nota del caso existente.</p></details>}"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 88,
+          "needle": "<form action=\"/api/role-training\" method=\"post\"><input type=\"hidden\" name=\"action\" value=\"submit\"/><",
+          "sourceExcerpt": "<form action=\"/api/role-training\" method=\"post\"><input type=\"hidden\" name=\"action\" value=\"submit\"/><input type=\"hidden\" name=\"route\" value={route}/><input type=\"hidden\" name=\"activity\" value={a.key}/><input type=\"hidden\" name=\"request_id\" value={randomUUID()}/>{org&&<input type=\"hidden\" name=\"organization_id\" value={org}/>} {a.kind==='exercise'&&<i"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 90,
+          "needle": "{a.kind!=='exercise'&&<><TextArea label=\"Tu entregable, con datos ficticios\" name=\"draft\" maxLength=",
+          "sourceExcerpt": "{a.kind!=='exercise'&&<><TextArea label=\"Tu entregable, con datos ficticios\" name=\"draft\" maxLength={24000} minLength={120} placeholder={t(a.template)} isRequired rows={9} /><DraftAutosave userId={session.user.id} draftId={(org??\"personal\")+\":\"+route+\":\"+a.key} submitted={params.result==='saved'}/><Select label=\"Apoyo usado\" name=\"assistance\" defau"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 92,
+          "needle": "<Button type=\"submit\">{a.kind==='project'||a.kind==='capstone'?'Enviar para revisión humana':a.kind=",
+          "sourceExcerpt": "<Button type=\"submit\">{a.kind==='project'||a.kind==='capstone'?'Enviar para revisión humana':a.kind==='exercise'?'Enviar evaluación':'Guardar práctica y autoevaluación'}</Button><p>Actividades obligatorias incluidas en el piloto; no consumen cuota de proyectos. Reenviar la misma solicitud no duplica evidencia.</p>"
+        },
+        {
+          "path": "app/role-training/page.tsx",
+          "blobSha": "a4411b7492f5cdb706dab038345ab505083e52d2",
+          "matchedLine": 99,
+          "needle": "<section className=\"card\"><h2>Diploma de ruta ampliada</h2><p>Requiere capstone aprobado con revisió",
+          "sourceExcerpt": "<section className=\"card\"><h2>Diploma de ruta ampliada</h2><p>Requiere capstone aprobado con revisión humana y nivel 3 validado en las competencias de peso Alto del perfil del puesto. Para Customer Success se conserva su perfil canónico; en las otras rutas se usa tu perfil del puesto seleccionado. La elegibilidad se comprueba en servidor; no depend"
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 24,
+          "needle": "if(!roleTrainingEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect(",
+          "sourceExcerpt": "if(!roleTrainingEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect('/login');"
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 29,
+          "needle": "// Enforce reviewer authorization BEFORE querying submission content.",
+          "sourceExcerpt": "// Enforce reviewer authorization BEFORE querying submission content."
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 39,
+          "needle": "const access=learningReviewerAccess({",
+          "sourceExcerpt": "const access=learningReviewerAccess({"
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 43,
+          "needle": "if(!access.allowed)notFound();",
+          "sourceExcerpt": "if(!access.allowed)notFound();"
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 56,
+          "needle": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Revisión humana ·",
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap\"><header className=\"gx-heading\"><h1>Revisión humana · formación por puesto</h1></header><p>{TRAINING_NOTICE}</p><p>Supervisores y managers califican entregables y proyectos dentro de su alcance. Si el proyecto tiene flujo, únicamente revisan las personas elegidas en el paso activo. Capstones: Administr"
+        },
+        {
+          "path": "app/role-training/review/page.tsx",
+          "blobSha": "2317e68397e75bf813be9a0d998c0a4a9b08fa74",
+          "matchedLine": 57,
+          "needle": "{eligible.map(({s,activity,run})=>{const latest=run?votes.data?.find(e=>e.submission_id===s.id&&e.st",
+          "sourceExcerpt": "{eligible.map(({s,activity,run})=>{const latest=run?votes.data?.find(e=>e.submission_id===s.id&&e.stage_index===run.current_stage):history.data?.find(e=>e.submission_id===s.id);const canReview=!run||run.state!=='approved'&&run.snapshot[run.current_stage]?.reviewers.some(p=>p.id===session.user.id);return <section className=\"card\" key={s.id} style={{"
+        },
+        {
+          "path": "app/api/role-training/route.ts",
+          "blobSha": "32c16e7553393659ac7e62e2190e2b2a4904394d",
+          "matchedLine": 56,
+          "needle": "if(action==='submit'){",
+          "sourceExcerpt": "if(action==='submit'){"
+        },
+        {
+          "path": "app/api/role-training/route.ts",
+          "blobSha": "32c16e7553393659ac7e62e2190e2b2a4904394d",
+          "matchedLine": 64,
+          "needle": "if(activity.kind!=='exercise'&&activity.competencies.some(k=>!f.has('score_'+k)))return new Response",
+          "sourceExcerpt": "if(activity.kind!=='exercise'&&activity.competencies.some(k=>!f.has('score_'+k)))return new Response(null,{status:400});"
+        },
+        {
+          "path": "app/api/role-training/route.ts",
+          "blobSha": "32c16e7553393659ac7e62e2190e2b2a4904394d",
+          "matchedLine": 65,
+          "needle": "const scores=Object.fromEntries(activity.competencies.map(k=>[k,Number(f.get('score_'+k))]));",
+          "sourceExcerpt": "const scores=Object.fromEntries(activity.competencies.map(k=>[k,Number(f.get('score_'+k))]));"
+        },
+        {
+          "path": "app/api/role-training/route.ts",
+          "blobSha": "32c16e7553393659ac7e62e2190e2b2a4904394d",
+          "matchedLine": 67,
+          "needle": "if(!validScores(scores))return new Response(null,{status:400});",
+          "sourceExcerpt": "if(!validScores(scores))return new Response(null,{status:400});"
+        },
+        {
+          "path": "app/api/role-training/route.ts",
+          "blobSha": "32c16e7553393659ac7e62e2190e2b2a4904394d",
+          "matchedLine": 72,
+          "needle": "({error}=await admin.rpc('submit_training_practice',{p_actor:session.user.id,p_activity:catalog.id,p",
+          "sourceExcerpt": "({error}=await admin.rpc('submit_training_practice',{p_actor:session.user.id,p_activity:catalog.id,p_request:id,p_org:org,p_draft:draft,p_scores:scores,p_assistance:assistance,p_answers:answers,"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 11,
+          "needle": "if(!roleTrainingEnabled())return new Response(null,{status:404});if(!trustedWorkspaceMutation(req))r",
+          "sourceExcerpt": "if(!roleTrainingEnabled())return new Response(null,{status:404});if(!trustedWorkspaceMutation(req))return new Response(null,{status:403});"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 12,
+          "needle": "const session=await roleTrainingSession();if(!session)return new Response(null,{status:401});",
+          "sourceExcerpt": "const session=await roleTrainingSession();if(!session)return new Response(null,{status:401});"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 23,
+          "needle": "// Verify an active reviewer membership in the exact submission organization",
+          "sourceExcerpt": "// Verify an active reviewer membership in the exact submission organization"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 34,
+          "needle": "const reviewAccess=learningReviewerAccess({",
+          "sourceExcerpt": "const reviewAccess=learningReviewerAccess({"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 39,
+          "needle": "if(!reviewAccess.allowed||s.user_id===session.user.id)",
+          "sourceExcerpt": "if(!reviewAccess.allowed||s.user_id===session.user.id)"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 40,
+          "needle": "return Response.json({error:'REVIEW_NOT_AUTHORIZED'},{status:403});",
+          "sourceExcerpt": "return Response.json({error:'REVIEW_NOT_AUTHORIZED'},{status:403});"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 43,
+          "needle": "const scores=Object.fromEntries(a.competencies.map((k:string)=>[k,Number(f.get('score_'+k))]));if(!v",
+          "sourceExcerpt": "const scores=Object.fromEntries(a.competencies.map((k:string)=>[k,Number(f.get('score_'+k))]));if(!validScores(scores))return new Response(null,{status:400});"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 46,
+          "needle": "const {error}=await admin.rpc('review_training_practice',{p_actor:session.user.id,p_submission:id,p_",
+          "sourceExcerpt": "const {error}=await admin.rpc('review_training_practice',{p_actor:session.user.id,p_submission:id,p_scores:scores,p_feedback:String(f.get('feedback')??''),p_errors:f.getAll('errors').map(String),p_expected:expected,p_assistance:String(f.get('assistance')),p_stage:stage,p_decision:decision});"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 55,
+          "needle": "readWorkspacePages<CompetencyEvidence>((start,end)=>admin.from('learning_evidence_history').select('",
+          "sourceExcerpt": "readWorkspacePages<CompetencyEvidence>((start,end)=>admin.from('learning_evidence_history').select('id,user_id,organization_id,activity_key,independent_key,kind,competency_scores,assistance,review_source,observed_at,reevaluation_of,critical_errors').eq('organization_id',s.organization_id).eq('user_id',s.user_id).order('observed_at').order('id').ran"
+        },
+        {
+          "path": "app/api/role-training/review/route.ts",
+          "blobSha": "f58292ec03677b14bbe79d927571d344d68d4d4b",
+          "matchedLine": 61,
+          "needle": "const summary=competencyProfile(h.data as CompetencyEvidence[],profile??null);",
+          "sourceExcerpt": "const summary=competencyProfile(h.data as CompetencyEvidence[],profile??null);"
+        }
+      ],
+      "staticSourceInterpretation": "Práctica y decisiones no sustituye evaluaciones. Formación por puesto tiene entregas asociadas a competencias y revisión humana con notas 0-4, verificación de sesión/permisos y RPCs de envío/revisión; pero la ruta está condicionada a flags CODEZERO_ROLE_TRAINING y CODEZERO_ROLE_TRAINING_PRODUCTION y acceso correspondiente. No está demostrada la disponibilidad en producción, la pertinencia de la FAQ vigente, ni el efecto real sobre la evidencia de habilidades.",
+      "availabilityRequiresFeatureFlag": true,
+      "doNotConflatePracticeWithTraining": true,
+      "staticSourceOnly": true,
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

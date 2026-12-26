@@ -5,6 +5,7 @@ import LocalizedContent from "./localization/client";
 import { useEffect, useRef, useState } from "react";
 import { boundedRuntimeResult } from "../../lib/code-runtime-policy";
 import { RUNTIME_CHALLENGES } from "../../lib/runtime-challenges";
+import { Button } from "../ui";
 
 type Language = "python" | "sql";
 const samples: Record<Language, string> = {
@@ -72,14 +73,14 @@ export default function BrowserCodePractice({ runtimeOrigin, appOrigin }: { runt
         style={{ display: "block", width: "100%", boxSizing: "border-box", fontFamily: "monospace", margin: "12px 0", resize: "vertical" }}
         onChange={event => { setCode(event.target.value); setResult(null); }} />
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        <button className="btn" type="submit" disabled={!!session || !code.trim()}>Ejecutar código</button>
-        <button className="btn secondary" type="button" disabled={!session} onClick={stop}>Detener ejecución</button>
-        <button className="btn secondary" type="button" onClick={() => reset()}>Restaurar ejemplo</button>
+        <Button type="submit" disabled={!!session || !code.trim()}>Ejecutar código</Button>
+        <Button variant="secondary" disabled={!session} onClick={stop}>Detener ejecución</Button>
+        <Button variant="secondary" onClick={() => reset()}>Restaurar ejemplo</Button>
       </div>
     </form>
     <p className="muted">Hasta 8,000 caracteres, 3 segundos de ejecución, 50 filas y 4,096 caracteres de salida. No introduzcas datos reales, contraseñas o tokens.</p>
     <p role="status" aria-live="polite">{phase || (result ? result.status === "complete" ? "Práctica ejecutada." : result.error : "El motor se carga cuando ejecutas el código.")}</p>
-    {result && <><h3>Salida</h3><pre tabIndex={0} aria-label="Salida del código" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 320, overflow: "auto" }}>{result.stdout || "Sin salida."}</pre>
+    {result && <><h3>Salida del código</h3><pre tabIndex={0} aria-label="Salida del código" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 320, overflow: "auto" }}>{result.stdout || "Sin salida."}</pre>
       {result.truncated && <p>Se alcanzó un límite de salida; reduce el resultado antes de volver a ejecutar.</p>}
       <details><summary>Comparar con la salida esperada</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{challenge.expected}</pre><p>Comparación formativa. Explica el proceso y los casos límite; la coincidencia de salida no acredita una competencia.</p></details></>}
     {session && <iframe ref={frame} key={session.channel} title="Motor aislado de práctica" hidden tabIndex={-1} aria-hidden="true" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"

@@ -1,0 +1,1226 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-17",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Role and permissions static code triage; no global authorization proof, no production availability, no independent review.",
+  "sourceQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+  "total": 19,
+  "sourceFilesInspected": 12,
+  "sourceAnchors": 147,
+  "byClassification": {
+    "DOCUMENTED_PATH": 5,
+    "LIMITED_OR_DISTINCT_FLOW": 9,
+    "NOT_CONFIRMED": 5
+  },
+  "nodeSuiteRun": false,
+  "liveGuideVerified": 0,
+  "independentlyCertified": 0,
+  "rows": [
+    {
+      "id": 161,
+      "question": "¿Cuál es la diferencia entre propietario, administrador, gerente y empleado?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Five roles are named and access to billing/permissions is role-gated. Not an exhaustive permission proof.",
+      "codeEvidence": [
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 1,
+          "exactExcerpt": "export const ORGANIZATION_ROLES = {"
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 2,
+          "exactExcerpt": "owner: \"Responsable de compañía\","
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 3,
+          "exactExcerpt": "admin: \"Administrador\","
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 4,
+          "exactExcerpt": "manager: \"Gerente\","
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 5,
+          "exactExcerpt": "supervisor: \"Supervisor\","
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 6,
+          "exactExcerpt": "learner: \"Colaborador\","
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 51,
+          "exactExcerpt": "const allowed ="
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 55,
+          "exactExcerpt": "? [\"owner\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
+          "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
+          "exactExcerpt": "? [\"owner\", \"admin\"]"
+        }
+      ],
+      "guideDraftedInPr": true,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 162,
+      "question": "¿Quién puede otorgar permisos de edición en Garciloga?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Module permission changes require company owner/admin and server-side check, but all other permission grant endpoints not audited.",
+      "codeEvidence": [
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 15,
+          "exactExcerpt": "/** Only the company's own owner/admin can inspect the permission roster. */"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 19,
+          "exactExcerpt": "const ctx=await companyContext(org);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 20,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 42,
+          "exactExcerpt": "export async function POST(req:Request){"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 53,
+          "exactExcerpt": "const ctx=await companyContext(body.organizationId);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 54,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        },
+        {
+          "path": "app/teams/[organizationId]/settings/page.tsx",
+          "blobSha": "be85fc9ff9951ff6bd17756eee7fe6b8aaf953ae",
+          "line": 31,
+          "exactExcerpt": "{session.manager&&<><MemberModulePermissions organizationId={org}/><section id=\"equipos\" className={styles.panel} style={{scrollMarginTop:100}}><h2>Crear equipo interno</h2><form action=\"/api/company/manage\" method=\"post\">{hidden('team')}<TextField label=\"Nombre del equipo\" name=\"name\" minLength={2} maxLength={120} isRequired/><Button type=\"submit\""
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 163,
+      "question": "¿Cómo evito que un empleado cambie su saldo de vacaciones?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Employees cannot enter admin Time Off policy screen; edit grant explicitly does not confer admin powers. Full ledger mutation isolation not tested.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 10,
+          "exactExcerpt": "export default async function LeaveConfigurationPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){"
+        },
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 12,
+          "exactExcerpt": "if(!ctx||!ctx.isAdmin)notFound();"
+        },
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 16,
+          "exactExcerpt": "<LeaveGuidedManagement organizationId={ctx.organizationId} area=\"policies\"/>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
+          "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 75,
+          "exactExcerpt": "<p><strong>Protección permanente:</strong> editar no concede facultades de administración. Solo dueño/admin puede modificar políticas, asignar días, alterar saldos o gestionar estos permisos. El servidor verifica cada solicitud.</p>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 164,
+      "question": "¿Puedo permitir consultar documentos sin autorizar su modificación?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Document reading and management are separated by scope; personal read-only override independent of role is not established.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 48,
+          "exactExcerpt": "export const canOpenArchive = (scope: Scope) => scope !== \"NONE\";"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 52,
+          "exactExcerpt": "export function canSeeFile(scope: Scope, actor: Actor, file: FileFacts): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 53,
+          "exactExcerpt": "if (isManagement(scope)) return true;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 54,
+          "exactExcerpt": "if (scope === \"SELF\") return file.visibility === \"EMPLOYEE_VISIBLE\" || file.uploadedBy === actor.userId;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 58,
+          "exactExcerpt": "export const canUpload = (scope: Scope) => scope !== \"NONE\";"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 61,
+          "exactExcerpt": "export const canSetVisibility = (scope: Scope) => isManagement(scope);"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 67,
+          "exactExcerpt": "export function canDeleteFile(scope: Scope, actor: Actor, file: FileFacts): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 69,
+          "exactExcerpt": "return scope === \"SELF\" && file.uploadedBy === actor.userId && !file.locked;"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 165,
+      "question": "¿Cómo concedo acceso únicamente al módulo de Time Tracking?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Company owner/admin can grant per-user Ver/Editar independently on Time Tracking and Time Off; module entitlement and role still apply.",
+      "codeEvidence": [
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 15,
+          "exactExcerpt": "const modules:{key:Module;name:string;description:string}[]=["
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 16,
+          "exactExcerpt": "{key:\"time_off\",name:\"Time Off\",description:\"Ver saldos, consultar solicitudes y solicitar ausencias\"},"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 17,
+          "exactExcerpt": "{key:\"time_tracking\",name:\"Time Tracking\",description:\"Ver y operar asistencia según su puesto\"}"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 72,
+          "exactExcerpt": "return <LocalizedClient><section className=\"card\" id=\"permisos-empleados\" style={{scrollMarginTop:100}}>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
+          "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
+          "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 87,
+          "exactExcerpt": "<Checkbox isSelected={access.canView} onChange={e=>change(member.user_id,module.key,\"canView\",e)}>Ver</Checkbox>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 88,
+          "exactExcerpt": "<Checkbox isSelected={access.canEdit} onChange={e=>change(member.user_id,module.key,\"canEdit\",e)}>Editar / operar</Checkbox>"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 10,
+          "exactExcerpt": "const allowed=new Set([\"time_off\",\"time_tracking\"]);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 49,
+          "exactExcerpt": "||!isUuid(body.organizationId)||!isUuid(body.userId)"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 50,
+          "exactExcerpt": "||!allowed.has(String(body.module))"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 51,
+          "exactExcerpt": "||typeof body.canView!==\"boolean\"||typeof body.canEdit!==\"boolean\""
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 52,
+          "exactExcerpt": "||(body.canEdit&&!body.canView))return reply({error:\"INVALID_PERMISSION\"},400);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 53,
+          "exactExcerpt": "const ctx=await companyContext(body.organizationId);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 54,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 166,
+      "question": "¿Puedo asignar permisos diferentes dentro de una misma área?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Per-person, per-module grants exist; team view/invite grants also exist. General role-copy or arbitrary per-area permission editor is not proven.",
+      "codeEvidence": [
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 7,
+          "exactExcerpt": "type Module=\"time_off\"|\"time_tracking\";"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 9,
+          "exactExcerpt": "type Grant={user_id:string;module:Module;can_view:boolean;can_edit:boolean;updated_at:string};"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 42,
+          "exactExcerpt": "function current(user:string,module:Module):Access{"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 45,
+          "exactExcerpt": "const saved=data?.permissions.find(p=>p.user_id===user&&p.module===module);"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 60,
+          "exactExcerpt": "const r=await fetch(\"/api/company/module-permissions\",{"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 63,
+          "exactExcerpt": "body:JSON.stringify({organizationId,userId:user,module,canView:next.canView,canEdit:next.canEdit})"
+        },
+        {
+          "path": "app/teams/[organizationId]/settings/page.tsx",
+          "blobSha": "be85fc9ff9951ff6bd17756eee7fe6b8aaf953ae",
+          "line": 24,
+          "exactExcerpt": "session.supabase.from('organization_team_grants').select('team_id,user_id,can_view,can_invite').eq('organization_id',org),"
+        },
+        {
+          "path": "app/teams/[organizationId]/settings/page.tsx",
+          "blobSha": "be85fc9ff9951ff6bd17756eee7fe6b8aaf953ae",
+          "line": 25,
+          "exactExcerpt": "session.supabase.from('organization_team_members').select('team_id,user_id').eq('organization_id',org),companyCapacity(org)]);"
+        },
+        {
+          "path": "app/teams/[organizationId]/settings/page.tsx",
+          "blobSha": "be85fc9ff9951ff6bd17756eee7fe6b8aaf953ae",
+          "line": 31,
+          "exactExcerpt": "{session.manager&&<><MemberModulePermissions organizationId={org}/><section id=\"equipos\" className={styles.panel} style={{scrollMarginTop:100}}><h2>Crear equipo interno</h2><form action=\"/api/company/manage\" method=\"post\">{hidden('team')}<TextField label=\"Nombre del equipo\" name=\"name\" minLength={2} maxLength={120} isRequired/><Button type=\"submit\""
+        },
+        {
+          "path": "app/teams/[organizationId]/settings/page.tsx",
+          "blobSha": "be85fc9ff9951ff6bd17756eee7fe6b8aaf953ae",
+          "line": 32,
+          "exactExcerpt": "<div className={styles.sectionList}>{teams?.map(team=><section className={styles.panel} key={team.id}><div className={styles.panelHeader}><h2 translate=\"no\">{team.name}</h2><small>{members?.length??0} personas disponibles</small></div><p>El permiso de ver este equipo se concede a una persona y no abre acceso al resto de su equipo. Invitar permite i"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 167,
+      "question": "¿Quién puede aprobar las vacaciones de un compañero?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "A manager Time Off approval view requires role and read permission; actual decision maker depends on assigned workflow and backend.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 10,
+          "exactExcerpt": "export default async function LeaveApprovalsPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 12,
+          "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 15,
+          "exactExcerpt": "<LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active=\"approvals\"/>"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 17,
+          "exactExcerpt": "<LeaveWorkspace organizationId={ctx.organizationId} isManager canEdit={ctx.canEditTimeOff} view=\"approvals\"/>"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
+          "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 168,
+      "question": "¿Cómo restringo la visualización de salarios o información sensible?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Owner/admin gates exist for HR contracts and some company settings, but field-level salary masking was not verified system-wide.",
+      "codeEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 51,
+          "exactExcerpt": "const allowed ="
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 55,
+          "exactExcerpt": "? [\"owner\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
+          "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
+          "exactExcerpt": "? [\"owner\", \"admin\"]"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 112,
+          "exactExcerpt": "{isAdmin && <>"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 148,
+          "exactExcerpt": "<td>{e.pay_type === \"SALARIED\" ? \"Salario\" : \"Por hora\"}{e.hourly_rate_cents != null ? ` · $${(e.hourly_rate_cents / 100).toFixed(2)}/h` : \"\"}</td><td><span className={premium.accountStatus}><LineIcon kind={e.user_id ? \"permissions\" : \"person\"} size={16}/>{e.user_id ? \"Vinculada\" : \"Solo kiosco\"}</span></td><td><span className={premium.statusPill} "
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 157,
+          "exactExcerpt": "<Select label=\"Tipo de pago\" name=\"payType\" options={[{ id: \"HOURLY\", label: t(\"Por hora\") }, { id: \"SALARIED\", label: t(\"Salario\") }]} />"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 169,
+      "question": "¿Puedo designar a alguien como responsable de ausencias sin hacerlo administrador?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Temporary delegation can assign a manager's direct-manager approval step without transferring HR privileges or changing organigram, duration <=45d.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 44,
+          "exactExcerpt": "await call(\"/api/v1/leave/delegations\",{"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 45,
+          "exactExcerpt": "organizationId,delegatorId:isAdmin?delegator:actor,delegateId:delegate,"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 49,
+          "exactExcerpt": "setNotice(\"Delegación temporal registrada. Solo concede aprobación de responsable directo, nunca de RR. HH.\");"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 72,
+          "exactExcerpt": "<h2>Delegar aprobaciones durante una ausencia</h2>"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
+          "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 12,
+          "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 170,
+      "question": "¿Qué acciones están reservadas exclusivamente al propietario?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Billing section reserved for owner and some compensation actions owner-only, but complete list of reserved actions not established.",
+      "codeEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 51,
+          "exactExcerpt": "const allowed ="
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 54,
+          "exactExcerpt": ": section === \"billing\""
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 55,
+          "exactExcerpt": "? [\"owner\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
+          "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
+          "exactExcerpt": "? [\"owner\", \"admin\"]"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 171,
+      "question": "¿Cómo reviso los permisos efectivos de una persona?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Owner/admin can see person+module grants and audit, not an exhaustive effective rights report across all platform modules.",
+      "codeEvidence": [
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 16,
+          "exactExcerpt": "export async function GET(req:Request){"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 19,
+          "exactExcerpt": "const ctx=await companyContext(org);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 20,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 23,
+          "exactExcerpt": "db.from(\"organization_memberships\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 26,
+          "exactExcerpt": "db.from(\"organization_member_module_permissions\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 29,
+          "exactExcerpt": "db.from(\"organization_member_permission_audit\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 30,
+          "exactExcerpt": ".select(\"target_user_id,actor_user_id,module,previous_view,previous_edit,new_view,new_edit,changed_at\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 31,
+          "exactExcerpt": ".eq(\"organization_id\",org).order(\"changed_at\",{ascending:false}).limit(20)"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 36,
+          "exactExcerpt": "members:(members.data??[]).filter(m=>m.role!==\"owner\"&&m.role!==\"admin\"),"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 37,
+          "exactExcerpt": "permissions:permissions.data??[],"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 38,
+          "exactExcerpt": "history:audit.data??[]"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
+          "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
+          "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 100,
+          "exactExcerpt": "<summary>Últimos cambios de permisos (auditoría)</summary>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 172,
+      "question": "¿Puedo copiar permisos de un rol a otro?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Module permissions are set per person and module; no reliable role-to-role copy tool was discovered.",
+      "codeEvidence": [
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 21,
+          "exactExcerpt": "export default function MemberModulePermissions({organizationId}:{organizationId:string}){"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 42,
+          "exactExcerpt": "function current(user:string,module:Module):Access{"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 48,
+          "exactExcerpt": "function change(user:string,module:Module,field:\"canView\"|\"canEdit\",value:boolean){"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 56,
+          "exactExcerpt": "async function save(user:string,module:Module){"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 63,
+          "exactExcerpt": "body:JSON.stringify({organizationId,userId:user,module,canView:next.canView,canEdit:next.canEdit})"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 73,
+          "exactExcerpt": "<h2>Permisos de empleados · ver y editar</h2>"
+        },
+        {
+          "path": "app/components/enterprise/member-module-permissions.tsx",
+          "blobSha": "1ad60660eaf90274fbc56729e381b72017a3387e",
+          "line": 74,
+          "exactExcerpt": "<p>Controla los accesos por persona y módulo. Desmarcar <strong>Ver</strong> oculta los datos del módulo; desmarcar <strong>Editar</strong> conserva solo consulta.</p>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 173,
+      "question": "¿Qué sucede si retiro un permiso mientras la persona está conectada?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Permission overrides are loaded server-side, but immediate revocation of an already-connected session / in-flight operations not tested.",
+      "codeEvidence": [
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 12,
+          "exactExcerpt": "export async function readWorkforcePermission("
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 17,
+          "exactExcerpt": "const {data,error}=await createAdminSupabase()"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 18,
+          "exactExcerpt": ".from(\"organization_member_module_permissions\")"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 19,
+          "exactExcerpt": ".select(\"can_view,can_edit\")"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 20,
+          "exactExcerpt": ".eq(\"organization_id\",organizationId).eq(\"user_id\",userId)"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 21,
+          "exactExcerpt": ".eq(\"module\",module).maybeSingle();"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 22,
+          "exactExcerpt": "if(error)throw new Error(\"WORKFORCE_PERMISSION_UNAVAILABLE\");"
+        },
+        {
+          "path": "lib/workforce-permissions-server.ts",
+          "blobSha": "5781464944f5a763736a15e83ab4fd5645666de7",
+          "line": 25,
+          "exactExcerpt": "canEdit:data?.can_edit!==false && data?.can_view!==false"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 42,
+          "exactExcerpt": "export async function POST(req:Request){"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 53,
+          "exactExcerpt": "const ctx=await companyContext(body.organizationId);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 54,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 174,
+      "question": "¿Puedo limitar quién crea nuevas políticas de asistencia?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Time Off policy configuration requires admin and Time Tracking config restricts sensitive policy sections to admin; backend mutation separately needs QA.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 10,
+          "exactExcerpt": "export default async function LeaveConfigurationPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){"
+        },
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 12,
+          "exactExcerpt": "if(!ctx||!ctx.isAdmin)notFound();"
+        },
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 15,
+          "exactExcerpt": "<LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin active=\"policies\"/>"
+        },
+        {
+          "path": "app/asistencia/ausencias/configuracion/page.tsx",
+          "blobSha": "d8b4a80975a400e42c7bbf78909edc25b729f16e",
+          "line": 16,
+          "exactExcerpt": "<LeaveGuidedManagement organizationId={ctx.organizationId} area=\"policies\"/>"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 31,
+          "exactExcerpt": "export default async function ConfiguracionPage({ searchParams }: { searchParams: Promise<{ empresa?: string; politica?: string }> }) {"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 35,
+          "exactExcerpt": "if (!ctx || !ctx.isManager || !ctx.canEditTimeTracking) notFound();"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 37,
+          "exactExcerpt": "const { supabase, organizationId: org, isAdmin } = ctx;"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 89,
+          "exactExcerpt": "<p className={s.lead}>{isAdmin ? \"Configura horarios, descansos y horas extra por pasos. Los controles técnicos están separados para no complicar las reglas diarias.\" : \"Como supervisor puedes programar turnos. El resto lo configura un administrador.\"}</p>"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 112,
+          "exactExcerpt": "{isAdmin && <>"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 191,
+          "exactExcerpt": "<div className={s.policySimpleHeading}>"
+        },
+        {
+          "path": "app/asistencia/configuracion/page.tsx",
+          "blobSha": "029dbb384d8196feb31ba42f3684bd618809773c",
+          "line": 208,
+          "exactExcerpt": "<ActionForm key={editing?.id ?? \"new\"} action={savePolicy} organizationId={org} submit={editing ? \"Guardar cambios\" : \"Crear política\"}>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 176,
+      "question": "¿Existe un permiso específico para exportar información de empleados?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "General reports/download endpoints have their own access; a dedicated permission only for exporting all employee data has not been demonstrated.",
+      "codeEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 51,
+          "exactExcerpt": "const allowed ="
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 55,
+          "exactExcerpt": "? [\"owner\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 56,
+          "exactExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
+          "exactExcerpt": "? [\"owner\", \"admin\"]"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 10,
+          "exactExcerpt": "const allowed=new Set([\"time_off\",\"time_tracking\"]);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 177,
+      "question": "¿Puedo impedir que un gerente apruebe sus propias solicitudes?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Delegation UI disallows delegating to self, but that is not proof manager cannot approve their own absence request via every backend path.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 65,
+          "exactExcerpt": "const targetId=isAdmin?delegator:actor;"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 66,
+          "exactExcerpt": "const valid=!!delegate&&delegate!==targetId&&!!startsAt&&!!endsAt&&"
+        },
+        {
+          "path": "app/asistencia/ausencias/manager-delegations.tsx",
+          "blobSha": "f8e9e2ab7ba0e6b6ee338df668b6ab2b778c6414",
+          "line": 73,
+          "exactExcerpt": "<p className={s.muted}>Solo para solicitudes que correspondan a tu etapa como responsable directo. Máximo 45 días. La delegación no modifica el organigrama ni concede acceso a aprobaciones reservadas para RR. HH. Puede revocarse antes de terminar.</p>"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 12,
+          "exactExcerpt": "if(!ctx||!ctx.isManager||!ctx.canViewTimeOff)notFound();"
+        },
+        {
+          "path": "app/asistencia/ausencias/aprobaciones/page.tsx",
+          "blobSha": "16f9ad606f4f69fef0924024d5902e10411d40cd",
+          "line": 17,
+          "exactExcerpt": "<LeaveWorkspace organizationId={ctx.organizationId} isManager canEdit={ctx.canEditTimeOff} view=\"approvals\"/>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 178,
+      "question": "¿Cómo recupero el control si el único administrador pierde acceso?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Auth and admin roles exist, but safe recovery for lost sole administrator access needs separate identity+tenant recovery runbook.",
+      "codeEvidence": [
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 2,
+          "exactExcerpt": "owner: \"Responsable de compañía\","
+        },
+        {
+          "path": "lib/organization-metrics.ts",
+          "blobSha": "2c11c32aa429b17cfd547633b002a6284b5b3229",
+          "line": 3,
+          "exactExcerpt": "admin: \"Administrador\","
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 55,
+          "exactExcerpt": "? [\"owner\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 57,
+          "exactExcerpt": "? [\"owner\", \"admin\"]"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 179,
+      "question": "¿Los empleados de Pocket tienen permisos adicionales por defecto?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Pocket is display mode only; code explicitly says it is never a role, entitlement, or privacy override.",
+      "codeEvidence": [
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 5,
+          "exactExcerpt": "/** Presentation mode, never a role, plan, entitlement or privacy override. */"
+        },
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 6,
+          "exactExcerpt": "export type CompanyMobileExperience='classic'|'pocket';"
+        },
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 7,
+          "exactExcerpt": "export function selectedMobileExperience(value:unknown):CompanyMobileExperience{"
+        },
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 8,
+          "exactExcerpt": "return value==='pocket'?'pocket':'classic';"
+        },
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 18,
+          "exactExcerpt": "if(!organizationId)return 'pocket';"
+        },
+        {
+          "path": "lib/company-mobile-experience.ts",
+          "blobSha": "ecf9d61eae497b0740416bcd4271df23f70d7e77",
+          "line": 24,
+          "exactExcerpt": "return selectedMobileExperience(data?.experience);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 180,
+      "question": "¿Cómo compruebo que nadie puede otorgarse privilegios a sí mismo?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Owner option restricted in UI and module-permission POST requires owner/admin; exhaustive no-self-elevation security test still missing.",
+      "codeEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 93,
+          "exactExcerpt": "<Select label=\"Rol de acceso\" name=\"role\" defaultValue={value} options={Object.entries(ORGANIZATION_ROLES)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 93,
+          "exactExcerpt": "<Select label=\"Rol de acceso\" name=\"role\" defaultValue={value} options={Object.entries(ORGANIZATION_ROLES)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 94,
+          "exactExcerpt": ".filter(([r]) => r !== \"owner\" || d.own.role === \"owner\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 49,
+          "exactExcerpt": "||!isUuid(body.organizationId)||!isUuid(body.userId)"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 53,
+          "exactExcerpt": "const ctx=await companyContext(body.organizationId);"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 54,
+          "exactExcerpt": "if(!ctx?.manager)return reply({error:\"FORBIDDEN\"},403);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "liveGuideVerified": false,
+      "authenticatedRoleTestRun": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    }
+  ]
+}

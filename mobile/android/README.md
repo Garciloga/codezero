@@ -1,5 +1,28 @@
 # Garciloga Android · Código fuente
 
+## Estado verificado · Garciloga 360° · ciclo 6 · 24 octubre 2026
+
+El código de PR #220 ya está fusionado en main; eso no acredita una nueva publicación de Android. En este ciclo se adapta la **web compartida**, sin cambiar Kotlin, permisos, dominio o versión nativa. No requiere un APK nuevo por sí solo, pero su compatibilidad física sigue pendiente. No se declara un despliegue web ni una app actualizada en teléfonos.
+
+`node scripts/mobile-build-readiness.mjs` (desde la raíz) informa requisitos sin compilar ni publicar. En el entorno actual: Java disponible; faltan Wrapper JAR verificado, Android SDK 36/build-tools y adb. El intento `./gradlew :app:assembleDebug :app:lintDebug --offline --no-daemon` se detiene por ausencia del JAR; **no se generó APK**. Instalar requisitos siguiendo las instrucciones existentes y repetir compilación/lint, luego aceptación física.
+
+La adaptación de teclado, formularios, orientación y áreas seguras se comparte con iOS en [SHARED-VIEWPORT.md](../SHARED-VIEWPORT.md). La web no solicita permisos nativos ni cambia el cálculo de progreso. Los estados históricos de las secciones siguientes se conservan como antecedentes y no sustituyen esta comprobación actual.
+
+## Integración móvil 1.2.0 · PR #220 · 23 octubre 2026
+
+**Antecedente del PR #220, hoy fusionado; no equivale a publicación de una versión.** Android 1.2.0 (`versionCode=9`, push FCM opcional y widget privado; antes 1.1.1) e integra sin fusionar a `main` los cambios compatibles de los PR #153 y #185.
+
+- **Marca oficial:** recursos vectoriales para icono y splash, y logotipo vectorial adicional conservado en `res/drawable/brand_wordmark.xml`.
+- **Herramientas nativas bajo demanda:** desde la ruta autenticada `/mobile`, el usuario puede abrir Buscar en la página, Imprimir/Guardar PDF, Compartir, Abrir Descargas y Mantener encendido. La implementación reutiliza `NativeTools.kt` del PR #153, pero **no muestra una barra fija de 48dp**, para conservar espacio visible en teléfonos pequeños.
+- **Launcher:** accesos rápidos `Continuar` y `Ayuda` con destinos HTTPS fijos, sin URL suministrada por el remitente; un segundo lanzamiento solicita confirmación antes de reemplazar contenido no guardado.
+- **Safe-area:** la adaptación WebView M136+/IME M139+ del PR #185 se mantiene integrada con los permisos, biometría y notificaciones locales del PR #220.
+- **Integraciones existentes del PR #220:** recordatorios locales, bloqueo biométrico opt-in, webcam/QR/voz con permisos por origen, widget lanzador seguro y panel de estudio offline público. La parte de evidencias académicas y push remoto permanece pendiente.
+- **QA aislado:** `:app:assembleDebug :app:lintDebug --offline --no-daemon` → BUILD SUCCESSFUL después de la integración del PR #153; 10 advertencias Lint. `tests/android-pr153-integration.test.mjs` → 3/3 PASS. No se ha instalado ni firmado para distribución comercial.
+- **Pendiente físico:** abrir menú desde WebView, capturar/comprobar PDF, accesos del launcher, iconografía, teclado, franjas, biometría y TalkBack. No anunciar APK ni desplegar sin autorización.
+
+---
+
+
 **Tipo de proyecto:** aplicación Android en Kotlin + WebView segura, ubicada en `mobile/android/` del repositorio `Garciloga/codezero`. Se compiló un **APK debug 1.0.0** con GitHub Actions (10-10-2026); el código no incluye llaves de firma comercial. Esta app no modifica por sí sola Vercel, Stripe ni Supabase.
 
 ## Estrategia
@@ -116,3 +139,8 @@ Cambio nativo: `versionCode=4`, `versionName=1.0.3`, agente `GarcilogaAndroid/1.
 - **Icono temático** (Android 13+) y corrección del error de lint `windowLightNavigationBar` (API 27 con mínimo 26).
 
 Por probar en un dispositivo antes de compartir el APK: inicio de sesión, escribir en un formulario largo con el teclado abierto, rotación, modo oscuro del sistema, tema claro forzado desde Ajustes con el teléfono en oscuro, subida de foto y la pantalla sin conexión (modo avión).
+
+
+## Garciloga Executive · actualización visual nativa 22/oct/2026 (DRAFT)
+
+La identidad Executive está especificada en `mobile/shared/executive-tokens.json` y `docs/design/GARCILOGA_EXECUTIVE_MOBILE_20261022.md`. Los archivos de colores y la barra nativa de progreso se actualizan en una **rama aislada**; la UI principal sigue cargando el dashboard web oficial y solo adoptará el nuevo diseño cuando Claude publique la interfaz web aprobada. Compilar/instalar una APK nueva será necesario para actualizar estos colores nativos. No afirmar que una captura conceptual es QA Android. Seguir verificando safe-area y franjas inferiores en Android 15+.

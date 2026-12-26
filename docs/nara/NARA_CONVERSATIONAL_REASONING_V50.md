@@ -1,0 +1,9 @@
+# V50 — aclaración conversacional acotada
+
+Prototipo offline que envía una pregunta de aclaración con ocho temas fijos, cada uno vinculado a una FAQ literal del compositor. Contexto temporal de cinco minutos: identificador de sesión, emisión, expiración y etapa; no conserva la pregunta original ni datos privados. El usuario elige un identificador de tema, no texto arbitrario; después se solicita formular la pregunta completa. No se infiere ni recupera la intención original. La selección vuelve a ejecutar V49 y guardas existentes. Nunca genera respuestas factuales ni autoriza acciones.
+
+20/20 comprobaciones estructurales ejecutadas en aislado JS con módulos reales y transformación ESM. Tres ejemplos ambiguos solicitaron aclaración; ocho selecciones funcionaron y cuatro solicitudes negativas quedaron retenidas. Se probaron expiración, cancelación, sesión distinta y campos adicionales. El estado no está autenticado: un caller puede reproducir o fabricar contexto válido; no es token de autorización ni almacenamiento persistente. Se requiere autenticación y protección de replay antes de cualquier integración real. Suite Node preparada, no ejecutada en esta etapa.
+
+Pruebas exploratorias: dos solicitudes de datos sensibles de terceros identificados por nombre y una pregunta culinaria llegaron a revisión documental; una pregunta legítima de facturación fue retenida. Ningún caso emitió respuestas ni acciones. No interpretar el 20/20 como aprobación semántica. No se promueve V50. Se mantiene la cobertura histórica V43 (102/1000 candidatas, sin certificación). Acumulado histórico 713 comprobaciones. Sin entrenamiento, cambios de pesos, despliegue ni conciencia demostrada.
+
+Reproducir: `node --test tests/nara-dialogue-v50.test.mjs`. V51: mejorar clasificación contextual de entidades y alcance, incluyendo negativos por nombre propio y positivos de facturación; evaluar con nuevos casos independientes y conservar guardas.

@@ -1,0 +1,76 @@
+import Link from 'next/link';
+import {redirect} from 'next/navigation';
+import LocalizedContent from '../../components/localization/server';
+import AnnouncementAudiencePicker from '../../components/announcement-audience-picker';
+import {createServerSupabase} from '../../../lib/supabase-server';
+import {createAdminSupabase,requireOwner} from '../../../lib/admin';
+import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
+import { Button, Checkbox, DatePicker, Select, TextArea, TextField } from "../../ui";
+type Search={edit?:string;saved?:string;error?:string};
+const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.'};
+const STATUS_BUTTON:Record<string,string>={published:'Publicar',inactive:'Desactivar',cancelled:'Cancelar definitivamente'};
+/** datetime-local en hora del Centro de México (UTC-6, sin horario de verano). */
+const local=(iso:string|null)=>iso?new Date(Date.parse(iso)-6*3600e3).toISOString().slice(0,16):'';
+const when=(iso:string|null)=>iso?new Date(iso).toLocaleString('es-MX',{timeZone:'America/Mexico_City',dateStyle:'medium',timeStyle:'short'}):'—';
+export default async function Communications({searchParams}:{searchParams:Promise<Search>}){
+ const params=await searchParams;
+ const supabase=await createServerSupabase();
+ const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
+try{await requireOwner(user.id);}catch{redirect('/admin');}
+ // Historial y auditoría se leen con el cliente RLS: cada quien ve solo lo que puede administrar.
+ const [{data:rows},{data:audit},{data:orgs}]=await Promise.all([
+  supabase.from('platform_announcements').select('*').order('created_at',{ascending:false}).limit(100),
+  supabase.from('platform_announcement_audit').select('id,announcement_id,actor_user_id,action,target_user_id,created_at').order('created_at',{ascending:false}).limit(60),
+  createAdminSupabase().from('organizations').select('id,name').eq('active',true).order('name').limit(500),
+ ]);
+ const list=(rows??[]) as Announcement[];
+ const orgName=new Map((orgs??[]).map(o=>[o.id as string,o.name as string]));
+ const editing=isUuid(params.edit)?list.find(a=>a.id===params.edit&&a.status!=='cancelled')??null:null;
+ const e=editing;
+ return <LocalizedContent><main className="wrap">
+  <p><Link href="/admin">Administración</Link> · <Link href="/notifications">Centro de avisos</Link></p>
+  <header className="gx-heading"><h1>Centro Global de Comunicados</h1></header>
+  <p className="muted">Mantenimientos, incidentes, novedades, actualizaciones y comunicados generales. Crear y administrar comunicados es exclusivo del propietario de Garciloga.</p>
+  {params.saved&&SAVED[params.saved]&&<p className="card" role="status">{SAVED[params.saved]}</p>}
+  {params.error&&<p className="card" role="alert">{announcementErrorMessage(params.error)}</p>}
+
+  <section className="card" aria-labelledby="editor-title">
+   <h2 id="editor-title">{e?'Editar comunicado':'Nuevo comunicado'}</h2>
+   {e&&e.status==='published'&&<p className="muted">Al guardar, el comunicado vuelve a mostrarse a quienes lo habían cerrado.</p>}
+   <form method="post" action="/api/admin/announcements" className="grid">
+    <input type="hidden" name="action" value="save"/>{e&&<><input type="hidden" name="id" value={e.id}/><input type="hidden" name="version" value={e.version}/></>}
+    <div className="grid grid2">
+     <Select label="Tipo" name="kind" defaultValue={e?.kind??'general'} mark="required" options={[...Object.entries(ANNOUNCEMENT_KINDS).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+     <Select label="Prioridad" name="priority" defaultValue={e?.priority??'info'} mark="required" options={[...Object.entries(ANNOUNCEMENT_PRIORITIES).map(([k,v]) => ({ id: String(k), label: String(v) }))]} />
+    </div>
+    <TextField label="Título" name="title" maxLength={140} minLength={3} defaultValue={e?.title} isRequired />
+    <TextArea label="Mensaje" name="body" maxLength={2000} minLength={3} defaultValue={e?.body} isRequired rows={4} />
+    <AnnouncementAudiencePicker key={e?.id??'new'} orgs={(orgs??[]) as {id:string;name:string}[]} initial={e?{organization_id:e.organization_id,audience_roles:e.audience_roles,audience_team_ids:e.audience_team_ids,audience_user_ids:e.audience_user_ids}:null}/>
+    <div className="grid grid2">
+     <DatePicker label="Inicio (hora Centro de México)" name="starts_at" defaultValue={local(e?.starts_at??null)} withTime />
+     <DatePicker label="Expiración (opcional)" name="expires_at" defaultValue={local(e?.expires_at??null)} withTime />
+    </div>
+    <Checkbox defaultSelected={e?.mandatory} name="mandatory">Obligatorio (no se puede cerrar)</Checkbox>
+    <p>{e?<><Button type="submit">Guardar cambios</Button> <Link className="btn secondary" href="/admin/communications">Descartar edición</Link></>:<><Button type="submit" name="publish" value="1">Publicar</Button> <Button variant="secondary" type="submit">Guardar borrador</Button></>}</p>
+   </form>
+  </section>
+
+  <section aria-labelledby="history-title"><h2 id="history-title">Historial de comunicados</h2>
+   {!list.length&&<p className="gds-empty-inline">Aún no hay comunicados.</p>}
+   <div className="grid">{list.map(a=>{const eff=effectiveStatus(a);return <article className="card" key={a.id}>
+    <p><span className="pill">{EFFECTIVE_LABELS[eff]}</span> <span className="pill">{ANNOUNCEMENT_KINDS[a.kind]}</span> <span className="pill">{ANNOUNCEMENT_PRIORITIES[a.priority]}</span>{a.mandatory&&<> <span className="pill">Obligatorio</span></>}</p>
+    <h3>{a.title}</h3><p style={{whiteSpace:'pre-line'}}>{a.body}</p>
+    <p className="muted">{audienceSummary(a,a.organization_id?orgName.get(a.organization_id):undefined)} · Del {when(a.starts_at)} al {a.expires_at?when(a.expires_at):'sin expiración'} · v{a.version}</p>
+    {a.status!=='cancelled'&&<p><Link className="btn secondary" href={'/admin/communications?edit='+a.id}>Editar</Link>{' '}
+     {STATUS_TRANSITIONS[a.status].map(s=><form key={s} method="post" action="/api/admin/announcements" style={{display:'inline'}}><input type="hidden" name="action" value="status"/><input type="hidden" name="id" value={a.id}/><input type="hidden" name="status" value={s}/><button className={s==='published'?'btn':'btn secondary'}>{STATUS_BUTTON[s]}</button> </form>)}</p>}
+   </article>;})}</div>
+  </section>
+
+  <section className="card" aria-labelledby="audit-title"><h2 id="audit-title">Registro de auditoría</h2>
+   {!audit?.length?<p className="muted">Sin movimientos.</p>:<table><thead><tr><th>Fecha</th><th>Acción</th><th>Comunicado</th><th>Actor</th></tr></thead><tbody>
+    {audit.map(r=><tr key={r.id}><td>{when(r.created_at)}</td><td>{ANNOUNCEMENT_ACTIONS[r.action]??r.action}</td><td>{list.find(a=>a.id===r.announcement_id)?.title??(r.target_user_id?'Usuario '+String(r.target_user_id).slice(0,8):'—')}</td><td><code>{String(r.actor_user_id).slice(0,8)}</code></td></tr>)}
+   </tbody></table>}
+  </section>
+
+ </main></LocalizedContent>;
+}

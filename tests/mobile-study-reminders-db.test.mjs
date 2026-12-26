@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {STUDY_SETTINGS} from '../lib/mobile-study.ts';
+const A='00000000-0000-4000-8000-000000000001';
+test('study producer reuses the inbox, deduplicates, honors goals, mute, consent, timezone and revocation',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema codezero_private;create schema storage;
+   create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+   create table public.profiles(id uuid primary key,status text,deleted_at timestamptz);create table public.organizations(id uuid primary key,active boolean);
+   create table public.organization_memberships(user_id uuid,organization_id uuid,active boolean);
+   create table public.notice_preferences(user_id uuid,disabled_types text[]);
+   create table public.user_inbox_notifications(id uuid primary key default gen_random_uuid(),user_id uuid,dedupe_key text,category text,title text,href text,created_at timestamptz default now(),unique(user_id,dedupe_key));
+   create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+   create table codezero_private.organization_access(organization_id uuid,viewer_id uuid,target_id uuid,can_manage boolean);
+   create table public.learning_assignments(organization_id uuid,user_id uuid,activity_key text,due_at timestamptz);
+   create table public.learning_evidence(organization_id uuid,user_id uuid,activity_key text,completed boolean);
+   create table public.learning_practice_submissions(id uuid primary key,user_id uuid,organization_id uuid,unique(id,user_id));
+   create table public.learning_evidence_history(id uuid primary key,submission_id uuid,review_source text);
+   create table public.notice_read_states(user_id uuid,event_key text);
+   create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
+   grant usage on schema public,auth,codezero_private,storage to authenticated,service_role;
+   grant select on all tables in schema public,codezero_private to authenticated,service_role;
+   grant insert,update,delete on all tables in schema public to service_role;
+   insert into public.profiles(id,status) values('${A}','active');`);
+  // Apply the existing server migration unchanged: production currently lacks these prerequisites.
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261025150000_mobile_server_integrations.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261025214327_android_engagement_account_state.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261025214405_android_engagement_study_reminders.sql',import.meta.url),'utf8'));
+  await db.query('select mobile_register_push($1,$2,$3,$4,$5)',[A,'android','test-installation-0001','t'.repeat(40),['study']]);
+  const settings={...STUDY_SETTINGS,enabled:true,timeZone:'America/Mexico_City',goal:2};
+  await db.query('insert into mobile_study_accounts(user_id,settings) values($1,$2)',[A,JSON.stringify(settings)]);
+  const now='2026-10-26T00:05:00Z'; // 18:05 in Mexico City, 25 Oct.
+  const produce=async()=>Number((await db.query('select mobile_study_reminders($1) n',[now])).rows[0].n);
+  assert.equal(await produce(),1);assert.equal(await produce(),0);
+  assert.equal((await db.query('select href from user_inbox_notifications')).rows[0].href,'/mobile?studyKind=daily');
+  await db.exec('set role service_role');
+  const claimed=(await db.query('select * from mobile_push_claim(10)')).rows;
+  assert.equal(claimed.length,1);assert.equal(claimed[0].category,'study');assert.equal(claimed[0].platform,'android');
+  assert.equal((await db.query('select * from mobile_push_claim(10)')).rows.length,0,'outbox lease prevents duplicate claims');
+  const row=claimed[0];await db.query('select mobile_push_finish($1,$2,true,$3,null,false,false)',[row.id,row.lease,'local-provider-fixture']);
+  await db.exec('reset role');
+  assert.equal((await db.query('select state from mobile_push_outbox')).rows[0].state,'sent');
+  await db.exec('delete from user_inbox_notifications');
+  await db.query('update mobile_study_accounts set settings=$1',[JSON.stringify({...settings,mutedUntil:Date.parse(now)+10000})]);assert.equal(await produce(),0);
+  await db.query('update mobile_study_accounts set settings=$1',[JSON.stringify(settings)]);
+  await db.exec(`insert into notice_preferences values('${A}',array['study'])`);assert.equal(await produce(),0);await db.exec('delete from notice_preferences');
+  await db.exec("update mobile_devices set revoked_at=now()");assert.equal(await produce(),0);await db.exec('update mobile_devices set revoked_at=null');
+  assert.equal((await db.query('select mobile_study_due($1,$2,$3) ok',[A,'risk',now])).rows[0].ok,false);
+  for(let n=10;n<12;n++)await db.query("insert into mobile_study_journal(user_id,id,kind,scope,day,occurred_at,body,outcome) values($1,$2,'study','personal','2026-10-25',$3,'{\"item\":\"lesson\"}','applied')",[A,`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,now]);
+  assert.equal(await produce(),0,'goal complete');
+  await db.exec('delete from mobile_study_journal');
+  await db.query("insert into mobile_study_journal(user_id,id,kind,scope,day,occurred_at,body,outcome) values($1,'00000000-0000-4000-8000-000000000020','study','personal','2026-10-24',$2,'{\"item\":\"lesson\"}','applied')",[A,now]);
+  assert.equal((await db.query('select mobile_study_due($1,$2,$3) ok',[A,'risk','2026-10-26T03:05:00Z'])).rows[0].ok,true);
+  assert.equal((await db.query('select mobile_study_due($1,$2,$3) ok',[A,'daily','2026-10-26T04:00:00Z'])).rows[0].ok,false,'late notices do not send');
+  await db.exec("update profiles set status='suspended'");assert.equal(await produce(),0);
+  await db.exec('set role authenticated');await assert.rejects(db.query('select mobile_study_reminders($1)',[now]));
+ }finally{await db.close();}
+});

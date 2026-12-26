@@ -1,0 +1,116 @@
+.page {
+  display: grid;
+  gap: 24px;
+  padding-block: 32px 72px;
+  color: var(--gui-ink);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-panel);
+  background: linear-gradient(125deg, var(--gui-primary-soft), var(--gui-surface) 72%);
+  box-shadow: var(--gui-shadow-2);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 50%;
+  right: -100px;
+  top: -170px;
+  pointer-events: none;
+  opacity: .4;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero h1 { max-width: 18ch; margin: 10px 0 12px; font-family: var(--gui-font-display); line-height: 1.05; letter-spacing: -.035em; }
+.hero p { max-width: 68ch; margin: 0; color: var(--gui-muted); }
+.eyebrow { margin: 0; color: var(--gui-success); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.actions a { min-height: 44px; }
+.status { padding: 14px 18px; border-radius: var(--gui-radius-control); border: 1px solid var(--gui-line); background: var(--gui-surface); }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.metric { padding: 20px 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.metric span { display: block; color: var(--gui-muted); font-size: .85rem; }
+.metric strong { display: block; margin-top: 8px; font: 700 clamp(1.75rem, 3vw, 2.5rem)/1 var(--gui-font-display); }
+.introGrid { display: grid; grid-template-columns: minmax(180px, .45fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.panel { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.panel h2 { margin-top: 0; font-family: var(--gui-font-display); }
+.panel p:last-child { margin-bottom: 0; }
+.panelHeader { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panelHeader h2 { margin: 0; }
+.sectionList { display: grid; gap: 14px; }
+.permissionGrid { display: grid; gap: 10px; margin-top: 18px; }
+.permissionRow { display: grid; grid-template-columns: minmax(130px, 1fr) repeat(3, minmax(125px, auto)) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.permissionRow label { display: flex; align-items: center; gap: 7px; margin: 0; font-size: .85rem; }
+.permissionRow input[type='checkbox'] { flex: none; }
+.steps { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: journey; }
+.steps > li { counter-increment: journey; position: relative; padding: 24px 24px 24px 78px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); }
+.steps > li::before { content: counter(journey, decimal-leading-zero); position: absolute; left: 22px; top: 22px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--gui-primary); color: var(--gui-on-primary); font: 700 .82rem var(--gui-font-mono); }
+.personNav { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.personLink { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); color: var(--gui-ink); text-decoration: none; }
+.personLink:hover, .personLink:focus-visible { border-color: var(--gui-primary); box-shadow: var(--gui-shadow-2); }
+.personLink small { color: var(--gui-muted); }
+.progress { width: 100%; height: 8px; overflow: hidden; border-radius: 99px; background: var(--gui-line-soft); }
+.progress > span { display: block; height: 100%; border-radius: inherit; background: var(--gui-success); }
+.phaseGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.phase { padding: 18px; border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.phase h3 { margin-top: 0; }
+.phase li { margin-block: 12px; }
+.phase form { display: block; margin-top: 10px; }
+.phase form label { display: block; margin-block: 8px; }
+.phase form button { margin-top: 8px; }
+.phase :global(input[name='note']) { width: 100%; max-width: 360px; }
+.next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .5fr); gap: 16px; }
+.next strong { display: block; margin-top: 6px; font: 700 clamp(1.5rem, 3vw, 2rem)/1.1 var(--gui-font-display); }
+.phaseList { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.phaseList li { padding: 14px 16px; border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.phaseList p { margin: 5px 0; }
+@media (max-width: 900px) { .phaseGrid { grid-template-columns: 1fr; } .permissionRow { grid-template-columns: 1fr 1fr; } .permissionRow strong { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .page { padding-block: 18px 48px; } .hero { display: block; padding: 24px; } .hero .actions { margin-top: 20px; } .metrics, .introGrid, .next { grid-template-columns: 1fr; } .permissionRow { grid-template-columns: 1fr; } .steps > li { padding: 74px 20px 20px; } }
+
+/* HR mobile option 2: company configuration and permission rows. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid){
+  grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;padding-block:12px 24px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) > :global(.gds-app-heading-row){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) :global(.gds-heading-actions){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) :global(.gds-heading-actions) a{
+  min-height:44px;white-space:normal;text-align:center;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(.permissionGrid) .panel{
+  padding:12px;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionGrid{gap:8px;margin-top:12px;min-width:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow{
+  grid-template-columns:minmax(0,1fr);gap:6px;padding:12px;min-width:0;align-items:stretch;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow strong{grid-column:auto;overflow-wrap:anywhere;padding-bottom:5px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow label{
+  display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;min-height:44px;line-height:1.4;font-size:.9rem;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow input[type="checkbox"]{
+  width:20px;height:20px;min-width:20px;margin:0;accent-color:var(--vivo-primary);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .permissionRow button[type="submit"]{
+  width:100%;min-height:44px;white-space:normal;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page .panel form[action="/api/company/manage"]:not(.permissionRow){
+  display:grid;gap:10px;grid-template-columns:minmax(0,1fr);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page .panel form[action="/api/company/manage"] input:not([type="hidden"]):not([type="checkbox"]){
+  width:100%;max-width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box;
+ }
+}

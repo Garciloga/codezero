@@ -1,0 +1,2478 @@
+{
+  "key": "discovery_objections",
+  "title": "Discovery and objection handling",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../discovery-objections.json",
+  "audience": "Account Manager, KAM, Customer Success and Onboarding",
+  "nonnegotiable": "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "discovery_objections-p1",
+      "number": 1,
+      "title": "Discovery preparation",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown.",
+      "caseConflict": "The seller wants to go straight to the proposal.",
+      "scenarioShock": "The initial contact turns out to have no budget.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p1-u1",
+          "title": "Hypotheses before the call",
+          "objective": "Apply «Hypotheses before the call» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Prepare falsifiable hypotheses about the problem, not a sales script. In «Discovery preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Conflict: The seller wants to go straight to the proposal. For «Hypotheses before the call», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The initial contact turns out to have no budget. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"hipotesis_planteadas\": 6, \"hipotesis_validadas\": 2}. Formula: 100 × validated / stated. Reference value: 33.33 % hypotheses validated. Limit: Refuting hypotheses is also progress. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Hypotheses before the call». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Call plan with hypotheses» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: arriving without hypotheses or with a fixed conclusion. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 1: Hypotheses before the call",
+              "Objective: Apply «Hypotheses before the call» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "hipotesis_planteadas": 6,
+              "hipotesis_validadas": 2
+            },
+            "formula": "100 × validated / stated",
+            "expected": 33.33,
+            "unit": "% hypotheses validated",
+            "limitations": "Refuting hypotheses is also progress.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Hypotheses before the call». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"hipotesis_planteadas\": 6, \"hipotesis_validadas\": 2}, calculate % hypotheses validated using 100 × validated / stated; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Refuting hypotheses is also progress.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The seller wants to go straight to the proposal. New fact: The initial contact turns out to have no budget. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Call plan with hypotheses» for «Hypotheses before the call» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Hypotheses before the call» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% hypotheses validated",
+            "limitations": "Refuting hypotheses is also progress.",
+            "commonFailure": "arriving without hypotheses or with a fixed conclusion",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p1-u2",
+          "title": "Open questions and listening",
+          "objective": "Apply «Open questions and listening» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Open questions explore process, impact and priority; listening records the customer's own words. In «Discovery preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Conflict: The seller wants to go straight to the proposal. For «Open questions and listening», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The initial contact turns out to have no budget. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"preguntas_totales\": 20, \"preguntas_abiertas\": 13}. Formula: 100 × open / total. Reference value: 65.0 % open questions. Limit: More open questions do not guarantee good listening. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Open questions and listening». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Question bank by stage» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: asking closed questions that confirm what you want to sell. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 2: Open questions and listening",
+              "Objective: Apply «Open questions and listening» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "preguntas_totales": 20,
+              "preguntas_abiertas": 13
+            },
+            "formula": "100 × open / total",
+            "expected": 65.0,
+            "unit": "% open questions",
+            "limitations": "More open questions do not guarantee good listening.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Open questions and listening». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"preguntas_totales\": 20, \"preguntas_abiertas\": 13}, calculate % open questions using 100 × open / total; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: More open questions do not guarantee good listening.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The seller wants to go straight to the proposal. New fact: The initial contact turns out to have no budget. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Question bank by stage» for «Open questions and listening» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Open questions and listening» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65.0,
+            "unit": "% open questions",
+            "limitations": "More open questions do not guarantee good listening.",
+            "commonFailure": "asking closed questions that confirm what you want to sell",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p1-u3",
+          "title": "Talk time",
+          "objective": "Apply «Talk time» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "In discovery the customer should talk more than the seller. In «Discovery preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Conflict: The seller wants to go straight to the proposal. For «Talk time», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The initial contact turns out to have no budget. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_cliente\": 26, \"minutos_totales\": 45}. Formula: 100 × customer minutes / total minutes. Reference value: 57.78 % customer talk time. Limit: The percentage does not measure the quality of what was heard. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Talk time». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Call summary in the customer's words» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: monopolizing the conversation with the demo. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 3: Talk time",
+              "Objective: Apply «Talk time» to the case «Discovery preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_cliente": 26,
+              "minutos_totales": 45
+            },
+            "formula": "100 × customer minutes / total minutes",
+            "expected": 57.78,
+            "unit": "% customer talk time",
+            "limitations": "The percentage does not measure the quality of what was heard.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A logistics company of 400 people asks for a demo; the problem and the decision maker are unknown. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Talk time». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_cliente\": 26, \"minutos_totales\": 45}, calculate % customer talk time using 100 × customer minutes / total minutes; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The percentage does not measure the quality of what was heard.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The seller wants to go straight to the proposal. New fact: The initial contact turns out to have no budget. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Call summary in the customer's words» for «Talk time» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Talk time» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 57.78,
+            "unit": "% customer talk time",
+            "limitations": "The percentage does not measure the quality of what was heard.",
+            "commonFailure": "monopolizing the conversation with the demo",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p2",
+      "number": 2,
+      "title": "Impact and quantification",
+      "difficulty": "operational",
+      "caseFacts": "The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN.",
+      "caseConflict": "The customer doubts the cost per error.",
+      "scenarioShock": "Operations says half of the errors come from the carrier.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p2-u1",
+          "title": "Quantifying the pain",
+          "objective": "Apply «Quantifying the pain» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Impact is calculated with the customer's figures and validated with them. In «Impact and quantification» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Conflict: The customer doubts the cost per error. For «Quantifying the pain», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Operations says half of the errors come from the carrier. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"errores_mes\": 140, \"costo_error\": 1800}. Formula: errors × cost × 12. Reference value: 3024000 MXN annual impact. Limit: The cost per error is the customer's assumption. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Quantifying the pain». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Validated impact sheet» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: using generic market figures as if they were the customer's. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 1: Quantifying the pain",
+              "Objective: Apply «Quantifying the pain» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_mes": 140,
+              "costo_error": 1800
+            },
+            "formula": "errors × cost × 12",
+            "expected": 3024000,
+            "unit": "MXN annual impact",
+            "limitations": "The cost per error is the customer's assumption.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Quantifying the pain». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"errores_mes\": 140, \"costo_error\": 1800}, calculate MXN annual impact using errors × cost × 12; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The cost per error is the customer's assumption.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer doubts the cost per error. New fact: Operations says half of the errors come from the carrier. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Validated impact sheet» for «Quantifying the pain» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Quantifying the pain» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 3024000,
+            "unit": "MXN annual impact",
+            "limitations": "The cost per error is the customer's assumption.",
+            "commonFailure": "using generic market figures as if they were the customer's",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p2-u2",
+          "title": "Attributable cause",
+          "objective": "Apply «Attributable cause» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Separate the part of the problem the solution can address. In «Impact and quantification» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Conflict: The customer doubts the cost per error. For «Attributable cause», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Operations says half of the errors come from the carrier. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"errores_mes\": 140, \"errores_propios_pct\": 50}. Formula: errors × % own / 100. Reference value: 70.0 attributable errors/month. Limit: The share comes from an operations estimate. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Attributable cause». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Cause tree» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: attributing the whole problem to the lack of a product. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 2: Attributable cause",
+              "Objective: Apply «Attributable cause» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_mes": 140,
+              "errores_propios_pct": 50
+            },
+            "formula": "errors × % own / 100",
+            "expected": 70.0,
+            "unit": "attributable errors/month",
+            "limitations": "The share comes from an operations estimate.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Attributable cause». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"errores_mes\": 140, \"errores_propios_pct\": 50}, calculate attributable errors/month using errors × % own / 100; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The share comes from an operations estimate.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer doubts the cost per error. New fact: Operations says half of the errors come from the carrier. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Cause tree» for «Attributable cause» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Attributable cause» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "attributable errors/month",
+            "limitations": "The share comes from an operations estimate.",
+            "commonFailure": "attributing the whole problem to the lack of a product",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p2-u3",
+          "title": "Priority versus other initiatives",
+          "objective": "Apply «Priority versus other initiatives» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A real problem may not be a priority; ask. In «Impact and quantification» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Conflict: The customer doubts the cost per error. For «Priority versus other initiatives», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: Operations says half of the errors come from the carrier. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"iniciativas_cliente\": 5, \"posicion_prioridad\": 3}. Formula: 100 × (initiatives − position + 1) / initiatives. Reference value: 60.0 % priority index. Limit: The index is indicative and changes with the budget. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Priority versus other initiatives». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Customer priority map» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming urgency without asking. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 3: Priority versus other initiatives",
+              "Objective: Apply «Priority versus other initiatives» to the case «Impact and quantification» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "iniciativas_cliente": 5,
+              "posicion_prioridad": 3
+            },
+            "formula": "100 × (initiatives − position + 1) / initiatives",
+            "expected": 60.0,
+            "unit": "% priority index",
+            "limitations": "The index is indicative and changes with the budget.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer loses 140 shipments a month due to data-entry errors; each error costs 1,800 MXN. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Priority versus other initiatives». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"iniciativas_cliente\": 5, \"posicion_prioridad\": 3}, calculate % priority index using 100 × (initiatives − position + 1) / initiatives; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The index is indicative and changes with the budget.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer doubts the cost per error. New fact: Operations says half of the errors come from the carrier. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Customer priority map» for «Priority versus other initiatives» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Priority versus other initiatives» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% priority index",
+            "limitations": "The index is indicative and changes with the budget.",
+            "commonFailure": "assuming urgency without asking",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p3",
+      "number": 3,
+      "title": "Decision map",
+      "difficulty": "specialized analysis",
+      "caseFacts": "IT, operations and finance decide; IT has a security veto.",
+      "caseConflict": "The champion asks to skip IT.",
+      "scenarioShock": "IT asks for a 30-day security review.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p3-u1",
+          "title": "Buying roles",
+          "objective": "Apply «Buying roles» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Identify decision maker, influencers, users and vetoes with evidence. In «Decision map» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: IT, operations and finance decide; IT has a security veto. Conflict: The champion asks to skip IT. For «Buying roles», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: IT asks for a 30-day security review. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"roles_necesarios\": 6, \"roles_identificados\": 4}. Formula: 100 × identified / required. Reference value: 66.67 % decision map. Limit: An identified role may still be uncontacted. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Buying roles». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Stakeholder map» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: confusing the champion's enthusiasm with authority. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 1: Buying roles",
+              "Objective: Apply «Buying roles» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "roles_necesarios": 6,
+              "roles_identificados": 4
+            },
+            "formula": "100 × identified / required",
+            "expected": 66.67,
+            "unit": "% decision map",
+            "limitations": "An identified role may still be uncontacted.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "IT, operations and finance decide; IT has a security veto. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Buying roles». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"roles_necesarios\": 6, \"roles_identificados\": 4}, calculate % decision map using 100 × identified / required; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: An identified role may still be uncontacted.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The champion asks to skip IT. New fact: IT asks for a 30-day security review. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Stakeholder map» for «Buying roles» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Buying roles» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% decision map",
+            "limitations": "An identified role may still be uncontacted.",
+            "commonFailure": "confusing the champion's enthusiasm with authority",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p3-u2",
+          "title": "Buying process and timelines",
+          "objective": "Apply «Buying process and timelines» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "The real timeline comes from the buyer's process, not the desired close. In «Decision map» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: IT, operations and finance decide; IT has a security veto. Conflict: The champion asks to skip IT. For «Buying process and timelines», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: IT asks for a 30-day security review. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"dias_seguridad\": 30, \"dias_legal\": 20, \"dias_compras\": 15}. Formula: sum of days per step. Reference value: 65 process days. Limit: Parallel steps can shorten the timeline. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Buying process and timelines». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Mutual buying plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: setting a close date without knowing procurement steps. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 2: Buying process and timelines",
+              "Objective: Apply «Buying process and timelines» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_seguridad": 30,
+              "dias_legal": 20,
+              "dias_compras": 15
+            },
+            "formula": "sum of days per step",
+            "expected": 65,
+            "unit": "process days",
+            "limitations": "Parallel steps can shorten the timeline.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "IT, operations and finance decide; IT has a security veto. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Buying process and timelines». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"dias_seguridad\": 30, \"dias_legal\": 20, \"dias_compras\": 15}, calculate process days using sum of days per step; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Parallel steps can shorten the timeline.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The champion asks to skip IT. New fact: IT asks for a 30-day security review. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Mutual buying plan» for «Buying process and timelines» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Buying process and timelines» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65,
+            "unit": "process days",
+            "limitations": "Parallel steps can shorten the timeline.",
+            "commonFailure": "setting a close date without knowing procurement steps",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p3-u3",
+          "title": "Veto risk",
+          "objective": "Apply «Veto risk» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A veto is handled early with the information it needs, not by avoiding it. In «Decision map» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: IT, operations and finance decide; IT has a security veto. Conflict: The champion asks to skip IT. For «Veto risk», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: IT asks for a 30-day security review. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"requisitos_seguridad\": 24, \"requisitos_cumplidos\": 21}. Formula: 100 × met / requirements. Reference value: 87.5 % security requirements met. Limit: One unmet requirement may be blocking. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Veto risk». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Security requirements matrix» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: avoiding IT to speed things up. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 3: Veto risk",
+              "Objective: Apply «Veto risk» to the case «Decision map» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "requisitos_seguridad": 24,
+              "requisitos_cumplidos": 21
+            },
+            "formula": "100 × met / requirements",
+            "expected": 87.5,
+            "unit": "% security requirements met",
+            "limitations": "One unmet requirement may be blocking.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "IT, operations and finance decide; IT has a security veto. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Veto risk». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"requisitos_seguridad\": 24, \"requisitos_cumplidos\": 21}, calculate % security requirements met using 100 × met / requirements; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: One unmet requirement may be blocking.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The champion asks to skip IT. New fact: IT asks for a 30-day security review. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Security requirements matrix» for «Veto risk» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Veto risk» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 87.5,
+            "unit": "% security requirements met",
+            "limitations": "One unmet requirement may be blocking.",
+            "commonFailure": "avoiding IT to speed things up",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p4",
+      "number": 4,
+      "title": "Objection handling",
+      "difficulty": "leadership",
+      "caseFacts": "The customer objects to price (12% over budget), implementation time and change risk.",
+      "caseConflict": "The manager suggests an immediate discount.",
+      "scenarioShock": "The customer reveals the real objection is a bad previous experience.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p4-u1",
+          "title": "Exploring the objection",
+          "objective": "Apply «Exploring the objection» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Before answering, clarify what lies behind the objection. In «Objection handling» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The customer objects to price (12% over budget), implementation time and change risk. Conflict: The manager suggests an immediate discount. For «Exploring the objection», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals the real objection is a bad previous experience. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"objeciones_registradas\": 9, \"objeciones_exploradas\": 6}. Formula: 100 × explored / recorded. Reference value: 66.67 % objections explored. Limit: Exploring is not resolving. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Exploring the objection». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Objection log» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: answering with a discount without understanding the cause. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 1: Exploring the objection",
+              "Objective: Apply «Exploring the objection» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "objeciones_registradas": 9,
+              "objeciones_exploradas": 6
+            },
+            "formula": "100 × explored / recorded",
+            "expected": 66.67,
+            "unit": "% objections explored",
+            "limitations": "Exploring is not resolving.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer objects to price (12% over budget), implementation time and change risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Exploring the objection». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"objeciones_registradas\": 9, \"objeciones_exploradas\": 6}, calculate % objections explored using 100 × explored / recorded; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Exploring is not resolving.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager suggests an immediate discount. New fact: The customer reveals the real objection is a bad previous experience. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Objection log» for «Exploring the objection» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Exploring the objection» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% objections explored",
+            "limitations": "Exploring is not resolving.",
+            "commonFailure": "answering with a discount without understanding the cause",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p4-u2",
+          "title": "Price objection",
+          "objective": "Apply «Price objection» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare cost with validated impact and scope options before touching price. In «Objection handling» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The customer objects to price (12% over budget), implementation time and change risk. Conflict: The manager suggests an immediate discount. For «Price objection», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals the real objection is a bad previous experience. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"presupuesto\": 500000, \"precio\": 560000}. Formula: 100 × (price − budget) / budget. Reference value: 12.0 % budget gap. Limit: The gap can be covered with scope, not only price. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Price objection». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Scope options with cost» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: cutting price without cutting scope or asking for something in return. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 2: Price objection",
+              "Objective: Apply «Price objection» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "presupuesto": 500000,
+              "precio": 560000
+            },
+            "formula": "100 × (price − budget) / budget",
+            "expected": 12.0,
+            "unit": "% budget gap",
+            "limitations": "The gap can be covered with scope, not only price.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer objects to price (12% over budget), implementation time and change risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Price objection». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"presupuesto\": 500000, \"precio\": 560000}, calculate % budget gap using 100 × (price − budget) / budget; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The gap can be covered with scope, not only price.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager suggests an immediate discount. New fact: The customer reveals the real objection is a bad previous experience. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Scope options with cost» for «Price objection» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Price objection» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 12.0,
+            "unit": "% budget gap",
+            "limitations": "The gap can be covered with scope, not only price.",
+            "commonFailure": "cutting price without cutting scope or asking for something in return",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p4-u3",
+          "title": "Objection from previous experience",
+          "objective": "Apply «Objection from previous experience» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Acknowledge the experience, ask what failed and offer verifiable evidence, not promises. In «Objection handling» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The customer objects to price (12% over budget), implementation time and change risk. Conflict: The manager suggests an immediate discount. For «Objection from previous experience», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals the real objection is a bad previous experience. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"implementaciones\": 40, \"a_tiempo\": 31}. Formula: 100 × on time / implementations. Reference value: 77.5 % on-time implementations (synthetic). Limit: An aggregate track record does not guarantee this case. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Objection from previous experience». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Mitigation plan with milestones» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: minimizing the previous experience. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 3: Objection from previous experience",
+              "Objective: Apply «Objection from previous experience» to the case «Objection handling» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "implementaciones": 40,
+              "a_tiempo": 31
+            },
+            "formula": "100 × on time / implementations",
+            "expected": 77.5,
+            "unit": "% on-time implementations (synthetic)",
+            "limitations": "An aggregate track record does not guarantee this case.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer objects to price (12% over budget), implementation time and change risk. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Objection from previous experience». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"implementaciones\": 40, \"a_tiempo\": 31}, calculate % on-time implementations (synthetic) using 100 × on time / implementations; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: An aggregate track record does not guarantee this case.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager suggests an immediate discount. New fact: The customer reveals the real objection is a bad previous experience. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Mitigation plan with milestones» for «Objection from previous experience» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Objection from previous experience» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 77.5,
+            "unit": "% on-time implementations (synthetic)",
+            "limitations": "An aggregate track record does not guarantee this case.",
+            "commonFailure": "minimizing the previous experience",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p5",
+      "number": 5,
+      "title": "Qualification and ethical exit",
+      "difficulty": "executive defense",
+      "caseFacts": "After three meetings, the customer has no budget until next year and the problem is moderate.",
+      "caseConflict": "The manager asks to keep the opportunity at an advanced stage.",
+      "scenarioShock": "The customer says «not for now».",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p5-u1",
+          "title": "Qualification with criteria",
+          "objective": "Apply «Qualification with criteria» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Qualify with verified budget, authority, need and timing. In «Qualification and ethical exit» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: After three meetings, the customer has no budget until next year and the problem is moderate. Conflict: The manager asks to keep the opportunity at an advanced stage. For «Qualification with criteria», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer says «not for now». Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"criterios\": 4, \"criterios_verificados\": 2}. Formula: 100 × verified / criteria. Reference value: 50.0 % qualification. Limit: Qualification expires over time. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Qualification with criteria». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Qualification sheet» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: qualifying based on liking the contact. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 1: Qualification with criteria",
+              "Objective: Apply «Qualification with criteria» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "criterios": 4,
+              "criterios_verificados": 2
+            },
+            "formula": "100 × verified / criteria",
+            "expected": 50.0,
+            "unit": "% qualification",
+            "limitations": "Qualification expires over time.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "After three meetings, the customer has no budget until next year and the problem is moderate. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Qualification with criteria». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"criterios\": 4, \"criterios_verificados\": 2}, calculate % qualification using 100 × verified / criteria; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Qualification expires over time.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager asks to keep the opportunity at an advanced stage. New fact: The customer says «not for now». Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Qualification sheet» for «Qualification with criteria» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Qualification with criteria» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% qualification",
+            "limitations": "Qualification expires over time.",
+            "commonFailure": "qualifying based on liking the contact",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p5-u2",
+          "title": "Disqualifying in time",
+          "objective": "Apply «Disqualifying in time» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Disqualifying frees capacity and improves the forecast. In «Qualification and ethical exit» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: After three meetings, the customer has no budget until next year and the problem is moderate. Conflict: The manager asks to keep the opportunity at an advanced stage. For «Disqualifying in time», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer says «not for now». Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_invertidas\": 18, \"horas_semana\": 40}. Formula: 100 × hours invested / weekly hours. Reference value: 45.0 % of a week consumed. Limit: Past hours do not justify continuing. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Disqualifying in time». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Closing note with reason» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: keeping opportunities with no future. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 2: Disqualifying in time",
+              "Objective: Apply «Disqualifying in time» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_invertidas": 18,
+              "horas_semana": 40
+            },
+            "formula": "100 × hours invested / weekly hours",
+            "expected": 45.0,
+            "unit": "% of a week consumed",
+            "limitations": "Past hours do not justify continuing.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "After three meetings, the customer has no budget until next year and the problem is moderate. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Disqualifying in time». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_invertidas\": 18, \"horas_semana\": 40}, calculate % of a week consumed using 100 × hours invested / weekly hours; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Past hours do not justify continuing.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager asks to keep the opportunity at an advanced stage. New fact: The customer says «not for now». Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Closing note with reason» for «Disqualifying in time» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Disqualifying in time» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 45.0,
+            "unit": "% of a week consumed",
+            "limitations": "Past hours do not justify continuing.",
+            "commonFailure": "keeping opportunities with no future",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p5-u3",
+          "title": "Respecting the «no» and follow-up",
+          "objective": "Apply «Respecting the «no» and follow-up» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A «not for now» is documented with an agreed review date, without pressure. In «Qualification and ethical exit» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: After three meetings, the customer has no budget until next year and the problem is moderate. Conflict: The manager asks to keep the opportunity at an advanced stage. For «Respecting the «no» and follow-up», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer says «not for now». Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"meses_hasta_presupuesto\": 7, \"meses_ano\": 12}. Formula: 100 × months until budget / 12. Reference value: 58.33 % of the year waiting. Limit: The date may shift according to the customer. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Respecting the «no» and follow-up». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Agreed follow-up plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: insisting with artificial urgency. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+            "prerequisites": [
+              "Unit 3: Respecting the «no» and follow-up",
+              "Objective: Apply «Respecting the «no» and follow-up» to the case «Qualification and ethical exit» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "meses_hasta_presupuesto": 7,
+              "meses_ano": 12
+            },
+            "formula": "100 × months until budget / 12",
+            "expected": 58.33,
+            "unit": "% of the year waiting",
+            "limitations": "The date may shift according to the customer.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "After three meetings, the customer has no budget until next year and the problem is moderate. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Respecting the «no» and follow-up». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"meses_hasta_presupuesto\": 7, \"meses_ano\": 12}, calculate % of the year waiting using 100 × months until budget / 12; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The date may shift according to the customer.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The manager asks to keep the opportunity at an advanced stage. New fact: The customer says «not for now». Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Agreed follow-up plan» for «Respecting the «no» and follow-up» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Respecting the «no» and follow-up» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 58.33,
+            "unit": "% of the year waiting",
+            "limitations": "The date may shift according to the customer.",
+            "commonFailure": "insisting with artificial urgency",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not manipulate, pressure or invent urgency; document real needs and respect a «no».",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

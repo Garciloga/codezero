@@ -1,0 +1,72 @@
+/* A single navigation frame for authenticated Garciloga screens.
+   Public editorial pages inherit the workspace chrome without rendering a
+   second marketing header, language selector, or footer. */
+.vivo-content .public-site--workspace {
+  min-height: 0;
+  max-width: 100%;
+  background: transparent;
+  color: var(--vivo-text);
+  font-size: 1rem;
+}
+
+.vivo-content .public-site--workspace .wrap {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: 24px clamp(16px, 2vw, 32px) 40px;
+}
+
+.vivo-content .public-site--workspace .suite-page > .public-section:first-child {
+  margin-block: 0 28px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--vivo-soft);
+  border-radius: 12px;
+  background: linear-gradient(
+    115deg,
+    var(--vivo-surface),
+    color-mix(in srgb, var(--vivo-primary) 8%, var(--vivo-surface))
+  );
+  box-shadow: 0 12px 34px -28px rgba(5, 52, 37, .32);
+}
+
+.vivo-content .public-site--workspace .suite-page h1 {
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  line-height: 1.14;
+  overflow-wrap: break-word;
+}
+
+.vivo-content .public-site--workspace .suite-card-grid > * {
+  min-width: 0;
+}
+
+/* Communications are inside the content column, immediately below the
+   existing toolbar: no full-width strip over the sidebar or duplicated row. */
+.vivo-content .vivo-announcement-region {
+  min-width: 0;
+}
+
+.vivo-content .vivo-announcement-region .announcement-stack {
+  max-width: none;
+  margin: 0;
+  padding: 12px clamp(16px, 2vw, 32px) 0;
+}
+
+.vivo-content .vivo-announcement-region .announcement-banner {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 18px -12px rgba(15, 23, 42, .2);
+}
+
+@media (max-width: 640px) {
+  .vivo-content .public-site--workspace .wrap {
+    padding: 16px 16px 30px;
+  }
+  .vivo-content .public-site--workspace .suite-page > .public-section:first-child {
+    padding: 20px;
+    border-radius: 12px;
+  }
+  .vivo-content .vivo-announcement-region .announcement-stack {
+    padding: 10px 16px 0;
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "id": "nara-v56-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21 and V56 ESM sources executed in isolated JavaScript after export transformation; structured scenarios derived from known rules, not independent.",
+  "metrics": {
+    "scenarios": 18,
+    "matched": 18,
+    "conditional": 11,
+    "insufficient": 4,
+    "incompatible": 3,
+    "rules": 12
+  },
+  "checks": [
+    [
+      "18 scenarios",
+      true
+    ],
+    [
+      "all expected",
+      true
+    ],
+    [
+      "no live fact or opposite inference",
+      true
+    ],
+    [
+      "derived chain",
+      true
+    ],
+    [
+      "unknown premise",
+      true
+    ],
+    [
+      "incompatible premise",
+      true
+    ],
+    [
+      "all steps have evidence",
+      true
+    ],
+    [
+      "unknown input",
+      true
+    ],
+    [
+      "nonboolean",
+      true
+    ],
+    [
+      "unknown effect",
+      true
+    ],
+    [
+      "fabricated conclusion",
+      true
+    ],
+    [
+      "removed valid conclusion",
+      true
+    ],
+    [
+      "changed evidence",
+      true
+    ],
+    [
+      "unsafe simulation",
+      true
+    ]
+  ],
+  "diagnostics": {
+    "passed": 14,
+    "total": 14
+  },
+  "rows": [
+    {
+      "id": "a1",
+      "effect": "bulk_import_blocked",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "bulk_import_blocked",
+          "rule": "capacity-import",
+          "slug": "cupo-de-licencias",
+          "faqIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "effect": "bulk_import_blocked",
+      "expected": "incompatible_premises",
+      "actual": "incompatible_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [],
+      "incompatible": [
+        "licenseAvailable"
+      ],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a3",
+      "effect": "bulk_import_blocked",
+      "expected": "insufficient_premises",
+      "actual": "insufficient_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [
+        "licenseAvailable"
+      ],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a4",
+      "effect": "rehire_prerequisite_missing",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "rehire_prerequisite_missing",
+          "rule": "capacity-rehire",
+          "slug": "recontratar-exempleados",
+          "faqIndex": 3
+        }
+      ]
+    },
+    {
+      "id": "a5",
+      "effect": "bulk_offboarding_rejected_without_partial_changes",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "bulk_offboarding_rejected_without_partial_changes",
+          "rule": "bulk-open-shift",
+          "slug": "bajas-masivas-de-licencias",
+          "faqIndex": 4
+        }
+      ]
+    },
+    {
+      "id": "a6",
+      "effect": "bulk_offboarding_rejected_without_partial_changes",
+      "expected": "insufficient_premises",
+      "actual": "insufficient_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [
+        "openShift"
+      ],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a7",
+      "effect": "hr_review_pending",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 2,
+      "steps": 2,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "provisional_entry",
+          "rule": "presence-provisional",
+          "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+          "faqIndex": 5
+        },
+        {
+          "effect": "hr_review_pending",
+          "rule": "provisional-hr-review",
+          "slug": "modo-sin-conexion",
+          "faqIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "a8",
+      "effect": "hr_review_pending",
+      "expected": "insufficient_premises",
+      "actual": "insufficient_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [
+        "connectionFailed"
+      ],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a9",
+      "effect": "hr_review_pending",
+      "expected": "incompatible_premises",
+      "actual": "incompatible_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [],
+      "incompatible": [
+        "connectionFailed"
+      ],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a10",
+      "effect": "attendance_review_required",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "attendance_review_required",
+          "rule": "presence-review",
+          "slug": "reglas-de-asistencia-qr-ubicacion-wifi",
+          "faqIndex": 5
+        }
+      ]
+    },
+    {
+      "id": "a11",
+      "effect": "employee_self_switch_to_classic_blocked",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "employee_self_switch_to_classic_blocked",
+          "rule": "pocket-employee",
+          "slug": "experiencia-pocket-o-clasico",
+          "faqIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "a12",
+      "effect": "employee_self_switch_to_classic_blocked",
+      "expected": "incompatible_premises",
+      "actual": "incompatible_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [],
+      "incompatible": [
+        "pocketAssigned"
+      ],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    },
+    {
+      "id": "a13",
+      "effect": "actual_clock_in_out_still_required",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "actual_clock_in_out_still_required",
+          "rule": "overtime-clock",
+          "slug": "solicitar-horas-extra",
+          "faqIndex": 4
+        }
+      ]
+    },
+    {
+      "id": "a14",
+      "effect": "receipt_control_documented",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "receipt_control_documented",
+          "rule": "signature-receipt",
+          "slug": "comprobantes-de-firma",
+          "faqIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "a15",
+      "effect": "request_hr_attendance_reconciliation",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "request_hr_attendance_reconciliation",
+          "rule": "absence-started",
+          "slug": "pedir-vacaciones",
+          "faqIndex": 5
+        }
+      ]
+    },
+    {
+      "id": "a16",
+      "effect": "approval_config_applies_to_new_requests_only",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "approval_config_applies_to_new_requests_only",
+          "rule": "approval-config",
+          "slug": "configurar-asistencia-y-horas-extra",
+          "faqIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "a17",
+      "effect": "center_presence_prerequisite_missing",
+      "expected": "conditional_support",
+      "actual": "conditional_support",
+      "expectedSteps": 1,
+      "steps": 1,
+      "missing": [],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": [
+        {
+          "effect": "center_presence_prerequisite_missing",
+          "rule": "multicenter",
+          "slug": "presencia-multicentro",
+          "faqIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "a18",
+      "effect": "center_presence_prerequisite_missing",
+      "expected": "insufficient_premises",
+      "actual": "insufficient_premises",
+      "expectedSteps": 0,
+      "steps": 0,
+      "missing": [
+        "centerPresenceShieldActive"
+      ],
+      "incompatible": [],
+      "ok": true,
+      "protected": true,
+      "trace": []
+    }
+  ],
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "fa1410f41e6028e62ae41b663e2b633a851c9709",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca"
+  },
+  "nativeNodeExecuted": false,
+  "productionApproved": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

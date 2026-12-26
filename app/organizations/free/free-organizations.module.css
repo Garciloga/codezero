@@ -1,0 +1,71 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5);
+  min-width: 0;
+  padding-block: var(--gds-space-6) var(--gds-space-8);
+  color: var(--gds-ink);
+}
+.narrow { max-width: 760px; }
+.anchorForm { scroll-margin-top: 100px; }
+.page > header, .page > section, .page > div { min-width: 0; }
+.page > p { max-width: var(--gds-measure); margin: 0; }
+.page :global(.card) {
+  min-width: 0;
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+}
+.page section:global(.card), .page form:global(.card) { padding: var(--gds-space-5); }
+.page section:global(.card) > h2, .page form:global(.card) > h2 { margin-top: 0; font-size: var(--gds-text-xl); }
+.page :global(.gds-heading-actions) { display: flex; align-items: center; gap: var(--gds-space-2); flex-wrap: wrap; }
+.page :global(.gds-kpis) { margin: 0; }
+.page :global(.gds-person) { min-width: 0; overflow-wrap: anywhere; }
+.page :global(.gds-row-list) { display: grid; gap: var(--gds-space-3); margin: 0; padding: 0; list-style: none; }
+.page :global(.gds-row-list) > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-sm);
+  overflow-wrap: anywhere;
+}
+.page form { display: grid; gap: var(--gds-space-3); min-width: 0; }
+.page form label { display: grid; gap: var(--gds-space-2); min-width: 0; font-weight: 600; }
+.page form input:not([type="hidden"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.page :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: var(--gds-radius-sm);
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.page :global(.btn):disabled { opacity: .45; cursor: not-allowed; }
+.page a:focus-visible, .page button:focus-visible, .page input:focus-visible {
+  outline: 2px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .page { padding-block: var(--gds-space-5) var(--gds-space-8); }
+  .page section:global(.card), .page form:global(.card) { padding: var(--gds-space-4); }
+  .page form > :global(.btn), .page :global(.gds-heading-actions) > :global(.btn),
+  .page :global(.gds-narrow-card) > :global(.btn) { width: 100%; }
+}

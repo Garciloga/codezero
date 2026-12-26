@@ -1,0 +1,24 @@
+{
+  "base": "a1c94bf8405b7f84d2320b490cc0fe7c684c0ed3",
+  "changed": [
+    "app/analytics/analytics-screen.tsx",
+    "app/components/orbit-business-panel.tsx",
+    "app/components/orbit-business-trends.tsx",
+    "app/components/orbit-chart.tsx",
+    "docs/orbit-x/BI-20261028.md",
+    "docs/orbit-x/CHECKPOINT.md",
+    "docs/orbit-x/bi-qa.json",
+    "docs/orbit-x/bi-source-checks.json",
+    "docs/orbit-x/bi-tests.log",
+    "docs/orbit-x/qa/README.md",
+    "docs/orbit-x/qa/bi-qa.cjs",
+    "docs/orbit-x/tasks.json",
+    "lib/orbit-bi-view.ts",
+    "tests/fixtures/orbit-bi-fixture.mjs",
+    "tests/orbit-bi-view.test.mjs"
+  ],
+  "parsed": 5,
+  "status": "PASS",
+  "failures": [],
+  "limits": "Syntax/import existence and selected use-before-declaration checks only; not TypeScript semantic checking or Next build."
+}

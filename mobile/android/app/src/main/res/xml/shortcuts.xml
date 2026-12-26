@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="continue" android:enabled="true" android:icon="@drawable/splash_icon" android:shortcutShortLabel="@string/shortcut_continue">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.garciloga.android" android:targetClass="com.garciloga.android.MainActivity">
+            <extra android:name="destination" android:value="dashboard" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="help" android:enabled="true" android:icon="@drawable/splash_icon" android:shortcutShortLabel="@string/shortcut_help">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.garciloga.android" android:targetClass="com.garciloga.android.MainActivity">
+            <extra android:name="destination" android:value="help" />
+        </intent>
+    </shortcut>
+</shortcuts>

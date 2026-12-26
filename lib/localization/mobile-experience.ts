@@ -14,3 +14,23 @@ export const mobileTabLabels={
 export const mobileNavigationLabels={
  es:"Navegación móvil",en:"Mobile navigation",fr:"Navigation mobile",pt:"Navegação móvel"
 } as const;
+
+
+export const focusTabLabels={
+ es:["Hoy","Practicar","Mi desarrollo","Perfil"],
+ en:["Today","Practice","My growth","Profile"],
+ fr:["Aujourd’hui","Pratiquer","Évolution","Profil"],
+ pt:["Hoje","Praticar","Meu progresso","Perfil"]
+} as const;
+
+/** Shared chart actions for web, PWA and embedded clients. */
+export const progressChartLabels = {
+ es:{title:"Evolución validada",expand:"Ampliar gráfica",close:"Cerrar gráfica",hint:"Toca un punto o usa el teclado para consultar su valor."},
+ en:{title:"Validated progress",expand:"Expand chart",close:"Close chart",hint:"Tap a point or use the keyboard to read its value."},
+ pt:{title:"Evolução validada",expand:"Ampliar gráfico",close:"Fechar gráfico",hint:"Toque em um ponto ou use o teclado para consultar o valor."},
+ fr:{title:"Progression validée",expand:"Agrandir le graphique",close:"Fermer le graphique",hint:"Touchez un point ou utilisez le clavier pour lire sa valeur."}
+} as const;
+
+export const biMobileLabels={
+ es:{filters:"Filtros",close:"Cerrar"},en:{filters:"Filters",close:"Close"},pt:{filters:"Filtros",close:"Fechar"},fr:{filters:"Filtres",close:"Fermer"}
+} as const;

@@ -1,0 +1,62 @@
+/* Mis oportunidades · uses Executive tokens; works from 360 px up. */
+.opp-board { display: grid; gap: 16px; min-width: 0; }
+.opp-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; border-bottom: 1px solid var(--gx-line, var(--vivo-soft)); }
+.opp-tabs button, .opp-segment button { flex: 0 0 auto; min-height: 40px; padding: 8px 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--vivo-text); font: inherit; font-weight: 600; cursor: pointer; }
+.opp-tabs button[aria-selected="true"], .opp-segment button[aria-pressed="true"] { background: var(--vivo-primary); color: var(--user-accent-foreground, #fff); }
+.opp-csv { margin-left: auto; align-self: center; flex: 0 0 auto; font-size: .85rem; text-decoration: underline; color: var(--vivo-primary); }
+.opp-status:empty { display: none; }
+.opp-undo { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--vivo-soft); }
+.opp-undo button, .opp-link { border: 0; background: none; padding: 6px 4px; font: inherit; font-weight: 700; text-decoration: underline; color: var(--vivo-primary); cursor: pointer; min-height: 36px; }
+.opp-section { display: grid; gap: 14px; min-width: 0; }
+.opp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.opp-segment { display: flex; flex-wrap: wrap; gap: 6px; }
+.opp-segment button { border-color: var(--gx-line, var(--vivo-soft)); }
+.opp-lead { font-weight: 600; }
+.opp-form { display: grid; gap: 12px; }
+.opp-form label { display: grid; gap: 6px; font-size: .88rem; font-weight: 600; min-width: 0; }
+.opp-form :is(input, select, textarea) { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--vivo-text) 22%, transparent); border-radius: 10px; background: var(--vivo-surface); color: var(--vivo-text); font: inherit; font-weight: 400; }
+.opp-form .opp-check { display: flex; align-items: center; gap: 8px; }
+.opp-form .opp-check input { width: 20px; min-height: 20px; }
+.opp-form > .btn { justify-self: start; }
+.opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.opp-boards summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+.opp-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opp-links a { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--gx-line, var(--vivo-soft)); }
+.opp-group { display: grid; gap: 10px; }
+html[data-design="vivo"] .opp-group h2, html[data-design="vivo"] .opp-column h2 { font-family: var(--fuente-cuerpo); font-size: .95rem; font-weight: 700; letter-spacing: 0; }
+.opp-group h2 span, .opp-column h2 span { color: var(--vivo-muted); font-weight: 500; margin-left: 4px; }
+.opp-cards, .opp-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+html[data-design="vivo"] .opp-card { display: grid; gap: 8px; align-content: start; padding: 16px; border: 1px solid var(--gx-line, var(--vivo-soft)); border-radius: var(--radio-tarjeta, 14px); background: var(--vivo-surface); min-width: 0; }
+.opp-card[data-starred="true"], .opp-card[data-best="true"] { border-color: var(--vivo-primary); }
+.opp-card[data-move="true"] { border-inline-start: 4px solid var(--vivo-accent); }
+html[data-design="vivo"] .opp-card h3 { font-family: var(--fuente-cuerpo); font-size: 1rem; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; }
+.opp-card header p, .opp-meta { color: var(--vivo-muted); font-size: .85rem; }
+.opp-note { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opp-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--vivo-soft); color: var(--vivo-positive); font-size: .75rem; font-weight: 700; }
+.opp-badge.warn { margin-left: 0; background: var(--vivo-alert-bg); color: var(--vivo-alert-text); }
+.opp-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.opp-actions .btn { padding: 8px 12px; font-size: .85rem; }
+.opp-actions select { min-height: 36px; border-radius: 10px; border: 1px solid var(--gx-line, var(--vivo-soft)); background: var(--vivo-surface); color: var(--vivo-text); max-width: 100%; }
+.opp-empty { padding: 20px; border: 1px dashed var(--gx-line, var(--vivo-soft)); border-radius: 12px; color: var(--vivo-muted); }
+.opp-take { font-size: .9rem; }
+.opp-take strong { display: block; font-family: var(--exec-serif, serif); font-size: 1.7rem; font-weight: 400; color: var(--vivo-text); }
+.opp-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .85rem; margin: 0; }
+.opp-dl dt { color: var(--vivo-muted); }
+.opp-dl dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.opp-assume { margin: 0; padding-left: 18px; font-size: .78rem; color: var(--vivo-muted); }
+.opp-warning { padding: 10px 12px; border-radius: 10px; background: var(--vivo-alert-bg); color: var(--vivo-alert-text); font-weight: 600; }
+.opp-funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.opp-funnel li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 40px; gap: 10px; align-items: center; font-size: .9rem; }
+.opp-funnel i { display: block; height: 12px; border-radius: 999px; background: var(--vivo-primary); }
+.opp-funnel b { text-align: right; font-variant-numeric: tabular-nums; }
+.opp-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.opp-table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--gx-line, var(--vivo-soft)); text-align: left; }
+.opp-pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.opp-column { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--vivo-soft) 55%, transparent); min-height: 120px; }
+.opp-chip { display: grid; gap: 2px; padding: 10px; border-radius: 10px; background: var(--vivo-surface); border: 1px solid var(--gx-line, var(--vivo-soft)); font-size: .85rem; }
+.opp-chip span { color: var(--vivo-muted); }
+@media (max-width: 600px) {
+  .opp-csv { margin-left: 0; }
+  .opp-funnel li { grid-template-columns: 90px 1fr 32px; }
+  .opp-pipeline { grid-auto-flow: row; grid-auto-columns: auto; }
+}

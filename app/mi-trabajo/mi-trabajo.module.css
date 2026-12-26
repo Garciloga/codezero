@@ -1,0 +1,46 @@
+.page{max-width:720px;margin:0 auto;padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:22px;color:var(--vivo-text,#142c26)}
+.head h1{margin:2px 0 6px;font-size:1.85rem;font-weight:800;letter-spacing:-.02em}
+.eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g-primary-text)}
+.lead,.muted{margin:0;color:var(--vivo-muted,#52665d);font-size:.92rem;line-height:1.5}
+.card{background:var(--vivo-surface,#fff);border-radius:12px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05);overflow:hidden}
+.h2{margin:0 0 10px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vivo-muted,#52665d)}
+.list{background:var(--vivo-surface,#fff);border-radius:12px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05);padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;text-decoration:none;color:inherit;border-bottom:1px solid var(--g-border)}
+.row:last-child{border-bottom:0}
+.row:focus-visible{outline:2px solid #e8693a;outline-offset:2px;border-radius:12px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--g-surface-3);color:var(--g-primary-text);display:flex;align-items:center;justify-content:center;flex:none}
+.rowText{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rowText strong{font-size:.95rem}
+.rowText small{font-size:.82rem;color:var(--vivo-muted,#52665d)}
+.chev{font-size:1.4rem;color:var(--vivo-muted)}
+html[data-appearance="dark"] .tile{background:var(--vivo-sidebar);color:#81f3bd}
+html[data-appearance="dark"] .row{border-color:rgba(129,243,189,.12)}
+
+
+/* Mobile HR option 2: shared work area, without changing desktop/Pocket. */
+@media screen and (max-width:767px){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;min-width:0;box-sizing:border-box;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:14px}
+ :global(html[data-mobile-experience="classic"]) .head{min-width:0;padding:12px;border:1px solid var(--g-border);border-radius:16px;background:var(--vivo-surface)}
+ :global(html[data-mobile-experience="classic"]) .head h1{font-size:1.4rem;line-height:1.25}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.85rem;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .card{min-width:0;border:1px solid var(--g-border);border-radius:16px}
+ :global(html[data-mobile-experience="classic"]) .list{padding:4px 10px;border:1px solid var(--g-border);border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .row{gap:9px;min-height:60px;padding-block:6px}
+ :global(html[data-mobile-experience="classic"]) .tile{width:36px;height:36px;border-radius:10px}
+ :global(html[data-mobile-experience="classic"]) .rowText{overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .rowText strong{font-size:.88rem}
+ :global(html[data-mobile-experience="classic"]) .rowText small{font-size:.78rem;line-height:1.4}
+}
+
+/* Horizonte (móvil): el paisaje abre la pantalla y las listas quedan sobre paneles planos. */
+@media (max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px)){
+ :global(html:not(#hz)) .page{max-width:none;gap:28px}
+ :global(html:not(#hz)) .page .card{display:contents}
+ :global(html:not(#hz)) .page .h2{margin:0 0 12px}
+ :global(html:not(#hz)) .page .list{padding:4px 16px;border:0;border-radius:24px;background:var(--hz-tint);box-shadow:none}
+ :global(html:not(#hz)) .page .row{border-color:var(--hz-line)}
+ :global(html:not(#hz)) .page .tile{width:32px;background:none;color:var(--hz-ink)}
+ :global(html:not(#hz)) .page .tile svg{width:26px;height:26px;fill:var(--hz-duo)}
+ :global(html:not(#hz)) .page .rowText strong{font:700 16px/1.3 var(--hz-font)}
+ :global(html:not(#hz)) .page .rowText small{font:500 14px/1.4 var(--hz-font);color:var(--hz-muted)}
+}

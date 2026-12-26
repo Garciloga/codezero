@@ -1,0 +1,12 @@
+'use client';
+import LocalizedClient from "./localization/client";
+import {useState} from 'react';
+import Link from 'next/link';
+import {PUBLIC_TERMS_VERSION} from '../../lib/legal-document-version';
+import { Button, Checkbox } from "../ui";
+export default function OpportunityPurchase({cents,pending=false}:{cents:number;pending?:boolean}){
+ const [consent,setConsent]=useState(false),[termsAccepted,setTermsAccepted]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ async function buy(){setBusy(true);setMessage('');try{const response=await fetch('/api/opportunities/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentAuthorization:consent,termsAccepted}),signal:AbortSignal.timeout(20000)});const data=await response.json();if(!response.ok)throw Error(data.error);if(data.included){location.reload();return;}const url=new URL(data.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('No se pudo abrir el pago seguro.');location.assign(url.href);}catch(error){setMessage(error instanceof Error?error.message:'No se pudo abrir el pago.');setBusy(false);}}
+ if(pending)return <LocalizedClient><section className="card"><h2>Estamos comprobando tu pago</h2><p role="status">El acceso se activará cuando Stripe confirme el pago. Este aviso por sí solo no confirma un cobro.</p><Button onClick={()=>location.reload()}>Comprobar acceso</Button></section></LocalizedClient>;
+ return <LocalizedClient><section className="card"><h2>Tu siguiente oportunidad, en un solo lugar</h2><p>Busca vacantes, guarda tus favoritas y da seguimiento a cada proceso.</p><p><strong>${cents/100} MXN al mes</strong>{cents===4800?' · Precio normal $60 · Tu descuento Pro: 20%':''}</p><p>Suscripción mensual adicional con renovación automática. Puedes cancelarla para evitar la siguiente renovación. El acceso se activa al confirmar el pago.</p><Checkbox isSelected={consent} onChange={setConsent}>Autorizo la suscripción de ${cents/100} MXN al mes.</Checkbox><Checkbox isSelected={termsAccepted} onChange={setTermsAccepted}><span>He leído y acepto los <Link href="/terms">Términos</Link> (versión {PUBLIC_TERMS_VERSION}) y las <Link href="/refunds">condiciones de cancelación y reembolsos</Link>. Comprendo que este módulo se cobra y renueva cada mes hasta cancelarlo.</span></Checkbox><p><Button disabled={!consent||!termsAccepted||busy} onClick={buy}>{busy?'Abriendo pago…':'Continuar al pago seguro'}</Button></p><p role="status">{message}</p></section></LocalizedClient>;
+}

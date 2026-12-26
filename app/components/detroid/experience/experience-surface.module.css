@@ -1,0 +1,33 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(.85rem,2vw,1.35rem);
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.root > * {min-width:0;max-width:100%}
+.status {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--user-border,#cbd5e1);
+  border-radius: .8rem;
+  background: var(--user-surface,#fff);
+  color: var(--user-text,#152033);
+  padding: 1rem 1.2rem;
+  line-height: 1.55;
+}
+.status p {margin:.3rem 0}
+
+
+/* Visual 2.2 — learning/experience chrome only, never decision node colors. */
+.root{gap:clamp(15px,1.7vw,26px)}
+.status{
+ border-color:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 16%,var(--user-surface,var(--vivo-surface,#fff)));
+ border-radius:12px;
+ padding:clamp(16px,1.55vw,24px);
+ box-shadow:0 2px 4px -3px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 13%,transparent),
+   0 15px 32px -28px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 25%,transparent)
+}
+@media(max-width:600px){.root{gap:14px}.status{border-radius:12px;padding:16px}}
+@media(forced-colors:active){.status{box-shadow:none;border-color:CanvasText}}

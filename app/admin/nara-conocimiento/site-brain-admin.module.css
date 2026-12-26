@@ -1,0 +1,39 @@
+.page{max-width:1120px;padding-block:clamp(20px,3vw,44px);display:grid;gap:24px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.header h1{font-size:clamp(1.5rem,3vw,2.5rem);margin:.3rem 0}
+.header p{max-width:680px;line-height:1.5}
+.eyebrow{font-size:.74rem;letter-spacing:.14em;font-weight:800;opacity:.75}
+.workspace{display:grid;gap:20px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metric,.panel{border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent);padding:clamp(16px,2vw,25px)}
+.metric{display:grid;gap:10px}
+.metric span{opacity:.72;font-size:.87rem}
+.metric strong{font-size:clamp(1.6rem,3vw,2.4rem);font-variant-numeric:tabular-nums}
+.panel h2{margin:0 0 8px;font-size:1.3rem}
+.panel p{line-height:1.65}
+.panel a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.panel button{margin-top:8px;min-height:40px}
+.panel button:disabled{opacity:.55;cursor:not-allowed}
+.details{opacity:.82;font-size:.9rem}
+.receipt{margin-top:18px;padding:16px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.receipt h3{margin-top:0;font-size:1.07rem}
+.receipt p{margin-bottom:6px}
+.error{font-weight:600}
+.panel li{line-height:1.7;margin-block:6px}
+@media(max-width:640px){.stats{grid-template-columns:1fr}.header{align-items:start}.panel button{width:100%}}
+
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.controls button{margin-top:0}
+@media(max-width:640px){.controls{flex-direction:column;align-items:stretch}.controls button{width:100%}}
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;padding-block:12px 24px;padding-inline:12px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .header h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .workspace{gap:10px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metric{padding:10px;gap:6px;min-width:0;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .metric strong{font-size:clamp(1.25rem,6vw,1.8rem)}
+ :global(html[data-mobile-experience="classic"]) .panel{padding:12px;border-radius:14px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .panel button{min-height:44px;white-space:normal}
+}

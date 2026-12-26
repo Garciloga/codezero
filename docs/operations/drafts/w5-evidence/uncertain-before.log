@@ -1,0 +1,37 @@
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (27.164725ms)
+✔ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (203.979237ms)
+✔ ticket route compensates confirmed RPC failure (36.051822ms)
+✖ ticket route preserves an uncertain in-flight upload until reconciliation (22.188206ms)
+✔ ticket route reconciles uncertain commit before deleting its screenshot (24.315053ms)
+✔ ticket route preserves evidence on failed reconciliation and reports unavailable (18.282124ms)
+✔ ticket route handles failed compensating deletion without unhandled rejection (15.656071ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (14.706779ms)
+✔ evidence reader denies foreign ticket and revoked operator without storage read (6.941382ms)
+✔ evidence reader verifies session, safe IDs and private response headers (35.733975ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 787.221694
+
+✖ failing tests:
+
+test at tests/support-evidence-runtime.test.mjs:58:1
+✖ ticket route preserves an uncertain in-flight upload until reconciliation (22.188206ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  303 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-evidence-runtime.test.mjs:60:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 303,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

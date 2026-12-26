@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {valid,makePredictor,OFFLINE_RANKING_INTERNALS as h} from '../scripts/lib/nara-neural-intents-v7.mjs';
+import {evaluateFrozen} from '../scripts/lib/nara-neural-evaluation-v44.mjs';
+const root=new URL('../docs/nara/',import.meta.url);
+const pins={'neural-intents-v7-candidate.json':'f151ec627bbec2290d53614ed2f5fec3a2bd04e1','learning-v10-candidate.json':'7fc1090126dde04c13a5ca484b29e994fa8dd74c','v44-frozen-diagnostic.json':'ab8837096d3f5c03d76b8ad43ff0bff3beb7b34b','customer-questions-1000.json':'5fdf2b05c3d961f2fa2fa6b925b446042678c5b4','neural-intents-v5-examples.json':'488846d9b8d5cb52e076dac1d85dd053c2b38d7e','neural-intents-v6-hierarchy.json':'8f12ca813da425f5577fd4069e5861497c5e4ff3','neural-intents-v7-challenge.json':'60f4b65f9eb1619d7c75211b136adc83a768ce2d','learning-v10-public-batch.json':'cd2054a273536f9d211c6d1ee05594bc9d705e6e'};
+const hash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const source=readFileSync(new URL('../scripts/lib/nara-neural-intents-v7.mjs',import.meta.url));
+if(hash(source)!=='7d0602fc116b620ec58af9b85c08718a11620094')throw Error('V44_RANKER_PIN');
+const [a,b,d,bank,v5,v6,v7,batch]=Object.entries(pins).map(([name,sha])=>{const raw=readFileSync(new URL(name,root));if(hash(raw)!==sha)throw Error('V44_PIN:'+name);return JSON.parse(raw);});
+const prior=[...bank.cases,...v5.training,...v5.challenge,...v6.challenge,...v7.challenge,...batch.examples,...batch.diagnostic,...[...v5.outOfScope,...v6.outOfScope,...v7.outOfScope,...v7.ambiguous,...batch.negative].map(question=>({question}))];
+const result=evaluateFrozen(a,b,d,prior,h,valid,makePredictor);
+
+const checks=[['65 novel strings',result.exactOrCanonicalOverlap===0],['50 positive labels',result.positiveTotal===50],['15 negative',result.negativeTotal===15],['four modes',result.modes.length===4],['counts valid',result.modes.every(x=>x.correct<=x.top3&&x.top3<=50&&x.acceptedCorrect<=x.accepted&&x.negativeAccepted<=15)],['disabled actual gate',result.gateAbstained===65],['no activation',!result.v10GateActive&&result.decision==='retain_disabled_neural_gate'],['no training',!result.trainingPerformed&&!result.weightsChanged],['no release',!result.productionApproved&&result.actions.length===0],['no independence claim',!result.independentHumanLabels&&!result.semanticIsolationVerified]];
+for(const [name,ok] of checks)test(name,()=>assert.ok(ok));
+test('duplicate input',()=>assert.throws(()=>evaluateFrozen(a,b,{...d,positives:d.positives.map((x,i)=>i===1?{...x,question:d.positives[0].question}:x)},prior,h,valid,makePredictor)));
+test('training overlap',()=>assert.throws(()=>evaluateFrozen(a,b,{...d,positives:d.positives.map((x,i)=>i===0?{...x,question:a.support[0].question}:x)},prior,h,valid,makePredictor)));
+test('changed threshold',()=>assert.throws(()=>evaluateFrozen(a,b,{...d,threshold:{...d.threshold,t:0.55}},prior,h,valid,makePredictor)));
+test('activation',()=>assert.throws(()=>evaluateFrozen({...a,gate:{t:0.4,margin:0.15}},b,d,prior,h,valid,makePredictor)));
+test('reproduce recorded outcomes',()=>assert.deepEqual(result.modes.map(x=>[x.correct,x.top3,x.accepted,x.acceptedCorrect,x.negativeAccepted]),[[39,48,18,18,0],[38,47,31,29,5],[38,48,19,19,0],[37,48,34,31,3]]));

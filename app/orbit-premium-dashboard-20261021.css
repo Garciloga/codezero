@@ -1,0 +1,274 @@
+/*
+ * Garciloga Orbit Premium · visual de producto 2026-10-21.
+ * A presentation mockup is inspiration, not fake user metrics.
+ * Isolated CSS for the authenticated student experience; respects custom accents.
+ */
+html[data-design="vivo"] .vivo-shell {
+  --orbit-edge: color-mix(in srgb,var(--vivo-primary) 18%,var(--vivo-text) 8%);
+  --orbit-lift: 0 12px 36px -28px rgba(0,30,20,.52);
+}
+html[data-design="vivo"] .vivo-shell .vivo-sidebar {
+  border-right: 1px solid color-mix(in srgb,var(--vivo-primary) 26%,transparent);
+}
+html[data-design="vivo"] .vivo-shell .vivo-sidebar nav a {
+  border-radius: 12px;
+  line-height: 1.35;
+}
+html[data-design="vivo"] .vivo-shell .vivo-sidebar nav a[aria-current="page"] {
+  background: linear-gradient(105deg,color-mix(in srgb,var(--vivo-primary) 82%,#054C3B),var(--vivo-primary));
+  box-shadow: inset 0 1px rgba(255,255,255,.14),0 7px 22px -15px var(--vivo-primary);
+}
+html[data-design="vivo"] .vivo-shell .vivo-content .wrap {
+  max-width: none;
+}
+html[data-design="vivo"] .inicio-page .inicio {
+  width:100%;
+  max-width: 1600px;
+  gap: clamp(14px,1.7vw,22px);
+}
+html[data-design="vivo"] .inicio-page .inicio-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 232px;
+  background: linear-gradient(112deg,#081D19 0%,#10392E 53%,#071C18 100%);
+  border: 1px solid color-mix(in srgb,var(--vivo-primary) 34%,#1A4538);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px -35px rgba(0,25,18,.6);
+}
+html[data-design="vivo"] .inicio-page .inicio-hero::before {
+  content:"";
+  position:absolute;
+  inset:-25% -18% -50% 44%;
+  background: radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--vivo-primary) 30%,transparent),transparent 55%);
+  z-index:-1;
+  pointer-events:none;
+}
+html[data-design="vivo"] .inicio-page .inicio-hero-main {
+  gap: clamp(12px,2vw,24px);
+}
+html[data-design="vivo"] .inicio-page .inicio-hero h1 {
+  font-size:clamp(1.9rem,3vw,3rem);
+  line-height:1.08;
+  letter-spacing:-.04em;
+}
+html[data-design="vivo"] .inicio-page .inicio-hero-lead {
+  font-size:clamp(.96rem,1.25vw,1.08rem);
+  line-height:1.5;
+  color:#D7E6DD;
+}
+html[data-design="vivo"] .inicio-page .inicio-chip {
+  border:1px solid rgba(176,223,202,.24);
+  background:rgba(20,70,53,.52);
+  border-radius:11px;
+  font-size:.78rem;
+}
+html[data-design="vivo"] .inicio-page .inicio-next {
+  background:rgba(5,23,18,.62);
+  border:1px solid rgba(142,208,178,.36);
+  color:#F2FFF9;
+  border-radius:12px;
+  box-shadow:inset 0 1px rgba(255,255,255,.04);
+}
+html[data-design="vivo"] .inicio-page .inicio-next :is(h2,.inicio-muted) {color:#F0FBF5}
+html[data-design="vivo"] .inicio-page .inicio-next-label {color:#99D9BF}
+html[data-design="vivo"] .inicio-page .inicio-btn:not(.ghost) {
+  background:var(--vivo-primary);
+  color:var(--user-accent-foreground,#fff) !important;
+  border-radius:12px;
+  font-weight:750;
+  text-align:center;
+}
+html[data-design="vivo"] .inicio-page .inicio-btn.ghost {
+  color:var(--vivo-text)!important;
+  border-color:var(--orbit-edge);
+}
+html[data-design="vivo"] .inicio-page .inicio-card,
+html[data-design="vivo"] .inicio-page .inicio-kpi {
+  border:1px solid var(--orbit-edge)!important;
+  border-radius:12px!important;
+  box-shadow:var(--orbit-lift);
+}
+html[data-design="vivo"] .inicio-page .inicio-kpi.accent {
+  background:color-mix(in srgb,var(--vivo-primary) 9%,var(--vivo-surface));
+  color:var(--vivo-text);
+}
+html[data-design="vivo"] .inicio-page .inicio-kpi.accent :is(.inicio-kpi-label,.inicio-kpi-note) {
+  color:var(--vivo-muted);
+}
+html[data-design="vivo"] .inicio-page .inicio-card.board {
+  background:var(--vivo-sidebar);
+  color:#F3FBF7;
+}
+html[data-design="vivo"] .inicio-page .inicio-card-head a,
+html[data-design="vivo"] .inicio-page .orbit-panel-head a {
+  color:var(--vivo-primary);
+  font-size:.82rem;
+  text-underline-offset:3px;
+}
+html[data-design="vivo"] .inicio-page .inicio-card.board a {color:#A6EFCE}
+html[data-design="vivo"] .inicio-page .orbit-summary-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,.86fr) minmax(0,1.1fr);
+  gap:clamp(12px,1.4vw,18px);
+  min-width:0;
+}
+html[data-design="vivo"] .inicio-page .orbit-panel {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:18px;
+  padding:clamp(18px,1.6vw,24px);
+  background:var(--vivo-surface);
+  color:var(--vivo-text);
+  border:1px solid var(--orbit-edge);
+  border-radius:12px;
+  box-shadow:var(--orbit-lift);
+}
+html[data-design="vivo"] .inicio-page .orbit-panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:8px;
+}
+html[data-design="vivo"] .inicio-page .orbit-panel-head h2 {
+  font-size:clamp(1rem,1.4vw,1.18rem);
+  line-height:1.25;
+  letter-spacing:-.02em;
+}
+html[data-design="vivo"] .inicio-page .orbit-panel-head a {
+  font-weight:700;
+  white-space:nowrap;
+  text-decoration:none;
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-body {
+  display:flex;
+  gap:clamp(12px,2vw,22px);
+  align-items:center;
+  flex:1;
+  min-width:0;
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-ring {
+  display:grid;
+  place-items:center;
+  flex:0 0 clamp(94px,9vw,138px);
+  width:clamp(94px,9vw,138px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background: conic-gradient(var(--vivo-primary) var(--orbit-percent),color-mix(in srgb,#19A4DD 60%,var(--vivo-soft)) var(--orbit-percent) 100%);
+  position:relative;
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-ring::before {
+  content:"";position:absolute;inset:11%;border-radius:50%;background:var(--vivo-surface);
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-ring span {
+  position:relative;font-size:clamp(1.4rem,2.6vw,2rem);font-weight:800;font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-details {
+  display:grid;min-width:0;gap:8px;align-content:center;
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-details strong {font-size:clamp(.98rem,1.4vw,1.15rem)}
+html[data-design="vivo"] .inicio-page .orbit-progress-details > span,
+html[data-design="vivo"] .inicio-page .orbit-panel-note {
+  font-size:.82rem;line-height:1.5;color:var(--vivo-muted);
+}
+html[data-design="vivo"] .inicio-page .orbit-progress-details a {
+  font-size:.82rem;font-weight:750;color:var(--vivo-primary);
+  text-decoration:none;
+}
+html[data-design="vivo"] .inicio-page .orbit-quicklinks {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+html[data-design="vivo"] .inicio-page .orbit-quicklinks a {
+  min-width:0;min-height:76px;padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--orbit-edge);border-radius:12px;
+  background:color-mix(in srgb,var(--vivo-primary) 6%,var(--vivo-surface));
+  font-size:.79rem;font-weight:700;text-align:center;text-decoration:none;
+}
+html[data-design="vivo"] .inicio-page .orbit-quicklinks a span {
+  display:grid;place-items:center;width:30px;height:30px;border-radius:10px;
+  color:var(--vivo-primary);background:var(--vivo-soft);font-size:1.3rem;
+}
+html[data-design="vivo"] .inicio-page .orbit-skills-list {
+  display:grid;gap:13px;list-style:none;padding:0;margin:0;
+}
+html[data-design="vivo"] .inicio-page .orbit-skills-list li {display:grid;gap:6px;min-width:0}
+html[data-design="vivo"] .inicio-page .orbit-skill-name {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:.81rem;
+}
+html[data-design="vivo"] .inicio-page .orbit-skill-name span {overflow-wrap:anywhere}
+html[data-design="vivo"] .inicio-page .orbit-skill-name strong {
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+html[data-design="vivo"] .inicio-page .orbit-skill-bar {
+  height:7px;border-radius:999px;background:var(--vivo-soft);overflow:hidden;
+}
+html[data-design="vivo"] .inicio-page .orbit-skill-bar span {
+  display:block;height:100%;background:var(--vivo-primary);border-radius:inherit;
+}
+html[data-design="vivo"] .inicio-page :is(.orbit-quicklinks a,.orbit-progress-details a,.orbit-panel-head a):focus-visible {
+  outline:3px solid var(--vivo-primary);outline-offset:3px;
+}
+@media(hover:hover) {
+  html[data-design="vivo"] .inicio-page .orbit-quicklinks a:hover {
+    background:color-mix(in srgb,var(--vivo-primary) 15%,var(--vivo-surface));
+    border-color:var(--vivo-primary);
+  }
+}
+@media(max-width:1150px) {
+  html[data-design="vivo"] .inicio-page .orbit-summary-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html[data-design="vivo"] .inicio-page .orbit-skills-panel {grid-column:1/-1}
+}
+@media(max-width:900px) {
+  html[data-design="vivo"] .vivo-shell .vivo-content main.wrap.inicio-page {
+    width:100%;max-width:none;min-width:0;margin-inline:0;
+    padding-inline:clamp(8px,2.5vw,18px);
+  }
+  html[data-design="vivo"] .inicio-page .inicio {
+    width:100%;max-width:none;margin-inline:0;
+  }
+}
+@media(max-width:640px) {
+  html[data-design="vivo"] .inicio-page .orbit-summary-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html[data-design="vivo"] .inicio-page .orbit-skills-panel {grid-column:auto}
+  html[data-design="vivo"] .inicio-page .orbit-progress-ring {
+    flex-basis:105px;width:105px;
+  }
+  html[data-design="vivo"] .inicio-page .orbit-panel {padding:17px 15px;gap:16px}
+  html[data-design="vivo"] .inicio-page .orbit-quicklinks a {min-height:70px}
+  html[data-design="vivo"] .inicio-page .inicio-hero {
+    padding:19px 15px;border-radius:12px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-next {padding:17px 15px}
+  html[data-design="vivo"] .inicio-page .inicio-kpis {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-kpis .inicio-kpi {
+    padding:14px 12px;min-width:0;border-radius:12px!important;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-kpi-value {
+    font-size:clamp(1.32rem,5vw,1.8rem);
+    overflow-wrap:anywhere;
+  }
+}
+@media(max-width:360px) {
+  html[data-design="vivo"] .inicio-page .orbit-progress-body {gap:10px}
+  html[data-design="vivo"] .inicio-page .orbit-progress-ring {flex-basis:90px;width:90px}
+  html[data-design="vivo"] .inicio-page .inicio-kpis {grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-design="vivo"] .inicio-page .orbit-quicklinks a,
+  html[data-design="vivo"] .inicio-page .orbit-panel {
+    transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .inicio-page .orbit-panel * {transition:none!important;animation:none!important}
+}

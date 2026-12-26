@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Time Off, password, profile static traces. No independent certification.",
+  "totalCases": 4,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 44,
+      "question": "¿Qué hago si el enlace de recuperación ya expiró?",
+      "sourceGuideUrl": "https://garciloga.com/guias/recuperar-contrasena",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Enlace de restablecimiento potencialmente expirado muestra mensaje y navegación a Login, donde se puede solicitar otro. No se probó un correo o Supabase Auth real.",
+      "codeEvidence": [
+        {
+          "path": "app/(public)/login/page.tsx",
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 120,
+          "needle": "async function resetPassword() {",
+          "sourceExcerpt": "async function resetPassword() {"
+        },
+        {
+          "path": "app/(public)/login/page.tsx",
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 124,
+          "needle": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.",
+          "sourceExcerpt": "const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });"
+        },
+        {
+          "path": "app/(public)/login/page.tsx",
+          "blobSha": "70d1a68d4179d237504752bad8d5abe266a05907",
+          "matchedLine": 166,
+          "needle": "{mode === \"login\" && <p className=\"access-forgot-row\"><button type=\"button\" className=\"access-forgot",
+          "sourceExcerpt": "{mode === \"login\" && <p className=\"access-forgot-row\"><button type=\"button\" className=\"access-forgot\" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button></p>}"
+        },
+        {
+          "path": "app/reset-password/page.tsx",
+          "blobSha": "fc4a757fb0190a0fe03f8894ec121c9a86b4cba5",
+          "matchedLine": 34,
+          "needle": "setMsg(\"El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.\");",
+          "sourceExcerpt": "setMsg(\"El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.\");"
+        },
+        {
+          "path": "app/reset-password/page.tsx",
+          "blobSha": "fc4a757fb0190a0fe03f8894ec121c9a86b4cba5",
+          "matchedLine": 55,
+          "needle": "<p className=\"access-legal\"><Button href=\"/login\" variant=\"ghost\">Volver a iniciar sesión</Button></",
+          "sourceExcerpt": "<p className=\"access-legal\"><Button href=\"/login\" variant=\"ghost\">Volver a iniciar sesión</Button></p>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 61,
+      "question": "¿Dónde encuentro mi perfil personal?",
+      "sourceGuideUrl": "https://garciloga.com/guias/editar-perfil",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "La página de perfil/cuenta existe. Las posiciones de menú en desktop y móvil mencionadas por la guía no se han demostrado con este análisis; falta QA visual.",
+      "codeEvidence": [
+        {
+          "path": "app/profile/page.tsx",
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 53,
+          "needle": "<p className=\"gx-eyebrow\">PERFIL</p>",
+          "sourceExcerpt": "<p className=\"gx-eyebrow\">PERFIL</p>"
+        },
+        {
+          "path": "app/profile/page.tsx",
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 54,
+          "needle": "<h1>Mi cuenta</h1>",
+          "sourceExcerpt": "<h1>Mi cuenta</h1>"
+        },
+        {
+          "path": "app/profile/page.tsx",
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 89,
+          "needle": "<ProfilePhotoSettings userId={user.id} name={profile?.full_name || \"Mi cuenta\"} initialVersion={prof",
+          "sourceExcerpt": "<ProfilePhotoSettings userId={user.id} name={profile?.full_name || \"Mi cuenta\"} initialVersion={profile?.avatar_version}/>"
+        },
+        {
+          "path": "app/profile/page.tsx",
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 169,
+          "needle": "<h2>Privacidad y soporte</h2>",
+          "sourceExcerpt": "<h2>Privacidad y soporte</h2>"
+        },
+        {
+          "path": "app/profile/page.tsx",
+          "blobSha": "86faae9c877ca3a227e09a5b0bc83ef326feb01b",
+          "matchedLine": 177,
+          "needle": "<Link prefetch={false} className=\"btn\" href=\"/privacy-requests\">Solicitar acceso o eliminación de da",
+          "sourceExcerpt": "<Link prefetch={false} className=\"btn\" href=\"/privacy-requests\">Solicitar acceso o eliminación de datos</Link>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 442,
+      "question": "¿Cómo selecciono las fechas de inicio y fin de mis vacaciones?",
+      "sourceGuideUrl": "https://garciloga.com/guias/pedir-vacaciones",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Time Off permite escoger política activa, fechas Desde/Hasta, simular días/saldo y enviar; no se verificaron condiciones de política en sesión real.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 215,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 215,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 217,
+          "needle": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 218,
+          "needle": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 227,
+          "needle": "<Button onClick={doPreview} disabled={busy||!start||!end||!policyId}>Simular días y saldo</Button>",
+          "sourceExcerpt": "<Button onClick={doPreview} disabled={busy||!start||!end||!policyId}>Simular días y saldo</Button>"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 250,
+          "needle": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>",
+          "sourceExcerpt": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 504,
+      "question": "¿Cómo solicito un permiso personal sin goce de sueldo?",
+      "sourceGuideUrl": "https://garciloga.com/guias/pedir-vacaciones",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Catálogo de ausencias incluye permiso sin goce y solicitud seleccionando política. Depende de asignación y permisos; no se probó aprobación ni derecho al beneficio.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 25,
+          "needle": "VACATION_STATUTORY:\"Vacaciones\",PERSONAL_PTO:\"Tiempo personal\",SICK_LEAVE_COMPANY:\"Incapacidad / Emp",
+          "sourceExcerpt": "VACATION_STATUTORY:\"Vacaciones\",PERSONAL_PTO:\"Tiempo personal\",SICK_LEAVE_COMPANY:\"Incapacidad / Empresa\","
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 27,
+          "needle": "BEREAVEMENT:\"Duelo\",UNPAID_LEAVE:\"Permiso sin goce\",COMP_TIME_USED:\"Tiempo compensatorio\",",
+          "sourceExcerpt": "BEREAVEMENT:\"Duelo\",UNPAID_LEAVE:\"Permiso sin goce\",COMP_TIME_USED:\"Tiempo compensatorio\","
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 215,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 215,
+          "needle": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} o",
+          "sourceExcerpt": "<Select label=\"Tipo de ausencia\" value={policyId} onChange={v=>{setPolicyId(v);setPreview(null);}} options={policies.map(p=>({ id: p.id, label: absenceLabel(p)===p.name?p.name:absenceLabel(p)+\" · \"+p.name }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 217,
+          "needle": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Desde\" valueText={start} onTextChange={e=>{setStart(e);setPreview(null);}} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 218,
+          "needle": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />",
+          "sourceExcerpt": "<DatePicker label=\"Hasta\" valueText={end} onTextChange={e=>{setEnd(e);setPreview(null);}} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/workspace.tsx",
+          "blobSha": "c000f84bb865bc1b379a259ed73e70af93f1cdbd",
+          "matchedLine": 250,
+          "needle": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>",
+          "sourceExcerpt": "<Button onClick={submit} disabled={busy||!preview.canSubmitNow}>Enviar solicitud</Button>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

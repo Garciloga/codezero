@@ -1,0 +1,41 @@
+{
+  "scope": "real browser/Next routes/PGlite with synthetic Auth; not remote Supabase login",
+  "results": [
+    {
+      "name": "synthetic users authenticate through the real login form",
+      "status": "PASS"
+    },
+    {
+      "name": "author creates a version with reading prerequisites through the real editor form",
+      "status": "PASS"
+    },
+    {
+      "name": "reviewer sees rules and author cannot approve their own version",
+      "status": "PASS"
+    },
+    {
+      "name": "direct navigation and a forged read cannot bypass prerequisites",
+      "status": "PASS"
+    },
+    {
+      "name": "reading ancestors unlocks the third lesson and unmarking relocks it",
+      "status": "PASS"
+    },
+    {
+      "name": "another learner cannot inherit readings and cannot open the editor",
+      "status": "PASS"
+    },
+    {
+      "name": "progress-read failure keeps locked body absent from HTML",
+      "status": "PASS"
+    },
+    {
+      "name": "six viewport widths keep the editor and locked course within the page",
+      "status": "PASS"
+    },
+    {
+      "name": "newly published version does not reuse old progress",
+      "status": "PASS"
+    }
+  ]
+}

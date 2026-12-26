@@ -1,0 +1,29 @@
+{
+  "scope": "Local Chromium touch via CDP and keyboard; synthetic Auth, no physical-device or remote acceptance",
+  "results": [
+    {
+      "name": "Skills and routes drag, keyboard, native zoom policy and no writes at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "Skills and routes drag, keyboard, native zoom policy and no writes at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "Skills and routes drag, keyboard, native zoom policy and no writes at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "Skills and routes drag, keyboard, native zoom policy and no writes at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "Skills and routes drag, keyboard, native zoom policy and no writes at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "vertical gesture cancels orbit and drag cannot select a skill accidentally",
+      "status": "PASS"
+    }
+  ]
+}

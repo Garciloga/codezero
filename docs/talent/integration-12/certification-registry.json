@@ -1,0 +1,1283 @@
+{
+  "schemaVersion": 1,
+  "epic": 441,
+  "asOf": "2026-11-03",
+  "branch": "main",
+  "foundationSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+  "integrationReadiness": "DEPLOYED",
+  "productionReadiness": "DEPLOYED_OWNER_AUTHORIZED_E2E_ADVISORY",
+  "certified": false,
+  "modules": [
+    {
+      "front": "01",
+      "name": "Fundación, contratos, RBAC y RLS",
+      "pr": 455,
+      "url": "https://github.com/Garciloga/codezero/pull/455",
+      "branch": "ccr-18ea941f-7a6j0j",
+      "sha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "baseSha": "6f73303f679768b653e0a6c359d27a9f34d7431c",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        25,
+        26,
+        28,
+        30
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Contrato 1.2: ledger común, CAS directo y RPC; validación local combinada y concurrencia PostgreSQL. Baseline/Auth alojados pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41589593289,
+            "name": "CodeZero Security",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2302,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/logs",
+            "workflow_id": 377048042
+          },
+          {
+            "id": 41589593247,
+            "name": "Release certification evidence",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1342,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/logs",
+            "workflow_id": 393502077
+          },
+          {
+            "id": 41589593316,
+            "name": "CodeZero CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2616,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/logs",
+            "workflow_id": 376876343
+          }
+        ]
+      },
+      "flags": [
+        "TALENT_ENABLED",
+        "talent.core"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "02",
+      "name": "CRM, clientes, vacantes y pipeline",
+      "pr": 466,
+      "url": "https://github.com/Garciloga/codezero/pull/466",
+      "branch": "feature/talent-02-crm-pipeline",
+      "sha": "5d9b71b4dfc4bf1349f07c3eef7e10a5c0199cfd",
+      "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Proyección pública aprobada y grants CRM conectados al portal; pruebas combinadas locales. Grants y baseline QA reales pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41607051988,
+            "name": "Talent 02 contract and operations policy",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41607051988/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41607051988/logs",
+            "workflow_id": 405439513
+          }
+        ]
+      },
+      "flags": [
+        "talent.pipeline",
+        "TALENT_OPERATIONS_SCHEMA_APPROVED"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "03",
+      "name": "Sourcing, Network y partners",
+      "pr": 456,
+      "url": "https://github.com/Garciloga/codezero/pull/456",
+      "branch": "ccr-65bb4814-qzxjvb",
+      "sha": "788979fc4f93b2ddad5eee306dcb29b98e4984fa",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Puente transaccional de invitación/identidad/consentimientos por vacante y cliente, preview privado y auditoría. Auth y revisión de fuentes reales pendientes.",
+      "ci": {
+        "workflow_runs": []
+      },
+      "flags": [
+        "TALENT_NETWORK_ENABLED",
+        "talent.network",
+        "talent.integration"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "04",
+      "name": "Portal candidato y Career Concierge",
+      "pr": 457,
+      "url": "https://github.com/Garciloga/codezero/pull/457",
+      "branch": "feature/talent-04-candidate-portal",
+      "sha": "5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        5,
+        7,
+        8,
+        24,
+        26
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Portal conectado a publicación 02 y ofertas 07 reutilizadas, retirada CAS y reintento. Auth/Storage alojados pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41592585383,
+            "name": "Talent candidate portal · isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/logs",
+            "workflow_id": 405386334
+          }
+        ]
+      },
+      "flags": [
+        "talent.candidate_portal",
+        "talent.integration"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "05",
+      "name": "Interview OS y Evidence Room",
+      "pr": 459,
+      "url": "https://github.com/Garciloga/codezero/pull/459",
+      "branch": "feature/talent-05-assessment",
+      "sha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        9,
+        10,
+        13,
+        14,
+        15
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Evidence Room consume adaptador 06 y ledger compartido; revocación inmediata probada con servicio real y SQL compuesto. Calibración humana y QA alojada pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41594055426,
+            "name": "Talent 05 Assessment QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/logs",
+            "workflow_id": 405394909
+          }
+        ]
+      },
+      "flags": [
+        "talent.assessments"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "06",
+      "name": "Simulation Studio y árbol de decisiones",
+      "pr": 458,
+      "url": "https://github.com/Garciloga/codezero/pull/458",
+      "branch": "feature/talent-06-simulations",
+      "sha": "cec679f42def7e150c241aaba5b1140dc77f8759",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        11,
+        12,
+        13,
+        28
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Adaptador original reutilizado en 05 y 07; sin motor duplicado. Calibración/editorial y certificación alojada pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41593229518,
+            "name": "Talent simulations isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/logs",
+            "workflow_id": 405390691
+          }
+        ]
+      },
+      "flags": [
+        "talent.assessments",
+        "TALENT_SIMULATIONS_ENABLED",
+        "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "07",
+      "name": "Hiring Room, comité y ofertas",
+      "pr": 468,
+      "url": "https://github.com/Garciloga/codezero/pull/468",
+      "branch": "feature/talent-07-hiring-room-offers",
+      "sha": "e13e16faf8f598d8135a5e76eec8b04ee33b75eb",
+      "baseSha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        14,
+        15,
+        16
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Ofertas propias en portal, scope CRM y outbox consumido con inbox/eventId/placement/ack atómico; concurrencia PostgreSQL local probada. Auth alojado pendiente.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41605295469,
+            "name": "Talent 07 isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295469/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295469/logs",
+            "workflow_id": 405468279
+          },
+          {
+            "id": 41605295474,
+            "name": "Talent 05 Assessment QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 4,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295474/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295474/logs",
+            "workflow_id": 405394909
+          }
+        ]
+      },
+      "flags": [
+        "talent.shortlists",
+        "talent.offers",
+        "TALENT_HIRING_ENABLED",
+        "talent.integration"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "08",
+      "name": "Contratación, garantías, finanzas y Stripe TEST",
+      "pr": 467,
+      "url": "https://github.com/Garciloga/codezero/pull/467",
+      "branch": "feature/talent-08-finance-stripe",
+      "sha": "8d9947616ae5975a718319568e1b161e09b44f21",
+      "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        17,
+        18,
+        19,
+        27,
+        28
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Confirmación humana crea placement y evidencia financiera en una transacción; no cobra. Recibos conservan cliente original. Stripe TEST real y conciliación alojada pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41602378381,
+            "name": "Talent finance safe validation",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41602378381/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41602378381/logs",
+            "workflow_id": 405448008
+          }
+        ]
+      },
+      "flags": [
+        "talent.billing",
+        "talent.integration"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "09",
+      "name": "Dashboards, inteligencia y Workforce Twin",
+      "pr": 462,
+      "url": "https://github.com/Garciloga/codezero/pull/462",
+      "branch": "feature/talent-09-intelligence",
+      "sha": "b4c73a04002a77395bd5bec5f672847c74fcd77d",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        23,
+        25
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Extensión compuesta y regresiones locales verificadas; aggregates empresariales autorizados y QA alojada pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41598345407,
+            "name": "Talent 09 isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/logs",
+            "workflow_id": 405424264
+          }
+        ]
+      },
+      "flags": [
+        "talent.intelligence",
+        "TALENT_INTELLIGENCE_ENABLED"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "10",
+      "name": "Academia, onboarding, movilidad y 30/60/90",
+      "pr": 460,
+      "url": "https://github.com/Garciloga/codezero/pull/460",
+      "branch": "feature/talent-10-posthire",
+      "sha": "dd776edbd980642568cc09c4db744eb45592dd8e",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        20,
+        21,
+        22,
+        26
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Enlace contextual desde contratación a onboarding existente; membresía previa y consentimiento conservados, puente SQL probado. Academia/Auth alojados pendientes.",
+      "ci": {
+        "workflow_runs": []
+      },
+      "flags": [
+        "talent.outcomes",
+        "TALENT_POSTHIRE_ENABLED"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    },
+    {
+      "front": "11",
+      "name": "Web comercial y formularios CRM",
+      "pr": 461,
+      "url": "https://github.com/Garciloga/codezero/pull/461",
+      "branch": "feature/talent-11-commercial-site",
+      "sha": "3f3adba16125ce0f84ccde1ffabdf97128a1ef2f",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "state": "INTEGRATED_LOCAL_TESTED",
+      "integrated": true,
+      "certified": false,
+      "status": "BLOCKED",
+      "requiredScenarios": [
+        1,
+        2,
+        24,
+        29,
+        30
+      ],
+      "e2eStatus": "BLOCKED",
+      "reason": "Captura existente CRM conservada y regresiones locales ejecutadas; revisión comercial/legal/fiscal/STPS y QA alojada pendientes.",
+      "ci": {
+        "workflow_runs": [
+          {
+            "id": 41597501737,
+            "name": "Talent 11 commercial preview",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/logs",
+            "workflow_id": 405418582
+          }
+        ]
+      },
+      "flags": [
+        "TALENT_COMMERCIAL_PREVIEW",
+        "TALENT_COMMERCIAL_INTAKE_APPROVED"
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": 1,
+      "name": "Talent Search",
+      "fronts": [
+        "02",
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "02": [
+          "talent.pipeline",
+          "TALENT_OPERATIONS_SCHEMA_APPROVED"
+        ],
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "Talent Assessment",
+      "fronts": [
+        "05",
+        "06"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        9,
+        10,
+        13,
+        14,
+        15,
+        11,
+        12,
+        28
+      ],
+      "moduleFlags": {
+        "05": [
+          "talent.assessments"
+        ],
+        "06": [
+          "talent.assessments",
+          "TALENT_SIMULATIONS_ENABLED",
+          "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "Talent Intelligence",
+      "fronts": [
+        "09"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        23,
+        25
+      ],
+      "moduleFlags": {
+        "09": [
+          "talent.intelligence",
+          "TALENT_INTELLIGENCE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "Talent Development",
+      "fronts": [
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        20,
+        21,
+        22,
+        26
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "name": "Talent Advisory",
+      "fronts": [
+        "02",
+        "09",
+        "11"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        23,
+        25,
+        24,
+        29,
+        30
+      ],
+      "moduleFlags": {
+        "11": [
+          "TALENT_COMMERCIAL_PREVIEW",
+          "TALENT_COMMERCIAL_INTAKE_APPROVED"
+        ],
+        "02": [
+          "talent.pipeline",
+          "TALENT_OPERATIONS_SCHEMA_APPROVED"
+        ],
+        "09": [
+          "talent.intelligence",
+          "TALENT_INTELLIGENCE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "name": "Talent Success",
+      "fronts": [
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        20,
+        21,
+        22,
+        26
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "name": "Vacancy Architect",
+      "fronts": [
+        "02"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "moduleFlags": {
+        "02": [
+          "talent.pipeline",
+          "TALENT_OPERATIONS_SCHEMA_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "name": "Talent Demand Radar",
+      "fronts": [
+        "09"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        23,
+        25
+      ],
+      "moduleFlags": {
+        "09": [
+          "talent.intelligence",
+          "TALENT_INTELLIGENCE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "name": "Workforce Planner",
+      "fronts": [
+        "09"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        23,
+        25
+      ],
+      "moduleFlags": {
+        "09": [
+          "talent.intelligence",
+          "TALENT_INTELLIGENCE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "name": "Salary & Market Intelligence",
+      "fronts": [
+        "09"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        23,
+        25
+      ],
+      "moduleFlags": {
+        "09": [
+          "talent.intelligence",
+          "TALENT_INTELLIGENCE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Employer Brand Studio",
+      "fronts": [
+        "11"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        1,
+        2,
+        24,
+        29,
+        30
+      ],
+      "moduleFlags": {
+        "11": [
+          "TALENT_COMMERCIAL_PREVIEW",
+          "TALENT_COMMERCIAL_INTAKE_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "name": "Talent Network",
+      "fronts": [
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "name": "Passive Talent Radar",
+      "fronts": [
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "name": "Career Concierge",
+      "fronts": [
+        "04"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        5,
+        7,
+        8,
+        24,
+        26
+      ],
+      "moduleFlags": {
+        "04": [
+          "talent.candidate_portal"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "name": "Internal Mobility Hub",
+      "fronts": [
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        20,
+        21,
+        22,
+        26
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "name": "Referral Network",
+      "fronts": [
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "name": "Talent Rediscovery",
+      "fronts": [
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "name": "Interview OS",
+      "fronts": [
+        "05"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        9,
+        10,
+        13,
+        14,
+        15
+      ],
+      "moduleFlags": {
+        "05": [
+          "talent.assessments"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "name": "Simulation Studio",
+      "fronts": [
+        "06"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        11,
+        12,
+        13,
+        28
+      ],
+      "moduleFlags": {
+        "06": [
+          "talent.assessments",
+          "TALENT_SIMULATIONS_ENABLED",
+          "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "name": "Talent Evidence Room",
+      "fronts": [
+        "05",
+        "06"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        9,
+        10,
+        13,
+        14,
+        15,
+        11,
+        12,
+        28
+      ],
+      "moduleFlags": {
+        "05": [
+          "talent.assessments"
+        ],
+        "06": [
+          "talent.assessments",
+          "TALENT_SIMULATIONS_ENABLED",
+          "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "name": "Hiring Committee",
+      "fronts": [
+        "05",
+        "07"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        9,
+        10,
+        13,
+        14,
+        15,
+        16
+      ],
+      "moduleFlags": {
+        "05": [
+          "talent.assessments"
+        ],
+        "07": [
+          "talent.shortlists",
+          "talent.offers",
+          "TALENT_HIRING_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "name": "Team Scenario Simulator",
+      "fronts": [
+        "06"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        11,
+        12,
+        13,
+        28
+      ],
+      "moduleFlags": {
+        "06": [
+          "talent.assessments",
+          "TALENT_SIMULATIONS_ENABLED",
+          "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "name": "Talent Gap Bridge",
+      "fronts": [
+        "06",
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        11,
+        12,
+        13,
+        28,
+        20,
+        21,
+        22,
+        26
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ],
+        "06": [
+          "talent.assessments",
+          "TALENT_SIMULATIONS_ENABLED",
+          "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "name": "Hiring Room",
+      "fronts": [
+        "07"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        14,
+        15,
+        16
+      ],
+      "moduleFlags": {
+        "07": [
+          "talent.shortlists",
+          "talent.offers",
+          "TALENT_HIRING_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "name": "Offer Desk",
+      "fronts": [
+        "07"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        14,
+        15,
+        16
+      ],
+      "moduleFlags": {
+        "07": [
+          "talent.shortlists",
+          "talent.offers",
+          "TALENT_HIRING_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "name": "Recruitment Finance",
+      "fronts": [
+        "08"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        17,
+        18,
+        19,
+        27,
+        28
+      ],
+      "moduleFlags": {
+        "08": [
+          "talent.billing"
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "name": "Talent Partner Network",
+      "fronts": [
+        "03"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26
+      ],
+      "moduleFlags": {
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "name": "Candidate Experience Hub",
+      "fronts": [
+        "04"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        5,
+        7,
+        8,
+        24,
+        26
+      ],
+      "moduleFlags": {
+        "04": [
+          "talent.candidate_portal"
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "name": "Talent Outcomes Lab",
+      "fronts": [
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        20,
+        21,
+        22,
+        26
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "name": "Alumni & Boomerang Network",
+      "fronts": [
+        "03",
+        "10"
+      ],
+      "status": "BLOCKED",
+      "certified": false,
+      "flagAudit": "MAPPED_TO_MODULE_GATES; activation and per-capability certification pending",
+      "requiredScenarios": [
+        6,
+        7,
+        26,
+        20,
+        21,
+        22
+      ],
+      "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ],
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
+        ]
+      }
+    }
+  ],
+  "foundationContract": "1.1.0",
+  "alternativePrs": [
+    {
+      "pr": 465,
+      "front": "07",
+      "selected": false,
+      "reason": "Alternativa con colocaciones; se selecciona 468 que reutiliza 05/06 y evita doble comité/evidence store.",
+      "branch": "feature/talent-07-hiring-placements",
+      "sha": "71b688c742d657b4efab7e4507d101d3e54c3fd7",
+      "base": "ccr-18ea941f-7a6j0j",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "url": "https://github.com/Garciloga/codezero/pull/465"
+    },
+    {
+      "pr": 464,
+      "front": "08",
+      "selected": false,
+      "reason": "Entrega parcial paralela; se selecciona 467 con persistencia, RLS y consola financiera.",
+      "branch": "feature/talent-08-finance-placements",
+      "sha": "d7d443ce9f57fe322871c9466601d38a7c3849f0",
+      "base": "integration/garciloga-talent",
+      "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+      "url": "https://github.com/Garciloga/codezero/pull/464"
+    }
+  ],
+  "contractVersion": "1.2.0",
+  "localIntegrationReadiness": "READY_FOR_HOSTED_QA",
+  "integrationExtension": {
+    "front": "12",
+    "contractVersion": "1.2.0",
+    "state": "IMPLEMENTED_LOCAL_TESTED",
+    "flags": [
+      "talent.core",
+      "talent.integration",
+      "talent.network"
+    ],
+    "requiredScenarios": [
+      4,
+      5,
+      7,
+      8,
+      13,
+      16,
+      17,
+      18,
+      20,
+      25,
+      26,
+      27,
+      28,
+      30
+    ],
+    "e2eStatus": "BLOCKED",
+    "certified": false,
+    "localEvidence": [
+      "reports/talent-integration-12/local/12-journey.log",
+      "reports/talent-integration-12/local/12-http.log",
+      "reports/talent-integration-12/browser/12-composed/results.json",
+      "reports/talent-integration-12/concurrency/results.json"
+    ],
+    "hostedRequirements": [
+      "Verified Auth invitations and portal return",
+      "Explicit CRM grants for two clients and two tenants",
+      "Real PostgREST/Storage and consent revocation",
+      "Signed Stripe TEST webhook retry and reconciliation",
+      "Rollback and concurrency on adopted baseline"
+    ],
+    "productionEnabled": true
+  },
+  "releasePolicy": {
+    "decisionDate": "2026-11-03",
+    "ownerAuthorizedProduction": true,
+    "e2eRequiredForProduction": false,
+    "e2eFollowup": true,
+    "instructions": "AGENTS.md",
+    "statusMeaning": "Module status/e2eStatus remain certification evidence, separate from production deployment."
+  },
+  "productionRelease": {
+    "applicationSha": "256367aac70c348de62a361ffbf58e75db7d9118",
+    "publicUrl": "https://garciloga.com/talent",
+    "state": "READY",
+    "report": "docs/talent/integration-12/production-release-20261103.md",
+    "prs": [
+      475,
+      476,
+      477,
+      478
+    ]
+  }
+}

@@ -1,12 +1,13 @@
 /** Garciloga design tokens (data-design="vivo") shared by HTML, CSS and public social images. */
+// Garciloga Executive (22 oct 2026): base values from mobile/shared/executive-tokens.json.
 export const VIVO_COLORS = {
-  bg: "#F1F6F3",
-  surface: "#FFFFFF",
-  text: "#0E2A22",
-  muted: "#3F5A51",
-  sidebar: "#0E2A22",
-  "sidebar-card": "#1B4035",
-  "sidebar-muted": "#BFD6CC",
+  bg: "#F6F5F0",
+  surface: "#FFFEFB",
+  text: "#142B24",
+  muted: "#52665D",
+  sidebar: "#073A2D",
+  "sidebar-card": "#0F4A3A",
+  "sidebar-muted": "#C7DDD4",
   primary: "#09634D",
   hover: "#074F3D",
   soft: "#DCEBE4",
@@ -29,7 +30,7 @@ export const VIVO_DARK_COLORS = {
 } as const;
 export const VIVO_THEME_CSS = `html[data-design="vivo"][data-appearance="dark"]{color-scheme:dark;${Object.entries(VIVO_DARK_COLORS).map(([key,value])=>`--vivo-theme-${key}:${value}`).join(";")}}`;
 export const VIVO_FONTS = {
-  heading: "Bricolage Grotesque",
+  heading: "Outfit",
   body: "Inter",
 } as const;
 export const VIVO_CSS_VARIABLES = {
@@ -37,12 +38,13 @@ export const VIVO_CSS_VARIABLES = {
     Object.entries(VIVO_COLORS).map(([key, value]) => ["--vivo-" + key, `var(--vivo-theme-${key},${value})`]),
   ),
   "--vivo-primary": "var(--user-accent,#09634D)",
+  "--vivo-focus": "var(--ds-focus,#BF481F)",
   "--vivo-hover": "color-mix(in srgb,var(--vivo-primary) 88%,#000)",
-  "--fuente-cuerpo": `"${VIVO_FONTS.body}",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`,
-  "--fuente-titulo": `"${VIVO_FONTS.heading}","Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`,
-  "--radio-tarjeta": "22px",
-  "--radio-bloque": "28px",
-  "--radio-control": "999px",
+  "--fuente-cuerpo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  "--fuente-titulo": 'var(--font-orbit-heading,var(--font-ui,Inter)),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  "--radio-tarjeta": "12px",
+  "--radio-bloque": "12px",
+  "--radio-control": "10px",
   "--radio-pill": "999px",
   "--vivo-progress-height": "10px",
 };

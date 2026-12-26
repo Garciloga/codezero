@@ -1,0 +1,263 @@
+{
+  "455": {
+    "pr": 455,
+    "url": "https://github.com/Garciloga/codezero/pull/455",
+    "title": "Talent 01: contratos compartidos, RBAC, RLS y migración talent (QA)",
+    "branch": "ccr-18ea941f-7a6j0j",
+    "sha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "base": "main",
+    "baseSha": "6f73303f679768b653e0a6c359d27a9f34d7431c",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41589593289,
+          "name": "CodeZero Security",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2302,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/logs",
+          "workflow_id": 377048042
+        },
+        {
+          "id": 41589593247,
+          "name": "Release certification evidence",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 1342,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/logs",
+          "workflow_id": 393502077
+        },
+        {
+          "id": 41589593316,
+          "name": "CodeZero CI",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2616,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/logs",
+          "workflow_id": 376876343
+        }
+      ]
+    }
+  },
+  "456": {
+    "pr": 456,
+    "url": "https://github.com/Garciloga/codezero/pull/456",
+    "title": "Talent 03: Sourcing, Talent Network y alianzas",
+    "branch": "ccr-65bb4814-qzxjvb",
+    "sha": "788979fc4f93b2ddad5eee306dcb29b98e4984fa",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": []
+    }
+  },
+  "457": {
+    "pr": 457,
+    "url": "https://github.com/Garciloga/codezero/pull/457",
+    "title": "Talent 04: portal privado del candidato y Career Concierge (QA)",
+    "branch": "feature/talent-04-candidate-portal",
+    "sha": "5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41592585383,
+          "name": "Talent candidate portal · isolated QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 1,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/logs",
+          "workflow_id": 405386334
+        }
+      ]
+    }
+  },
+  "458": {
+    "pr": 458,
+    "url": "https://github.com/Garciloga/codezero/pull/458",
+    "title": "Talent 06: Simulation Studio integrado con Prisma/Detroid y evaluación explicable",
+    "branch": "feature/talent-06-simulations",
+    "sha": "cec679f42def7e150c241aaba5b1140dc77f8759",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41593229518,
+          "name": "Talent simulations isolated QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 1,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/logs",
+          "workflow_id": 405390691
+        }
+      ]
+    }
+  },
+  "459": {
+    "pr": 459,
+    "url": "https://github.com/Garciloga/codezero/pull/459",
+    "title": "Talent 05: Interview OS, rúbricas versionadas y Talent Evidence Room",
+    "branch": "feature/talent-05-assessment",
+    "sha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41594055426,
+          "name": "Talent 05 Assessment QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/logs",
+          "workflow_id": 405394909
+        }
+      ]
+    }
+  },
+  "460": {
+    "pr": 460,
+    "url": "https://github.com/Garciloga/codezero/pull/460",
+    "title": "Talent 10: desarrollo postcontratación, consentimiento y movilidad interna",
+    "branch": "feature/talent-10-posthire",
+    "sha": "dd776edbd980642568cc09c4db744eb45592dd8e",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": []
+    }
+  },
+  "461": {
+    "pr": 461,
+    "url": "https://github.com/Garciloga/codezero/pull/461",
+    "title": "Talent 11: web comercial ES/EN/PT/FR y captura CRM en preview",
+    "branch": "feature/talent-11-commercial-site",
+    "sha": "3f3adba16125ce0f84ccde1ffabdf97128a1ef2f",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41597501737,
+          "name": "Talent 11 commercial preview",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 1,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/logs",
+          "workflow_id": 405418582
+        }
+      ]
+    }
+  },
+  "462": {
+    "pr": 462,
+    "url": "https://github.com/Garciloga/codezero/pull/462",
+    "title": "Talent 09: inteligencia explicable y Digital Workforce Twin",
+    "branch": "feature/talent-09-intelligence",
+    "sha": "b4c73a04002a77395bd5bec5f672847c74fcd77d",
+    "base": "ccr-18ea941f-7a6j0j",
+    "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41598345407,
+          "name": "Talent 09 isolated QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 1,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/logs",
+          "workflow_id": 405424264
+        }
+      ]
+    }
+  },
+  "466": {
+    "pr": 466,
+    "url": "https://github.com/Garciloga/codezero/pull/466",
+    "title": "Talent 02: CRM, Vacancy Architect y pipeline con QA local — pendiente 01/12",
+    "branch": "feature/talent-02-crm-pipeline",
+    "sha": "5d9b71b4dfc4bf1349f07c3eef7e10a5c0199cfd",
+    "base": "integration/garciloga-talent",
+    "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41607051988,
+          "name": "Talent 02 contract and operations policy",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41607051988/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41607051988/logs",
+          "workflow_id": 405439513
+        }
+      ]
+    }
+  },
+  "467": {
+    "pr": 467,
+    "url": "https://github.com/Garciloga/codezero/pull/467",
+    "title": "Talent 08: Recruitment Finance, catálogo independiente y Stripe TEST",
+    "branch": "feature/talent-08-finance-stripe",
+    "sha": "8d9947616ae5975a718319568e1b161e09b44f21",
+    "base": "integration/garciloga-talent",
+    "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41602378381,
+          "name": "Talent finance safe validation",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41602378381/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41602378381/logs",
+          "workflow_id": 405448008
+        }
+      ]
+    }
+  },
+  "468": {
+    "pr": 468,
+    "url": "https://github.com/Garciloga/codezero/pull/468",
+    "title": "Talent 07: Hiring Room y ofertas versionadas — QA aislada, integración BLOCKED",
+    "branch": "feature/talent-07-hiring-room-offers",
+    "sha": "e13e16faf8f598d8135a5e76eec8b04ee33b75eb",
+    "base": "feature/talent-05-assessment",
+    "baseSha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+    "ci": {
+      "workflow_runs": [
+        {
+          "id": 41605295469,
+          "name": "Talent 07 isolated QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 2,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295469/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295469/logs",
+          "workflow_id": 405468279
+        },
+        {
+          "id": 41605295474,
+          "name": "Talent 05 Assessment QA",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 4,
+          "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295474/jobs",
+          "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41605295474/logs",
+          "workflow_id": 405394909
+        }
+      ]
+    }
+  }
+}

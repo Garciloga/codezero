@@ -1,0 +1,2479 @@
+{
+  "key": "industry_cases",
+  "title": "Industry-specific cases",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../industry-cases.json",
+  "audience": "CS, Account Manager, KAM and Support",
+  "nonnegotiable": "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "industry_cases-p1",
+      "number": 1,
+      "title": "B2B SaaS",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "SaaS customer with 600 licenses, 290 active; renewal in 120 days.",
+      "caseConflict": "Sales proposes selling a new module.",
+      "scenarioShock": "The customer reveals a merger that will change its stack.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p1-u1",
+          "title": "License usage",
+          "objective": "Apply «License usage» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Utilization per license is the first value signal in SaaS. In «B2B SaaS» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: SaaS customer with 600 licenses, 290 active; renewal in 120 days. Conflict: Sales proposes selling a new module. For «License usage», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals a merger that will change its stack. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"licencias\": 600, \"activas\": 290}. Formula: 100 × active / licenses. Reference value: 48.33 % utilization. Limit: Usage is not value. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «License usage». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Adoption diagnosis» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: confusing licenses sold with usage. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 1: License usage",
+              "Objective: Apply «License usage» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "licencias": 600,
+              "activas": 290
+            },
+            "formula": "100 × active / licenses",
+            "expected": 48.33,
+            "unit": "% utilization",
+            "limitations": "Usage is not value.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "SaaS customer with 600 licenses, 290 active; renewal in 120 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «License usage». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"licencias\": 600, \"activas\": 290}, calculate % utilization using 100 × active / licenses; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Usage is not value.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes selling a new module. New fact: The customer reveals a merger that will change its stack. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Adoption diagnosis» for «License usage» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «License usage» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 48.33,
+            "unit": "% utilization",
+            "limitations": "Usage is not value.",
+            "commonFailure": "confusing licenses sold with usage",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u2",
+          "title": "Merger risk",
+          "objective": "Apply «Merger risk» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A corporate change requires mapping new decision makers and requirements. In «B2B SaaS» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: SaaS customer with 600 licenses, 290 active; renewal in 120 days. Conflict: Sales proposes selling a new module. For «Merger risk», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals a merger that will change its stack. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"decisores_previos\": 4, \"decisores_confirmados\": 1}. Formula: 100 × confirmed / previous. Reference value: 25.0 % decision makers confirmed. Limit: New decision makers may appear. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Merger risk». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Post-merger account plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: ignoring the customer's changes. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 2: Merger risk",
+              "Objective: Apply «Merger risk» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisores_previos": 4,
+              "decisores_confirmados": 1
+            },
+            "formula": "100 × confirmed / previous",
+            "expected": 25.0,
+            "unit": "% decision makers confirmed",
+            "limitations": "New decision makers may appear.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "SaaS customer with 600 licenses, 290 active; renewal in 120 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Merger risk». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"decisores_previos\": 4, \"decisores_confirmados\": 1}, calculate % decision makers confirmed using 100 × confirmed / previous; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: New decision makers may appear.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes selling a new module. New fact: The customer reveals a merger that will change its stack. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Post-merger account plan» for «Merger risk» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Merger risk» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% decision makers confirmed",
+            "limitations": "New decision makers may appear.",
+            "commonFailure": "ignoring the customer's changes",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u3",
+          "title": "MRR at risk",
+          "objective": "Apply «MRR at risk» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Quantify MRR at risk with scenarios. In «B2B SaaS» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: SaaS customer with 600 licenses, 290 active; renewal in 120 days. Conflict: Sales proposes selling a new module. For «MRR at risk», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer reveals a merger that will change its stack. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"mrr\": 180000, \"prob_perdida_pct\": 35}. Formula: MRR × probability / 100. Reference value: 63000.0 MXN expected MRR at risk. Limit: The probability is an assumption. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «MRR at risk». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Renewal scenarios» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: a single scenario. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 3: MRR at risk",
+              "Objective: Apply «MRR at risk» to the case «B2B SaaS» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr": 180000,
+              "prob_perdida_pct": 35
+            },
+            "formula": "MRR × probability / 100",
+            "expected": 63000.0,
+            "unit": "MXN expected MRR at risk",
+            "limitations": "The probability is an assumption.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "SaaS customer with 600 licenses, 290 active; renewal in 120 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «MRR at risk». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"mrr\": 180000, \"prob_perdida_pct\": 35}, calculate MXN expected MRR at risk using MRR × probability / 100; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The probability is an assumption.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes selling a new module. New fact: The customer reveals a merger that will change its stack. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Renewal scenarios» for «MRR at risk» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «MRR at risk» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 63000.0,
+            "unit": "MXN expected MRR at risk",
+            "limitations": "The probability is an assumption.",
+            "commonFailure": "a single scenario",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p2",
+      "number": 2,
+      "title": "Fintech",
+      "difficulty": "operational",
+      "caseFacts": "A fintech customer requires change traceability and 1-hour response times for critical incidents.",
+      "caseConflict": "Support operates with a 4-hour SLA.",
+      "scenarioShock": "The customer's auditor asks for evidence of changes.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p2-u1",
+          "title": "Regulated SLA",
+          "objective": "Apply «Regulated SLA» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare contractual commitments with actual capacity before accepting. In «Fintech» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A fintech customer requires change traceability and 1-hour response times for critical incidents. Conflict: Support operates with a 4-hour SLA. For «Regulated SLA», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's auditor asks for evidence of changes. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"tickets_criticos\": 20, \"respondidos_1h\": 13}. Formula: 100 × answered within 1 h / critical. Reference value: 65.0 % SLA compliance. Limit: Answering is not resolving. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Regulated SLA». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «SLA gap» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: accepting an SLA without capacity. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 1: Regulated SLA",
+              "Objective: Apply «Regulated SLA» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets_criticos": 20,
+              "respondidos_1h": 13
+            },
+            "formula": "100 × answered within 1 h / critical",
+            "expected": 65.0,
+            "unit": "% SLA compliance",
+            "limitations": "Answering is not resolving.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A fintech customer requires change traceability and 1-hour response times for critical incidents. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Regulated SLA». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"tickets_criticos\": 20, \"respondidos_1h\": 13}, calculate % SLA compliance using 100 × answered within 1 h / critical; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Answering is not resolving.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Support operates with a 4-hour SLA. New fact: The customer's auditor asks for evidence of changes. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «SLA gap» for «Regulated SLA» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Regulated SLA» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65.0,
+            "unit": "% SLA compliance",
+            "limitations": "Answering is not resolving.",
+            "commonFailure": "accepting an SLA without capacity",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u2",
+          "title": "Change evidence",
+          "objective": "Apply «Change evidence» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Each change has a traceable request, approval, test and deployment. In «Fintech» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A fintech customer requires change traceability and 1-hour response times for critical incidents. Conflict: Support operates with a 4-hour SLA. For «Change evidence», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's auditor asks for evidence of changes. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"cambios\": 50, \"con_segregacion\": 41}. Formula: 100 × segregated / changes. Reference value: 82.0 % segregated changes. Limit: Exact requirements depend on the regulator. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Change evidence». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Evidence package» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: the same person approving and executing. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 2: Change evidence",
+              "Objective: Apply «Change evidence» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cambios": 50,
+              "con_segregacion": 41
+            },
+            "formula": "100 × segregated / changes",
+            "expected": 82.0,
+            "unit": "% segregated changes",
+            "limitations": "Exact requirements depend on the regulator.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A fintech customer requires change traceability and 1-hour response times for critical incidents. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Change evidence». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"cambios\": 50, \"con_segregacion\": 41}, calculate % segregated changes using 100 × segregated / changes; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Exact requirements depend on the regulator.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Support operates with a 4-hour SLA. New fact: The customer's auditor asks for evidence of changes. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Evidence package» for «Change evidence» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Change evidence» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 82.0,
+            "unit": "% segregated changes",
+            "limitations": "Exact requirements depend on the regulator.",
+            "commonFailure": "the same person approving and executing",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u3",
+          "title": "Concentration risk",
+          "objective": "Apply «Concentration risk» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "In fintech a critical vendor must have an exit plan. In «Fintech» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A fintech customer requires change traceability and 1-hour response times for critical incidents. Conflict: Support operates with a 4-hour SLA. For «Concentration risk», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's auditor asks for evidence of changes. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"procesos_criticos\": 8, \"con_plan_salida\": 3}. Formula: 100 × with plan / critical. Reference value: 37.5 % processes with exit plan. Limit: An untested plan has limited value. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Concentration risk». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Continuity plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: not having an exit plan. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 3: Concentration risk",
+              "Objective: Apply «Concentration risk» to the case «Fintech» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "procesos_criticos": 8,
+              "con_plan_salida": 3
+            },
+            "formula": "100 × with plan / critical",
+            "expected": 37.5,
+            "unit": "% processes with exit plan",
+            "limitations": "An untested plan has limited value.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A fintech customer requires change traceability and 1-hour response times for critical incidents. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Concentration risk». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"procesos_criticos\": 8, \"con_plan_salida\": 3}, calculate % processes with exit plan using 100 × with plan / critical; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: An untested plan has limited value.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Support operates with a 4-hour SLA. New fact: The customer's auditor asks for evidence of changes. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Continuity plan» for «Concentration risk» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Concentration risk» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 37.5,
+            "unit": "% processes with exit plan",
+            "limitations": "An untested plan has limited value.",
+            "commonFailure": "not having an exit plan",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p3",
+      "number": 3,
+      "title": "Logistics",
+      "difficulty": "specialized analysis",
+      "caseFacts": "Logistics operator with 3 shifts; errors rise 40% on the night shift.",
+      "caseConflict": "Operations blames the tool.",
+      "scenarioShock": "It turns out the night shift was not trained.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p3-u1",
+          "title": "Errors by shift",
+          "objective": "Apply «Errors by shift» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare rates by shift with their own denominators. In «Logistics» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Logistics operator with 3 shifts; errors rise 40% on the night shift. Conflict: Operations blames the tool. For «Errors by shift», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out the night shift was not trained. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}. Formula: 100 × (night rate − day rate) / day rate. Reference value: 40.0 % excess night errors. Limit: Volume and shipment type may differ. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Errors by shift». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Analysis by shift» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: comparing absolute counts. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 1: Errors by shift",
+              "Objective: Apply «Errors by shift» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_noche": 84,
+              "envios_noche": 3000,
+              "errores_dia": 60,
+              "envios_dia": 3000
+            },
+            "formula": "100 × (night rate − day rate) / day rate",
+            "expected": 40.0,
+            "unit": "% excess night errors",
+            "limitations": "Volume and shipment type may differ.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Logistics operator with 3 shifts; errors rise 40% on the night shift. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Errors by shift». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}, calculate % excess night errors using 100 × (night rate − day rate) / day rate; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Volume and shipment type may differ.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Operations blames the tool. New fact: It turns out the night shift was not trained. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Analysis by shift» for «Errors by shift» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Errors by shift» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% excess night errors",
+            "limitations": "Volume and shipment type may differ.",
+            "commonFailure": "comparing absolute counts",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u2",
+          "title": "Training by shift",
+          "objective": "Apply «Training by shift» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Adoption depends on accessible training during the user's hours. In «Logistics» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Logistics operator with 3 shifts; errors rise 40% on the night shift. Conflict: Operations blames the tool. For «Training by shift», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out the night shift was not trained. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"personas_noche\": 45, \"capacitadas\": 12}. Formula: 100 × trained / people. Reference value: 26.67 % training coverage. Limit: Attending is not mastering. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Training by shift». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Training plan by shift» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: training only during office hours. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 2: Training by shift",
+              "Objective: Apply «Training by shift» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "personas_noche": 45,
+              "capacitadas": 12
+            },
+            "formula": "100 × trained / people",
+            "expected": 26.67,
+            "unit": "% training coverage",
+            "limitations": "Attending is not mastering.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Logistics operator with 3 shifts; errors rise 40% on the night shift. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Training by shift». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"personas_noche\": 45, \"capacitadas\": 12}, calculate % training coverage using 100 × trained / people; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Attending is not mastering.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Operations blames the tool. New fact: It turns out the night shift was not trained. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Training plan by shift» for «Training by shift» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Training by shift» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 26.67,
+            "unit": "% training coverage",
+            "limitations": "Attending is not mastering.",
+            "commonFailure": "training only during office hours",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u3",
+          "title": "Operating cost",
+          "objective": "Apply «Operating cost» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Translate errors into cost to prioritize. In «Logistics» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Logistics operator with 3 shifts; errors rise 40% on the night shift. Conflict: Operations blames the tool. For «Operating cost», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: It turns out the night shift was not trained. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"errores_exceso_mes\": 24, \"costo_error\": 950}. Formula: excess errors × cost × 12. Reference value: 273600 MXN per year. Limit: The cost per error is estimated. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Operating cost». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Business case» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: prioritizing without cost. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 3: Operating cost",
+              "Objective: Apply «Operating cost» to the case «Logistics» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_exceso_mes": 24,
+              "costo_error": 950
+            },
+            "formula": "excess errors × cost × 12",
+            "expected": 273600,
+            "unit": "MXN per year",
+            "limitations": "The cost per error is estimated.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Logistics operator with 3 shifts; errors rise 40% on the night shift. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Operating cost». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"errores_exceso_mes\": 24, \"costo_error\": 950}, calculate MXN per year using excess errors × cost × 12; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The cost per error is estimated.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Operations blames the tool. New fact: It turns out the night shift was not trained. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Business case» for «Operating cost» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Operating cost» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 273600,
+            "unit": "MXN per year",
+            "limitations": "The cost per error is estimated.",
+            "commonFailure": "prioritizing without cost",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p4",
+      "number": 4,
+      "title": "Retail",
+      "difficulty": "leadership",
+      "caseFacts": "Retail chain with 80 stores; the November peak season triples volume.",
+      "caseConflict": "The customer asks to deploy a new feature in November.",
+      "scenarioShock": "A pilot in 5 stores shows performance drops.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p4-u1",
+          "title": "Seasonality",
+          "objective": "Apply «Seasonality» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compare equivalent periods and plan capacity for peaks. In «Retail» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Retail chain with 80 stores; the November peak season triples volume. Conflict: The customer asks to deploy a new feature in November. For «Seasonality», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A pilot in 5 stores shows performance drops. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"volumen_base\": 40000, \"multiplicador\": 3}. Formula: base volume × multiplier. Reference value: 120000 transactions at peak. Limit: The historical multiplier may change. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Seasonality». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Capacity plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: comparing November with September. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 1: Seasonality",
+              "Objective: Apply «Seasonality» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "volumen_base": 40000,
+              "multiplicador": 3
+            },
+            "formula": "base volume × multiplier",
+            "expected": 120000,
+            "unit": "transactions at peak",
+            "limitations": "The historical multiplier may change.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Retail chain with 80 stores; the November peak season triples volume. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Seasonality». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"volumen_base\": 40000, \"multiplicador\": 3}, calculate transactions at peak using base volume × multiplier; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The historical multiplier may change.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer asks to deploy a new feature in November. New fact: A pilot in 5 stores shows performance drops. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Capacity plan» for «Seasonality» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Seasonality» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 120000,
+            "unit": "transactions at peak",
+            "limitations": "The historical multiplier may change.",
+            "commonFailure": "comparing November with September",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u2",
+          "title": "Change freeze",
+          "objective": "Apply «Change freeze» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "During peak season non-critical changes are limited. In «Retail» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Retail chain with 80 stores; the November peak season triples volume. Conflict: The customer asks to deploy a new feature in November. For «Change freeze», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A pilot in 5 stores shows performance drops. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"dias_pico\": 45, \"dias_congelados\": 30}. Formula: 100 × frozen / peak. Reference value: 66.67 % of the peak protected. Limit: Critical exceptions must be defined. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Change freeze». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Change calendar» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: deploying during the peak. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 2: Change freeze",
+              "Objective: Apply «Change freeze» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_pico": 45,
+              "dias_congelados": 30
+            },
+            "formula": "100 × frozen / peak",
+            "expected": 66.67,
+            "unit": "% of the peak protected",
+            "limitations": "Critical exceptions must be defined.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Retail chain with 80 stores; the November peak season triples volume. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Change freeze». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"dias_pico\": 45, \"dias_congelados\": 30}, calculate % of the peak protected using 100 × frozen / peak; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Critical exceptions must be defined.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer asks to deploy a new feature in November. New fact: A pilot in 5 stores shows performance drops. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Change calendar» for «Change freeze» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Change freeze» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% of the peak protected",
+            "limitations": "Critical exceptions must be defined.",
+            "commonFailure": "deploying during the peak",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u3",
+          "title": "Pilot and performance",
+          "objective": "Apply «Pilot and performance» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A pilot with failures requires pausing or reducing scope. In «Retail» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: Retail chain with 80 stores; the November peak season triples volume. Conflict: The customer asks to deploy a new feature in November. For «Pilot and performance», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A pilot in 5 stores shows performance drops. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}. Formula: 100 × with failure / pilot. Reference value: 40.0 % stores with failure. Limit: Small sample. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Pilot and performance». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Pilot decision» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: scaling a failed pilot. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 3: Pilot and performance",
+              "Objective: Apply «Pilot and performance» to the case «Retail» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tiendas_piloto": 5,
+              "tiendas_con_falla": 2
+            },
+            "formula": "100 × with failure / pilot",
+            "expected": 40.0,
+            "unit": "% stores with failure",
+            "limitations": "Small sample.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Retail chain with 80 stores; the November peak season triples volume. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Pilot and performance». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}, calculate % stores with failure using 100 × with failure / pilot; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Small sample.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The customer asks to deploy a new feature in November. New fact: A pilot in 5 stores shows performance drops. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Pilot decision» for «Pilot and performance» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Pilot and performance» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% stores with failure",
+            "limitations": "Small sample.",
+            "commonFailure": "scaling a failed pilot",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p5",
+      "number": 5,
+      "title": "Multi-industry capstone case",
+      "difficulty": "executive defense",
+      "caseFacts": "Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2.",
+      "caseConflict": "Leadership asks to treat all accounts equally.",
+      "scenarioShock": "A fintech account reports a regulatory incident.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "industry_cases-p5-u1",
+          "title": "Prioritizing by risk and value",
+          "objective": "Apply «Prioritizing by risk and value» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Prioritize with explicit criteria and share the reasoning. In «Multi-industry capstone case» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Conflict: Leadership asks to treat all accounts equally. For «Prioritizing by risk and value», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A fintech account reports a regulatory incident. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"cuentas\": 4, \"cuentas_priorizadas\": 2}. Formula: 100 × prioritized / accounts. Reference value: 50.0 % of portfolio with in-depth attention. Limit: The rest require minimum coverage. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Prioritizing by risk and value». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Prioritization matrix» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: prioritizing whoever shouts loudest. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 1: Prioritizing by risk and value",
+              "Objective: Apply «Prioritizing by risk and value» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cuentas": 4,
+              "cuentas_priorizadas": 2
+            },
+            "formula": "100 × prioritized / accounts",
+            "expected": 50.0,
+            "unit": "% of portfolio with in-depth attention",
+            "limitations": "The rest require minimum coverage.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Prioritizing by risk and value». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"cuentas\": 4, \"cuentas_priorizadas\": 2}, calculate % of portfolio with in-depth attention using 100 × prioritized / accounts; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The rest require minimum coverage.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks to treat all accounts equally. New fact: A fintech account reports a regulatory incident. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Prioritization matrix» for «Prioritizing by risk and value» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Prioritizing by risk and value» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% of portfolio with in-depth attention",
+            "limitations": "The rest require minimum coverage.",
+            "commonFailure": "prioritizing whoever shouts loudest",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u2",
+          "title": "Adapting playbooks",
+          "objective": "Apply «Adapting playbooks» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A playbook is adapted to the industry without losing common controls. In «Multi-industry capstone case» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Conflict: Leadership asks to treat all accounts equally. For «Adapting playbooks», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A fintech account reports a regulatory incident. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}. Formula: 100 × adapted / common. Reference value: 40.0 % adaptation. Limit: Adapting is not omitting. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Adapting playbooks». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Industry playbook» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: applying the same playbook to everything. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 2: Adapting playbooks",
+              "Objective: Apply «Adapting playbooks» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pasos_comunes": 10,
+              "pasos_adaptados": 4
+            },
+            "formula": "100 × adapted / common",
+            "expected": 40.0,
+            "unit": "% adaptation",
+            "limitations": "Adapting is not omitting.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Adapting playbooks». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}, calculate % adaptation using 100 × adapted / common; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Adapting is not omitting.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks to treat all accounts equally. New fact: A fintech account reports a regulatory incident. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Industry playbook» for «Adapting playbooks» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Adapting playbooks» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% adaptation",
+            "limitations": "Adapting is not omitting.",
+            "commonFailure": "applying the same playbook to everything",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u3",
+          "title": "Defending the portfolio plan",
+          "objective": "Apply «Defending the portfolio plan» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Defend the plan before leadership with data and residual risks. In «Multi-industry capstone case» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Conflict: Leadership asks to treat all accounts equally. For «Defending the portfolio plan», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A fintech account reports a regulatory incident. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}. Formula: 100 × prioritized / total. Reference value: 62.22 % MRR covered with in-depth attention. Limit: MRR is not the only criterion. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Defending the portfolio plan». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Portfolio presentation» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: hiding neglected accounts. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+            "prerequisites": [
+              "Unit 3: Defending the portfolio plan",
+              "Objective: Apply «Defending the portfolio plan» to the case «Multi-industry capstone case» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr_total": 900000,
+              "mrr_priorizado": 560000
+            },
+            "formula": "100 × prioritized / total",
+            "expected": 62.22,
+            "unit": "% MRR covered with in-depth attention",
+            "limitations": "MRR is not the only criterion.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Portfolio with SaaS, fintech, logistics and retail accounts; resources for in-depth attention to only 2. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Defending the portfolio plan». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}, calculate % MRR covered with in-depth attention using 100 × prioritized / total; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: MRR is not the only criterion.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Leadership asks to treat all accounts equally. New fact: A fintech account reports a regulatory incident. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Portfolio presentation» for «Defending the portfolio plan» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Defending the portfolio plan» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 62.22,
+            "unit": "% MRR covered with in-depth attention",
+            "limitations": "MRR is not the only criterion.",
+            "commonFailure": "hiding neglected accounts",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Fictitious cases; do not present industry regulation as legal advice or use real customer data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+
+> codezero-saas@0.1.0 test:talent:integration:e2e
+> playwright test --config=playwright.talent-integration.config.mjs
+
+[WebServer] (node:14802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:14816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies operations (40ms)
+  ✓  2 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies candidate (21ms)
+  ✓  3 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies assessment (18ms)
+  ✓  4 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies simulations (26ms)
+  ✓  5 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies intelligence (14ms)
+  ✓  6 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies development (28ms)
+  ✓  7 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies finance (43ms)
+  ✓  8 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies network (21ms)
+  ✓  9 tests/talent-integration-12/disabled.spec.mjs:16:51 › global OFF denies invitation (30ms)
+
+  9 passed (2.6s)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

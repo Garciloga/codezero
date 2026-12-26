@@ -1,0 +1,159 @@
+/* Capa de estilo para los controles nativos que aún no usan los componentes de app/ui (rediseño fase 3).
+ * No cambia el marcado ni el comportamiento: solo hace que <input>, <select>, <textarea> y <button>
+ * restantes se vean como la lámina aprobada (caja de 48 px, línea fina, halo de foco verde).
+ * Alcance: pantallas con sesión (todo lo que no es .public-site). Solo toca controles sin clase propia o
+ * con clases de campo genéricas; los controles con diseño propio (pestañas, chips, widgets) se respetan.
+ * Gana a las hojas fechadas con :not(#\#), sin reglas forzadas. Todo sale de los tokens --gui-*. */
+
+/* Campos de texto, listas y áreas */
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(
+  input:is(:not([type]), [type="text"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], [type="datetime-local"], [type="month"]),
+  select, textarea
+):is(:not([class]), [class=""], [class*="input" i], [class*="field" i], [class*="select" i], [class*="control" i]):not([class*="gui-"]) {
+  box-sizing: border-box;
+  min-height: var(--gui-control-h);
+  padding: 0 14px;
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-control);
+  background-color: var(--gui-surface);
+  color: var(--gui-ink);
+  font: 400 16px/1.4 var(--gui-font);
+  box-shadow: none;
+  transition: border-color var(--gui-fast) var(--gui-ease), box-shadow var(--gui-fast) var(--gui-ease);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) textarea:is(:not([class]), [class=""], [class*="input" i], [class*="field" i]):not([class*="gui-"]) {
+  min-height: 96px;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) select:is(:not([class]), [class=""], [class*="input" i], [class*="field" i], [class*="select" i]):not([class*="gui-"]) {
+  min-width: 140px;
+  padding-right: 40px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, select, textarea):is(:not([class]), [class=""], [class*="input" i], [class*="field" i], [class*="select" i], [class*="control" i]):not([class*="gui-"]):hover:not(:disabled) {
+  border-color: var(--gui-line-strong);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, select, textarea):is(:not([class]), [class=""], [class*="input" i], [class*="field" i], [class*="select" i], [class*="control" i]):not([class*="gui-"]):focus-visible {
+  outline: none;
+  border-color: var(--gui-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gui-focus) 45%, transparent);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, select, textarea):is(:not([class]), [class=""], [class*="input" i], [class*="field" i], [class*="select" i], [class*="control" i]):not([class*="gui-"]):disabled {
+  background-color: var(--gui-surface-muted);
+  color: var(--gui-muted);
+  cursor: not-allowed;
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) :is(input, textarea)::placeholder { color: var(--gui-placeholder); opacity: 1; }
+
+/* Casillas, opciones y deslizadores: color de marca y tamaño táctil */
+html[data-design] body:not(:has(.public-site)):not(#\#) input:is([type="checkbox"], [type="radio"], [type="range"]):not([class*="gui-"]) {
+  accent-color: var(--gui-primary);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) input:is([type="checkbox"], [type="radio"]):is(:not([class]), [class=""]) {
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: -3px;
+}
+/* Única excepción forzada: una hoja vieja (data-design="vivo") pone esquinas rectas con !important a todas las
+ * casillas y radios, y una opción de radio cuadrada se confunde con una casilla. */
+html[data-design] body:not(:has(.public-site)):not(#\#) input[type="radio"] { border-radius: 50% !important; }
+
+/* Selector de archivo: el botón interno con estilo secundario */
+html[data-design] body:not(:has(.public-site)):not(#\#) input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: var(--gui-radius-control);
+  background: transparent;
+  color: var(--gui-ink);
+  font: 600 14px var(--gui-font);
+  cursor: pointer;
+}
+
+/* Botones sin clase propia: secundario de la lámina (los de envío, principal) */
+html[data-design] body:not(:has(.public-site)):not(#\#) main button:is(:not([class]), [class=""]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: var(--gui-radius-control);
+  background: transparent;
+  color: inherit;
+  font: 600 15px/1 var(--gui-font);
+  cursor: pointer;
+  transition: background var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) main button:is(:not([class]), [class=""]):hover:not(:disabled) {
+  border-color: color-mix(in srgb, currentColor 52%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) main button[type="submit"]:is(:not([class]), [class=""]) {
+  border-color: transparent;
+  background: var(--gui-primary);
+  color: var(--gui-on-primary);
+}
+html[data-design] body:not(:has(.public-site)):not(#\#) main button[type="submit"]:is(:not([class]), [class=""]):hover:not(:disabled) { background: var(--gui-primary-hover); }
+html[data-design] body:not(:has(.public-site)):not(#\#) main button:is(:not([class]), [class=""]):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 2px; }
+html[data-design] body:not(:has(.public-site)):not(#\#) main button:is(:not([class]), [class=""]):disabled { opacity: .5; cursor: not-allowed; }
+
+/* Organization identity: compact, quiet, and independent of navigation. */
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand {
+  box-sizing:border-box;min-width:0;max-width:100%;flex-shrink:0;
+  border:0;background:transparent;box-shadow:none;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-art {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center;justify-items:center;min-width:0;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand :is(.vivo-company-brand-logo,.vivo-company-brand-cover) {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;
+  overflow:hidden;border:0;border-radius:8px;background:transparent;box-shadow:none;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-logo {height:52px;max-width:164px;padding:4px;}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-cover {height:60px;max-width:184px;padding:0;}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand img {
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;
+  margin:0;border:0;border-radius:0;box-shadow:none;filter:none;
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-cover img {border-radius:8px;}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"] {
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+}
+html[data-design="vivo"] body .vivo-shell .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"] > div {height:48px;}
+html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-company-brand--sidebar {
+  display:block;width:100%;margin:0;padding:2px 8px;
+}
+html[data-design="vivo"] body .vivo-shell > .vivo-content > .vivo-company-brand--mobile {display:none!important;}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] > .vivo-sidebar > .vivo-company-brand--sidebar {padding:2px;}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] > .vivo-sidebar > .vivo-company-brand--sidebar .vivo-company-brand-art {grid-template-columns:minmax(0,1fr);}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] > .vivo-sidebar > .vivo-company-brand--sidebar .vivo-company-brand-logo,
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] > .vivo-sidebar > .vivo-company-brand--sidebar .vivo-company-brand-cover {height:40px;padding:2px;}
+html[data-design="vivo"] body .vivo-shell[data-menu-density="compact"] > .vivo-sidebar > .vivo-company-brand--sidebar .vivo-company-brand-art[data-has-logo="true"] .vivo-company-brand-cover {display:none;}
+@media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+  html[data-design="vivo"] body .vivo-shell > .vivo-sidebar > .vivo-company-brand--sidebar {display:none!important;}
+  html[data-design="vivo"] body .vivo-shell > .vivo-content > .vivo-company-brand--mobile {
+    display:block!important;position:relative;box-sizing:border-box;width:auto;min-width:0;max-width:100%;
+    margin:6px 12px 2px;padding:2px 8px;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-logo {
+    height:48px;max-width:164px;padding:4px;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-cover {
+    height:56px;max-width:200px;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"] {
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr);max-width:300px;margin-inline:auto;
+  }
+  html[data-design="vivo"] body .vivo-shell .vivo-company-brand--mobile .vivo-company-brand-art[data-has-logo="true"][data-has-cover="true"] > div {
+    height:48px;
+  }
+}

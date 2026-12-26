@@ -1,0 +1,339 @@
+/*
+ * Garciloga F6 · mobile-first UI shell.
+ * Replace stacked mobile chrome with a compact, accessible single-row header.
+ * Preserve full enterprise navigation in a bounded disclosure panel.
+ * Loaded after previous mobile design layers; no changes to desktop or business logic.
+ * Safe areas: env() is nonzero on modern edge-to-edge WebViews; older native
+ * WebViews own system-bar margins and expose a zero env() fallback.
+ * Do NOT branch on data-native-insets: it marks both types of Android client.
+ */
+html[data-design="vivo"] .vivo-mobile-header-actions,
+html[data-design="vivo"] .vivo-mobile-menu-language,
+html[data-design="vivo"] .vivo-mobile-menu-account,
+html[data-design="vivo"] .notification-mobile-link { display:none; }
+html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
+
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-shell {
+    display:block;
+    width:100%;
+    min-width:0;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    position:relative;
+    z-index:90;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
+    padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));
+    border-bottom:1px solid color-mix(in srgb,#fff 11%,transparent);
+    box-shadow:none;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > :is(img,.vivo-position,.vivo-account,.vivo-menu-toggle) {
+    display:none;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo {
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    min-width:0;
+    max-width:170px;
+    min-height:44px;
+    margin:0;
+    padding:0;
+    font-size:clamp(20px,5.4vw,26px);
+    line-height:1.1;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo .brand-logo {
+    max-width:100%;
+    height:auto;
+    max-height:35px;
+  }
+  html[data-design="vivo"] .vivo-mobile-header-actions {
+    grid-column:2;
+    grid-row:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:44px;
+  }
+  html[data-design="vivo"] .vivo-mobile-header-actions .notification-bell { display:none; }
+  html[data-design="vivo"] .vivo-mobile-header-actions .notification-mobile-link {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    width:44px;
+    height:44px;
+    color:var(--vivo-sidebar-text,#fff);
+    border:1px solid color-mix(in srgb,#fff 15%,transparent);
+    border-radius:12px;
+    text-decoration:none;
+    background:color-mix(in srgb,#fff 5%,transparent);
+  }
+  html[data-design="vivo"] .notification-mobile-link svg {
+    width:21px;
+    height:21px;
+  }
+  html[data-design="vivo"] .notification-mobile-link .pill {
+    position:absolute;
+    top:-5px;
+    right:-5px;
+    min-width:19px;
+    min-height:19px;
+    display:grid;
+    place-items:center;
+    padding:2px 4px;
+    font-size:10px;
+    line-height:1.15;
+    background:var(--vivo-primary);
+    color:var(--user-accent-foreground,#fff);
+    border:2px solid var(--vivo-sidebar);
+    border-radius:99px;
+  }
+  html[data-design="vivo"] .vivo-mobile-navigation {
+    grid-column:3;
+    grid-row:1;
+    position:relative;
+    margin:0;
+    width:auto;
+    min-width:0;
+    justify-self:end;
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-short {display:inline;}
+  html[data-design="vivo"] .vivo-mobile-menu-long {display:none;}
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-width:72px;
+    min-height:44px;
+    padding:9px 10px;
+    margin:0;
+    font-size:14px;
+    font-weight:650;
+    line-height:1.2;
+    letter-spacing:0;
+    cursor:pointer;
+    white-space:nowrap;
+    border-radius:12px;
+    border:1px solid color-mix(in srgb,#fff 17%,transparent);
+    background:color-mix(in srgb,#fff 7%,transparent);
+    box-shadow:none;
+    list-style:none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary::after {
+    content:"⌄";
+    margin:0;
+    font-size:16px;
+  }
+  /* The shell is SSR-open for desktop navigation. Hide the mobile panel
+     before hydration until React applies the viewport-specific open state. */
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation:not([data-navigation-ready="true"]) > nav {
+    display:none!important;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > nav {
+    position:absolute;
+    z-index:120;
+    top:calc(100% + 10px);
+    right:0;
+    left:auto;
+    display:grid;
+    align-content:start;
+    gap:10px;
+    width:min(340px,calc(100vw - 24px));
+    max-width:calc(100vw - 24px);
+    max-height:min(68dvh,580px);
+    overflow-x:hidden;
+    overflow-y:auto;
+    margin:0;
+    padding:12px;
+    border:1px solid color-mix(in srgb,#fff 19%,transparent);
+    border-radius:12px;
+    background:var(--vivo-sidebar);
+    box-shadow:0 18px 34px -18px #0009;
+    overscroll-behavior:contain;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group {
+    min-width:0;
+    margin:0;
+    padding:2px 4px;
+    border-radius:12px;
+    border:1px solid color-mix(in srgb,#fff 11%,transparent);
+    background:color-mix(in srgb,#fff 4%,transparent);
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary {
+    min-height:44px;
+    padding:9px 12px;
+    font-size:12px;
+    line-height:1.3;
+    letter-spacing:.055em;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a {
+    gap:10px;
+    min-height:44px;
+    margin:2px 0;
+    padding:9px 12px;
+    font-size:14px;
+    line-height:1.35;
+    border-radius:10px;
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-account {
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:12px;
+    color:var(--vivo-sidebar-text,#fff);
+    border-top:1px solid color-mix(in srgb,#fff 15%,transparent);
+    overflow-wrap:anywhere;
+    font-size:14px;
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-account small {
+    font-size:12px;
+    color:var(--vivo-sidebar-muted);
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-language {
+    display:block;
+    min-width:0;
+    padding:0 6px 6px;
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-language .language-selector {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    margin:0;
+    padding:0;
+    min-width:0;
+    color:var(--vivo-sidebar-text,#fff);
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-language .language-selector label {
+    position:static;
+    width:auto;
+    height:auto;
+    margin:0;
+    padding:0;
+    clip-path:none;
+    overflow:visible;
+    white-space:normal;
+    font-size:12px;
+    font-weight:600;
+    color:var(--vivo-sidebar-muted);
+  }
+  html[data-design="vivo"] .vivo-mobile-menu-language .language-selector select {
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    padding:10px 12px;
+    background:var(--vivo-surface);
+    color:var(--vivo-text);
+    border-radius:12px;
+    font-size:14px;
+  }
+  html[data-design="vivo"] .vivo-content > .vivo-toolbar {
+    display:none;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content {
+    position:relative;
+    min-width:0;
+    width:100%;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    gap:4px;
+    padding-top:5px;
+    padding-inline:max(8px,env(safe-area-inset-left,0px));
+    padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
+    min-height:0;
+    box-shadow:0 -4px 20px -15px #0008;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:60px;
+    padding:5px 2px 4px;
+    border-radius:12px;
+    line-height:1.2;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg {
+    width:21px;
+    height:21px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a:focus-visible {
+    outline:3px solid var(--vivo-focus,var(--vivo-primary));
+    outline-offset:-3px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    display:block;
+    min-height:0;
+    max-width:100%;
+    text-align:center;
+    font-size:clamp(11px,2.8vw,13px);
+    font-weight:650;
+    line-height:1.25;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-wrap:balance;
+    /* Keep the dock stable with long FR/PT labels. Full text stays in aria-label/title. */
+    max-height:2.5em;
+    overflow:hidden;
+  }
+  html[data-design="vivo"] .vivo-content main.wrap,
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    width:100%;
+    min-width:0;
+    max-width:none;
+    margin-inline:0;
+    padding-inline:clamp(10px,3.5vw,16px);
+  }
+  html[data-design="vivo"] .vivo-content .notice-list {
+    display:grid;
+    gap:12px;
+    min-width:0;
+  }
+  html[data-design="vivo"] .vivo-content .notice-list > .card {
+    min-width:0;
+    padding:16px;
+    border-radius:12px;
+  }
+  html[data-design="vivo"] .vivo-content .notice-list h2 {
+    font-size:1rem;
+    line-height:1.45;
+    font-weight:650;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-home,.gx-page) {
+    gap:clamp(16px,4vw,24px);
+    min-width:0;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-home,.gx-page) .gx-panel {
+    padding:clamp(16px,4vw,22px);
+    border-radius:12px;
+  }
+}
+@media(max-width:360px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo {
+    max-width:135px;
+    font-size:20px;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary {min-width:66px;padding-inline:8px;}
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary::after {transition:none;}
+}
+@media print {
+  html[data-design="vivo"] .vivo-mobile-header-actions {display:none;}
+}

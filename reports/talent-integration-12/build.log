@@ -1,0 +1,26 @@
+▲ Next.js 16.4.3 (webpack)
+✓ Running next.config.ts took 57ms
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 61s
+  Running TypeScript ...
+
+<--- Last few GCs --->
+
+[12207:0x1d7de000]   116112 ms: Scavenge 2027.8 (2044.9) -> 2021.6 (2062.1) MB, pooled: 0 MB, 3.67 / 0.00 ms  (average mu = 0.311, current mu = 0.287) allocation failure; 
+[12207:0x1d7de000]   117610 ms: Mark-Compact (reduce) 2031.5 (2062.4) -> 2022.1 (2032.6) MB, pooled: 0 MB, 24.88 / 0.00 ms  (+ 1346.5 ms in 155 steps since start of marking, biggest step 43.7 ms, walltime since start of marking 1497 ms) (average mu = 0.30
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x75356c node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 2: 0xc52cd0  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 3: 0xc52dbf  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 4: 0xef6695  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 5: 0xef66c2  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 6: 0xef69ba  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 7: 0xf076ba  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 8: 0xf0ba60  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+ 9: 0x199e0d1  [/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node]
+Next.js build worker exited with code: null and signal: SIGABRT

@@ -1,0 +1,385 @@
+{
+  "id": "nara-v57-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56/V57 repository source executed in isolated JS with export transformation; scenarios authored from known rules, not independent.",
+  "metrics": {
+    "cases": 16,
+    "matched": 16,
+    "candidates": 8,
+    "protected": 3,
+    "limit": 3,
+    "already": 2,
+    "rules": 12
+  },
+  "checks": [
+    [
+      "16 scenarios",
+      true
+    ],
+    [
+      "expected outcomes",
+      true
+    ],
+    [
+      "no original mutations",
+      true
+    ],
+    [
+      "no actions or live facts",
+      true
+    ],
+    [
+      "all candidates minimal",
+      true
+    ],
+    [
+      "shared premise one change",
+      true
+    ],
+    [
+      "derived chain two changes",
+      true
+    ],
+    [
+      "unknown protected",
+      true
+    ],
+    [
+      "four changes exceeds bound",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ],
+    [
+      "unknown effect",
+      true
+    ],
+    [
+      "unknown premise",
+      true
+    ],
+    [
+      "unknown protection",
+      true
+    ],
+    [
+      "invalid bound",
+      true
+    ],
+    [
+      "unsafe proof",
+      true
+    ],
+    [
+      "fabricated support",
+      true
+    ],
+    [
+      "duplicate effect",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "a1",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "licenseAvailable",
+          "from": true,
+          "to": false,
+          "kind": "counterfactual_flip"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a2",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "licenseAvailable",
+          "from": null,
+          "to": false,
+          "kind": "unverified_completion"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a3",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 2,
+      "expectedChanges": 2,
+      "changes": [
+        {
+          "key": "connectionFailed",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        },
+        {
+          "key": "entryWithoutValidatedPresence",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a4",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "connectionFailed",
+          "from": false,
+          "to": true,
+          "kind": "counterfactual_flip"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a5",
+      "expected": "protected_premise_hold",
+      "actual": "protected_premise_hold",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [],
+      "protectedConflicts": [
+        "connectionFailed"
+      ],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a6",
+      "expected": "protected_premise_hold",
+      "actual": "protected_premise_hold",
+      "required": 2,
+      "expectedChanges": 2,
+      "changes": [],
+      "protectedConflicts": [
+        "connectionFailed"
+      ],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a7",
+      "expected": "change_limit_exceeded",
+      "actual": "change_limit_exceeded",
+      "required": 2,
+      "expectedChanges": 2,
+      "changes": [],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a8",
+      "expected": "already_conditionally_supported",
+      "actual": "already_conditionally_supported",
+      "required": 0,
+      "expectedChanges": 0,
+      "changes": [],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a9",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "openShift",
+          "from": false,
+          "to": true,
+          "kind": "counterfactual_flip"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a10",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "pocketAssigned",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a11",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 2,
+      "expectedChanges": 2,
+      "changes": [
+        {
+          "key": "overtimeApproved",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        },
+        {
+          "key": "signatureDocumentCompleted",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    },
+    {
+      "id": "a12",
+      "expected": "change_limit_exceeded",
+      "actual": "change_limit_exceeded",
+      "required": 4,
+      "expectedChanges": 4,
+      "changes": [],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a13",
+      "expected": "already_conditionally_supported",
+      "actual": "already_conditionally_supported",
+      "required": 0,
+      "expectedChanges": 0,
+      "changes": [],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a14",
+      "expected": "protected_premise_hold",
+      "actual": "protected_premise_hold",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [],
+      "protectedConflicts": [
+        "centerPresenceShieldActive"
+      ],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a15",
+      "expected": "change_limit_exceeded",
+      "actual": "change_limit_exceeded",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": null
+    },
+    {
+      "id": "a16",
+      "expected": "hypothetical_candidate",
+      "actual": "hypothetical_candidate",
+      "required": 1,
+      "expectedChanges": 1,
+      "changes": [
+        {
+          "key": "entryWithoutValidatedPresence",
+          "from": null,
+          "to": true,
+          "kind": "unverified_completion"
+        }
+      ],
+      "protectedConflicts": [],
+      "ok": true,
+      "unchanged": true,
+      "safe": true,
+      "minimal": true
+    }
+  ],
+  "diagnostics": {
+    "passed": 17,
+    "total": 17
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "cases": "dbd23880a63aa68cfd6f17f053846c8697214ad7",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

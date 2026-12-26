@@ -1,0 +1,104 @@
+[
+  {
+    "number": 262,
+    "url": "https://github.com/Garciloga/codezero/pull/262",
+    "state": "open",
+    "draft": true,
+    "title": "detroid",
+    "head": {
+      "ref": "detroid",
+      "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe"
+    },
+    "base": {
+      "ref": "main",
+      "sha": "65540705506a2a143b3fb2779e53dfcddd9c86fd"
+    },
+    "mergeable": true,
+    "merged": false
+  },
+  {
+    "number": 273,
+    "url": "https://github.com/Garciloga/codezero/pull/273",
+    "state": "open",
+    "draft": true,
+    "title": "P0 · Prisma (Detroid): guardas de integración y delta de seis frentes",
+    "head": {
+      "ref": "feat/detroid-p0-integracion-gates-20261027",
+      "sha": "aeea0caad983c925bdcbba995ce0bd9b18791d2c"
+    },
+    "base": {
+      "ref": "detroid",
+      "sha": "fd8be3ca651be71040e143ce688a525cc404cf45"
+    },
+    "mergeable": true,
+    "merged": false
+  },
+  {
+    "number": 274,
+    "url": "https://github.com/Garciloga/codezero/pull/274",
+    "state": "open",
+    "draft": true,
+    "title": "[P0][DRAFT] Descuentos, Prisma Starter, prorrateo, soporte y puestos",
+    "head": {
+      "ref": "feat/p0-commercial-experience-20261027",
+      "sha": "cf351bd5c73e4c95f75110245bbd83af2ae166cd"
+    },
+    "base": {
+      "ref": "main",
+      "sha": "0f99ac02f44683f386f011ec92c0a5c0e815c876"
+    },
+    "mergeable": true,
+    "merged": false
+  },
+  {
+    "number": 267,
+    "url": "https://github.com/Garciloga/codezero/pull/267",
+    "state": "open",
+    "draft": true,
+    "title": "Zona de abordaje · Prisma y Android integrados; traducción y recuperación pendientes",
+    "head": {
+      "ref": "planning/zona-de-abordaje-20261026",
+      "sha": "6939e3e286bb62291e7452314c95e33ed12957b1"
+    },
+    "base": {
+      "ref": "main",
+      "sha": "0f99ac02f44683f386f011ec92c0a5c0e815c876"
+    },
+    "mergeable": true,
+    "merged": false
+  },
+  {
+    "number": 272,
+    "url": "https://github.com/Garciloga/codezero/pull/272",
+    "state": "open",
+    "draft": false,
+    "title": "Detroid · Frente 2: auditoría narrativa, rutas profesionales, traducciones y finales elegibles",
+    "head": {
+      "ref": "claude/detroid-narrative-architecture-pehjzy",
+      "sha": "d5c09473723f27d9889c90e226635be87e880a3f"
+    },
+    "base": {
+      "ref": "detroid",
+      "sha": "fd8be3ca651be71040e143ce688a525cc404cf45"
+    },
+    "mergeable": true,
+    "merged": false
+  },
+  {
+    "number": 280,
+    "url": "https://github.com/Garciloga/codezero/pull/280",
+    "state": "open",
+    "draft": true,
+    "title": "Prisma P0: academia y evolución privada, launchers y reconciliación segura",
+    "head": {
+      "ref": "integration/p0-prisma-mobile-support-20261028",
+      "sha": "b3b13d3b80977e508c1ec6473d14982cdc61d3f2"
+    },
+    "base": {
+      "ref": "detroid",
+      "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe"
+    },
+    "mergeable": true,
+    "merged": false
+  }
+]

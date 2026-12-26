@@ -1,0 +1,131 @@
+/* Garciloga · Paso 1 · Pulido transversal de experiencia.
+   Los colores siguen Apariencia (claro/oscuro/horario/paleta personalizada).
+   No cambia permisos, métricas, navegación ni lógica de negocio. */
+
+/* Los CTA comerciales heredan el primer plano del panel en vez de un blanco
+   fijo que resultaba incorrecto con paletas personalizadas. */
+html[data-design="vivo"] .public-site .suite-cta > :is(h2,p){
+  color:var(--vivo-sidebar-text,#fff);
+  -webkit-text-fill-color:var(--vivo-sidebar-text,#fff);
+  background-image:none;
+  opacity:1;
+}
+html[data-design="vivo"] .public-site .suite-cta > p{
+  line-height:1.6;
+  max-width:68ch;
+}
+html[data-design="vivo"] .public-site .suite-cta .public-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:clamp(8px,1.25vw,14px);
+}
+html[data-design="vivo"] .public-site .suite-cta .public-actions > :is(a,button){
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+  overflow-wrap:break-word;
+}
+
+/* Estado de foco consistente en todos los espacios y públicos; sin tapar el
+   foco de los temas de alto contraste o los controles existentes. */
+html[data-design="vivo"] :is(.vivo-content,.public-site)
+  :where(a,button,summary,input,select,textarea):focus-visible{
+  outline-color:var(--vivo-focus,var(--vivo-primary));
+  outline-offset:3px;
+}
+
+/* La búsqueda y el explorador del menú usan las variables personalizadas.
+   Evita mezclar texto blanco forzado con menús claros elegidos en Ajustes. */
+html[data-design="vivo"] .vivo-sidebar .vivo-search-slot .gx-search-trigger{
+  color:var(--vivo-sidebar-text,#fff);
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a{
+  color:var(--vivo-sidebar-muted,var(--vivo-sidebar-text,#fff));
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a:is(:hover,:focus-visible){
+  color:var(--vivo-sidebar-text,#fff);
+}
+html[data-design="vivo"] .vivo-sidebar :where(.vivo-navigation-group,.vivo-suite-explore) a{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* Tablas y navegación horizontal accesibles sin ampliar todo el viewport. */
+html[data-design="vivo"] .vivo-content
+  :where(.crm-tabs,.crm-table-wrap,.vivo-table-scroll){
+  max-width:100%;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content
+  :where(.crm-tabs,.crm-table-wrap,.vivo-table-scroll):focus-visible{
+  outline:3px solid var(--vivo-focus,var(--vivo-primary));
+  outline-offset:2px;
+}
+
+@media screen and (max-width:900px){
+  /* Preserva el tamaño de fuente del usuario; refluye texto sin reducirlo. */
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :where(.card,.gx-panel,.crm-card,.crm-kpi,.grid,.grid2,.grid4){
+    box-sizing:border-box;
+    min-width:0;
+    max-width:100%;
+  }
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :where(.card,.gx-panel,.crm-card,.crm-kpi)
+    :where(h1,h2,h3,h4,p,li,label,small){
+    min-width:0;
+    overflow-wrap:break-word;
+  }
+  html[data-design="vivo"] .vivo-content
+    :where(.card,.gx-panel,.crm-card)
+    :where(input,select,textarea){
+    box-sizing:border-box;
+    min-width:0;
+    max-width:100%;
+  }
+
+  /* Cuatro destinos + soporte permanecen táctiles y con etiquetas de hasta
+     dos líneas; no se ocultan opciones ni se corta el ancho de la pantalla. */
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{
+    min-width:0;
+    min-height:48px;
+    touch-action:manipulation;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    max-width:100%;
+    min-height:0;
+    text-align:center;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"] .public-site .suite-cta .public-actions > :is(a,button){
+    flex:1 1 180px;
+  }
+}
+@media screen and (max-width:380px){
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span{
+    font-size:clamp(10px,2.65vw,11px);
+  }
+}
+@media (prefers-contrast:more){
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :where(.card,.crm-card,.crm-kpi){
+    border-color:var(--vivo-border-strong,var(--vivo-text));
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .public-site .suite-cta > :is(h2,p){
+    color:CanvasText;
+    -webkit-text-fill-color:CanvasText;
+  }
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :where(a,button,summary,input,select,textarea):focus-visible{
+    outline-color:Highlight;
+  }
+}

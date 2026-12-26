@@ -1,0 +1,155 @@
+/* Garciloga corrective release: visible animation + measured contrast.
+ * Scope: real SVG wordmark, light/dark Inicio cards and muted workspace text.
+ * Applies equally to desktop and Android WebView, loaded after Living Experience.
+ */
+
+/* No animation before hydration: server markup remains visible and accessible. */
+html[data-design="vivo"] .g-brand-motion {
+  display:inline-flex;
+  position:relative;
+  align-items:center;
+  width:100%;
+  max-width:100%;
+  transform-origin:22% 50%;
+  isolation:isolate;
+}
+html[data-design="vivo"] .g-brand-motion .brand-logo {
+  display:block;
+  max-width:100%;
+  height:auto;
+  overflow:visible;
+}
+html[data-design="vivo"] .g-brand-motion .brand-mark {display:block;max-width:100%;}
+/* The old compact rule hid a direct BrandLogo child. It now lives inside
+ * AnimatedBrand; hide only the full wordmark, never the compact glyph. */
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo > .g-brand-motion {
+    display:none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-compact-mark > .g-brand-motion {
+    display:inline-flex;width:34px;height:35px;
+  }
+}
+html[data-design="vivo"] .g-brand-motion::before {
+  content:"";position:absolute;left:-8px;top:-18%;width:min(40%,120px);
+  height:135%;border-radius:999px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,rgba(111,255,179,.43),rgba(40,192,137,.06) 55%,transparent 70%);
+  filter:blur(10px);transition:opacity 250ms ease;z-index:-1;
+}
+@keyframes g-visibility-enter {
+  0% {opacity:.66;transform:translateY(6px) scale(.98);filter:brightness(1.26);}
+  44% {opacity:1;transform:translateY(0) scale(1);filter:brightness(1.2);}
+  75% {transform:translateY(0) scale(1);}
+  100% {opacity:1;transform:translateY(0) scale(1);filter:none;}
+}
+@keyframes g-visibility-ribbon {
+  0% {opacity:.35;transform:translateX(-12px) scale(.91);filter:brightness(1.55);}
+  65% {opacity:1;transform:translateX(2px) scale(1.02);}
+  100% {opacity:1;transform:none;filter:none;}
+}
+html[data-design="vivo"] .g-brand-motion .brand-logo > svg,
+html[data-design="vivo"] .g-brand-motion .brand-logo > path,
+html[data-design="vivo"] .g-brand-motion .brand-logo > svg > g,
+html[data-design="vivo"] .g-brand-motion .brand-mark {
+  animation:none;
+  transition:transform 250ms cubic-bezier(.2,.75,.2,1),filter 250ms ease;
+}
+html[data-design="vivo"] .g-brand-motion[data-g-motion="play"] {
+  animation:g-visibility-enter 1250ms cubic-bezier(.2,.75,.15,1) backwards;
+}
+html[data-design="vivo"] .g-brand-motion[data-g-motion="play"] .brand-logo > svg,
+html[data-design="vivo"] .g-brand-motion[data-g-motion="play"] .brand-mark {
+  animation:g-visibility-ribbon 1300ms cubic-bezier(.22,.7,.15,1) 130ms backwards;
+  transform-origin:50% 50%;transform-box:fill-box;
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .g-brand-motion::before {opacity:1;}
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .g-brand-motion .brand-logo > svg,
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .g-brand-motion .brand-mark {
+    transform:translateY(-1px) scale(1.02);
+    filter:drop-shadow(0 3px 9px rgba(76,243,174,.6)) brightness(1.12);
+  }
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .g-brand-motion::before {opacity:1;}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .g-brand-motion .brand-logo > svg,
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .g-brand-motion .brand-mark {
+  transform:translateY(-1px) scale(1.02);
+  filter:drop-shadow(0 3px 9px rgba(76,243,174,.6));
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):active .g-brand-motion .brand-logo > svg,
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):active .g-brand-motion .brand-mark {
+  transform:scale(.94);
+}
+
+/* The previous glass layers turned the hero & Roadmap cards white but left
+ * the old pastel-on-dark colors on their labels, notes and links. Using
+ * explicit readable colors here avoids inherited --i-board-muted and even
+ * overrides the inline color on Roadmap audience descriptions.
+ *
+ * Normal text: >4.5:1 on white; labels remain readable on light surfaces.
+ */
+html[data-design="vivo"]:not([data-appearance="dark"]) {
+  --g-readable-label:#284e42;
+  --g-readable-note:#47645a;
+  --g-readable-link:#006b50;
+}
+html[data-design="vivo"][data-appearance="dark"] {
+  --g-readable-label:#d4e8dc;
+  --g-readable-note:#bfd6c9;
+  --g-readable-link:#99f2c5;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero .inicio-kpi :is(.inicio-kpi-label,.inicio-kpi-note),
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-kpi :is(.inicio-kpi-label,.inicio-kpi-note) {
+  color:var(--g-readable-note)!important;
+  opacity:1!important;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-kpi .inicio-kpi-label {
+  color:var(--g-readable-label)!important;
+  font-weight:750;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap,
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap .inicio-stack {
+  color:var(--vivo-text)!important;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap .inicio-stack small,
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap .inicio-muted,
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap .inicio-card-head small {
+  color:var(--g-readable-note)!important;opacity:1!important;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap .inicio-card-head a {
+  color:var(--g-readable-link)!important;
+  text-decoration:underline;text-underline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-hero :is(.inicio-eyebrow,.inicio-hero-lead),
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-card:not(.board) .inicio-muted {
+  color:var(--g-readable-note)!important;
+}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.gx-dashboard-widget,.gx-mission,.inicio-card) :is(
+  .gx-eyebrow,.gx-hero-lead,.gx-kpi-label,.gx-kpi-note,.gx-muted,.muted
+) {
+  color:var(--g-readable-note)!important;
+}
+/* Preserve legibility in dark-theme dashboard variants too. */
+html[data-design="vivo"][data-appearance="dark"] .vivo-content .inicio-page .platform-roadmap .inicio-card-head a {
+  color:var(--g-readable-link)!important;
+}
+@media (max-width:900px) {
+  html[data-design="vivo"] .g-brand-motion::before {width:min(44%,90px);}
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-kpi :is(.inicio-kpi-label,.inicio-kpi-note) {font-size:clamp(.75rem,3.3vw,.9rem);}
+}
+/* Reduced motion removes animation, but never removes text or the identity. */
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .g-brand-motion,
+  html[data-design="vivo"] .g-brand-motion .brand-logo,
+  html[data-design="vivo"] .g-brand-motion .brand-logo > svg,
+  html[data-design="vivo"] .g-brand-motion .brand-mark {
+    animation:none!important;transform:none!important;transition:none!important;filter:none!important;
+  }
+  html[data-design="vivo"] .g-brand-motion::before {display:none;}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content .inicio-page .inicio-kpi :is(.inicio-kpi-label,.inicio-kpi-note),
+  html[data-design="vivo"] .vivo-content .inicio-page .platform-roadmap :is(.inicio-stack small,.inicio-muted,.inicio-card-head a) {
+    color:CanvasText!important;
+  }
+}

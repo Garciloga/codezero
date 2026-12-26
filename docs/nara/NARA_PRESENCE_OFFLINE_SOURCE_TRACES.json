@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Presence/offline static source evidence; no independent certification",
+  "totalCases": 4,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 341,
+      "question": "¿Qué es Garciloga Presence Shield?",
+      "sourceGuideUrl": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "El configurador contiene GPS y QR temporal por sucursal y la checada diferencia presencia provisional/verificada. No hay QA real de geolocalización, QR ni fraude.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 38,
+          "needle": "<h2>Garciloga Presence Shield</h2>",
+          "sourceExcerpt": "<h2>Garciloga Presence Shield</h2>"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 39,
+          "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
+          "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 41,
+          "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
+          "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 48,
+          "needle": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clo",
+          "sourceExcerpt": "<Checkbox isSelected={cfg.enabled} onChange={e=>change(b.id,{enabled:e})}>Requerir GPS + QR para Clock In</Checkbox>"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 192,
+          "needle": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\"",
+          "sourceExcerpt": "else setMsg({ok:true,text:res?.presence===\"PROVISIONAL\""
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 194,
+          "needle": ":res?.presence===\"VERIFIED\"?t(\"Presencia validada con GPS + QR. Marca registrada.\")",
+          "sourceExcerpt": ":res?.presence===\"VERIFIED\"?t(\"Presencia validada con GPS + QR. Marca registrada.\")"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 345,
+      "question": "¿Cómo configuro un radio de fichaje de 50 metros?",
+      "sourceGuideUrl": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Radio inicial de 50 metros, controles entre 25 y 300 m y guardado por sucursal. No se probó persistencia API.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 39,
+          "needle": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarl",
+          "sourceExcerpt": "<p className={s.muted}>GPS + QR temporal por sucursal. El radio inicia en 50 m, pero puedes cambiarlo de 25 a 300 m."
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 50,
+          "needle": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25",
+          "sourceExcerpt": "<Slider id={`presence-radius-${b.id}`} label=\"Radio permitido\" minValue={25} maxValue={300} step={25} value={cfg.radius} onChange={v=>change(b.id,{radius:v})} formatValue={v=>`${v} metros`} />"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 56,
+          "needle": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>",
+          "sourceExcerpt": "<Button onClick={()=>void save(b)} disabled={pending===b.id}>"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 57,
+          "needle": "{pending===b.id?\"Guardando…\":\"Guardar\"}",
+          "sourceExcerpt": "{pending===b.id?\"Guardando…\":\"Guardar\"}"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 365,
+      "question": "¿Puedo guardar un registro provisional sin conexión?",
+      "sourceGuideUrl": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "La pantalla guarda checadas en el dispositivo sin red, pendientes de sincronización; no acredita aceptación final ni durabilidad tras reiniciar.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 181,
+          "needle": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");",
+          "sourceExcerpt": "if (!navigator.onLine || read(queueKey).length) throw new Error(\"queue\");"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 201,
+          "needle": "setMsg({ ok: true, text: t(\"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\") });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"Tu marca quedó guardada en este dispositivo, pendiente de sincronizar.\") });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 356,
+          "needle": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) guardadas sin conexión; se sincronizarán al volver.\", { x: queued })}</p>}",
+          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) guardadas sin conexión; se sincronizarán al volver.\", { x: queued })}</p>}"
+        },
+        {
+          "path": "app/asistencia/configuracion/presence-settings.tsx",
+          "blobSha": "ee7417fd98d25d20fd14896245e01e5396ec8676",
+          "matchedLine": 41,
+          "needle": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión",
+          "sourceExcerpt": "<p className={s.muted}>Una marca hecha sin conexión se conserva como provisional y requiere revisión. La verificación presencial no sustituye el registro de tiempo trabajado.</p>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 366,
+      "question": "¿Cómo sé si mi fichaje sin conexión está pendiente de revisión?",
+      "sourceGuideUrl": "https://garciloga.com/guias/modo-sin-conexion",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Mensajes distinguen sincronizadas, rechazadas y provisionales pendientes de revisión de RH; no probado en red real.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 110,
+          "needle": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.r",
+          "sourceExcerpt": "const { remaining, missing, rejected, provisional } = reconcilePunchQueue(read(queueKey), batch, d.results);"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 119,
+          "needle": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });",
+          "sourceExcerpt": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 119,
+          "needle": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });",
+          "sourceExcerpt": "setMsg({ ok: false, text: t(\"Se sincronizó el lote; {x} marca(s) fueron rechazadas.\", { x: rejected }) });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 121,
+          "needle": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 121,
+          "needle": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"{x} entrada(s) provisional(es) sincronizadas. Están pendientes de revisión de RH.\", { x: provisional }) });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 123,
+          "needle": "setMsg({ ok: true, text: remaining.length ? t(\"Lote sincronizado. Quedan marcas pendientes.\") : t(\"Marcas sin conexión sincronizadas.\") });",
+          "sourceExcerpt": "setMsg({ ok: true, text: remaining.length ? t(\"Lote sincronizado. Quedan marcas pendientes.\") : t(\"Marcas sin conexión sincronizadas.\") });"
+        },
+        {
+          "path": "app/asistencia/checada.tsx",
+          "blobSha": "8883c775c6ce0faa920ab24799d8641a4d563dbc",
+          "matchedLine": 393,
+          "needle": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) pendientes de sincronizar.\", { x: queued })}</p>}",
+          "sourceExcerpt": "{queued > 0 && <p className={s.muted}>{t(\"{x} marca(s) pendientes de sincronizar.\", { x: queued })}</p>}"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

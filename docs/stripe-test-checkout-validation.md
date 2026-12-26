@@ -20,3 +20,6 @@ Usar una cuenta/sesión de Stripe con `livemode: false`, nunca la llave de produ
 9. Documentar resultados reales, eventos Stripe Test anonimizados y los ajustes en el roadmap. Solo tras los nueve casos aprobados considerar activación comercial real en una decisión separada.
 
 **No confundir** las pruebas unitarias de precios/reglas o el build con evidencia de un pago de prueba real. El checkout actual de producción no se utiliza para estos escenarios.
+
+## Cobertura offline previa al E2E
+`tests/stripe-webhook-scenarios.test.mjs` firma eventos con el SDK real de Stripe y los procesa con la ruta real del webhook, con API de Stripe y base de datos simuladas. Cubre en parte los casos 2, 3, 4, 5, 6 y 7: activación verificada una sola vez, reenvío idempotente, firma falsa, metadatos que no coinciden con el precio cobrado, reintento tras fallo, entrega concurrente, `invoice.payment_failed`, facturas fuera de orden, estados de suscripción, cancelación con historial, asientos con actualización pendiente, mínimo de asientos y cliente ajeno. **No sustituye** la ejecución real en Stripe Test, que sigue pendiente.

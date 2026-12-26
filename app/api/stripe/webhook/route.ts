@@ -1,10 +1,22 @@
+import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
+import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
+import {commercialEnabled,syncCommercialEvent} from '../../../../lib/commercial-billing-server';
+import {enterpriseModularLiveWebhooksEnabled} from '../../../../lib/enterprise-modular-live-stripe-preflight';
+import {handleEnterpriseLiveStripeEvent} from '../../../../lib/enterprise-live-webhook-server';
+import {customOfferWebhookEnabled,handleCustomOfferEvent} from '../../../../lib/commercial/custom-offer-payment-server';
+import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
+import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
+import {observeOperation} from "../../../../lib/operation-observability";
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
+import {assertPaidSeatCheckoutActivation} from '../../../../lib/seat-checkout-activation.mjs';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
 import { headers } from "next/headers";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
+import {recordSeatInvoicePayment} from '../../../../lib/business-intelligence/finance-ledger.mjs';
+import {syncOpportunitySubscription} from '../../../../lib/opportunity-billing';
 
 // Monthly and, when configured, annual prices resolve to the same plan.
 const priceToPlan: Record<string, "starter" | "pro" | "enterprise" | undefined> = basePriceToPlan(process.env);
@@ -26,7 +38,7 @@ function customerIdOf(value: Stripe.Subscription["customer"] | Stripe.Invoice["c
   return typeof value === "string" ? value : value?.id ?? null;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -35,10 +47,10 @@ export async function POST(req: Request) {
   }
 
   const stripe = new Stripe(stripeSecretKey);
-  const body = await req.text();
   const signature = (await headers()).get("stripe-signature");
 
   if (!signature) return new Response("Missing signature", { status: 400 });
+  const body = await req.text();
 
   let event: Stripe.Event;
 
@@ -49,60 +61,66 @@ export async function POST(req: Request) {
   }
 
   const admin = createAdminSupabase();
+  // Custom negotiated contracts have isolated signed-event routing.
+  if(customOfferWebhookEnabled()){
+    try{if(await handleCustomOfferEvent(stripe,admin,event))return Response.json({received:true,flow:'custom-commercial-offer-v1'});}
+    catch{return new Response('Custom offer reconciliation unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
+  // Talent uses the existing signed endpoint, isolated mappings and a separate durable lease namespace.
+  if(process.env.TALENT_LIVE_SCHEMA_APPROVED==='1.0.0'){
+    try{
+      if(await ownsTalentEvent(stripe,admin,event))return talentWebhook(new Request(req.url,{method:'POST',headers:req.headers,body}),{stripe:()=>stripe,db:()=>admin,secret:()=>webhookSecret,livemode:true});
+    }catch{return new Response('Talent routing unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
+  // Enterprise Live: isolate signed events from legacy, grant NOTHING before paid reconciliation.
+  // Gate remains OFF until real module delivery is verified.
+  if(enterpriseModularLiveWebhooksEnabled()){
+    try{
+      if(await handleEnterpriseLiveStripeEvent(stripe,admin,event))
+        return Response.json({received:true,flow:'enterprise-live-v1'});
+    }catch{
+      return new Response('Enterprise live reconciliation unavailable',
+        {status:503,headers:{'Retry-After':'30'}});
+    }
+  }
+  // Contratación modular v1: solo suscripciones con metadata garciloga_billing=commercial-v1.
+  // Idempotencia propia (commercial_stripe_events); nunca toca plan base, seats, Talent ni Oportunidades.
+  if(commercialEnabled()){
+    try{if(await syncCommercialEvent(stripe,admin,event))return Response.json({received:true,flow:'commercial-v1'});}
+    catch{return new Response('Commercial sync unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
-  } else {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
-    }
-  }
+  let lease:Awaited<ReturnType<typeof claimStripeEvent>>;
+  try{lease=await claimStripeEvent(admin,event);}catch{return new Response('Webhook claim failed',{status:500});}
+  if(lease.state==='processed')return Response.json({received:true,duplicate:true});
+  if(lease.state==='busy')return new Response('Webhook busy',{status:503,headers:{'Retry-After':'30'}});
 
   try {
+    // Dedicated add-on events must never overwrite or cancel the customer's base plan.
+    let opportunitySub:Stripe.Subscription|null=null;
+    if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'){
+      const checkout=event.data.object as Stripe.Checkout.Session;
+      if(checkout.metadata?.addon_key==='opportunities'){
+        const id=typeof checkout.subscription==='string'?checkout.subscription:checkout.subscription?.id;
+        if(!id)throw Error('OPPORTUNITY_SUBSCRIPTION_REQUIRED');
+        opportunitySub=await stripe.subscriptions.retrieve(id);
+      }
+    }else if(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(event.type)){
+      const notified=event.data.object as Stripe.Subscription;
+      if(notified.metadata?.addon_key==='opportunities')opportunitySub=event.type==='customer.subscription.deleted'?notified:await stripe.subscriptions.retrieve(notified.id);
+    }else if(event.type==='invoice.paid'||event.type==='invoice.payment_failed'){
+      const invoice=event.data.object as Stripe.Invoice;
+      const ref=invoice.parent?.subscription_details?.subscription??(invoice as unknown as {subscription?:string|Stripe.Subscription}).subscription;
+      const id=typeof ref==='string'?ref:ref?.id;
+      if(id){const subscription=await stripe.subscriptions.retrieve(id);if(subscription.metadata?.addon_key==='opportunities')opportunitySub=subscription;}
+    }
+    if(opportunitySub){
+      if(!await syncOpportunitySubscription(stripe,admin,opportunitySub,event.type==='customer.subscription.deleted'))throw Error('INVALID_OPPORTUNITY_SUBSCRIPTION');
+      await finishStripeEvent(admin,event.id,lease.token,true);
+      return Response.json({received:true});
+    }
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.metadata?.user_id;
@@ -113,7 +131,46 @@ export async function POST(req: Request) {
       if (session.metadata?.garciloga_seat_order && session.payment_status === 'paid') {
         const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
         if (!subscriptionId) throw Error('SEAT_SUBSCRIPTION_MISSING');
-        await syncSeatSubscription(stripe, await stripe.subscriptions.retrieve(subscriptionId));
+        const subscription=await stripe.subscriptions.retrieve(subscriptionId);
+        const seatSynced=await syncSeatSubscription(stripe,subscription);
+        if(!seatSynced)throw Error('SEAT_CHECKOUT_ORDER_NOT_FOUND');
+        // A successful RPC invocation is not proof of an activated organization.
+        // Read back both the order and its contract for EVERY paid seat Checkout,
+        // including purchases that did not use a discount.
+        const orderId=session.metadata.garciloga_seat_order;
+        const {data:paidOrder,error:paidOrderError}=await admin.from('company_seat_orders')
+          .select('id,requester_id,organization_id,stripe_subscription_id,stripe_customer_id,status')
+          .eq('id',orderId).maybeSingle();
+        if(paidOrderError||!paidOrder?.organization_id)
+          throw Error('SEAT_CHECKOUT_ORDER_NOT_ACTIVATED');
+        const {data:paidContract,error:paidContractError}=await admin.from('organization_contracts')
+          .select('organization_id,reference,active')
+          .eq('organization_id',paidOrder.organization_id).maybeSingle();
+        if(paidContractError)throw Error('SEAT_CHECKOUT_CONTRACT_READ_FAILED');
+        assertPaidSeatCheckoutActivation(session,subscription,paidOrder,paidContract);
+        // Only the signed, paid seat Checkout event can consume a discount.
+        // Verify actual owner, subscription and Stripe mode, never metadata alone.
+        const reservationId=session.metadata?.p0_discount_reservation_id;
+        if(reservationId){
+          const seatOwner=session.metadata?.user_id;
+          const orderId=session.metadata?.garciloga_seat_order;
+          if(!seatOwner||!orderId)throw Error('SEAT_DISCOUNT_METADATA_MISSING');
+          const lookup=await admin.from('company_seat_orders').select('id,requester_id,stripe_subscription_id')
+            .eq('id',orderId).maybeSingle();
+          const actualCustomer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
+          const checkoutCustomer=typeof session.customer==='string'?session.customer:session.customer?.id;
+          if(!seatSynced||lookup.error||!lookup.data||lookup.data.requester_id!==seatOwner||
+             (lookup.data.stripe_subscription_id&&lookup.data.stripe_subscription_id!==subscriptionId)||
+             session.client_reference_id!==seatOwner||subscription.metadata?.user_id!==seatOwner||
+             subscription.metadata?.garciloga_seat_order!==orderId||
+             subscription.livemode!==session.livemode||subscription.status!=='active'||
+             !checkoutCustomer||actualCustomer!==checkoutCustomer)
+             throw Error('SEAT_DISCOUNT_BINDING_INVALID');
+          const {error:captureError}=await admin.rpc('p0_discount_capture_checkout',{
+            p_reservation_id:reservationId,p_user:seatOwner,p_checkout_session_id:session.id
+          });
+          if(captureError)throw captureError;
+        }
       }
 
       if (userId && addonKey === "ai_tutor") {
@@ -133,7 +190,7 @@ export async function POST(req: Request) {
           if (month1 && month3) {
             const schedule = await stripe.subscriptionSchedules.create({
               from_subscription: subscriptionId,
-            });
+            },{idempotencyKey:'garciloga-tutor-schedule-'+subscriptionId});
 
             if (schedule.current_phase) {
               const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
@@ -170,11 +227,13 @@ export async function POST(req: Request) {
 
           if (error) throw error;
         }
-      } else if (userId && validPlan && session.payment_status === "paid") {
-        const { error } = await admin
+      } else if (userId && validPlan && !session.metadata?.garciloga_seat_order && session.payment_status === "paid") {
+        const subId=typeof session.subscription==='string'?session.subscription:session.subscription?.id;if(!subId)throw Error('SUBSCRIPTION_REQUIRED');
+        const verifiedPlan=verifiedCheckoutPlan(session,await stripe.subscriptions.retrieve(subId),priceToPlan);
+        const { data:activated, error } = await admin
           .from("profiles")
           .update({
-            plan_name: plan,
+            plan_name: verifiedPlan,
             stripe_customer_id: customerIdOf(session.customer),
             stripe_subscription_id:
               typeof session.subscription === "string"
@@ -184,9 +243,21 @@ export async function POST(req: Request) {
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           })
-          .eq("id", userId);
+          .eq("id", userId).eq("status","active").is("deleted_at",null)
+          .select('id,plan_name,billing_status,stripe_subscription_id').maybeSingle();
 
         if (error) throw error;
+        // PostgREST can succeed with zero updated rows. Never acknowledge a paid
+        // Checkout event or capture its discount unless entitlement persisted.
+        assertPaidCheckoutActivation(activated,userId,verifiedPlan,subId);
+        // Record the discount redemption only from a verified, paid Stripe session.
+        const reservationId = session.metadata?.p0_discount_reservation_id;
+        if (reservationId) {
+          const { error: captureError } = await admin.rpc("p0_discount_capture_checkout", {
+            p_reservation_id: reservationId, p_user: userId, p_checkout_session_id: session.id,
+          });
+          if (captureError) throw captureError;
+        }
       }
     }
 
@@ -218,28 +289,35 @@ export async function POST(req: Request) {
         let addonUserId = metadataUserId ?? null;
 
         if (!addonUserId) {
-          const { data: existingAddon } = await admin
+          const { data: existingAddon, error: lookupError } = await admin
             .from("account_addons")
             .select("user_id")
+            .eq("addon_key", "ai_tutor")
             .eq("stripe_subscription_id", subscription.id)
+            .eq("stripe_customer_id", customerId)
             .maybeSingle();
+          if (lookupError) throw lookupError;
           addonUserId = existingAddon?.user_id ?? null;
         }
 
-        if (addonUserId) {
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: addonUserId,
-            addon_key: "ai_tutor",
+        if (addonUserId && customerId) {
+          // Initial binding requires the verified, paid Checkout branch above.
+          // An old lifecycle webhook must never re-create or overwrite a newer
+          // AI Tutor subscription; customer ID and current subscription must
+          // BOTH match before any status/price changes are accepted.
+          const { error } = await admin.from("account_addons").update({
             status,
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscription.id,
             current_price_id: currentPriceId,
             cancel_at_period_end:
               event.type === "customer.subscription.deleted"
                 ? false
                 : Boolean(subscription.cancel_at_period_end),
             updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
+          })
+          .eq("user_id", addonUserId)
+          .eq("addon_key", "ai_tutor")
+          .eq("stripe_customer_id", customerId)
+          .eq("stripe_subscription_id", subscription.id);
 
           if (error) throw error;
         }
@@ -248,7 +326,7 @@ export async function POST(req: Request) {
         const cancellation=cancellationAction(event.type,Boolean(subscription.cancel_at_period_end),event.data.previous_attributes);
         if(cancellation){
           let target=admin.from('profiles').select('id').eq('stripe_subscription_id',subscription.id);
-          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId);
+          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId).eq('stripe_subscription_id',subscription.id);
           const {data:cancelOwner,error:cancelOwnerError}=await target.maybeSingle();
           if(cancelOwnerError)throw cancelOwnerError;
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
@@ -283,6 +361,13 @@ export async function POST(req: Request) {
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
+
+        // A delayed update/deletion for an older subscription must never
+        // downgrade a newer active subscription or change another account.
+        // Checkout's verified paid event binds the subscription to the profile
+        // first; later lifecycle events may only update that same binding.
+        query = query.eq("stripe_subscription_id", subscription.id)
+          .eq("status","active").is("deleted_at",null);
 
         const { error } = await query;
         if (error) throw error;
@@ -319,6 +404,41 @@ export async function POST(req: Request) {
       if(customerId&&invoiceSubscriptionId){
         const current=await stripe.subscriptions.retrieve(invoiceSubscriptionId);
         await syncSeatSubscription(stripe,current);
+        if(event.type==='invoice.paid')await recordSeatInvoicePayment(admin,invoice,invoiceSubscriptionId,customerId);
+        if(event.type==='invoice.paid'&&invoice.status==='paid'){
+          // Stripe's signed paid invoice is the authority for a one-time credit.
+          // The reservation UUID must appear on the negative invoice line;
+          // an arbitrary metadata field on the subscription is not enough.
+          const lines=await stripe.invoices.listLineItems(invoice.id,{limit:100});
+          if(lines.has_more)throw Error('DISCOUNT_INVOICE_REQUIRES_REVIEW');
+          const credits=lines.data.filter(line=>Boolean(line.metadata?.p0_adjustment_reservation_id));
+          if(credits.length>1)throw Error('DUPLICATE_DISCOUNT_ADJUSTMENT_LINES');
+          for(const line of credits){
+            const reservationId=line.metadata?.p0_adjustment_reservation_id;
+            const amount=Number(line.metadata?.p0_adjustment_credit_cents);
+            const purpose=line.metadata?.p0_adjustment_purpose;
+            if(!reservationId||!['add_seats','plan_upgrade'].includes(purpose??'')||
+              !Number.isSafeInteger(amount)||amount<1||line.amount!==-amount||
+              line.currency!=='mxn'||!invoice.livemode||current.customer!==undefined&&customerIdOf(current.customer)!==customerId)
+              throw Error('INVALID_PAID_ADJUSTMENT_LINE');
+            const {data:reservation,error:readError}=await admin.from('p0_discount_adjustments')
+              .select('id,actor_id,stripe_subscription_id,credit_cents,purpose')
+              .eq('id',reservationId).maybeSingle();
+            if(readError||!reservation||reservation.stripe_subscription_id!==invoiceSubscriptionId||
+              reservation.credit_cents!==amount||reservation.purpose!==purpose)
+              throw Error('INVALID_ADJUSTMENT_RESERVATION');
+            const {data:owner,error:ownerError}=await admin.from('profiles')
+              .select('id').eq('id',reservation.actor_id).eq('stripe_customer_id',customerId)
+              .eq('stripe_subscription_id',invoiceSubscriptionId).eq('status','active').maybeSingle();
+            if(ownerError||!owner)throw Error('ADJUSTMENT_OWNER_MISMATCH');
+            const {error:captureError}=await admin.rpc('p0_discount_adjustment_capture',{
+              p_reservation_id:reservationId,p_actor:reservation.actor_id,
+              p_invoice_id:invoice.id,p_subscription_id:invoiceSubscriptionId,p_credit:amount
+            });
+            if(captureError)throw Error('ADJUSTMENT_CAPTURE_FAILED');
+          }
+        }
+
         const latest=typeof current.latest_invoice==='string'?current.latest_invoice:current.latest_invoice?.id;
         if(latest===invoice.id && (event.type!=='invoice.paid'||invoice.status==='paid')){
         if(aiTutorInvoice && current.items.data.some(item=>aiTutorPrices.has(item.price.id))){
@@ -329,32 +449,15 @@ export async function POST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
+    await finishStripeEvent(admin,event.id,lease.token,true);
 
     return Response.json({ received: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Webhook processing failed";
-
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
+    try{await finishStripeEvent(admin,event.id,lease.token,false);}catch{}
 
     return new Response("Webhook processing failed", { status: 500 });
   }
 }
 
+
+export const POST=observeOperation("webhook",handlePOST,false);

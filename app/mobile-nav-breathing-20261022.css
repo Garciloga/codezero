@@ -1,0 +1,139 @@
+/* Garciloga mobile navigation: calm rhythm, preserved content and safe areas.
+ * Loaded after Enfoque so the five-tab dock and Android insets have one owner. */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation {
+    min-width: 0;
+    width: 100%;
+    margin-top: 4px;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 12px 18px;
+    border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+    border-radius: 12px;
+    font-size: .94rem;
+    font-weight: 700;
+    line-height: 1.35;
+    list-style: none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary::-webkit-details-marker {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary::after {
+    content: "⌄";
+    margin-left: 12px;
+    font-size: 1.3rem;
+    line-height: 1;
+    transition: transform 150ms ease;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > summary::after {
+    transform: rotate(180deg);
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > nav {
+    display: grid;
+    gap: 12px;
+    max-height: min(62dvh, 540px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, #fff 16%, transparent);
+    border-radius: 12px;
+    scrollbar-width: thin;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group {
+    min-width: 0;
+    margin: 0;
+    padding: 4px 6px;
+    border: 1px solid color-mix(in srgb, #fff 11%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #fff 4%, transparent);
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: .73rem;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    list-style: none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group > summary::after {
+    content: "+";
+    font-size: 1.15rem;
+    letter-spacing: normal;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group[open] > summary::after {
+    content: "−";
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a {
+    min-height: 46px;
+    margin: 2px 0;
+    padding: 11px 12px;
+    gap: 12px;
+    border-radius: 11px;
+    font-size: .88rem;
+    line-height: 1.4;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a svg {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-navigation-group a > span {
+    min-width: 0;
+  }
+  /* The fixed dock has five even tap targets matching the five rendered links. */
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 6px;
+    padding-top: 6px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    justify-content: center;
+    min-height: 60px;
+    padding: 6px 3px 5px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg {
+    width: 22px;
+    height: 22px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    max-width: 100%;
+    font-size: .7rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 360px) {
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    column-gap: 3px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    font-size: .65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-mobile-navigation > summary::after {
+    transition: none;
+  }
+}

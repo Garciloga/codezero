@@ -1,0 +1,14 @@
+{
+  "project": "garciloga-qa (lfbviwinvgcydgcpfezp)",
+  "executedAt": "2026-11-18",
+  "method": "Single DO block: create 2 auth users with active profiles, 2 organizations (A, B), owner memberships, tt_employees, support tickets; rebuild organization_access; impersonate user A via set local role authenticated + request.jwt.claims; count rows; attempt writes; then RAISE EXCEPTION so Postgres rolls everything back.",
+  "persistedAfterRun": {"users": 0, "orgs": 0, "tickets": 0},
+  "positiveControl_userA_ownData": {"organizations": 1, "organization_memberships": 1, "support_tickets": 1},
+  "isolation_userA_on_orgB": {"organizations": 0, "organization_memberships": 0, "tt_employees": 0, "support_tickets": 0, "hr_employee_contracts": "permission denied (no grant to authenticated; server-only)"},
+  "writeAttempts": {"update_orgB_tt_employees_rows": 0, "insert_self_into_orgB_membership": "blocked: permission denied for table organization_memberships"},
+  "notes": [
+    "tt_employees own-org also returned 0: module guard tt_member_module_allowed requires the Time Tracking entitlement, not granted in this fixture. This is a stricter outcome, not a cross-tenant leak.",
+    "Covers database RLS only. It does not exercise Next.js routes, Nara answers or service-role code paths, which bypass RLS and rely on explicit scoping."
+  ],
+  "result": "PASS for RLS cross-organization isolation on the 5 tables tested"
+}

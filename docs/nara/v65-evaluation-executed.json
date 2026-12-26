@@ -1,0 +1,1378 @@
+{
+  "id": "nara-v65-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V61–V65 sources executed with export transformation in isolated JS, exhaustive ternary partial assignments and full assignment sessions within 16 predefined groups; independent closure algorithm on same curated rules, not independent external benchmark.",
+  "metrics": {
+    "groups": 16,
+    "partialCases": 174,
+    "partialMatched": 174,
+    "sessions": 62,
+    "sessionsMatched": 62,
+    "rounds": 112
+  },
+  "scenarios": [
+    {
+      "group": "bulk_import_blocked",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "rehire_prerequisite_missing",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "rehire_prerequisite_missing",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "rehire_prerequisite_missing",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "receipt_control_documented",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "receipt_control_documented",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "receipt_control_documented",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "approval_config_applies_to_new_requests_only",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "approval_config_applies_to_new_requests_only",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "approval_config_applies_to_new_requests_only",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked+rehire_prerequisite_missing",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked+rehire_prerequisite_missing",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked+rehire_prerequisite_missing",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 0,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 1,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 2,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 3,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 4,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 5,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 6,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 7,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 8,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 9,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 10,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 11,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 12,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 13,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 14,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 15,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 16,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 17,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 18,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 19,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 20,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 21,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 22,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 23,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 24,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 25,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 26,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 27,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 28,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 29,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 30,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 31,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 32,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 33,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 34,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 35,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 36,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 37,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 38,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 39,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 40,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 41,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 42,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 43,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 44,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 45,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 46,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 47,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 48,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 49,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 50,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 51,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 52,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 53,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 54,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 55,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 56,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 57,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 58,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 59,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 60,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 61,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 62,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 63,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 64,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 65,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 66,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 67,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 68,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 69,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 70,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 71,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 72,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 73,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 74,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 75,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 76,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 77,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 78,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 79,
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "code": 80,
+      "ok": true
+    }
+  ],
+  "sessions": [
+    {
+      "group": "bulk_import_blocked",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "rehire_prerequisite_missing",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "rehire_prerequisite_missing",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "mask": 2,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_offboarding_rejected_without_partial_changes",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "mask": 2,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "provisional_entry",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "mask": 2,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "hr_review_pending",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "mask": 2,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "employee_self_switch_to_classic_blocked",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "receipt_control_documented",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "receipt_control_documented",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "mask": 2,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "approval_config_applies_to_new_requests_only",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "approval_config_applies_to_new_requests_only",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "mask": 0,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "mask": 2,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "center_presence_prerequisite_missing",
+      "mask": 3,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked+rehire_prerequisite_missing",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "bulk_import_blocked+rehire_prerequisite_missing",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "mask": 0,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "mask": 1,
+      "steps": 1,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "mask": 2,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "attendance_review_required+hr_review_pending",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "mask": 0,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "mask": 1,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "mask": 2,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "actual_clock_in_out_still_required+receipt_control_documented",
+      "mask": 3,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 0,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 1,
+      "steps": 4,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 2,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 3,
+      "steps": 4,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 4,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 5,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 6,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 7,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 8,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 9,
+      "steps": 4,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 10,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 11,
+      "steps": 4,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 12,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 13,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 14,
+      "steps": 2,
+      "status": "no_unresolved_effects",
+      "ok": true
+    },
+    {
+      "group": "request_hr_attendance_reconciliation+center_presence_prerequisite_missing",
+      "mask": 15,
+      "steps": 3,
+      "status": "no_unresolved_effects",
+      "ok": true
+    }
+  ],
+  "checks": [
+    [
+      "all 12 rule effects covered",
+      true
+    ],
+    [
+      "16 groups",
+      true
+    ],
+    [
+      "partial assignment counts match independent closure implementation",
+      true
+    ],
+    [
+      "all complete assignment sessions resolve",
+      true
+    ],
+    [
+      "known audit freshness defect reproduced",
+      true
+    ],
+    [
+      "audit query reflects expiry immediately",
+      false
+    ]
+  ],
+  "diagnostics": {
+    "passed": 5,
+    "total": 6
+  },
+  "expiry": {
+    "audit": "awaiting_hypothesis",
+    "inspect": "expired",
+    "staleConfirmed": true
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "plan": "91ec9c64452a43dccc73c5452baf1592ffd7826a",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0",
+    "integrated": "e463630573678975d01d714a6214336e88c68782",
+    "coordinated": "54096e805d86fbd4da64706c5e62826c21eb9747",
+    "supervised": "47520f56c068555f9347373386e24fd639ce25b2",
+    "evaluation": "0ddf21abd56132becffb3b998292463484f31a03"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "autonomyResearchAllowed": true,
+  "operationalAutonomyApproved": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

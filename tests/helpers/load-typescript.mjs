@@ -1,0 +1,4 @@
+import ts from 'typescript';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+export function loadTs(file,mocks={}){const absolute=path.resolve(file),module={exports:{}};const code=ts.transpileModule(fs.readFileSync(absolute,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+ new Function('require','module','exports',code)(name=>{if(name in mocks)return mocks[name];if(name==='server-only')return {};if(name.startsWith('.')){const resolved=path.resolve(path.dirname(absolute),name);if(fs.existsSync(resolved+'.ts'))return loadTs(resolved+'.ts',mocks);if(resolved.endsWith('.ts'))return loadTs(resolved,mocks);return require(resolved);}return require(name);},module,module.exports);return module.exports;}

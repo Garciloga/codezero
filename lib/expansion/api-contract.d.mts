@@ -1,0 +1,9 @@
+export const API_VERSION:string;
+export const API_SCOPES:Readonly<Record<'progress.read'|'assignments.read',string>>;
+export function apiEnabled(env?:Record<string,string|undefined>):boolean;
+export function newApiKey():{key:string;prefix:string;hash:string};
+export function hashApiKey(key:string):string;
+export function bearerKey(header:string|null):string|null;
+export function validScopes(list:unknown):string[]|null;
+export function requestId(header:string|null):string|null;
+export function envelope<T>(data:T,opts?:{requestId?:string|null;nextCursor?:string|null}):{version:string;request_id:string|null;data:T;next_cursor:string|null};

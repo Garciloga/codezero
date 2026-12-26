@@ -1,0 +1,44 @@
+begin;
+do $$
+declare o uuid:=gen_random_uuid(); o2 uuid:=gen_random_uuid(); u uuid:=gen_random_uuid(); v uuid:=gen_random_uuid(); e uuid:=gen_random_uuid(); x uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); lap uuid:=gen_random_uuid(); ch uuid:=gen_random_uuid(); f uuid:=gen_random_uuid(); r uuid:=gen_random_uuid(); src jsonb; res jsonb; rr uuid; snapshot jsonb; fresh jsonb; cmd jsonb; req uuid:=gen_random_uuid(); other uuid:=gen_random_uuid(); n int:=0; failed boolean;
+begin
+ insert into auth.users(id,email) values(u,u::text||'@example.invalid'),(v,v::text||'@example.invalid'),(e,e::text||'@example.invalid'),(x,x::text||'@example.invalid');
+ insert into public.organizations(id,name,active) values(o,'Inventory documents QA rollback',true),(o2,'Inventory documents other QA rollback',true);
+ insert into public.organization_memberships(organization_id,user_id,display_name,role) values(o,u,'QA admin','admin'),(o,v,'QA approver','admin'),(o,e,'QA employee','learner'),(o2,x,'QA outsider','owner');
+ insert into public.tt_branches(id,organization_id,code,name,timezone,currency) values(b,o,'QA','QA branch','America/Mexico_City','MXN');
+ insert into public.inventory_locations(organization_id,id,branch_id,code,name,kind) values(o,a,b,'A','Office A','warehouse');
+ insert into public.inventory_categories(organization_id,id,scope,name) values(o,c,'assets','QA');
+ insert into public.inventory_assets(organization_id,id,tag,name,category_id,manufacturer,model,serial) values(o,lap,'LAP','Laptop',c,'Brand','M1','SN-1'),(o,ch,'CHG','Charger',c,'Brand','C1','SN-CH');
+ insert into public.inventory_asset_events(organization_id,asset_id,kind,expected_version,actor_id,location_id,reason) values(o,lap,'register',0,u,a,'QA'),(o,ch,'register',0,u,a,'QA');
+ insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,sources) values(o,'inventory_assets',5,now()+interval '1 day',array['qa']);
+ insert into public.organization_module_seats(organization_id,entitlement_key,user_id,assigned_by) values(o,'inventory_assets',u,u),(o,'inventory_assets',v,u),(o,'inventory_assets',e,u);
+ perform set_config('request.jwt.claim.sub',u::text,true);execute 'set local role authenticated';
+ perform public.inventory_submit(o,gen_random_uuid(),'attach',jsonb_build_object('parent_id',lap,'child_id',ch,'reason','QA'));
+
+ snapshot:=public.inventory_group_snapshot(o,a,lap);
+ if jsonb_array_length(snapshot)<>2 or not exists(select 1 from jsonb_array_elements(snapshot) as reviewed(item) where item->>'id'=ch::text and item->>'parent_id'=lap::text and item->>'version'='1') then raise exception 'snapshot incorrect %',snapshot;end if;n:=n+1;
+ cmd:=jsonb_build_object('asset_id',lap,'location_id',a,'custodian_id',e,'expected_version',1,'reason','QA group');
+ begin perform public.inventory_group_custody(o,req,'assign',cmd);raise exception 'missing snapshot accepted';exception when invalid_parameter_value then n:=n+1;end;
+ perform public.inventory_submit(o,gen_random_uuid(),'assign',jsonb_build_object('asset_id',ch,'location_id',a,'custodian_id',e,'expected_version',1,'reason','QA independent charger'));
+ perform public.inventory_submit(o,gen_random_uuid(),'return',jsonb_build_object('asset_id',ch,'location_id',a,'custodian_id',e,'expected_version',2,'condition','good','reason','QA independent return'));
+ begin perform public.inventory_group_custody(o,req,'assign',cmd||jsonb_build_object('reviewed_members',snapshot));raise exception 'stale accessory accepted';exception when check_violation then n:=n+1;end;
+ fresh:=public.inventory_group_snapshot(o,a,lap);
+ if fresh=snapshot then raise exception 'accessory revision not reflected';end if;n:=n+1;
+ perform public.inventory_submit(o,gen_random_uuid(),'detach',jsonb_build_object('parent_id',lap,'child_id',ch,'reason','QA detach'));
+ begin perform public.inventory_group_custody(o,req,'assign',cmd||jsonb_build_object('reviewed_members',fresh));raise exception 'changed group accepted';exception when check_violation then n:=n+1;end;
+ perform public.inventory_submit(o,gen_random_uuid(),'attach',jsonb_build_object('parent_id',lap,'child_id',ch,'reason','QA attach'));
+ fresh:=public.inventory_group_snapshot(o,a,lap);
+ cmd:=cmd||jsonb_build_object('reviewed_members',fresh);
+ res:=public.inventory_group_custody(o,req,'assign',cmd);
+ if res->>'assets_changed'<>'2' then raise exception 'group assign failed';end if;n:=n+1;
+ if res is distinct from public.inventory_group_custody(o,req,'assign',cmd) then raise exception 'retry changed';end if;n:=n+1;
+ begin perform public.inventory_group_custody(o,req,'assign',cmd||'{"reason":"different"}'::jsonb);raise exception 'idempotency conflict accepted';exception when invalid_parameter_value then n:=n+1;end;
+ perform set_config('request.jwt.claim.sub',e::text,true);
+ begin perform public.inventory_group_snapshot(o,a,lap);raise exception 'employee accessed group';exception when insufficient_privilege then n:=n+1;end;
+ perform set_config('request.jwt.claim.sub',x::text,true);
+ begin perform public.inventory_group_snapshot(o,a,lap);raise exception 'outsider accessed group';exception when insufficient_privilege then n:=n+1;end;
+ execute 'reset role';
+ if (select count(*) from public.inventory_asset_custody where organization_id=o and custodian_id=e and status='assigned')<>2 or (select version from public.inventory_asset_custody where organization_id=o and asset_id=lap)<>2 or (select version from public.inventory_asset_custody where organization_id=o and asset_id=ch)<>4 then raise exception 'group custody state mismatch';end if;n:=n+1;
+ if n<>11 then raise exception 'unexpected assertion count %',n;end if;
+end $$;
+rollback;

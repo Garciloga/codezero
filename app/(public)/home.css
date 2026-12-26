@@ -1,0 +1,285 @@
+/*
+ * Home page layout · Garciloga design system (tokens in app/design-system/tokens.css).
+ *
+ * Home-only layout. Shared components live in app/design-system/public-components.css.
+ * Replaces launch.css and home-readability-20261101.css for the home page.
+ * Rules:
+ *  - One scope prefix for every rule (html[data-design="vivo"] .public-site .public-home), no !important.
+ *  - Values come from --gds-* tokens; brand colours come from --vivo-* through the tokens.
+ *  - No backdrop-filter: it repaints on every scroll frame and is the main cause of jank on phones.
+ *  - Motion animates transform and opacity only, and respects prefers-reduced-motion.
+ */
+
+/* ---------- Hero ---------- */
+html[data-design="vivo"] .public-site .public-home .public-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  margin: 0;
+  padding: clamp(2.5rem, 6vw, 5rem) 0 var(--gds-space-7);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-design="vivo"] .public-site .public-home .home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-5);
+  min-width: 0;
+}
+html[data-design="vivo"] .public-site .public-home .home-lead {
+  color: var(--gds-ink);
+  font-size: var(--gds-text-lg);
+  line-height: 1.55;
+  max-width: 56ch;
+}
+html[data-design="vivo"] .public-site .public-home .home-hero-note {
+  color: var(--gds-muted);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .public-site .public-home :is(.home-hero-fine, .home-hero-tagline) {
+  font-size: var(--gds-text-xs);
+  max-width: 60ch;
+}
+html[data-design="vivo"] .public-site .public-home .home-hero-tagline { color: var(--gds-muted); }
+
+/* Product walkthrough card shown next to the hero (from launch.css). */
+html[data-design="vivo"] .public-site .public-home .launch-preview {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-lg);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  box-shadow: var(--gds-shadow-3);
+}
+html[data-design="vivo"] .public-site .public-home .launch-preview h2 { font-size: var(--gds-text-xl); max-width: none; }
+html[data-design="vivo"] .public-site .public-home .launch-preview-top { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); margin-block: var(--gds-space-4); }
+html[data-design="vivo"] .public-site .public-home .launch-preview details { padding-block: var(--gds-space-4); border-top: 1px solid var(--gds-line); }
+html[data-design="vivo"] .public-site .public-home .launch-preview summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
+html[data-design="vivo"] .public-site .public-home .launch-preview details p { margin-top: var(--gds-space-2); color: var(--gds-muted); }
+
+/* ---------- Stats band ---------- */
+html[data-design="vivo"] .public-site .public-home .public-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-lg);
+  background: var(--gds-surface);
+  box-shadow: var(--gds-shadow-1);
+  overflow: hidden;
+}
+html[data-design="vivo"] .public-site .public-home .public-stats > div {
+  display: grid;
+  gap: var(--gds-space-1);
+  padding: var(--gds-space-5);
+  border-inline-start: 1px solid var(--gds-line);
+}
+html[data-design="vivo"] .public-site .public-home .public-stats > div:first-child { border-inline-start: 0; }
+html[data-design="vivo"] .public-site .public-home .public-stats strong {
+  color: var(--gds-primary);
+  font-family: var(--fuente-titulo, system-ui);
+  font-size: var(--gds-text-2xl);
+  line-height: 1;
+}
+html[data-design="vivo"] .public-site .public-home .public-stats span { color: var(--gds-muted); font-size: var(--gds-text-sm); }
+
+/* ---------- Chapter navigation and chapters ---------- */
+html[data-design="vivo"] .public-site .public-home .home-chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gds-space-2);
+  margin: var(--gds-space-7) 0 0;
+}
+html[data-design="vivo"] .public-site .public-home .home-chapter-nav a {
+  padding: .45rem .9rem;
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-pill);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--gds-duration-fast) ease, transform var(--gds-duration-fast) var(--gds-ease-out);
+}
+html[data-design="vivo"] .public-site .public-home .home-chapter-nav a:hover { border-color: var(--gds-primary); transform: translateY(-1px); }
+
+html[data-design="vivo"] .public-site .public-home .home-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-8);
+  margin-top: var(--gds-space-section);
+  padding-top: var(--gds-space-6);
+  border-top: 1px solid var(--gds-line);
+  scroll-margin-top: 6rem;
+}
+html[data-design="vivo"] .public-site .public-home .home-chapter-label {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-3);
+  margin: 0 0 calc(-1 * var(--gds-space-5));
+  color: var(--gds-muted);
+  font-size: var(--gds-text-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+html[data-design="vivo"] .public-site .public-home .home-chapter-label span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--gds-radius-pill);
+  background: var(--gds-primary);
+  color: #fff;
+  letter-spacing: 0;
+}
+html[data-design="vivo"] .public-site .public-home .home-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gds-space-4);
+}
+
+/* ---------- Practice cases ---------- */
+html[data-design="vivo"] .public-site .public-home .gds-block .job-cases {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+}
+html[data-design="vivo"] .public-site .public-home .gds-block .job-cases li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-2);
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+html[data-design="vivo"] .public-site .public-home .gds-block .job-cases li > a { margin-top: auto; }
+html[data-design="vivo"] .public-site .public-home .gds-block .job-answer {
+  display: grid;
+  gap: var(--gds-space-2);
+  align-self: stretch;
+  padding: var(--gds-space-5);
+  border-inline-start: 4px solid var(--gds-primary);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-primary-soft);
+}
+
+/* ---------- Paths ("Elige tu camino") ---------- */
+html[data-design="vivo"] .public-site .public-home .gds-block .public-paths > article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-3);
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+html[data-design="vivo"] .public-site .public-home .gds-block .public-paths > article .btn { margin-top: auto; align-self: flex-start; }
+
+/* ---------- Pillars (ProductPillars, from launch.css) ---------- */
+html[data-design="vivo"] .public-site .public-home .launch-pillar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  margin-block: var(--gds-space-6);
+}
+html[data-design="vivo"] .public-site .public-home .launch-pillar > * { min-width: 0; }
+html[data-design="vivo"] .public-site .public-home .launch-pillar:nth-of-type(even) > div { order: 2; }
+html[data-design="vivo"] .public-site .public-home .launch-flow {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-inline-start: 4px solid var(--gds-primary);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-tint);
+}
+html[data-design="vivo"] .public-site .public-home .launch-flow p {
+  color: var(--gds-ink);
+  font-size: var(--gds-text-lg);
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Final call to action ---------- */
+html[data-design="vivo"] .public-site .public-home .suite-cta {
+  margin: var(--gds-space-section) 0 var(--gds-space-7);
+}
+
+/* ---------- Scroll reveal: compositor-only, no JavaScript ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-design="vivo"] .public-site .public-home .home-chapter > :not(.home-chapter-label) {
+      animation: gds-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes gds-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsive ---------- */
+/* Wide screens: the home uses more of the desktop (kept from the 2026-11-03 decision). */
+@media screen and (min-width: 1400px) {
+  html[data-design="vivo"] .public-site .public-home { --gds-container: 1320px; }
+}
+@media (max-width: 1080px) {
+  html[data-design="vivo"] .public-site .public-home .public-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site .public-home .home-explore-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .public-site .public-home .public-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-design="vivo"] .public-site .public-home .public-stats > div:nth-child(3) { border-inline-start: 0; }
+  html[data-design="vivo"] .public-site .public-home .public-stats > div:nth-child(n+3) { border-top: 1px solid var(--gds-line); }
+  html[data-design="vivo"] .public-site .public-home .launch-pillar { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .public-site .public-home .launch-pillar:nth-of-type(even) > div { order: 0; }
+  html[data-design="vivo"] .public-site .public-home .home-chapter { gap: var(--gds-space-7); }
+  html[data-design="vivo"] .public-site .public-home .home-chapter-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  html[data-design="vivo"] .public-site .public-home .home-chapter-nav a { flex: none; }
+}
+
+/* ---------- Phone carousels ----------
+ * On phones, long stacks of cards become horizontal swipe rows (CSS scroll-snap, no JavaScript).
+ * Nothing is hidden: every card stays in the page and in the reading order; the next card peeks in
+ * so the row reads as swipeable. This cuts the home length on phones without removing content. */
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    grid-template-columns: none;
+    gap: var(--gds-space-3);
+    margin-inline: calc(-1 * var(--gds-gutter));
+    padding: var(--gds-space-1) var(--gds-gutter) var(--gds-space-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gds-gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid)::-webkit-scrollbar { display: none; }
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid) > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* Cards in a row lift nothing on touch; keep them flat and equal height. */
+  html[data-design="vivo"] .public-site main.gds-page.public-home .gds-block :is(.suite-card-grid, .editorial-feature-grid, .grid3, .public-paths, .public-audience) > .card { height: 100%; }
+}
+html[data-design="vivo"] .public-site .public-home .launch-pillar-list { align-self: stretch; width: 100%; }
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site main.gds-page.public-home .launch-pillar-list > .launch-pillar {
+    margin: 0;
+    padding: var(--gds-space-5);
+    border: 1px solid var(--gds-line);
+    border-radius: var(--gds-radius-md);
+    background: var(--gds-surface);
+  }
+}

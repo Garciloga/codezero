@@ -1,0 +1,30 @@
+name: Talent live billing preparation
+on:
+  pull_request:
+    paths:
+      - 'lib/talent/finance/**'
+      - 'lib/talent/server/authz.ts'
+      - 'app/talent/planes/**'
+      - 'app/api/talent/billing/**'
+      - 'app/api/stripe/webhook/route.ts'
+      - 'scripts/talent-live/**'
+      - 'tests/talent-live*'
+      - 'tests/talent-finance-webhook.test.mjs'
+      - '.github/workflows/talent-live.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-billing-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:talent:live
+      - run: npm run test:talent:finance
+      - run: npm run typecheck

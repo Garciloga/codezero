@@ -1,0 +1,20 @@
+// Render the actual client component with synthetic, non-sensitive data. No auth bypass route.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import assert from 'node:assert/strict';
+const root=process.cwd(),out=resolve('node_modules/.cache/talent-finance-preview.cjs');
+let source=readFileSync('app/talent/finance/finance-console.tsx','utf8').replace("import './finance.css';",'');
+for(const name of ['catalog','domain'])source=source.replace(`'../../../lib/talent/finance/${name}'`,JSON.stringify(resolve(`lib/talent/finance/${name}.ts`).replaceAll('\\','/')));
+mkdirSync(resolve('node_modules/.cache'),{recursive:true});
+writeFileSync(out,ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText);
+const require=createRequire(import.meta.url),Console=require(out).default;
+const data={projects:[],clients:[{id:'client',name:'Empresa de prueba'}],vacancies:[],invoices:[],receipts:[],subscriptions:[],audit:[],customers:[]};
+const html=renderToStaticMarkup(React.createElement(Console,{organization:'synthetic',initial:data}));
+for(const label of ['Recruitment Finance','Nueva cotización','IVA','Checkout TEST','Margen por cliente'])assert.ok(html.includes(label));
+assert.ok(!html.includes('sk_live_'));assert.ok(html.includes('role="status"'));
+writeFileSync(resolve('../finance-preview.html'),`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talent Finance QA</title><style>body{font-family:system-ui;background:#f8faf9;margin:0}*{box-sizing:border-box}${readFileSync('app/talent/finance/finance.css','utf8')}</style>${html}</html>`);
+console.log('PASS actual React console renders with synthetic data; preview at '+resolve('../finance-preview.html'));

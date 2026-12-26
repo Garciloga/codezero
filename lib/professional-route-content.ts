@@ -1,4 +1,5 @@
 import {GRC_FOCUS,GRC_SOURCES} from './grc-content.ts';
+import {GROWTH_FOCUS,GROWTH_SOURCES} from './growth-content.ts';
 import {enrichTrainingActivity} from './workplace-practice-content.ts';
 import type {TrainingActivity,Decision} from './role-training-content.ts';
 import type {CompetencyKey} from './competency-matrix.ts';
@@ -8,11 +9,11 @@ import {LEARNING_GUIDES} from './career-learning-content.ts';
 import {CS_CASE_STAGES} from './customer-success-practical-case.ts';
 
 type Focus={title:string;concept:string;task:string;accept:string;unsafe:string;competencies:CompetencyKey[]};
-type Route={key:string;title:string;family:CareerPositionKey;focus:Focus[]};
+type Route={key:string;title:string;family:CareerPositionKey;focus:Focus[];sources?:string[]};
 const focus=(title:string,concept:string,task:string,accept:string,unsafe:string,competencies:CompetencyKey[]):Focus=>({title,concept,task,accept,unsafe,competencies});
 /** New curricula reuse the sixteen position profiles and the canonical Faro account. */
 export const PROFESSIONAL_ROUTES:Route[]=[
- {key:'grc',title:'GRC · Gobierno, Riesgo y Cumplimiento',family:'project_manager',focus:GRC_FOCUS},
+ {key:'grc',title:'GRC · Gobierno, Riesgo y Cumplimiento',family:'project_manager',focus:GRC_FOCUS,sources:GRC_SOURCES},
  {key:'operations',title:'Operaciones',family:'project_manager',focus:[
   focus('Proceso y trabajo en curso','Un proceso conecta entrada, responsable, decisión y salida. El volumen entrante no equivale a capacidad disponible; cuenta tareas abiertas y sus dependencias antes de aceptar otro compromiso.','Traza la preparación del reporte de Faro desde la solicitud hasta su verificación; identifica dos esperas y una decisión sin responsable.','Mapa con entradas, salidas, esperas y responsables verificables','Aumentar compromisos sin revisar trabajo abierto',['documentation','prioritization']),
   focus('Capacidad y compromisos','Estima esfuerzo con rangos y explicita variabilidad. Una cola sin límite oculta retrasos. Negocia alcance o fecha cuando demanda y capacidad no coinciden.','Propón una semana de trabajo usando tareas de Faro. Declara estimaciones como supuestos y muestra qué se desplaza ante el bloqueo de exportación.','Capacidad y demanda comparables, con decisiones sobre alcance y fecha','Presentar toda la demanda como compromiso confirmado',['prioritization','planning']),
@@ -62,6 +63,7 @@ export const PROFESSIONAL_ROUTES:Route[]=[
   focus('Decisiones y conflicto','Explicita opciones, intereses, límites y autoridad. Busca el desacuerdo sobre supuestos y documenta la decisión, incluida la alternativa descartada. No resuelvas presión ampliando tu autorización.','Facilita una decisión entre ventas, soporte y CS sobre renovación de Faro; no concedas condiciones comerciales reales.','Intereses, alternativas y aprobación correspondiente','Conceder excepciones no autorizadas para cerrar el conflicto',['negotiation','collaboration','planning']),
   focus('Sistema de seguimiento','Revisa resultados, riesgos y capacidad sin convertir indicadores en fines. Da continuidad a decisiones, documenta correcciones y verifica el efecto de una intervención sobre el equipo.','Prepara una revisión de gestión de Faro con tres preguntas de aprendizaje, riesgos pendientes y criterios de seguimiento a 30 días.','Seguimiento verificable y límites de la medición','Usar una nota de simulación para clasificar desempeño laboral',['data','planning','documentation']),
  ]},
+ {key:'growth',title:'Marketing digital y Growth',family:'sdr_bdr',focus:GROWTH_FOCUS,sources:GROWTH_SOURCES},
 ];
 const progression=[
  {name:'Fundamentos',constraint:'Trabaja con el ejemplo y marca las afirmaciones que son hechos, supuestos o decisiones pendientes.',hours:4},
@@ -88,11 +90,11 @@ export const PROFESSIONAL_UNITS:TrainingActivity[]=PROFESSIONAL_ROUTES.flatMap(r
  competencies:f.competencies,lesson:`${f.concept} ${LEARNING_GUIDES[route.family].concept} ${p.constraint}`,
  task:`${f.task} ${p.constraint} Reutiliza Cuenta Faro; etiqueta cualquier dato adicional como supuesto de esta práctica.`,
  template,example:`Criterio de calidad: ${f.accept}. Flujo de referencia: ${ROLE_WORKFLOWS[route.family].process}. Conserva la fuente canónica y declara lo que aún no puedes verificar.`,
- decisions:decisions(f,level+1),rubric,sourceUrls:route.key==='grc'?GRC_SOURCES:[ROLE_WORKFLOWS[route.family].source],optionalPractice:[LEARNING_GUIDES[route.family].twist],
+ decisions:decisions(f,level+1),rubric,sourceUrls:route.sources??[ROLE_WORKFLOWS[route.family].source],optionalPractice:[LEARNING_GUIDES[route.family].twist],
 }))));
 export const PROFESSIONAL_EXTRAS:TrainingActivity[]=PROFESSIONAL_ROUTES.flatMap(route=>{
  const base=(key:string,title:string,level:number,kind:TrainingActivity['kind'],hours:number,task:string,competencies:CompetencyKey[]=route.focus[0].competencies):TrainingActivity=>({
-  key:`${route.key}-${key}`,route:route.key,title,level,kind,hours,task,competencies,lesson:'Integra las decisiones y entregables revisados del nivel. Conserva evidencia y riesgos, y distingue propuesta de resultado verificado.',template,example:ROLE_WORKFLOWS[route.family].quality,decisions:[],rubric,sourceUrls:route.key==='grc'?GRC_SOURCES:[ROLE_WORKFLOWS[route.family].source],optionalPractice:[],
+  key:`${route.key}-${key}`,route:route.key,title,level,kind,hours,task,competencies,lesson:'Integra las decisiones y entregables revisados del nivel. Conserva evidencia y riesgos, y distingue propuesta de resultado verificado.',template,example:ROLE_WORKFLOWS[route.family].quality,decisions:[],rubric,sourceUrls:route.sources??[ROLE_WORKFLOWS[route.family].source],optionalPractice:[],
  });
  return [
   ...CS_CASE_STAGES.map((stage,i)=>({...base(`episode-${stage.key}`,`Cuenta Faro · ${stage.title}`,Math.floor(i/2)+1,'deliverable',2,`Reutiliza el episodio canónico y aplica el enfoque de ${route.title.toLowerCase()}: ${route.focus[i%route.focus.length].task}`,route.focus[i%route.focus.length].competencies),sourceStage:stage.key,example:stage.example})),

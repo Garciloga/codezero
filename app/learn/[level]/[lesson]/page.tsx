@@ -1,3 +1,5 @@
+import {localeContext} from "../../../../lib/localization/server";
+import LessonCheckpoint from "../../../components/lesson-checkpoint";
 import {effectiveLearningPlan} from "../../../../lib/company-learning-server";
 import LearningCompanion from "../../../components/learning-companion";
 import StudyGuide from "../../../components/study-guide";
@@ -9,6 +11,9 @@ import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from ".
 
 import { ACTIVITY_KIND_LABELS, LESSON_STATE_LABELS, canCompleteLesson, isLessonUnlocked, lessonPercent, lessonState } from "../../../../lib/lesson-rules";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
+import LessonContent from "./lesson-content";
+import styles from './lesson.module.css';
+import { Button, RadioGroup } from "../../../ui";
 
 type PageProps = {
   params: Promise<{
@@ -155,15 +160,17 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   const isHistorical = isCompleted && !progress?.verified_at;
   const nextUnlocked = isCompleted;
 
+  const {locale}=await localeContext();
+  const checkpoint = await supabase.from("academic_lesson_checkpoints").select("reading_percent").eq("user_id",user.id).eq("lesson_id",currentLesson.id).maybeSingle();
+  const readingPercent = checkpoint.error ? null : checkpoint.data?.reading_percent ?? 0;
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
-        <div>
-          <span className="pill">
+    <LocalizedContent><main className={`wrap ${styles.page}`}>
+      <div className={styles.header}>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">
             NIVEL {currentLevel.level_number} · LECCIÓN {currentIndex + 1}
-          </span>
-          <h1 style={{ marginBottom: 8 }}>{currentLesson.title}</h1>
-          <p className="muted" style={{ maxWidth: 760 }}>
+          </p><h1>{currentLesson.title}</h1>
+          <p className="muted">
             {currentLesson.description}
           </p>
         </div>
@@ -175,7 +182,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
 
       {workspaceSandboxEnabled() && process.env.CODEZERO_TUTOR_PREVIEW === "1" && <p><Link className="btn secondary" href={`/tutor-preview?lesson=${currentLesson.id}`}>Revisar contexto del Tutor</Link></p>}
 
-      <ol className="lesson-phases" aria-label="Fases de la lección">
+      <ol className={styles.phases} aria-label="Fases de la lección">
         <li data-done="true"><b>A · Aprender</b><span className="muted">Estudia el contenido</span></li>
         <li data-done={evidence.attempted > 0 ? "true" : "false"}><b>B · Practicar</b><span className="muted">Resuelve las actividades</span></li>
         <li data-done={readyToComplete || isCompleted ? "true" : "false"}><b>C · Comprobar</b><span className="muted">Aprueba cada actividad</span></li>
@@ -183,73 +190,71 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       </ol>
 
       {completed === "1" && (
-        <div className="card lesson-notice" role="status" style={{ marginBottom: 20 }}>
+        <div className={styles.notice} role="status">
           <b>Lección completada.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             Tu progreso se guardó correctamente.
           </p>
         </div>
       )}
 
       {completed === "blocked" && !isCompleted && (
-        <div className="card lesson-notice" role="alert" style={{ marginBottom: 20 }}>
+        <div className={styles.notice} role="alert">
           <b>Todavía no puedes completar esta lección.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             Aprueba cada actividad de práctica para completarla. Puedes intentarlo las veces que necesites.
           </p>
         </div>
       )}
 
       {exerciseResult === "correct" && (
-        <div className="card lesson-notice" role="status" style={{ marginBottom: 20 }}>
+        <div className={styles.notice} role="status">
           <b>Respuesta correcta.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             El intento se guardó en tu progreso.
           </p>
         </div>
       )}
 
       {exerciseResult === "incorrect" && (
-        <div className="card lesson-notice" role="status" style={{ marginBottom: 20 }}>
+        <div className={styles.notice} role="status">
           <b>Respuesta incorrecta.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             Revisa la explicación y vuelve a intentarlo cuando quieras.
           </p>
         </div>
       )}
 
       {exerciseResult === "invalid" && (
-        <div className="card lesson-notice" role="alert" style={{ marginBottom: 20 }}>
+        <div className={styles.notice} role="alert">
           <b>Respuesta incompleta.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             Asigna una posición distinta a cada paso y vuelve a enviarla.
           </p>
         </div>
       )}
 
       {exerciseResult === "limit" && (
-        <div className="card" style={{ marginBottom: 20 }}>
+        <div className={styles.notice}>
           <b>Alcanzaste el límite mensual de ejercicios de tu plan.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>
+          <p className="muted">
             La comprobación mínima de cada lección sigue disponible sin costo; el límite aplica solo a la práctica adicional.
           </p>
         </div>
       )}
 
-      <div className="grid grid2">
-        <article className="card">
-          <div className="muted" style={{ marginBottom: 8 }}>
+      <div className={styles.layout}>
+        <article data-lesson-content className={styles.content}>
+          <div className="muted">
             {currentLesson.estimated_minutes} minutos estimados
           </div>
 
           <h2>Contenido</h2>
-          <StudyGuide /><LearningCompanion level={levelNumber} />
+          <StudyGuide /><LessonCheckpoint key={currentLesson.id} lessonId={Number(currentLesson.id)} initialPercent={readingPercent} locale={locale}/><LearningCompanion level={levelNumber} />
 
-          <p style={{ lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
-            {currentLesson.content}
-          </p>
+          <LessonContent content={currentLesson.content} />
 
-          <div style={{ marginTop: 28 }}>
+          <div className={styles.complete}>
             {isCompleted ? (
               <span className="pill">COMPLETADA</span>
             ) : readyToComplete ? (
@@ -257,25 +262,25 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                 <input type="hidden" name="lesson_id" value={currentLesson.id} />
                 <input type="hidden" name="level_number" value={currentLevel.level_number} />
                 <input type="hidden" name="lesson_slug" value={currentLesson.slug} />
-                <button className="btn" type="submit">
+                <Button type="submit">
                   Completar lección
-                </button>
+                </Button>
               </form>
             ) : (
               <>
-                <button className="btn" type="button" disabled aria-describedby="complete-requirement">
+                <Button disabled aria-describedby="complete-requirement">
                   Completar lección
-                </button>
-                <p className="muted" id="complete-requirement" style={{ marginBottom: 0 }}>
+                </Button>
+                <p className="muted" id="complete-requirement">
                   Se habilita cuando apruebas cada actividad de práctica.{" "}
-                  <a href="#practica" style={{ textDecoration: "underline" }}>Ir a la práctica</a>
+                  <a href="#practica">Ir a la práctica</a>
                 </p>
               </>
             )}
           </div>
         </article>
 
-        <aside className="card">
+        <aside className={styles.aside}>
           <h3>Tu avance</h3>
           <p>
             <span className="pill" data-lesson-state={state}>{LESSON_STATE_LABELS[state]}</span>
@@ -284,10 +289,8 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
             Actividades aprobadas: {evidence.passed} de {evidence.total}
           </p>
 
-          <div className="bar" role="progressbar" aria-label="Avance verificado de la lección" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} style={{ marginBottom: 8 }}>
-            <i style={{ width: `${percent}%` }} />
-          </div>
-          <p className="muted" style={{ marginBottom: 24 }}>{percent}%</p>
+          <progress className={styles.progress} aria-label="Avance verificado de la lección" max={100} value={percent}/>
+          <p className="muted">{percent}%</p>
 
           {isHistorical && (
             <p className="muted">
@@ -295,7 +298,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
             </p>
           )}
 
-          <div style={{ display: "grid", gap: 10 }}>
+          <div className={styles.asideActions}>
             {previousLesson && (
               <Link
                 className="btn secondary"
@@ -314,7 +317,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                   Siguiente lección →
                 </Link>
               ) : (
-                <p className="muted" style={{ margin: 0 }}>
+                <p className="muted">
                   La siguiente lección se abre al completar esta.
                 </p>
               )
@@ -328,28 +331,28 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       </div>
 
       {exercises.length > 0 && (
-        <section id="practica" style={{ marginTop: 32 }}>
+        <section id="practica" className={styles.practice}>
           <span className="pill">PRÁCTICA</span>
           <h2>Comprueba lo aprendido</h2>
           <p className="muted">
             Cada actividad se califica al enviarla. Si fallas, lee la explicación y vuelve a intentarlo; la comprobación de la lección no consume tu límite de ejercicios.
           </p>
 
-          <div style={{ display: "grid", gap: 18 }}>
+          <div className={styles.exerciseList}>
             {exercises.map((exercise) => {
               const latestAttempt = latestAttemptByExercise.get(exercise.id);
               const labels = ["A", "B", "C", "D"];
               const passed = passedExercises.has(exercise.id);
 
               return (
-                <div className="card" key={exercise.id} id={`exercise-${exercise.id}`}>
-                  <p style={{ marginTop: 0 }}>
+                <div className={styles.exercise} key={exercise.id} id={`exercise-${exercise.id}`}>
+                  <p>
                     <span className="pill" data-activity-state={passed ? "passed" : latestAttempt ? "retry" : "pending"}>
                       {passed ? "Aprobada" : latestAttempt ? "Vuelve a intentarlo" : "Sin intentar"}
                     </span>{" "}
                     <span className="muted">{ACTIVITY_KIND_LABELS[exercise.kind ?? "multiple_choice"] ?? ACTIVITY_KIND_LABELS.multiple_choice}</span>
                   </p>
-                  <h3 style={{ marginTop: 0 }}>{exercise.prompt}</h3>
+                  <h3>{exercise.prompt}</h3>
 
                   {latestAttempt && (
                     <p className="muted">
@@ -369,10 +372,10 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                     <input type="hidden" name="lesson_slug" value={currentLesson.slug} />
 
                     {exercise.kind === "order_steps" ? (
-                      <fieldset style={{ display: "grid", gap: 10, margin: "18px 0", border: 0, padding: 0 }}>
+                      <fieldset className={styles.options}>
                         <legend className="muted">Indica la posición de cada paso, del 1 al 4.</legend>
                         {exercise.options.map((option, index) => (
-                          <label key={`${exercise.id}-${index}`} className="activity-step">
+                          <label key={`${exercise.id}-${index}`} className={styles.orderOption}>
                             <select name={`position_${labels[index]}`} required defaultValue="">
                               <option value="" disabled>—</option>
                               {[1, 2, 3, 4].map((position) => (
@@ -384,43 +387,21 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
                         ))}
                       </fieldset>
                     ) : (
-                    <div style={{ display: "grid", gap: 10, margin: "18px 0" }}>
-                      {exercise.options.map((option, index) => (
-                        <label
-                          key={`${exercise.id}-${index}`}
-                          style={{
-                            display: "flex",
-                            gap: 10,
-                            alignItems: "flex-start",
-                            padding: 12,
-                            border: "1px solid var(--user-border,#e5e9f0)",
-                            borderRadius: 12,
-                            cursor: "pointer",
-                          }}
-                        >
-                          <input
-                            type="radio"
-                            name="answer"
-                            value={labels[index]}
-                            required
-                          />
-                          <span>
-                            <b>{labels[index]}.</b> {option}
-                          </span>
-                        </label>
-                      ))}
+                    <div className={styles.options}>
+                      <RadioGroup variant="cards" labelHidden label="Respuesta" name="answer" isRequired
+                        options={exercise.options.map((option: string, index: number) => ({ id: labels[index], label: <span><b>{labels[index]}.</b> {option}</span> }))} />
                     </div>
                     )}
 
-                    <button className="btn" type="submit">
+                    <Button type="submit">
                       Enviar respuesta
-                    </button>
+                    </Button>
                   </form>
 
                   {latestAttempt && exercise.explanation && (
-                    <div style={{ marginTop: 18 }} role="note">
+                    <div className={styles.explanation} role="note">
                       <b>Explicación</b>
-                      <p className="muted" style={{ marginBottom: 0 }}>
+                      <p className="muted">
                         {exercise.explanation}
                       </p>
                     </div>
@@ -431,7 +412,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           </div>
         </section>
       )}
-      {process.env.CODEZERO_PRACTICE_PREVIEW === "1" && <section className="card" style={{ marginTop: 24 }}>
+      {process.env.CODEZERO_PRACTICE_PREVIEW === "1" && <section className={styles.preview}>
         <h2>Explora la práctica guiada</h2>
         <p>Muestras opcionales en revisión; su resultado no modifica tu calificación ni tu avance.</p>
         <Link className="btn secondary" href={`/practice-preview?level=${currentLevel.level_number}`}>Abrir muestras de práctica</Link>

@@ -170,10 +170,11 @@ try{
  if(process.env.CODEZERO_PROFESSIONAL_ROUTES_CHECK==='1'){
  await db.exec(`create function codezero_private.effective_learning_plan(p_user uuid) returns text language sql stable as $$ select plan_name from public.profiles where id=p_user $$;`);
  const expansion=readFileSync('supabase/migrations/20261008065441_professional_routes_expansion.sql','utf8');
- assert.ok(expansion.includes(professionalCatalogSeed(PROFESSIONAL_ACTIVITIES.filter(a=>a.route!=='grc'))));await db.exec(expansion);await db.exec(readFileSync('supabase/migrations/20261008214606_grc_learning_catalog.sql','utf8'));
- await check('eight curricula preserve catalog keys and review requirements',async()=>{
+ assert.ok(expansion.includes(professionalCatalogSeed(PROFESSIONAL_ACTIVITIES.filter(a=>!['grc','growth'].includes(a.route)))));await db.exec(expansion);await db.exec(readFileSync('supabase/migrations/20261008214606_grc_learning_catalog.sql','utf8'));
+ const growth=readFileSync('supabase/migrations/20261021090000_growth_learning_catalog.sql','utf8');assert.ok(growth.includes(professionalCatalogSeed(PROFESSIONAL_ACTIVITIES.filter(a=>a.route==='growth'))));await db.exec(growth);
+ await check('nine curricula preserve catalog keys and review requirements',async()=>{
  const counts=(await db.query("select route_key,count(*)::integer n from public.learning_activity_catalog where route_key not in ('common','customer_success') group by route_key")).rows;
- assert.equal(counts.length,8);assert.ok(counts.every(r=>r.n===(r.route_key==='grc'?48:44)));assert.equal(PROFESSIONAL_ACTIVITIES.length,356);
+ assert.equal(counts.length,9);assert.ok(counts.every(r=>r.n===(r.route_key==='grc'?48:44)));assert.equal(PROFESSIONAL_ACTIVITIES.length,400);
  });
  await check('new units use the existing submission and review history, without client grading authority',async()=>{
  const key='quality-unit-1-1',unit=(await db.query('select id from public.learning_activity_catalog where content_key=$1',[key])).rows[0].id;

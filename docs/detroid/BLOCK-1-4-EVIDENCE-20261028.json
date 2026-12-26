@@ -1,0 +1,154 @@
+{
+  "codeSha": "ee4065848837bc9e18d0a55ac0b3bbefaa5ec519",
+  "integrationSha": "6ccd4be8749348eb33adabae491209099036f4b6",
+  "localEvidenceDirectory": "/workspace/prisma-block-1-4",
+  "runtimeChangedDuringFinalGate": false,
+  "dirtyTreeExplanation": "Only documentation was untracked/edited during the final gate. No runtime diff after codeSha.",
+  "runnerScope": "runner summary browserTested=false means runner alone; separate browser executions are recorded below.",
+  "results": {
+    "integrated": {
+      "status": "PASS",
+      "tests": 1252,
+      "testFiles": 115,
+      "command": "node scripts/detroid-integration-qa.mjs --full"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0
+    },
+    "lint": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "npm run lint",
+      "scope": "typecheck alias; not independent ESLint"
+    },
+    "build": {
+      "status": "PASS",
+      "exitCode": 0,
+      "staticPages": 225,
+      "prebuildTests": 92,
+      "flags": "CODEZERO_DETROID=0 CODEZERO_DETROID_EXPERIENCE=0 GARCILOGA_BUILD_CPUS=2 NEXT_TELEMETRY_DISABLED=1"
+    },
+    "experienceBrowser": {
+      "status": "PASS",
+      "checks": 43,
+      "screenshots": 8,
+      "command": "node scripts/prisma-experience-browser-qa.mjs",
+      "identity": "simulated; disposable PostgreSQL"
+    },
+    "playerBrowser": {
+      "status": "PASS",
+      "checks": 207,
+      "command": "node scripts/detroid-player-browser-qa.mjs",
+      "locales": [
+        "es",
+        "en",
+        "pt",
+        "fr"
+      ],
+      "identity": "simulated; real Route Handlers and disposable PostgreSQL"
+    },
+    "nextAnonymous": {
+      "status": "PASS",
+      "project": "garciloga-qa",
+      "schemaWrites": false,
+      "credentials": "read-only retrieval of existing publishable configuration; no login credentials, no tokens/cookies",
+      "scope": "unauthenticated access denial only; streaming boundaries documented"
+    },
+    "remoteAuthenticatedAndTenantQa": {
+      "status": "BLOCKED",
+      "reason": "No authenticated QA sessions or independently verified remote Detroid schema; remote migration installation prohibited."
+    },
+    "androidApk": {
+      "status": "NOT_RUN"
+    },
+    "certified": false
+  },
+  "artifactHashes": [
+    {
+      "name": "final-summary.json",
+      "bytes": 827,
+      "sha256": "edc0d63a9e698272dc0ca491acce65cff5ef4f0be989594709fd24d7409cc4d2"
+    },
+    {
+      "name": "final-detroid-tests.log",
+      "bytes": 157087,
+      "sha256": "fda9a1ef2b62184d0b5a10aea2d6bc9198e6d9dc90fd4e26e43bfc0c942806bc"
+    },
+    {
+      "name": "final-typecheck.log",
+      "bytes": 257,
+      "sha256": "02713fdf9ccbf4bc7a4669645ed3fe957a91c246eb297a68ed382f92e5d36358"
+    },
+    {
+      "name": "final-build.log",
+      "bytes": 22811,
+      "sha256": "f7d64de91689a9d8983013e2b5f86d255e9dfd7f5c17704dc89bb9616e99972c"
+    },
+    {
+      "name": "final-lint.log",
+      "bytes": 514,
+      "sha256": "b614664ba833854230b290520db9c1774167a8a9ad6ffe403747a1643ac39602"
+    },
+    {
+      "name": "browser-experience-final.log",
+      "bytes": 601,
+      "sha256": "54608daf42edb67857286e1e51c8e2a3fc8aee5b6a31114268129dcc771c0965"
+    },
+    {
+      "name": "browser-player-2.log",
+      "bytes": 586,
+      "sha256": "495c37c938f5cd5016227c759ed1e77a7a8cce4dcd3afa2f37d015b164defc45"
+    },
+    {
+      "name": "next-gates-streaming-aware.json",
+      "bytes": 702,
+      "sha256": "f48095ba53b05070bb3f73ed41e28267ef24c8075c038a15bd362549f7e06ac5"
+    },
+    {
+      "name": "next-unauthenticated-results.json",
+      "bytes": 696,
+      "sha256": "98d6a4290dcf9f383eeeb2a48e2cbb5d7d9448ed00ab4773d629d26eb1e27be2"
+    },
+    {
+      "name": "screenshots/1280-dark.png",
+      "bytes": 549317,
+      "sha256": "64e84dbbc2e076ebb77e552e7db271a8d9c614e3887a529839feffed5b728390"
+    },
+    {
+      "name": "screenshots/1280-light.png",
+      "bytes": 534378,
+      "sha256": "8938532df8e613b96ed2e461b6d050d36b095dfb15f6e0c5dbee7757835c9743"
+    },
+    {
+      "name": "screenshots/768-dark.png",
+      "bytes": 513741,
+      "sha256": "bfc56de9b190319b055b4e2f4117ee09b7ebf7a6165cf64542a66a1be8a37828"
+    },
+    {
+      "name": "screenshots/768-light.png",
+      "bytes": 499578,
+      "sha256": "b49a74688daa636c04d717f481bd3239495740023f47973982590bad74b3b025"
+    },
+    {
+      "name": "screenshots/390-dark.png",
+      "bytes": 516362,
+      "sha256": "40b2165c5ff7bd48e12b116466abf5755806f8bb35bcd6a18ae7989c68700ba8"
+    },
+    {
+      "name": "screenshots/390-light.png",
+      "bytes": 503275,
+      "sha256": "20e0d71f48aec76048b322c212a9b66ffb916917b5f2b9e145c787487d88c2e9"
+    },
+    {
+      "name": "screenshots/320-dark.png",
+      "bytes": 519994,
+      "sha256": "84ca0b65b071f4424c700be2b538c63b1011ad052dfa06d8fb7bfe6c6c68dd18"
+    },
+    {
+      "name": "screenshots/320-light.png",
+      "bytes": 506490,
+      "sha256": "42b2e2c04f69f2926b73bed323c87387aca2e06c30da9d14f1a0b6ec590c7fea"
+    }
+  ]
+}

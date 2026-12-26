@@ -1,0 +1,11 @@
+# V60 — sesión de razonamiento adaptativo
+
+Prototipo offline que encadena V59 sobre V58/V57/V56/V21. Conserva una copia local de hipótesis booleanas, acepta solamente una respuesta explícita a una premisa candidata, respeta premisas protegidas y no modifica la configuración original. Reevaluación tras cada respuesta, con hasta ocho rondas, presupuesto acumulado de asignaciones examinadas y caducidad de hasta cinco minutos comprobada al recibir una solicitud. Los empates se ofrecen sin elegir una premisa arbitrariamente. Identifica resolución de incertidumbre sobre efectos individuales, no verdad real ni garantía de resultados favorables. No produce una respuesta factual ni ejecuta acciones.
+
+12/12 escenarios estructurados: siete sin efectos indeterminados, dos retenciones por premisas protegidas, dos por presupuesto y uno por límite de rondas. Doce respuestas hipotéticas y 125 asignaciones examinadas, incluyendo repeticiones. 20/20 comprobaciones agregadas ejecutadas con módulos reales y transformación de exports en aislado JS. Se verificaron revisiones obsoletas dentro de la misma instancia, cancelación, caducidad, copia defensiva y rechazos de entradas inválidas. Suite Node preparada, no ejecutada. Casos redactados por el asistente a partir de reglas conocidas, no evaluación independiente. Total histórico 851/855 (831/835 anteriores más 20/20).
+
+Límites: estado en memoria de una instancia, no autenticación ni aislamiento distribuido, sin garantía de prevención de replay entre instancias; expiración comprobada al interactuar, no borrado físico automático. No se probó recuperación transaccional ante un fallo del componente de inferencia durante una actualización; requiere revisión antes de integración. No se conecta con conversación libre, no aprende pesos, no consulta datos reales, no se despliega. Índice histórico V42, cobertura editorial histórica 102/1000 candidatas no certificadas.
+
+Conciencia subjetiva, autoconciencia, voluntad propia y aprendizaje autónomo: no demostrados. Actualizar hipótesis mediante respuestas explícitas es adaptación funcional y no demuestra experiencia subjetiva.
+
+Reproducir: `node --test tests/nara-adaptive-inquiry-v60.test.mjs`. V61: verificar recuperación ante fallos y consistencia de la actualización de hipótesis, antes de avanzar hacia razonamiento integrado.

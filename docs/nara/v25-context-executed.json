@@ -1,0 +1,15 @@
+{
+  "id": "nara-v25-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed V25 context implementation in JS isolate with synthetic session snapshots and a V24 contract fixture. No actual V24 runtime execution, database persistence or full-bank evaluation.",
+  "diagnostics": {
+    "passed": 24,
+    "total": 24
+  },
+  "contextKeys": 14,
+  "defaultTtlMs": 1800000,
+  "productionApproved": false,
+  "automaticPersistence": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

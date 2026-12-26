@@ -1,0 +1,21 @@
+/* Rediseño móvil A (18 nov 2026) — páginas públicas: landing, precios, planes, soluciones, productos y demás.
+   Solo presentación en celular: márgenes, ritmo entre secciones, tarjetas suaves y acción principal coral.
+   Logo, verde Garciloga, textos y orden de secciones se mantienen. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  html[data-design="vivo"] .public-site main.wrap{padding-inline:20px!important;padding-bottom:48px}
+  html[data-design="vivo"] .public-site main.wrap .public-section{margin-top:44px!important}
+  html[data-design="vivo"] .public-site main.wrap :is(h1){font-size:clamp(1.9rem,8vw,2.4rem)!important;line-height:1.12!important;letter-spacing:-.025em}
+  html[data-design="vivo"] .public-site main.wrap .public-section :is(h2){font-size:1.45rem!important;line-height:1.2;letter-spacing:-.015em}
+  html[data-design="vivo"] .public-site main.wrap .public-eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
+  html[data-design="vivo"] .public-site main.wrap .card{border:0!important;border-radius:12px!important;padding:18px!important;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)!important}
+  html[data-design="vivo"] .public-site main.wrap :is(.grid,.grid2,.grid3,.editorial-feature-grid,.suite-card-grid){grid-template-columns:1fr!important;gap:12px!important}
+  html[data-design="vivo"] .public-site main.wrap .public-actions{display:grid!important;grid-template-columns:1fr;gap:10px!important}
+  html[data-design="vivo"] .public-site main.wrap .btn{min-height:50px;border-radius:10px!important;justify-content:center;width:100%}
+  html[data-design="vivo"] .public-site main.wrap .btn.accent,
+  html[data-design="vivo"] .public-site .gds-page .gds-block .btn.accent{background:#e8693a!important;color:#35170e!important;-webkit-text-fill-color:#35170e;border:0!important}
+  html[data-design="vivo"] .public-site main.wrap .btn.secondary{border:0!important;background:color-mix(in srgb,currentColor 7%,transparent)!important}
+  html[data-design="vivo"] .public-site main.wrap .pill{border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700}
+  html[data-design="vivo"] .public-site main.wrap table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html[data-design="vivo"] .public-site main.wrap :is(.btn,a,button):focus-visible{outline:2px solid #e8693a;outline-offset:2px}
+}
+@media (prefers-reduced-motion:reduce){html[data-design="vivo"] .public-site main.wrap *{scroll-behavior:auto}}

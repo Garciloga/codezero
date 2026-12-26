@@ -1,0 +1,96 @@
+.team-governance {
+  --governance-surface: var(--vivo-surface, #fff);
+  --governance-line: var(--vivo-border, #d7dfd9);
+  --governance-ink: var(--vivo-text, #142b24);
+  --governance-muted: var(--vivo-muted, #52645a);
+  --governance-accent: var(--vivo-primary, #09634d);
+  gap: clamp(18px, 2.2vw, 30px);
+}
+.team-governance > .gx-heading {
+  padding: clamp(24px, 3.5vw, 42px);
+  border: 1px solid var(--governance-line);
+  border-radius: 20px;
+  background: var(--governance-surface);
+}
+.team-governance > .gx-heading h1 { letter-spacing: -.04em; line-height: 1.08; }
+.team-governance > .gx-heading p:last-child { max-width: 78ch; line-height: 1.65; }
+.team-governance .team-governance-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.team-governance .team-governance-nav:empty { display: none; }
+.team-governance .team-governance-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--governance-line);
+  border-radius: 999px;
+  background: var(--governance-surface);
+  color: var(--governance-ink);
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.team-governance .team-governance-nav a:hover,
+.team-governance .team-governance-nav a:focus-visible { border-color: var(--governance-accent); background: var(--vivo-soft, var(--governance-surface)); }
+.team-governance :is(section,form)[id] { scroll-margin-top: 96px; }
+.team-governance > .card,
+.team-governance .gds-split .card {
+  border: 1px solid var(--governance-line);
+  border-radius: 17px;
+  padding: clamp(20px, 2.5vw, 30px);
+  background: var(--governance-surface);
+  min-width: 0;
+}
+.team-governance .card h2 { letter-spacing: -.025em; line-height: 1.18; }
+.team-governance .card > ul { display: grid; gap: 9px; padding-inline-start: 20px; }
+.team-governance .card > ul li { padding-block: 5px; line-height: 1.55; overflow-wrap: anywhere; }
+.team-governance .card > article { padding: 16px 18px; border: 1px solid var(--governance-line); border-radius: 12px; background: var(--vivo-soft, var(--governance-surface)); }
+.team-governance .card > article + article { margin-top: 12px; }
+.team-governance .card form { min-width: 0; }
+.team-governance .card details { padding: 12px 14px; border: 1px solid var(--governance-line); border-radius: 11px; }
+.team-governance .card details[open] { background: var(--vivo-soft, var(--governance-surface)); }
+.team-governance .card summary { cursor: pointer; font-weight: 750; }
+.team-governance .card table { border-collapse: collapse; width: 100%; min-width: 620px; }
+.team-governance .card :is(th,td) { padding: 12px 14px; border-bottom: 1px solid var(--governance-line); text-align: start; vertical-align: top; }
+.team-governance .card th { color: var(--governance-muted); font-size: .83rem; }
+.team-governance .gds-kpis { gap: 12px; }
+.team-governance .gds-kpi { min-width: 0; }
+.team-governance .gds-split { gap: clamp(16px, 2vw, 28px); }
+.team-governance .gds-split-main { display: grid; align-content: start; gap: 18px; }
+.team-governance .gds-split-side { min-width: 0; }
+.team-governance :is(a,button,summary,input,select,textarea):focus-visible { outline: 2px solid var(--vivo-focus, var(--governance-accent)); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .team-governance > .gx-heading { padding: 22px; }
+  .team-governance .team-governance-nav a { flex: 1 1 145px; justify-content: center; }
+  .team-governance > .card, .team-governance .gds-split .card { padding: 18px; }
+  .team-governance .card > article { padding: 14px; }
+}
+
+/* Bloque B: rules that replace the inline styles of the remaining Teams screens. */
+.team-governance.team-suite-wide { max-width: 1600px; padding-block: 24px; }
+.team-governance.team-suite-wide.team-suite-atlas { max-width: 1650px; padding-block: 20px; }
+.team-governance .team-pre { white-space: pre-wrap; }
+.team-governance progress { width: 100%; }
+.team-governance .team-lesson-list { display: grid; gap: 20px; }
+.team-governance .team-item-list { display: grid; gap: 12px; padding-inline-start: 20px; }
+.team-governance .team-inline-form { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
+.team-governance fieldset.team-lesson { display: grid; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--governance-line); border-radius: 12px; }
+.team-governance form.gds-stack-form + form.gds-stack-form { margin-top: 12px; }
+.team-governance .team-academy-cover { width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; }
+.team-governance .team-academy-logo { object-fit: contain; }
+.team-governance .team-academy-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Bloque D: rules that replace the inline styles of the last Teams screens. */
+.team-governance .team-scroll-list { max-height: 300px; overflow-y: auto; }
+.team-governance .team-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 44px; }
+.team-governance .team-stack-gap { display: grid; gap: 16px; padding-inline-start: 20px; }
+.team-governance .team-feedback-item + .team-feedback-item { margin-top: 20px; }
+.team-governance .team-option-detail { display: block; line-height: 1.5; }
+.team-governance .team-option-detail > span { display: block; }
+
+/* Kudos dentro de Reconocimientos. */
+.team-governance .team-kudos-list { display: grid; gap: 12px; margin-block-start: 12px; }
+.team-governance .team-kudos-list > article { display: grid; gap: 10px; min-width: 0; padding: 16px 18px; border: 1px solid var(--governance-line); border-radius: 12px; }
+.team-governance .team-kudos-list > article > p { margin: 0; }
+.team-governance .team-kudos-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.team-governance .team-kudos-text { margin: 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--governance-accent); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.team-governance .team-kudos-actions { display: flex; flex-wrap: wrap; gap: 8px; }

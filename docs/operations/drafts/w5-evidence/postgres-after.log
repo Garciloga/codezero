@@ -1,0 +1,36 @@
+▶ support evidence SQL: PostgreSQL, privacy and legacy workflow
+  ✔ existing public bucket becomes private with file restrictions (5.073305ms)
+  ✔ ticket works without image; legacy calls retain default module (18.987678ms)
+  ✔ valid image UUID generates private WebP storage path (3.824986ms)
+  ✔ rejects malformed image IDs and module types without partial writes (26.627936ms)
+  ✔ ticket RLS isolates identities and clients cannot invoke privileged RPC (8.009071ms)
+  ✔ existing admin update and customer reply preserve history (14.061304ms)
+✔ support evidence SQL: PostgreSQL, privacy and legacy workflow (2063.475235ms)
+▶ support integrated PostgreSQL order 91 → 67 → 75
+  ✔ module, image, SLA and private notes coexist (27.172949ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (11.63224ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (16.621211ms)
+  ✔ customer explicit reopen clears summary and attributes its event (14.680863ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (22.649845ms)
+  ✔ revoked profile and missing identity cannot operate (10.056698ms)
+  ✔ repeated close is idempotent without duplicated audit or history (14.284399ms)
+  ✔ audit failure rolls back message, state and history atomically (14.069602ms)
+✔ support integrated PostgreSQL order 91 → 67 → 75 (2084.875804ms)
+▶ support integrated PostgreSQL order 67 → 75 → 91
+  ✔ module, image, SLA and private notes coexist (18.633636ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (5.697074ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (10.15284ms)
+  ✔ customer explicit reopen clears summary and attributes its event (9.110825ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (11.677276ms)
+  ✔ revoked profile and missing identity cannot operate (9.043386ms)
+  ✔ repeated close is idempotent without duplicated audit or history (12.731721ms)
+  ✔ audit failure rolls back message, state and history atomically (10.428006ms)
+✔ support integrated PostgreSQL order 67 → 75 → 91 (1288.979763ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3532.243677

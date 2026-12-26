@@ -1,0 +1,48 @@
+/*
+ * Garciloga · Vertical mobile insets 2026-10-22.
+ * Android 15+ WebView M136+ draws under system bars; CSS receives safe-area
+ * insets. The native client no longer reserves these bars a second time.
+ * Older WebViews and normal browsers get a zero-inset fallback.
+ *
+ * One (and only one) reserve for the 5-tab fixed navigation:
+ * the shell owns the reserve; /inicio does not add another 96px block.
+ */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-shell {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-content > .vivo-toolbar {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-content main.wrap.inicio-page {
+    padding-bottom: 18px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
+    padding-right: max(6px, env(safe-area-inset-right, 0px));
+  }
+}
+@media (max-width: 767px) {
+  /* Keep the header's background behind the status icons, but move interactive
+     elements below the cutout instead of leaving a separate blank top strip. */
+  html[data-design="vivo"] .public-site .public-header-inner {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+}
+@media (max-width: 349px) {
+  html[data-design="vivo"] .public-site .public-header-inner {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+}
+@media print {
+  html[data-design="vivo"] .vivo-shell {padding-bottom:0;}
+}

@@ -1,0 +1,132 @@
+/*
+ * Garciloga Orbit X · desktop navigation simplification.
+ * Authenticated desktop only: one primary sidebar, a real icon per module,
+ * and no misleading chevrons in section headers. Public/mobile stay unchanged.
+ */
+@media screen and (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--vivo-primary) 22%, transparent) transparent;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--vivo-sidebar-text, #fff);
+    background: transparent;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: .025em;
+    font-weight: 650;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary::after {
+    display: none !important;
+    content: none !important;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary:hover {
+    background: color-mix(in srgb, var(--vivo-primary) 12%, var(--vivo-sidebar));
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary[data-active="true"] {
+    background: color-mix(in srgb, var(--vivo-primary) 17%, var(--vivo-sidebar));
+    border-color: color-mix(in srgb, var(--vivo-primary) 35%, transparent);
+    box-shadow: inset 3px 0 0 var(--vivo-primary);
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary:focus-visible,
+  html[data-design="vivo"] .vivo-menu-toggle:focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 2px;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary > span:first-child {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    color: var(--vivo-primary);
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary > span:last-child {
+    display: inline;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > a {
+    margin-left: 5px;
+    width: calc(100% - 5px);
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] > .vivo-sidebar {
+    width: 76px;
+    padding: 18px 8px;
+    gap: 12px;
+    align-items: stretch;
+    overflow-x: hidden;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group {
+    margin: 0;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group > summary {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group > summary > span:first-child {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group > summary > span:first-child svg {
+    width: 23px;
+    height: 23px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group > summary > span:last-child {
+    display: none;
+  }
+  /* Keep the eight module controls; expanding any module reveals its existing
+     authorized subroutes in the full sidebar rather than stacking icon copies. */
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav .vivo-navigation-group > a {
+    display: none !important;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation > nav {
+    display: grid;
+    gap: 6px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-account {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-menu-toggle {
+    margin-block: 0;
+    border-radius: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-shell {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-sidebar .vivo-navigation-group > summary[data-active="true"] {
+    border-color: Highlight;
+    color: HighlightText;
+    background: Highlight;
+  }
+}

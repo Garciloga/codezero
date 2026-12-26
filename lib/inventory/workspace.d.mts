@@ -1,0 +1,13 @@
+import type {ComponentProps} from "react";
+import type {InventoryDashboardModel} from "../../components/inventory/InventoryDashboard";
+import type {InventoryIntelligencePanel} from "../../components/inventory/InventoryIntelligencePanel";
+import type {InventoryCommand,InventoryCommandKind,InventoryFieldType} from "./commands.mjs";
+export type InventoryScopeId="assets"|"operations";
+export type InventoryRpc=(name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error?:{code?:string}|null}>;
+export type WorkspaceLocation={id:string;name:string;branch_id:string;can_operate:boolean;can_approve:boolean;can_view_cost:boolean};
+export type WorkspaceScope={scope:InventoryScopeId;can_setup:boolean;locations:WorkspaceLocation[]};
+export type WorkspaceAccess={organization_id:string;scopes:WorkspaceScope[]};
+export type WorkspaceSnapshot={access:WorkspaceAccess;scope:WorkspaceScope;location:WorkspaceLocation;model:InventoryDashboardModel;products:{value:string;label:string;tracksLots:boolean;unitScale:number}[];intelligence:ComponentProps<typeof InventoryIntelligencePanel>["model"];allowedCommands:InventoryCommandKind[];choices:Partial<Record<InventoryFieldType,readonly {value:string;label:string}[]>>;catalogCursors:Record<"category"|"product"|"supplier"|"asset",string|null>;limitedCatalogs:boolean};
+export function parseWorkspace(data:unknown,org:string):WorkspaceAccess;
+export function availableCommands(scope:WorkspaceScope,location:WorkspaceLocation):InventoryCommandKind[];
+export function createInventoryWorkspace(rpc:InventoryRpc,org:string):{context():Promise<WorkspaceAccess>;load(scope:InventoryScopeId,location:string):Promise<WorkspaceSnapshot>;moreCatalogs(snapshot:WorkspaceSnapshot):Promise<WorkspaceSnapshot>;submit(scope:InventoryScopeId,location:string,command:InventoryCommand,requestId:string):Promise<{ok:true}|{ok:false;message:string}>};

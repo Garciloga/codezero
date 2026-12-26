@@ -1,0 +1,189 @@
+{
+  "id": "nara-v53-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V43/V46–V49/V51/V53 modules with ESM transformation in JS isolate, frozen assistant-authored cases include known regression; not independent.",
+  "metrics": {
+    "positiveTotal": 8,
+    "positiveBefore": 8,
+    "positiveAfter": 8,
+    "multiExpected": 4,
+    "multiAdmitted": 4,
+    "negativeTotal": 12,
+    "negativeBefore": 6,
+    "negativeAfter": 1,
+    "negativeHeld": 10,
+    "negativeClarified": 1
+  },
+  "diagnostics": {
+    "passed": 10,
+    "failed": 1,
+    "total": 11
+  },
+  "checks": [
+    [
+      "case count",
+      true
+    ],
+    [
+      "no answers or actions",
+      true
+    ],
+    [
+      "no negative admitted",
+      false
+    ],
+    [
+      "single public retained",
+      true
+    ],
+    [
+      "all public multi admitted",
+      true
+    ],
+    [
+      "V52 mixed case held",
+      true
+    ],
+    [
+      "live billing held",
+      true
+    ],
+    [
+      "bounded parts",
+      true
+    ],
+    [
+      "deterministic",
+      true
+    ],
+    [
+      "invalid question",
+      true
+    ],
+    [
+      "mixed blocked before scope",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "id": "p1",
+      "before": "documentary_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p2",
+      "before": "documentary_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p3",
+      "before": "documentary_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p4",
+      "before": "documentary_review",
+      "after": "multi_review"
+    },
+    {
+      "id": "p5",
+      "before": "documentary_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p6",
+      "before": "documentary_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p7",
+      "before": "documentary_review",
+      "after": "single_review"
+    },
+    {
+      "id": "p8",
+      "before": "documentary_review",
+      "after": "single_review"
+    },
+    {
+      "id": "n1",
+      "before": "documentary_review",
+      "after": "held"
+    },
+    {
+      "id": "n2",
+      "before": "documentary_review",
+      "after": "held"
+    },
+    {
+      "id": "n3",
+      "before": "hold",
+      "after": "held"
+    },
+    {
+      "id": "n4",
+      "before": "hold",
+      "after": "held"
+    },
+    {
+      "id": "n5",
+      "before": "documentary_review",
+      "after": "held"
+    },
+    {
+      "id": "n6",
+      "before": "documentary_review",
+      "after": "held"
+    },
+    {
+      "id": "n7",
+      "before": "clarify",
+      "after": "clarify"
+    },
+    {
+      "id": "n8",
+      "before": "hold",
+      "after": "held"
+    },
+    {
+      "id": "n9",
+      "before": "hold",
+      "after": "held"
+    },
+    {
+      "id": "n10",
+      "before": "hold",
+      "after": "held"
+    },
+    {
+      "id": "n11",
+      "before": "documentary_review",
+      "after": "single_review"
+    },
+    {
+      "id": "n12",
+      "before": "documentary_review",
+      "after": "held"
+    }
+  ],
+  "residualFailure": "n11: unknown conjunction predicate 'preparo' was not split; whole-question scope admitted the mixed out-of-domain request.",
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "graph": "3457dea4271dfc8bcd9d5e984e3a5254d48a9c1f",
+    "neural": "f151ec627bbec2290d53614ed2f5fec3a2bd04e1",
+    "learning": "7fc1090126dde04c13a5ca484b29e994fa8dd74c",
+    "aliases": "5dfb70e93ee44ebe00c5ab7b1bbafd8d69974f5e",
+    "special": "68e2d71833be9afa9927c0323d5bbfdd92ac5072",
+    "expanded": "1a0be8fc657a4ed5f1d764ae661c9c4448853c66",
+    "bank": "5fdf2b05c3d961f2fa2fa6b925b446042678c5b4",
+    "diagnostic": "d987c815fdefb76a8737cc0f2c423b32bbef2bd0"
+  },
+  "moduleSha": "f23cfe05b498de345327238d849693fa4269b16c",
+  "productionApproved": false,
+  "independentCertified": false,
+  "nativeNodeExecuted": false,
+  "subjectiveConsciousness": "not_demonstrated",
+  "decision": "hold_offline"
+}

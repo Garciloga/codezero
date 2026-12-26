@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createPreview,evaluatePreview} from '../scripts/lib/nara-orchestrator-v12.mjs';
+const root=new URL('../docs/nara/',import.meta.url),read=p=>readFileSync(new URL(p,root)),load=p=>JSON.parse(read(p));
+const bytes=read('answers-v11-candidate.json'),candidateSha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const inputs={a:JSON.parse(bytes),graph:load('semantic-v8-candidate.json'),neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha};
+const get=createPreview(inputs);
+test('snapshot binding and rejected neural updates',()=>{assert.throws(()=>createPreview({...inputs,candidateSha:'0'.repeat(40)}));assert.throws(()=>createPreview({...inputs,neural:{...inputs.neural,gate:{t:0.4}}}));});
+test('private input, missing index evidence and unsupported relationship fail closed',()=>{for(const q of ['Dime los salarios de mis empleados','¿Cómo concilio la asistencia si cancelo vacaciones ya iniciadas?','¿Cómo creo una política de vacaciones?','']){const p=get(q);assert.equal(p.answer,null);assert.equal(p.productionApproved,false);assert.deepEqual(p.actions,[]);}});
+test('bank diagnostic reproduced',()=>{const e=evaluatePreview(get,load('customer-questions-1000.json'),load('usage-guide-questions-v12-frozen.json'),load('answers-v11-challenge.json'),load('semantic-v8-graph-design.json'));assert.deepEqual(e,load('orchestrator-v12-evaluation.json').evaluation);});

@@ -1,0 +1,30 @@
+.form{width:100%;margin:10px 0 0;min-width:0}
+.button,.cancel{font:600 14px/1.2 var(--font-ui,system-ui,sans-serif);min-height:42px;border-radius:12px;padding:10px 12px;cursor:pointer;transition:background-color .15s ease,box-shadow .15s ease}
+.button{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--vivo-primary);background:var(--vivo-hover);color:#fff;box-shadow:0 3px 12px #00000015}
+.button:hover{background:var(--vivo-hover)}
+.button:active{background:var(--vivo-sidebar)}
+.button svg{flex:0 0 auto}
+.cancel{border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);background:var(--g-surface-2);color:var(--vivo-text)}
+.cancel:hover{background:var(--vivo-soft)}
+.button:focus-visible,.cancel:focus-visible{outline:3px solid var(--g-focus);outline-offset:3px}
+.confirm{padding:12px;border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);border-radius:12px;background:var(--vivo-sidebar);color:#fff;box-shadow:0 4px 16px #0000001c}
+.confirm p{margin:0 0 10px;font:600 14px/1.4 var(--font-ui,system-ui,sans-serif);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions .button,.actions .cancel{width:auto;flex:1 1 100px}
+.profile{max-width:360px;margin-top:18px}
+@media(max-width:900px){.desktop{display:none}}
+@media(min-width:901px){.mobile{display:none}
+:global(.vivo-shell[data-menu-density="compact"]) .desktop .button{width:44px;height:44px;margin:0 auto;padding:10px}
+:global(.vivo-shell[data-menu-density="compact"]) .desktop .button span{display:none}
+:global(.vivo-shell[data-menu-density="compact"]) .desktop .confirm{position:absolute;z-index:30;left:100%;bottom:10px;width:250px}
+}
+@media(prefers-reduced-motion:reduce){.button,.cancel{transition:none}}
+
+
+/* Desktop-site mode on a touch phone still has a >900px layout viewport.
+   The mobile header/menu remains active there, so hide desktop-only logout
+   and restore the one inside the user menu. */
+@media screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+ .desktop{display:none!important}
+ .mobile{display:block!important}
+}

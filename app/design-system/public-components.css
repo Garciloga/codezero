@@ -1,0 +1,439 @@
+/*
+ * Shared public page components · Garciloga design system (tokens in tokens.css).
+ *
+ * Applies to sections marked with the class "gds-block" inside main.gds-page
+ * (home, Soluciones, Planes, Productos). Components with their own design are untouched.
+ * Rules: one scope prefix, no !important, no backdrop-filter, motion on transform/opacity only.
+ */
+
+/* ---------- Page frame ---------- */
+/* main.wrap.gds-page: one container width for every system page (beats legacy .wrap.public-home widths). */
+html[data-design="vivo"] .public-site main.wrap.gds-page {
+  max-width: calc(var(--gds-container) + 2 * var(--gds-gutter));
+  margin-inline: auto;
+  padding-inline: var(--gds-gutter);
+  color: var(--gds-ink);
+  font-size: var(--gds-text-md);
+  line-height: var(--gds-leading-body);
+}
+/* Performance policy for the home: flat surfaces instead of frosted glass. */
+html[data-design="vivo"] .public-site .gds-page :is(*, *::before, *::after) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------- Typography ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-block :is(h1, h2, h3) {
+  color: var(--gds-ink);
+  font-family: var(--fuente-titulo, var(--font-orbit-heading), system-ui, sans-serif);
+  text-wrap: balance;
+  margin: 0;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block h1 {
+  font-size: var(--gds-text-3xl);
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block h2 {
+  font-size: var(--gds-text-2xl);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  max-width: 24ch;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block h3 {
+  font-size: var(--gds-text-lg);
+  line-height: var(--gds-leading-snug);
+  letter-spacing: -.01em;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block p {
+  margin: 0;
+  max-width: var(--gds-measure);
+  text-wrap: pretty;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .muted { color: var(--gds-muted); }
+html[data-design="vivo"] .public-site .gds-page .gds-block .public-eyebrow {
+  margin: 0;
+  color: var(--gds-primary);
+  font-size: var(--gds-text-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: .3rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--gds-primary) 22%, transparent);
+  border-radius: var(--gds-radius-pill);
+  background: var(--gds-primary-soft);
+  color: var(--gds-primary-strong);
+  font-size: var(--gds-text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: none;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block a:not([class]) {
+  color: var(--gds-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+  transition: color var(--gds-duration-fast) ease;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block a:not([class]):hover { color: var(--gds-primary-strong); }
+
+/* ---------- Buttons ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-block .public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-3);
+  margin: 0;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: .7rem 1.35rem;
+  border-radius: var(--gds-radius-pill);
+  font-size: var(--gds-text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  /* Some legacy rules paint button text with -webkit-text-fill-color; follow the real colour. */
+  -webkit-text-fill-color: currentColor;
+  box-shadow: var(--gds-shadow-1);
+  transition: transform var(--gds-duration-fast) var(--gds-ease-out), background-color var(--gds-duration-fast) ease, border-color var(--gds-duration-fast) ease;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn:hover { transform: translateY(-1px); }
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn:active { transform: translateY(0) scale(.98); }
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn.accent {
+  border: 1px solid color-mix(in srgb, var(--gds-accent) 70%, #000);
+  background: var(--gds-accent);
+  color: #2A1206;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn.secondary {
+  border: 1px solid var(--gds-line-strong);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn.secondary:hover { border-color: var(--gds-primary); }
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn:not(.accent, .secondary) {
+  border: 1px solid var(--gds-primary);
+  background: var(--gds-primary);
+  color: #fff;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .btn:focus-visible,
+html[data-design="vivo"] .public-site .gds-page .gds-block a:focus-visible,
+html[data-design="vivo"] .public-site .gds-page .gds-block summary:focus-visible {
+  outline: 3px solid var(--gds-primary);
+  outline-offset: 3px;
+}
+
+/* Legacy page rules paint some button text with -webkit-text-fill-color; system buttons follow their real colour. */
+html[data-design="vivo"] .public-site .gds-page .gds-block :is(.btn.accent, .btn.secondary) { -webkit-text-fill-color: currentColor; }
+/* ---------- Cards ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-block .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+  box-shadow: var(--gds-shadow-1);
+  transition: transform var(--gds-duration-base) var(--gds-ease-out), border-color var(--gds-duration-base) ease;
+}
+/* Lift on hover; the larger shadow fades in on a pseudo-element so only opacity animates. */
+html[data-design="vivo"] .public-site .gds-page .gds-block .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--gds-shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gds-duration-base) var(--gds-ease-out);
+}
+@media (hover: hover) {
+  html[data-design="vivo"] .public-site .gds-page .gds-block :is(.grid, .suite-card-grid, .editorial-feature-grid, .public-paths) > .card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--gds-primary) 30%, transparent);
+  }
+  html[data-design="vivo"] .public-site .gds-page .gds-block :is(.grid, .suite-card-grid, .editorial-feature-grid, .public-paths) > .card:hover::after { opacity: 1; }
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .card > :last-child:is(a, .btn, .public-actions) { margin-top: auto; }
+
+/* ---------- Grids ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-block :is(.grid, .suite-card-grid, .editorial-feature-grid, .public-paths, .job-cases) {
+  display: grid;
+  gap: var(--gds-space-4);
+  margin: 0;
+  padding: 0;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-design="vivo"] .public-site .gds-page .gds-block :is(.grid3, .editorial-feature-grid, .public-paths) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Card grids pick their columns from the number of cards, so rows never end with a gap: 3, 6 or 9 cards use three columns. */
+@media (min-width: 1081px) {
+  html[data-design="vivo"] .public-site .gds-page .gds-block .suite-card-grid:is(:has(> :nth-child(3):last-child), :has(> :nth-child(6):last-child), :has(> :nth-child(9):last-child)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Sections ---------- */
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-block > :is(.grid, .suite-card-grid, .editorial-feature-grid, .public-paths, .job-cases, .home-fine-print) {
+  align-self: stretch;
+  margin-top: var(--gds-space-3);
+}
+/* A section that is itself a card (call-outs) gets generous padding. */
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-block.card {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--gds-radius-lg);
+  background: var(--gds-tint);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .public-step-number {
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+  color: var(--gds-primary);
+  font-family: var(--fuente-titulo, system-ui);
+  font-size: var(--gds-text-xl);
+  font-weight: 800;
+  line-height: 1;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .home-fine-print {
+  display: grid;
+  gap: var(--gds-space-2);
+  padding-top: var(--gds-space-4);
+  border-top: 1px solid var(--gds-line);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .notice {
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-primary-soft);
+  color: var(--gds-ink);
+  font-size: var(--gds-text-sm);
+}
+
+/* ---------- FAQ ---------- */
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block details {
+  align-self: stretch;
+  border-bottom: 1px solid var(--gds-line);
+}
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gds-space-4);
+  padding-block: var(--gds-space-4);
+  cursor: pointer;
+  font-size: var(--gds-text-md);
+  font-weight: 600;
+  list-style: none;
+}
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block summary::-webkit-details-marker { display: none; }
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block summary::after {
+  content: "+";
+  color: var(--gds-primary);
+  font-size: 1.4em;
+  line-height: 1;
+  transition: transform var(--gds-duration-base) var(--gds-ease-out);
+}
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block details[open] summary::after { transform: rotate(45deg); }
+html[data-design="vivo"] .public-site .gds-page .public-faq.gds-block details p { padding-bottom: var(--gds-space-4); color: var(--gds-muted); }
+
+/* ---------- Page intro (top of every public page on the system) ---------- */
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-page-intro {
+  gap: var(--gds-space-5);
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 var(--gds-space-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gds-ink);
+  text-align: start;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro :is(h1, p) { margin-inline: 0; color: var(--gds-ink); }
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro > div { display: grid; gap: var(--gds-space-4); justify-items: start; }
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro h1 {
+  max-width: 22ch;
+  font-size: var(--gds-text-3xl);
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro > p:not(.public-eyebrow) {
+  color: var(--gds-muted);
+  font-size: var(--gds-text-lg);
+  max-width: 60ch;
+}
+/* Consistent vertical rhythm between the blocks of a page. */
+/* Vertical rhythm: every top-level block of a page is separated the same way (the home uses chapters instead). */
+html[data-design="vivo"] .public-site .gds-page.gds-page:not(:has(> .home-chapter)) > * + * { margin-top: var(--gds-space-section); }
+html[data-design="vivo"] .public-site .gds-page.gds-page:not(:has(> .home-chapter)) > .gds-page-intro + * { margin-top: var(--gds-space-6); }
+
+/* Anchor pills (Soluciones) */
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-anchor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-2);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-anchor-nav a.pill {
+  background: var(--gds-surface);
+  border-color: var(--gds-line);
+  color: var(--gds-ink);
+  font-size: var(--gds-text-sm);
+  padding: .45rem .9rem;
+  text-decoration: none;
+  transition: border-color var(--gds-duration-fast) ease, transform var(--gds-duration-fast) var(--gds-ease-out);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-anchor-nav a.pill:hover { border-color: var(--gds-primary); transform: translateY(-1px); }
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-block[id] { scroll-margin-top: 6rem; }
+
+/* Titles inside cards stay card-sized. */
+html[data-design="vivo"] .public-site .gds-page .gds-block .card :is(h2, h3) {
+  max-width: none;
+  font-size: var(--gds-text-lg);
+  line-height: var(--gds-leading-snug);
+}
+
+/* Bulleted lists inside cards */
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-list {
+  display: grid;
+  gap: var(--gds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gds-muted);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-list li {
+  position: relative;
+  padding-inline-start: 1.25rem;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: .6em;
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--gds-primary);
+}
+
+/* Module tiles inside a solution */
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-module {
+  display: grid;
+  align-content: start;
+  gap: var(--gds-space-2);
+  padding: var(--gds-space-4) var(--gds-space-5);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--gds-surface);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-module h4 {
+  margin: 0;
+  color: var(--gds-ink);
+  font-size: var(--gds-text-md);
+  font-weight: 700;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-block .suite-module p { color: var(--gds-muted); font-size: var(--gds-text-sm); }
+
+/* Product visuals grid (Productos) */
+html[data-design="vivo"] .public-site .gds-page .public-section.gds-block > .suite-visual-grid {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gds-space-4);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site .gds-page .public-section.gds-block > .suite-visual-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1080px) {
+  html[data-design="vivo"] .public-site .gds-page .gds-block .suite-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site .gds-page .gds-block :is(.grid2, .grid3, .editorial-feature-grid, .public-paths, .job-cases, .suite-card-grid) { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .public-site .gds-page .gds-block .public-actions .btn { flex: 1 1 auto; white-space: normal; text-align: center; }
+}
+
+/* ---------- Intro with a side action (FAQ, legal pages) ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro.gds-intro-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gds-space-5);
+}
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro.gds-intro-row > div:first-child { flex: 1 1 32rem; }
+html[data-design="vivo"] .public-site .gds-page .gds-page-intro.gds-intro-row > :not(:first-child) { flex: none; }
+
+/* ---------- Long-form reading (privacy, terms, cookies, refunds) ---------- */
+html[data-design="vivo"] .public-site .gds-page .gds-block.gds-prose {
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  font-size: var(--gds-text-md);
+  line-height: 1.75;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-prose > * { max-width: 72ch; }
+html[data-design="vivo"] .public-site .gds-page .gds-prose :is(h2, h3) { margin-top: var(--gds-space-7); margin-bottom: var(--gds-space-3); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose h2 { font-size: var(--gds-text-xl); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose h3 { font-size: var(--gds-text-lg); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose > :first-child { margin-top: 0; color: var(--gds-muted); font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose :is(p, li) { color: var(--gds-ink); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose :is(p, ul, ol) + :is(p, ul, ol) { margin-top: var(--gds-space-4); }
+html[data-design="vivo"] .public-site .gds-page .gds-prose :is(ul, ol) { padding-inline-start: 1.25em; }
+html[data-design="vivo"] .public-site .gds-page .gds-prose li + li { margin-top: var(--gds-space-2); }
+/* A highlighted passage inside the text: flat, with an accent rule instead of a floating card. */
+html[data-design="vivo"] .public-site .gds-page .gds-prose .card {
+  margin-block: var(--gds-space-6);
+  padding: var(--gds-space-5) var(--gds-space-6);
+  border: 0;
+  border-inline-start: 4px solid var(--gds-accent);
+  border-radius: var(--gds-radius-sm);
+  background: var(--gds-tint);
+  box-shadow: none;
+}
+html[data-design="vivo"] .public-site .gds-page .gds-prose .card::after { content: none; }
+html[data-design="vivo"] .public-site .gds-page .gds-prose .card > h2:first-child { margin-top: 0; }
+
+/* Shared closing CTA sits on a dark brand-green surface, even in light appearance. */
+html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary {
+  color: #ffffff;
+  -webkit-text-fill-color: currentColor;
+  border-color: #b8d8c7;
+  background: #08382c;
+}
+html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary:is(:hover,:active) {
+  color: #ffffff;
+  background: #174c3c;
+}
+@media (forced-colors: active) {
+  html[data-design="vivo"] .public-site .gds-page .public-close.suite-cta .public-actions .btn.secondary {
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+}

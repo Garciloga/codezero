@@ -1,0 +1,278 @@
+.portal {
+  --ink: #ecf5ff;
+  --muted: #c0d1e7;
+  --line: rgba(190, 216, 255, 0.26);
+  --accent: #b9f6da;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+  color: var(--ink);
+  font-family: var(--font-figtree, Arial), sans-serif;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  background: linear-gradient(145deg, #0c1730ed, #122b3ef5);
+  border-radius: 12px;
+  min-height: 80vh;
+}
+.portal * {
+  box-sizing: border-box;
+}
+.portal h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 12px 0 20px;
+  color: var(--ink);
+}
+.portal h2 {
+  font-size: 1.65rem;
+  color: var(--ink);
+}
+.portal h3 {
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+.portal h4,
+.portal legend {
+  color: var(--ink);
+}
+.portal p,
+.portal small {
+  color: var(--muted);
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 12px 32px;
+}
+.hero > div {
+  max-width: 760px;
+}
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  color: var(--accent) !important;
+}
+.portal a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  display: inline-block;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  position: relative;
+}
+.portal button {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #1b344e;
+  color: var(--ink);
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px;
+}
+.portal button[aria-current="page"],
+.portal button[type="submit"] {
+  background: var(--accent);
+  color: #0b2630;
+  border-color: var(--accent);
+}
+.portal button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.portal :is(button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #ffe39b;
+  outline-offset: 4px;
+}
+.content {
+  padding-top: 12px;
+}
+.summary {
+  padding: 8px 12px 20px;
+}
+.card {
+  background: rgba(25, 48, 73, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px;
+  min-width: 0;
+  backdrop-filter: blur(16px);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.portal form {
+  display: grid;
+  gap: 16px;
+}
+.portal label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.portal :is(input, textarea, select) {
+  font: inherit;
+  color: var(--ink);
+  background: #0d2137;
+  border: 1px solid #718ca5;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+}
+.portal select option {
+  background: #0d2137;
+}
+.portal input::placeholder {
+  color: #b0c2d6;
+}
+.portal textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+.portal fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  min-width: 0;
+}
+.check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px !important;
+  margin: 12px 0;
+  font-size: 0.95rem;
+}
+.check input {
+  width: 22px !important;
+  min-width: 22px;
+  min-height: 22px;
+  margin-top: 3px;
+  accent-color: #92e5bf;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.item {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.badge {
+  display: inline-block;
+  border: 1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
+  padding: 5px 12px;
+  border-radius: 12px;
+  color: var(--accent) !important;
+}
+.pre {
+  white-space: pre-wrap;
+}
+.status {
+  min-height: 28px;
+  background: var(--vivo-sidebar);
+  border-radius: 10px;
+  padding: 4px 12px;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 20px;
+  z-index: 10;
+  background: var(--vivo-sidebar);
+}
+.portal details {
+  padding: 16px 0;
+}
+.portal summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.portal ol {
+  padding-left: 24px;
+}
+.portal li {
+  padding: 6px 0;
+}
+@media (max-width: 700px) {
+  .portal {
+    padding: 20px 14px 88px;
+    border-radius: 12px;
+  }
+  .hero {
+    display: block;
+    padding: 12px 6px 24px;
+  }
+  .grid,
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 20px;
+  }
+  .nav {
+    gap: 6px;
+  }
+  .nav button {
+    font-size: 0.9rem;
+    padding: 8px 10px;
+    margin: 0;
+  }
+  .actions > * {
+    flex: 1 1 180px;
+  }
+  .portal h1 {
+    font-size: 2.1rem;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card {
+    background: #193049;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .card,
+  .portal button {
+    border: 1px solid CanvasText;
+  }
+}
+/* Garciloga Vision 3.0 · platform-wide / app/talent/candidate/[organizationId]/portal.module.css */
+.portal{--v3m-ink:var(--ink,#e9eefb);--v3m-paper:#10182a;--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:var(--line,color-mix(in srgb,var(--v3m-ink) 20%,var(--v3m-paper)));min-width:0}
+.portal :is(.card,.summary){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.portal :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.portal :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+@media(max-width:700px){.portal :is(.card,.summary){border-radius:12px}.portal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.portal :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.portal :is(.card,.summary){border:1px solid CanvasText;box-shadow:none}}

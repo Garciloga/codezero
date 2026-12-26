@@ -1,0 +1,74 @@
+{
+  "date": "2026-10-28",
+  "timezone": "America/Mexico_City",
+  "branch": "feat/orbit-x-integral-20261028",
+  "parent": "de527e0a6487a23c2d5ef6f71915c4f886bd825f",
+  "codeSha": "a181ed77456f7b68df6f5bf49a6a2f269d643c74",
+  "mainObserved": "59387850a9ace2fa2a8c97e5a95df7294fa77a31",
+  "checks": {
+    "nodeDirected": {
+      "status": "PASS",
+      "pass": 144,
+      "fail": 0,
+      "skip": 0
+    },
+    "reactSSRAndMockedAdapters": {
+      "status": "PASS",
+      "pass": 19,
+      "fail": 0
+    },
+    "reactDOMSimulatedClientAndHydration": {
+      "status": "PASS",
+      "pass": 14,
+      "fail": 0,
+      "evidence": "stages-dom.json"
+    },
+    "syntaxAndImports": {
+      "status": "PASS",
+      "typedFiles": 4
+    },
+    "cssModuleReferences": {
+      "status": "PASS",
+      "properties": 42,
+      "tsxFiles": 3
+    },
+    "whitespace": "PASS",
+    "buildAndSemanticTypecheck": "BLOCKED",
+    "browserScreenshots": "BLOCKED",
+    "androidAPKAndDevices": "BLOCKED"
+  },
+  "limits": [
+    "LinkeDOM has no layout engine; media, resize, storage and focus simulated",
+    "ReactDOM sources from Next v16.1.0, not target lockfile",
+    "No native keyboard default action, Next navigation, sessions, database or device checks",
+    "No production screenshot or build claim"
+  ],
+  "sourceSha256": {
+    "app/components/orbit-navigation.tsx": "af72a6e8abaf5b2ef596ae300ce76a93c6ba86e9a9cab06de26c1738a14ea541",
+    "app/components/detroid/experience/decision-tree.tsx": "a236187ece97ff63786c2c164e088615f14d4d2abded22e4aade1b67fe0a9052",
+    "app/components/detroid/experience/decision-tree.module.css": "b3fba64db5e2b674e4c935f54a50162e9c699810f2f7ef3ee51e1193e75b7678",
+    "app/components/detroid/experience/tree-copy.ts": "0e5c2af3f7c3a91dfc5c818022261eb69877d7ae9f14834440676051db3535e0",
+    "app/components/detroid/experience/decision-stages.tsx": "65afc41e3b7e075f726ac227e708b7a21fe21bde7cb8207f3bbdd97495cb9d99"
+  },
+  "progress": {
+    "verified": 19,
+    "total": 50,
+    "percentage": 38
+  },
+  "protectedEnvironmentChanged": false,
+  "remoteSupabaseChanged": false,
+  "publicAPKReplaced": false,
+  "mergeOrDeploy": false,
+  "priorBaseCI": {
+    "sha": "de527e0a6487a23c2d5ef6f71915c4f886bd825f",
+    "runs": [
+      40717797752,
+      40717797220,
+      40717797169
+    ],
+    "conclusion": "failure",
+    "steps": null,
+    "logs_url": null,
+    "cause": "not established"
+  }
+}

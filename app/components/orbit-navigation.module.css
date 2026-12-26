@@ -1,0 +1,28 @@
+.module summary{min-height:44px;display:flex;align-items:center;cursor:pointer;letter-spacing:.12em;font-size:.72rem}
+.module summary::after{content:'⌄';margin-inline-start:auto;font-size:1rem;transition:transform .2s}
+.module[open] summary::after{transform:rotate(180deg)}
+.module summary[data-active=true]{color:var(--vivo-text);font-weight:800}
+.context{min-width:0;padding:0 clamp(12px,2vw,32px) 16px;color:var(--vivo-text)}
+.breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--vivo-muted);padding-block:10px}
+.breadcrumbs a{color:var(--vivo-primary)}
+.tabs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:thin;border-bottom:1px solid var(--user-border);padding-block:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;color:var(--vivo-muted);text-decoration:none;font-size:.85rem}
+.tabs svg{width:18px;height:18px}
+.tabs a[aria-current=page]{background:var(--vivo-soft);color:var(--vivo-text);box-shadow:inset 0 -2px var(--vivo-primary)}
+.tabs a:focus-visible,.module summary:focus-visible{outline:3px solid var(--vivo-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.module summary::after{transition:none}}
+
+/* Orbit X F3: only the authenticated mobile subnavigation receives touch scrolling. */
+@media (max-width: 900px) {
+ .context {min-width:0;max-width:100%;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+ .breadcrumbs {min-width:0;overflow-wrap:anywhere;gap:6px}
+ .tabs {max-width:100%;min-width:0;scroll-padding-inline:12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .tabs a {scroll-snap-align:center;white-space:nowrap;min-width:44px;min-height:48px}
+}
+
+/* Module icons are desktop-specific; mobile keeps its existing text layout. */
+.groupIcon{display:none;flex:none}
+.groupLabel{min-width:0}
+@media (min-width:901px){
+ .groupIcon{display:inline-grid;place-items:center}
+}

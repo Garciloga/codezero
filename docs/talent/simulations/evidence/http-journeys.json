@@ -1,0 +1,43 @@
+{
+  "kind": "HTTP integration with authentication and database transport doubles; not live RLS or browser E2E",
+  "node": "v24.19.0",
+  "journeys": [
+    {
+      "fixture": "support-prudent-v1",
+      "score": 75,
+      "decisions": 6,
+      "assessmentId": "17f20fc0-08a8-48b0-a6bd-568379302089",
+      "save": "PASS",
+      "reload": "PASS",
+      "retry": "PASS",
+      "conflict": "PASS",
+      "tokenTampering": "PASS",
+      "tenantDenied": "PASS"
+    },
+    {
+      "fixture": "success-recovery-v1",
+      "score": 50,
+      "decisions": 6,
+      "assessmentId": "3c3ee4b7-d454-4e83-ba0f-7ab0fd2591e1",
+      "save": "PASS",
+      "reload": "PASS",
+      "retry": "PASS",
+      "conflict": "PASS",
+      "tokenTampering": "PASS",
+      "tenantDenied": "PASS"
+    },
+    {
+      "fixture": "account-pressure-v1",
+      "score": 65,
+      "decisions": 6,
+      "assessmentId": "bc20b849-8124-4061-a80c-6467cada2aaa",
+      "save": "PASS",
+      "reload": "PASS",
+      "retry": "PASS",
+      "conflict": "PASS",
+      "tokenTampering": "PASS",
+      "tenantDenied": "PASS"
+    }
+  ],
+  "educationalWrites": 0
+}

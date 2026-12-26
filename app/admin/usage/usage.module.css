@@ -1,0 +1,70 @@
+.page {
+  display: grid;
+  gap: var(--gds-space-5, 24px);
+  min-width: 0;
+  padding-block: var(--gds-space-6, 32px) var(--gds-space-8, 48px);
+  color: var(--gds-ink, var(--vivo-text));
+}
+.page > * { min-width: 0; }
+.header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.header > div { max-width: 76ch; }
+.header p { margin-bottom: 0; line-height: 1.6; }
+.panel {
+  display: grid;
+  gap: var(--gds-space-3, 12px);
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.panel h2, .panel p { margin: 0; }
+.panel > p { max-width: 80ch; line-height: 1.6; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: end; gap: var(--gds-space-3, 12px); margin-top: var(--gds-space-3, 12px); }
+.filters label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--gds-line-strong, var(--vivo-border));
+  border-radius: var(--gds-radius-sm, 10px);
+  background: var(--gds-surface, var(--vivo-surface));
+  color: var(--gds-ink, var(--vivo-text));
+  font: inherit;
+  font-size: 16px;
+}
+.page :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.tableWrap { min-width: 0; max-width: 100%; overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableWrap caption { padding-bottom: 12px; text-align: left; font-weight: 700; }
+.tableWrap th, .tableWrap td { padding: 12px 14px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); text-align: left; vertical-align: top; }
+.tableWrap thead { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap tbody tr:last-child > * { border-bottom: 0; }
+.tableWrap tbody tr:hover { background: var(--gds-tint, var(--vivo-soft)); }
+.tableWrap tbody th { font-weight: 400; }
+.tableWrap tbody th strong { font-weight: 700; }
+.tableWrap tbody th div { font-size: .85rem; overflow-wrap: anywhere; }
+.tableWrap td { overflow-wrap: anywhere; }
+.tableWrap :is(td:nth-child(2), td:nth-child(3), td:nth-child(4)) { text-align: right; }
+.pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: var(--gds-space-3, 12px); }
+.page :is(a, button, input, select):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 900px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .page { gap: var(--gds-space-4, 16px); }
+  .panel { padding: var(--gds-space-4, 16px); }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .filters > :global(.btn), .header > :global(.btn) { width: 100%; }
+  .tableWrap { overflow: visible; }
+  .tableWrap table, .tableWrap tbody, .tableWrap tr, .tableWrap tbody th, .tableWrap td { display: block; width: 100%; }
+  .tableWrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableWrap tbody { display: grid; gap: 12px; }
+  .tableWrap tbody tr { padding: 12px; border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-sm, 10px); }
+  .tableWrap tbody th { padding: 0 0 8px; border-bottom: 1px solid var(--gds-line, var(--vivo-border)); text-align: left; }
+  .tableWrap td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: right; }
+  .tableWrap td::before { content: attr(data-label); flex: none; color: var(--gds-muted, var(--vivo-muted)); font-weight: 600; text-align: left; }
+  .tableWrap :is(td:nth-child(2), td:nth-child(3), td:nth-child(4)) { text-align: right; }
+}
+@media (forced-colors: active) { .panel, .tableWrap tbody tr { border-color: CanvasText; } }

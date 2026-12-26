@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Supplemental static-code evidence for 3 of the unresolved 32 Nara candidates; not certification.",
+  "totalCases": 3,
+  "independentlyCertified": 0,
+  "liveSiteVerified": false,
+  "ciNodeSuiteRun": false,
+  "traces": [
+    {
+      "id": 461,
+      "question": "¿Cómo creo una política de vacaciones para mi empresa?",
+      "sourceGuideUrl": "https://garciloga.com/guias/politicas-time-off",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<h2 id=\"policy-config-heading\">{guidedView===\"catalog\"?\"Tus tipos de ausencia\": \"Constructor de polí",
+          "matchedLine": 373,
+          "sourceExcerpt": "<h2 id=\"policy-config-heading\">{guidedView===\"catalog\"?\"Tus tipos de ausencia\": \"Constructor de políticas Time Off\"}</h2>"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<Select label=\"Tipo de política\" value={category} onChange={e => selectCategory(e)} options={[...OPT",
+          "matchedLine": 452,
+          "sourceExcerpt": "<Select label=\"Tipo de política\" value={category} onChange={e => selectCategory(e)} options={[...OPTIONS.map((x) => ({ id: String(x.value), label: String(x.label) }))]} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<TextField label=\"Nombre visible\" maxLength={150} minLength={3} value={name} onChange={e => setName(",
+          "matchedLine": 453,
+          "sourceExcerpt": "<TextField label=\"Nombre visible\" maxLength={150} minLength={3} value={name} onChange={e => setName(e)} isRequired />"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "await request(\"/api/v1/leave/policies\", {",
+          "matchedLine": 221,
+          "sourceExcerpt": "await request(\"/api/v1/leave/policies\", {"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos",
+          "matchedLine": 363,
+          "sourceExcerpt": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos en el libro mayor.\");"
+        }
+      ],
+      "staticSourceInterpretation": "El constructor contiene campos para crear la política y envía POST para registrarla. La respuesta real de la API y sus permisos aún no se comprobaron.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 476,
+      "question": "¿Se pueden crear políticas nuevas sin alterar saldos históricos?",
+      "sourceGuideUrl": "https://garciloga.com/guias/politicas-time-off",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "setFeedback(\"Se cargó la configuración anterior para crear otra versión. La política original y sus ",
+          "matchedLine": 286,
+          "sourceExcerpt": "setFeedback(\"Se cargó la configuración anterior para crear otra versión. La política original y sus movimientos quedan intactos.\");"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<Button onClick={useTemplate} disabled={!sourceId || saving}>Copiar para personalizar</Button>",
+          "matchedLine": 440,
+          "sourceExcerpt": "<Button onClick={useTemplate} disabled={!sourceId || saving}>Copiar para personalizar</Button>"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista.",
+          "matchedLine": 441,
+          "sourceExcerpt": "<p>Se crea una política nueva. La anterior conserva el historial; asigna la nueva cuando esté lista. Las transferencias de saldo requieren conciliación.</p>"
+        }
+      ],
+      "staticSourceInterpretation": "La UI permite copiar una política como nueva versión e indica que la anterior conserva su historial. No se ha auditado la inmutabilidad efectiva del libro mayor ni el resultado de la API.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 511,
+      "question": "¿Puede la empresa configurar permisos con o sin saldo?",
+      "sourceGuideUrl": "https://garciloga.com/guias/politicas-time-off",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "{ value: \"NONE_UNLIMITED\", label: \"Sin saldo acumulable / sin límite anual\" },",
+          "matchedLine": 49,
+          "sourceExcerpt": "{ value: \"NONE_UNLIMITED\", label: \"Sin saldo acumulable / sin límite anual\" },"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQ",
+          "matchedLine": 486,
+          "sourceExcerpt": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQUENCIES.map(x => ({ id: x.value, label: x.label }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQ",
+          "matchedLine": 486,
+          "sourceExcerpt": "<Select label=\"Cómo se acumula el beneficio\" value={frequency} onChange={setFrequency} options={FREQUENCIES.map(x => ({ id: x.value, label: x.label }))} />"
+        },
+        {
+          "path": "app/asistencia/ausencias/policy-configurator.tsx",
+          "blobSha": "ba70ff33b2943468133d544c75787f64da2be0a7",
+          "needle": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos",
+          "matchedLine": 363,
+          "sourceExcerpt": "setFeedback(\"Política creada. Los derechos y saldos solo se aplicarán al asignarla y contabilizarlos en el libro mayor.\");"
+        }
+      ],
+      "staticSourceInterpretation": "La UI ofrece una modalidad sin saldo acumulable y explica que crear una política no asigna derechos. No se han validado las asignaciones, permisos ni cálculos de saldos con cuenta real.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

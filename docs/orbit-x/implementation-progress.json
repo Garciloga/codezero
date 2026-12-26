@@ -1,0 +1,487 @@
+{
+  "catalogVersion": 1,
+  "date": "2026-10-28",
+  "definition": "Cobertura por conteo de los checkpoints con trabajo de código; no pondera complejidad, esfuerzo, calidad visual ni horas. implemented requiere código conectado, no acredita ejecución Next ni aceptación integral. partial no suma. No sustituye criterios de aceptación.",
+  "baselineExplanation": "Catálogo v1 establecido en el corte anterior. Este corte mejora OX-37 dentro de sus parciales; no cambia el denominador ni cuenta como completada una asociación por decisión sin fuente autorizada.",
+  "parent": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5",
+  "previousCodeImplemented": 29,
+  "totalCodeDeliverables": 38,
+  "counts": {
+    "implemented": 29,
+    "partial": 9,
+    "missing": 0
+  },
+  "codeCoveragePercentage": 76.3,
+  "excludedReviewDocumentationAndValidationCheckpoints": [
+    "OX-01",
+    "OX-02",
+    "OX-03",
+    "OX-04",
+    "OX-05",
+    "OX-10",
+    "OX-11",
+    "OX-46",
+    "OX-47",
+    "OX-48",
+    "OX-49",
+    "OX-50"
+  ],
+  "legacyVerification": {
+    "verified": 19,
+    "total": 50,
+    "percentage": 38,
+    "limits": "Checkpoints históricos completos; no es avance de implementación ni certificación de producción."
+  },
+  "items": [
+    {
+      "id": "OX-06",
+      "phase": "Inventario y arquitectura",
+      "deliverable": "Consolidación del CSS histórico duplicado",
+      "implementation": "partial",
+      "evidence": [
+        "docs/orbit-x/inventory.json",
+        "PR #285 feat/orbit-x-f1-design-system",
+        "app/executive-structure-20261022.css (F1 branch)",
+        "scripts/orbit-x-style-audit.mjs (F1 branch)",
+        "tests/orbit-x-design-system.test.mjs (F1 branch)",
+        "docs/orbit-x/workstreams/01-design-system.md (F1 branch)",
+        "app/vivo.css (F1 branch)",
+        "app/custom-appearance.css (F1 branch, no edits)",
+        "docs/orbit-x/workstreams/01-ox06-cascade-review-20261028.md (F1 branch)",
+        "scripts/orbit-x-browser-color-cascade-check.mjs (F1 branch, Chromium not executed)",
+        "app/custom-appearance.css (F1 PR #285)",
+        "scripts/orbit-x-browser-active-nav-check.mjs (F1 PR #285)",
+        "docs/orbit-x/workstreams/01-design-system.md (F1 PR #285)"
+      ],
+      "note": "Consolidación CSS real en PR #285 DRAFT, rama F1 todavía sin fusionar: dos radios de tarjetas Executive y tres colores de Vivo antiguos retirados al verificarse capas posteriores, preservando fondos, paletas personalizadas y logotipo. Auditor CSS ahora separa repetidos idénticos de conflictos y muestra línea, valor y prioridad de cada aparición. En muestra de 8 hojas: 605 declaraciones, 2 conflictos restantes (logotipo y menú activo) y 1 coincidencia de valor. Dos nuevos contratos probados aisladamente 2/2; faltan prueba visual de cascada PC/Android, auditoría de todas las hojas, Node/Next y certificación. Estado partial. Se preparó en F1 una prueba opcional de paridad CSS computada en Chromium para 3 paletas y 2 anchos (72 aserciones); la ejecución de navegador real sigue pendiente y no eleva el porcentaje global. En F1 PR #285 DRAFT, la navegación móvil activa deja de sobrescribir la preferencia de color con blanco fijo: --vivo-selected-text → --vivo-sidebar-text → #fff. Auditoría de 8 hojas: 604 declaraciones, una sola colisión residual del logotipo protegido y una repetición exacta; dos contratos aislados PASS. Falta ejecutar Chromium/Next/Android en un checkout y auditar todo el CSS. No fusionado a maestro."
+    },
+    {
+      "id": "OX-07",
+      "phase": "Orbit X Design System",
+      "deliverable": "Tokens oficiales reutilizados sin cambiar logotipo",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/vivo-design.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-08",
+      "phase": "Orbit X Design System",
+      "deliverable": "Superficies nuevas aisladas en CSS Modules",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/orbit-surface.module.css"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-09",
+      "phase": "Orbit X Design System",
+      "deliverable": "Tipografía global y jerarquía completa",
+      "implementation": "partial",
+      "evidence": [
+        "app/layout.tsx",
+        "lib/vivo-design.ts"
+      ],
+      "note": "Outfit/Inter y tokens conectados; quedan estilos tipográficos históricos."
+    },
+    {
+      "id": "OX-12",
+      "phase": "Orbit X Design System",
+      "deliverable": "Sistema completo de animación entre módulos",
+      "implementation": "partial",
+      "evidence": [
+        "app/components/orbit-surface.module.css",
+        "app/components/detroid/experience/decision-tree.module.css"
+      ],
+      "note": "Microtransiciones parciales; falta unificar transiciones de módulos."
+    },
+    {
+      "id": "OX-13",
+      "phase": "Navegación",
+      "deliverable": "Clasificación modular de destinos existentes",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/orbit-navigation.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-14",
+      "phase": "Navegación",
+      "deliverable": "Conservación de enlaces históricos y condiciones de visibilidad",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/vivo-shell.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-15",
+      "phase": "Navegación",
+      "deliverable": "Selección activa con query/hash y ruta más específica",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/orbit-navigation.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-16",
+      "phase": "Navegación",
+      "deliverable": "Búsqueda existente reutilizada con grupos autorizados",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/vivo-shell.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-17",
+      "phase": "Navegación",
+      "deliverable": "Persistencia e hidratación de menús en navegador",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/orbit-navigation.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-18",
+      "phase": "Navegación",
+      "deliverable": "Breadcrumbs y navegación contextual en ejecución integrada",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/orbit-navigation.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-19",
+      "phase": "Navegación",
+      "deliverable": "Drawer, sidebar compacto y teclado en dispositivos",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/vivo-shell.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-20",
+      "phase": "Inicio",
+      "deliverable": "Portada personal compacta",
+      "implementation": "implemented",
+      "evidence": [
+        "app/inicio/orbit-home.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-21",
+      "phase": "Inicio",
+      "deliverable": "Portada de líder y empresa compacta",
+      "implementation": "implemented",
+      "evidence": [
+        "app/inicio/orbit-team-home.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-22",
+      "phase": "Inicio",
+      "deliverable": "Portada operativa de plataforma compacta",
+      "implementation": "implemented",
+      "evidence": [
+        "app/inicio/orbit-platform-home.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-23",
+      "phase": "Inicio",
+      "deliverable": "Herramientas históricas conservadas mediante disclosures",
+      "implementation": "implemented",
+      "evidence": [
+        "app/inicio/page.tsx",
+        "app/inicio/student-home.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-24",
+      "phase": "Inicio",
+      "deliverable": "Continuidad, pendientes y actividad móvil integrada",
+      "implementation": "implemented",
+      "evidence": [
+        "app/inicio/orbit-home.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-25",
+      "phase": "Analítica",
+      "deliverable": "Siete secciones conectadas y compiladas en Next",
+      "implementation": "implemented",
+      "evidence": [
+        "app/analytics/page.tsx",
+        "app/analytics/[section]/page.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-26",
+      "phase": "Analítica",
+      "deliverable": "Lecturas personales canónicas verificadas con sesiones",
+      "implementation": "implemented",
+      "evidence": [
+        "app/analytics/analytics-screen.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-27",
+      "phase": "Analítica",
+      "deliverable": "BI empresarial real integrado y verificado",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/orbit-bi-view.ts",
+        "app/components/orbit-business-panel.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-28",
+      "phase": "Analítica",
+      "deliverable": "Ausencias de datos no convertidas en cero",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/orbit-analytics-view.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-29",
+      "phase": "Analítica",
+      "deliverable": "Validación de secciones y periodos",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/orbit-analytics-view.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-30",
+      "phase": "Analítica",
+      "deliverable": "Mapa de calor corporativo con protección contra inferencias",
+      "implementation": "partial",
+      "evidence": [
+        "app/analytics/analytics-screen.tsx",
+        "lib/orbit-business-heatmap.ts",
+        "app/components/orbit-business-heatmap.tsx",
+        "app/components/orbit-business-panel.tsx",
+        "app/components/orbit-surface.module.css",
+        "tests/orbit-x-business-heatmap.test.mjs",
+        "docs/orbit-x/ORG-HEATMAP-20261028.md",
+        "scripts/orbit-x-local-analytics-check.mjs",
+        "docs/orbit-x/qa/ACTIONS-NO-RUNNER-20261028.md"
+      ],
+      "note": "Mapa de calor de intensidad relativa por día UTC conectado a Analytics → Tendencias con actividad empresarial de toda la organización ya autorizada en BI. Diferencia días sin observación de ceros, sin datos personales, fuentes nuevas ni segmentos. Pendientes: mapa por equipos con protección explícita contra inferencias/diferencias y RLS verificada, pruebas de navegador/Android y certificación; no se declara completado. Se reforzó la coherencia estricta de rangos UTC y se añadió estado sin observaciones y calendario semanal compacto de 7 filas accesible por teclado; queda pendiente verificación en navegador y autorización anti-inferencia por equipos."
+    },
+    {
+      "id": "OX-31",
+      "phase": "Analítica",
+      "deliverable": "Filtros autorizados por equipo, programa y posición",
+      "implementation": "partial",
+      "evidence": [
+        "app/analytics/analytics-screen.tsx"
+      ],
+      "note": "Filtros personales implementados; falta segmentación corporativa segura."
+    },
+    {
+      "id": "OX-32",
+      "phase": "Analítica",
+      "deliverable": "Tendencias comparables, barras, apiladas y circular",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/orbit-activity-charts.tsx",
+        "app/components/orbit-chart.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-33",
+      "phase": "Analítica",
+      "deliverable": "Informes y exportación completa",
+      "implementation": "partial",
+      "evidence": [
+        "lib/orbit-report-server.ts",
+        "app/components/orbit-business-panel.tsx",
+        "lib/orbit-analytics-view.ts",
+        "lib/orbit-report.ts",
+        "lib/business-intelligence/export.mjs",
+        "app/analytics/export/route.ts",
+        "tests/orbit-x-personal-xlsx.test.mjs",
+        "tests/orbit-x-personal-report-i18n.test.mjs",
+        "docs/orbit-x/workstreams/00-master-integration.md",
+        "lib/business-intelligence/http-export.mjs",
+        "tests/business-intelligence-http.test.mjs",
+        "docs/orbit-x/ORG-COMPARISON-20261028.md"
+      ],
+      "note": "CSV/Excel personales comparten autorización de sesión, filas canónicas, rechazo de información parcial y traducción fija por idioma. Las exportaciones BI empresariales rechazan parámetros desconocidos y detalle en vivo sin permisos antes de consultar datos, y verifican los cinco campos de ambos periodos UTC antes de generar CSV o Excel. Continúan pendientes los informes segmentados seguros y la certificación Next/CI; estado partial."
+    },
+    {
+      "id": "OX-34",
+      "phase": "Prisma",
+      "deliverable": "Panel con capítulos e intentos reales",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/orbit-prisma-panel.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-35",
+      "phase": "Prisma",
+      "deliverable": "Reutilización de proyección autorizada acotada",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/experience/tree-projection.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-36",
+      "phase": "Prisma",
+      "deliverable": "Lienzo, zoom, minimapa y arrastre con interacción validada",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/experience/decision-tree.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-37",
+      "phase": "Prisma",
+      "deliverable": "Inspector y opciones conocidas plegables",
+      "implementation": "partial",
+      "evidence": [
+        "app/components/detroid/experience/decision-inspector.tsx",
+        "app/components/detroid/experience/decision-inspector-model.ts",
+        "app/components/detroid/experience/experience-surface.tsx"
+      ],
+      "note": "Inspector conectado con contexto conocido, justificación, confianza declarada, estados simulados antes/después, comparación visual, efectos observados, riesgo narrativo y opciones actuales. Sigue pendiente una fuente autorizada de competencias por decisión. La etapa solo se muestra cuando el contrato la suministra.",
+      "implementedFields": [
+        "known_context",
+        "recorded_reason",
+        "declared_confidence",
+        "observed_snapshots_and_change",
+        "zero_centered_visual_comparison",
+        "observed_causal_effects_and_navigation",
+        "fictional_risk",
+        "current_known_options",
+        "optional_authorized_stage_display"
+      ],
+      "remainingContractFields": [
+        "per_decision_canonical_competency_links",
+        "authorized_stage_when_personal_reader_does_not_supply_it"
+      ]
+    },
+    {
+      "id": "OX-38",
+      "phase": "Prisma",
+      "deliverable": "Rediseño completo del comparador existente",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/experience/saved-attempt-comparison.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-39",
+      "phase": "Prisma",
+      "deliverable": "Rediseño completo del laboratorio corporativo",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/management-workbench.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-40",
+      "phase": "Prisma",
+      "deliverable": "Experiencia táctil por etapas en dispositivos",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/detroid/experience/decision-stages.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-41",
+      "phase": "Equipos",
+      "deliverable": "Roles simultáneos y lectores actuales preservados",
+      "implementation": "implemented",
+      "evidence": [
+        "lib/leadership-progress.ts"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-42",
+      "phase": "Equipos",
+      "deliverable": "Visibilidad de pares y controles en nueva experiencia",
+      "implementation": "implemented",
+      "evidence": [
+        "app/teams/[organizationId]/page.tsx",
+        "app/components/experience/team-peer-visibility-control.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-43",
+      "phase": "Equipos",
+      "deliverable": "Dashboards jerárquicos completos Orbit X",
+      "implementation": "implemented",
+      "evidence": [
+        "app/components/experience/leadership-dashboard.tsx"
+      ],
+      "note": "Código conectado en la rama; validación integrada se registra por separado."
+    },
+    {
+      "id": "OX-44",
+      "phase": "Equipos",
+      "deliverable": "Comparativas autorizadas sin inferencia",
+      "implementation": "partial",
+      "evidence": [
+        "app/analytics/analytics-screen.tsx",
+        "lib/orbit-business-comparison.ts",
+        "app/components/orbit-business-comparison.tsx",
+        "app/components/orbit-business-panel.tsx",
+        "tests/orbit-x-business-comparison.test.mjs",
+        "docs/orbit-x/ORG-COMPARISON-20261028.md",
+        "lib/orbit-bi-view.ts",
+        "app/components/orbit-surface.module.css"
+      ],
+      "note": "Comparativa autorizada de dos periodos UTC para cuatro métricas agregadas organizacionales en Analytics → Tendencias. Resumen de indicadores comparables, cobertura explícita y estados coherentes con el panel principal, incluso ante denominadores cero, cambios imposibles o datos ausentes. Traducciones EN/PT/FR. Comparativas por equipos/cohortes, QA visual y certificación Next/CI siguen pendientes; se conserva como partial. La comparativa empresarial ahora ofrece tabla en PC y tarjetas legibles en móvil (hasta 640 px), usando el mismo agregado autorizado y sin nuevas consultas."
+    },
+    {
+      "id": "OX-45",
+      "phase": "Android",
+      "deliverable": "Superficies y navegación web adaptadas a móvil",
+      "implementation": "partial",
+      "evidence": [
+        "app/components/mobile-tabs.tsx",
+        "app/components/detroid/experience/decision-stages.tsx",
+        "app/components/orbit-heatmap.tsx",
+        "app/components/orbit-mobility.tsx",
+        "app/components/orbit-surface.module.css",
+        "app/components/orbit-business-comparison.tsx",
+        "tests/orbit-x-business-comparison.test.mjs"
+      ],
+      "note": "Navegación y superficies móviles compartidas, ahora con tarjetas responsivas personales para mapa de calor y movilidad, selección ligada al alcance actual y filtros compactos. La adaptación integral de otras pantallas, el navegador nativo y Android siguen pendientes; sin cambio de implementación parcial. Analytics empresarial añadió tarjetas móviles responsivas para comparativas de cuatro indicadores sin duplicar permisos ni datos; PC conserva tabla e impresión."
+    }
+  ],
+  "codeSha": "3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079",
+  "baselineEstablishedAt": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5"
+}

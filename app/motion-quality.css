@@ -13,3 +13,24 @@ img{max-width:100%;image-rendering:auto}
 .public-comparison table{table-layout:fixed;width:100%;min-width:0}.public-comparison th,.public-comparison td{overflow-wrap:anywhere}
 @media(max-width:700px){.career-ladder,.public-feature-grid{grid-template-columns:1fr}.public-comparison th,.public-comparison td{padding:.55rem .25rem;font-size:.875rem}.public-comparison{overflow:visible}.notification-popover{position:fixed;inset:5rem 1rem auto;width:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Navigation feedback: slim bar while a clicked public link loads (transform/opacity only, GPU friendly). */
+html[data-nav-pending] body::before{content:"";position:fixed;inset:0 0 auto;height:3px;z-index:1000;pointer-events:none;background:var(--vivo-primary,#09634D);transform-origin:0 50%;animation:nav-progress 1.6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes nav-progress{from{transform:scaleX(0)}to{transform:scaleX(.85)}}
+/* Public page fallback shown while content streams in. */
+.public-loading{display:grid;gap:1rem;padding-block:3rem}
+.public-loading-block{background:var(--vivo-soft,#DCEBE4);border-radius:var(--radio-tarjeta,22px);min-height:9rem;animation:loading-pulse 1.2s ease-in-out infinite alternate}
+.public-loading-title{min-height:3.25rem;width:min(38rem,90%)}
+.public-loading-line{min-height:1.1rem;width:min(46rem,100%)}
+.public-loading-line.short{width:min(28rem,70%)}
+.public-loading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}
+@keyframes loading-pulse{from{opacity:.55}to{opacity:1}}
+@media(max-width:700px){.public-loading-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html[data-nav-pending] body::before{animation:none;transform:scaleX(.6)}.public-loading-block{animation:none;opacity:.8}}
+
+/* Mobile first-tap response; does not disable scrolling or pinch zoom. */
+@media (pointer:coarse) {
+  :where(a[href], button, summary, [role="button"], input[type="submit"], input[type="button"]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

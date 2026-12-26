@@ -1,0 +1,46 @@
+.root{display:grid;gap:17px;min-width:0;color:var(--text)}
+.root *{box-sizing:border-box}
+.section{display:grid;gap:12px;border:1px solid var(--user-border,var(--suite-line,color-mix(in srgb,var(--text) 12%,transparent)));background:var(--user-surface,var(--surface,#fff));border-radius:12px;padding:clamp(12px,2vw,20px)}
+.heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.heading h3{margin:0;font-size:1.15rem}.heading p,.note{margin:0;font-size:.85rem;opacity:.85;line-height:1.5}
+.heading a,.form button,.row a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid var(--accent,#278f73);border-radius:11px;background:color-mix(in srgb,var(--accent,#278f73) 12%,var(--surface,#fff));color:var(--text);font-weight:750;text-decoration:none}
+.form{display:grid;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:grid;gap:6px;font-size:.87rem;font-weight:700;min-width:0}
+.fields :is(select,input){width:100%;min-height:43px;color:var(--text);background:var(--surface,#fff);border:1px solid var(--user-border,var(--suite-line,#ccc));padding:9px;border-radius:10px}
+.form button{font:inherit;cursor:pointer;justify-self:start;background:var(--accent,#278f73);color:var(--on-accent,#fff)}
+.form button:disabled{opacity:.5;cursor:default}
+.notice{border:1px solid var(--accent,#278f73);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--accent,#278f73) 9%,var(--surface,#fff));font-size:.85rem}
+.warning{border-color:var(--user-border,var(--suite-line,#ccc))}
+.tableScroll{overflow-x:auto;max-width:100%}
+.table{width:100%;border-collapse:collapse;min-width:540px;font-size:.82rem}
+.table :is(th,td){border-bottom:1px solid var(--user-border,var(--suite-line,#ccc));padding:12px 8px;text-align:start}
+.table th{font-weight:800}.table td{font-variant-numeric:tabular-nums}
+.root :focus-visible{outline:3px solid var(--accent,#278f73);outline-offset:3px}
+@media(max-width:640px){.fields{grid-template-columns:1fr}.form button{width:100%}.section{padding:13px}}
+/* Garciloga Vision 3.0 · module-specific finish / app/components/enterprise/enterprise-course-operations.module.css
+   Visual only; preserve roles, graph geometry, statuses and real data. */
+.root{
+ --v3m-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3m-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));
+ --v3m-depth:0 0 0 1px var(--v3m-line),0 18px 39px -29px color-mix(in srgb,var(--v3m-ink) 29%,transparent);
+ min-width:0;
+}
+.root :is(.section){border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:var(--v3m-depth);min-width:0}
+.root :is(.heading) :is(h1,h2,h3){
+ font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+ letter-spacing:-.029em;line-height:1.2;text-wrap:balance;
+}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+.root :is(.tableScroll){max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media screen and (min-width:1100px){.root{max-width:100%; }}
+@media screen and (max-width:700px){
+ .root{min-width:0}
+ .root :is(.section){border-radius:12px}
+ .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
+ .root :is(.tableScroll){-webkit-overflow-scrolling:touch}
+}
+@media (prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media (forced-colors:active){.root :is(.section){box-shadow:none;border:1px solid CanvasText}}

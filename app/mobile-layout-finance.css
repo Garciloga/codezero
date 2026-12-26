@@ -1,0 +1,60 @@
+/* Public navigation and finance: controls keep their intrinsic size; data never breaks mid-word. */
+html[data-design="vivo"] .vivo-content .finops-page .finance-nav {
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;
+  max-width:100%;overflow-x:auto;padding:4px 0 14px;
+  overscroll-behavior-inline:contain;scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content .finops-page .finance-nav .btn {
+  flex:0 0 auto;width:auto;min-width:max-content;min-height:44px;
+  padding:10px 14px;border-radius:10px;font-size:.875rem;line-height:1.35;
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;box-shadow:none;
+}
+html[data-design="vivo"] .vivo-content .finops-page .finance-nav a[aria-current="page"] {
+  background:var(--vivo-primary);color:var(--user-accent-foreground,#fff);
+  border-color:var(--vivo-primary);box-shadow:none;
+}
+html[data-design="vivo"] .finops-page h1 {font-size:clamp(1.65rem,3vw,2.25rem);line-height:1.18;overflow-wrap:normal;word-break:normal;}
+html[data-design="vivo"] .finops-page .pill {border-radius:8px;font-size:.75rem;padding:6px 10px;line-height:1.4;}
+html[data-design="vivo"] .finops-page .btn {min-height:44px;padding:10px 14px;border-radius:10px;font-size:.875rem;line-height:1.4;overflow-wrap:normal;word-break:normal;}
+html[data-design="vivo"] .finops-page :is(td,th) {overflow-wrap:normal;word-break:normal;font-size:.875rem;white-space:nowrap;vertical-align:top;}
+html[data-design="vivo"] .finops-page div[style*="overflow"] {max-width:100%;overscroll-behavior-inline:contain;}
+html[data-design="vivo"] .finops-page div[style*="overflow"]>table {min-width:760px;table-layout:auto;}
+html[data-design="vivo"] .finops-page table td {font-variant-numeric:tabular-nums;}
+html[data-design="vivo"] .finops-page table td :is(p,ul) {white-space:normal;min-width:180px;}
+@media(max-width:900px) {
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    grid-template-areas:"brand language" "auth menu";
+    align-items:center;gap:8px 12px;padding:12px 16px;min-height:0;width:100%;box-sizing:border-box;
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-brand {grid-area:brand;min-width:0;width:100%;max-width:160px;margin:0;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .brand-logo {display:block;width:100%;height:auto;max-height:40px;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-desktop-nav {display:none;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-auth {grid-area:auth;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 10px;margin:0;width:auto;min-width:0;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-auth :is(a,.btn) {font-size:.8125rem;line-height:1.3;min-height:44px;padding:10px 12px;width:auto;max-width:100%;border-radius:10px;overflow-wrap:normal;word-break:normal;white-space:normal;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-mobile-menu {grid-area:menu;display:block;width:100% !important;min-width:0;margin:0;position:relative;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-mobile-menu summary {display:flex;align-items:center;justify-content:space-between;gap:6px;box-sizing:border-box;min-height:44px;width:100%;padding:10px 12px;border-radius:10px;font-size:.8125rem;line-height:1.3;overflow:visible;overflow-wrap:normal;word-break:normal;white-space:normal;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .language-selector {grid-area:language;display:block;min-width:0;max-width:100%;width:100%;margin:0;padding:0;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .language-selector select {box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;height:44px;padding:8px 26px 8px 10px;border-radius:10px;font-size:.8125rem;line-height:1.3;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .language-selector label {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .language-review-state {display:none;}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout .public-mobile-menu[open] .public-nav {position:absolute;inset:calc(100% + 8px) 0 auto auto;width:min(82vw,320px);box-sizing:border-box;z-index:60;}
+  html[data-design="vivo"] .public-site .wrap.public-home {box-sizing:border-box;width:100%;max-width:100%;margin-inline:0;padding-inline:16px;}
+  html[data-design="vivo"] .public-site .public-home .public-hero {box-sizing:border-box;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;margin-inline:0;padding:24px 20px;gap:24px;border-radius:12px;}
+  html[data-design="vivo"] .public-site .public-home .public-hero h1 {font-size:clamp(1.8rem,7.4vw,2.5rem);line-height:1.12;max-width:none;overflow-wrap:normal;word-break:normal;}
+  html[data-design="vivo"] .public-site .public-home .public-hero>div>p {font-size:1rem;line-height:1.55;}
+  html[data-design="vivo"] .public-site .public-home .public-hero .public-eyebrow {font-size:.75rem;line-height:1.5;}
+  html[data-design="vivo"] .public-site .public-home .public-actions .btn {min-height:44px;padding:10px 14px;border-radius:12px;font-size:.875rem;line-height:1.4;}
+  html[data-design="vivo"] .finops-page>.card {margin-block:16px;padding:18px;}
+  html[data-design="vivo"] .finops-page>.grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  html[data-design="vivo"] .finops-page .finance-ledger {display:block;min-width:0 !important;width:100%;}
+  html[data-design="vivo"] .finance-ledger thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  html[data-design="vivo"] .finance-ledger tbody {display:grid;gap:12px;}
+  html[data-design="vivo"] .finance-ledger tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:16px;border:1px solid var(--ds-line-color);border-radius:12px;}
+  html[data-design="vivo"] .finops-page .finance-ledger td {display:block;min-width:0;padding:0;border:0;white-space:nowrap;line-height:1.5;}
+  html[data-design="vivo"] .finance-ledger td::before {content:attr(data-label);display:block;font-size:.75rem;font-weight:500;color:var(--vivo-muted);margin-bottom:3px;white-space:normal;}
+  html[data-design="vivo"] .finops-page .finance-ledger td:nth-child(3) {grid-column:1/-1;white-space:normal;overflow-wrap:break-word;}
+}
+@media(max-width:360px) {
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout:has(a[href="/login?modo=registro"]) {grid-template-areas:"brand language" "auth auth" "menu menu";}
+}

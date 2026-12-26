@@ -1,0 +1,189 @@
+.root{
+ --tree-paper:var(--user-surface,#fff);--tree-ink:var(--user-text,#152033);
+ --tree-muted:var(--user-muted,#475467);--tree-border:var(--user-border,#cbd5e1);
+ --tree-tint:var(--user-tint,#eaf1ef);--tree-accent:var(--user-accent,#09634d);
+ max-width:100%;min-width:0;overflow-wrap:anywhere;border:1px solid var(--tree-border);
+ border-radius:1.1rem;padding:clamp(.8rem,2vw,1.5rem);background:var(--tree-paper);color:var(--tree-ink)
+}
+:global(html[data-appearance="dark"]) .root,:global([data-theme="dark"]) .root{--tree-accent:var(--vivo-positive,var(--user-accent))}
+.root *{box-sizing:border-box}
+.heading h2{font:700 clamp(1.4rem,2.5vw,2rem)/1.15 var(--font-orbit-heading),var(--fuente-titulo);margin:.4rem 0}
+.heading p{line-height:1.6;max-width:72ch}
+.kicker{font-size:.76rem;font-weight:800;letter-spacing:.11em;color:var(--tree-accent)}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+.root button{font:inherit;min-height:44px;max-width:100%;white-space:normal;border-radius:.65rem;cursor:pointer}
+.toolbar button,.textPagination button{padding:.6rem .8rem;color:var(--tree-ink);background:var(--tree-paper);border:1px solid var(--tree-border)}
+.toolbar button:hover:not(:disabled),.textPagination button:hover:not(:disabled){background:var(--tree-tint);border-color:var(--tree-accent)}
+.root button:disabled{opacity:.5;cursor:not-allowed}
+.root :focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+.toolbar output{min-width:3.4rem;text-align:center;font-variant-numeric:tabular-nums}
+.help,.windowCounter,.disclaimer{font-size:.875rem;color:var(--tree-muted);line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;margin:.9rem 0;font-size:.82rem;color:var(--tree-ink)}
+.legend span{display:flex;align-items:center;gap:.45rem}
+.pathKey,.causalKey{width:28px;border-top:3px solid var(--tree-accent);display:inline-block}
+.causalKey{border-top-style:dashed}
+.canvasLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:18px;align-items:start}
+.canvasArea{min-width:0}
+.viewport{position:relative;max-width:100%;min-width:0;width:100%;height:clamp(360px,46vw,560px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--tree-border);border-radius:1rem;background:radial-gradient(circle,var(--tree-border) 1px,transparent 1px) 0 0/20px 20px,var(--tree-tint);scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab}
+.viewport:active{cursor:grabbing}
+.minimap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--tree-border);padding:10px;border-radius:12px;margin-top:10px;font-size:.75rem}
+.minimap .minimapControl{flex:0 1 240px;width:min(240px,100%);height:96px;min-height:96px;padding:0;overflow:hidden;cursor:crosshair;border:1px solid var(--tree-border);background:var(--tree-tint);border-radius:10px}
+.minimap .minimapControl:hover{border-color:var(--tree-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--tree-accent) 15%,transparent)}
+.overview{display:block;width:100%;height:100%;color:var(--tree-accent);border:0;background:var(--tree-tint)}
+.minimap>div{display:flex;gap:6px;overflow:auto;max-width:100%}
+.minimap button{flex:0 0 44px;width:44px;padding:4px;border:1px solid var(--tree-border);background:var(--tree-tint);color:var(--tree-ink)}
+.minimap button[aria-pressed=true]{border-color:var(--tree-accent);box-shadow:inset 0 -3px var(--tree-accent)}
+.availableChoice{position:absolute;display:grid;gap:5px;padding:10px;border:1px dashed var(--tree-accent);background:var(--tree-paper);border-radius:12px;font-size:.75rem;max-height:62px;overflow:auto}
+.availableChoice small{color:var(--tree-muted);font-size:.65rem}
+.scaledFrame{position:relative;max-width:none}
+.world{position:absolute;top:0;left:0;transform-origin:top left}
+.connections{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.pathLine{animation:orbitConnectionReveal .35s ease both;stroke:var(--tree-accent);stroke-width:3.4;stroke-linecap:round}
+.causalLine{stroke:var(--tree-accent);stroke-dasharray:7 5;stroke-width:2.5;stroke-linecap:round}
+.arrow{fill:var(--tree-accent)}
+.node{transition:border-color .2s,box-shadow .2s;animation:orbitNodeReveal .25s ease both;position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:.9rem;text-align:left;color:var(--tree-ink);background:var(--tree-paper);border:2px solid var(--tree-border);box-shadow:0 6px 18px rgba(0,0,0,.075);overflow:hidden}
+.node strong{width:100%;font-size:.95rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ordinal{font-size:.75rem;font-weight:700;color:var(--tree-muted)}
+.choice{font-size:.78rem;line-height:1.2;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node[data-active="true"]{border-color:var(--tree-accent);box-shadow:inset 0 0 0 1px var(--tree-accent),0 8px 20px rgba(0,0,0,.12)}
+.node[data-current="true"] .ordinal{color:var(--tree-accent)}
+.textAlternative{margin-top:1rem;border-top:1px solid var(--tree-border);padding-top:.6rem}
+.textAlternative summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.textAlternative li{line-height:1.55;margin:.8rem 0;padding-left:.35rem}
+.textPagination{display:flex;gap:.5rem;flex-wrap:wrap}
+.disclaimer{padding-top:.6rem}
+.empty{background:var(--tree-tint);border:1px dashed var(--tree-border);padding:1rem;border-radius:.7rem}
+/* Stage view uses the same selected decision and inspector as the canvas. */
+.viewSwitcher{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.viewSwitcher button{padding:.65rem 1rem;border:1px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.viewSwitcher button[aria-pressed=true]{border-color:var(--tree-accent);background:var(--tree-tint);box-shadow:inset 0 -3px var(--tree-accent);font-weight:700}
+.stages{min-width:0;border:1px solid var(--tree-border);border-radius:1rem;padding:1rem;background:var(--tree-tint)}
+.stageIntro{font-size:.85rem;line-height:1.6;color:var(--tree-muted);margin-top:0}
+.stages ol{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,320px);gap:12px;list-style:none;padding:4px;margin:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scroll-snap-type:x proximity}
+.stages li{min-width:0;scroll-snap-align:center}
+.stage{width:100%;height:100%;display:flex;gap:14px;align-items:flex-start;text-align:start;padding:16px;border:2px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.stage[aria-pressed=true]{border-color:var(--tree-accent);box-shadow:inset 3px 0 var(--tree-accent)}
+.stageOrdinal{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--tree-accent);color:var(--tree-accent);font-variant-numeric:tabular-nums;font-weight:700}
+.stageContent{display:grid;gap:8px;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.stageContent small{color:var(--tree-muted)}
+.stageContent>span{font-size:.85rem}
+@media(max-width:1100px){.canvasLayout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.root{padding:.75rem}.toolbar button{flex:1 1 42%;min-width:0}.toolbar output{flex:0 0 auto}.viewport{height:360px}}
+@media(prefers-reduced-motion:reduce){.root *,.root *::before,.root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+@keyframes orbitConnectionReveal{from{opacity:0}to{opacity:1}}
+@keyframes orbitNodeReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Spatial focus without new global tokens or preference overrides. */
+.node:hover:not(:disabled){border-color:var(--tree-accent);box-shadow:0 12px 24px color-mix(in srgb,var(--tree-accent) 16%,transparent)}
+.minimap .minimapControl:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+
+/* Recorded causal links are visually distinct; highlighting never implies severity. */
+.causalFilters{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+.causalFilters button{padding:.55rem .75rem;border:1px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.causalFilters button[aria-pressed=true]{border-color:var(--tree-accent);background:var(--tree-tint);box-shadow:inset 0 -3px var(--tree-accent);font-weight:700}
+.causalFilters output{margin-inline-start:auto;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.causalSelected{stroke:var(--tree-accent);stroke-width:4.2;stroke-dasharray:9 4;stroke-linecap:round;filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--tree-accent) 30%,transparent))}
+.node[data-causal-related=true]:not([data-active=true]){border-style:dashed;border-color:var(--tree-accent)}
+@media(max-width:560px){.causalFilters button{flex:1 1 28%;min-width:0}.causalFilters output{width:100%;text-align:start}}
+
+/* Shared page selection with inspector; show only authorized current labels. */
+.choicePager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper)}
+.choicePager button{padding:.55rem .8rem;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint)}
+.choicePager button:not(:disabled):hover{border-color:var(--tree-accent)}
+.choicePager output{font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ .stages{padding:.55rem}
+ .stages ol{grid-auto-columns:minmax(82%,1fr);gap:8px}
+ .stage{padding:12px;gap:10px}
+ .choicePager button{flex:1 1 30%}
+ .choicePager output{order:-1;flex:1 1 100%;text-align:center}
+}
+
+/* Keep focus visible when a keyboard or touch selection crosses the bounded window. */
+.stage{scroll-margin-inline:12px}
+.stage:focus-visible,.node:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+@media (hover:none) and (pointer:coarse){
+ .stage,.node{touch-action:manipulation}
+ .stages ol{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
+}
+
+/* Mobile stage view includes only the current, server-authorized choice labels. */
+.stageStack{display:grid;gap:12px;min-width:0}
+.stageChoices{border:1px solid var(--tree-border);border-radius:12px;padding:clamp(12px,2vw,18px);background:var(--tree-paper);min-width:0}
+.stageChoices header{margin-bottom:12px}
+.stageChoices h3{font-size:1rem;margin:0 0 4px;line-height:1.4}
+.stageChoices header p{font-size:.82rem;color:var(--tree-muted);margin:0;line-height:1.5}
+.stageChoices ol{list-style:decimal;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 12px;padding-inline-start:24px;margin:0}
+.stageChoices li{min-width:0;overflow-wrap:anywhere;border:1px dashed var(--tree-border);padding:10px;border-radius:9px;line-height:1.5}
+.viewport{touch-action:pan-x pan-y pinch-zoom}
+
+/* Direct navigation touches only already-authorized node indices. */
+.jumpForm{display:flex;gap:7px;align-items:center;flex-wrap:wrap;border:1px solid var(--tree-border);border-radius:12px;padding:6px;background:var(--tree-paper);min-width:0}
+.jumpForm label{font-size:.78rem;font-weight:650;color:var(--tree-muted);line-height:1.35}
+.jumpForm input{font:inherit;font-variant-numeric:tabular-nums;flex:0 1 86px;min-width:0;max-width:112px;min-height:44px;border:1px solid var(--tree-border);border-radius:8px;background:var(--tree-paper);color:var(--tree-ink);padding:8px}
+.jumpForm input[aria-invalid=true]{border-width:2px;border-color:var(--tree-accent)}
+.jumpForm button{border-color:var(--tree-border);background:var(--tree-tint);color:var(--tree-ink)}
+.jumpForm .jumpError{flex-basis:100%;font-size:.78rem;color:var(--tree-ink);font-weight:700}
+@media(max-width:560px){.jumpForm{flex:1 1 100%;gap:10px}.jumpForm label{flex:1 1 100%}.jumpForm input{flex:1 1 80px}.jumpForm button{flex:1 0 80px}}
+
+/* Keyboard/touch alternative to the SVG-only observed causal lines. */
+.causalNavigator{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper);padding:5px 10px;margin:.75rem 0}
+.causalNavigator summary{cursor:pointer;font-weight:750;min-height:44px;display:list-item;padding:10px;line-height:1.45}
+.causalNavigator>p{color:var(--tree-muted);font-size:.84rem;line-height:1.5;margin:4px 10px 10px}
+.causalNavigator ol{display:grid;gap:8px;list-style:decimal;margin:4px 10px 10px;padding-inline-start:25px}
+.causalNavigator li{padding:10px;border:1px solid var(--tree-border);border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.causalNavigator button{min-height:44px;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint);padding:6px 10px;text-align:start;margin:3px;border-radius:9px}
+.causalNavigator button:hover{border-color:var(--tree-accent)}
+@media(max-width:560px){.causalNavigator button{width:100%;margin:4px 0}.causalNavigator li>span[aria-hidden]{display:none}}
+
+/* A possible choice is NOT an observed cause. Use a neutral dotted connector,
+ * with no causal arrowhead, severity color or implied future outcome. */
+.choiceLine{stroke:var(--tree-muted);stroke-width:2.1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.8}
+.choiceKey{width:28px;display:inline-block;border-top:3px dotted var(--tree-muted)}
+@media(prefers-contrast:more){.choiceLine{stroke-width:3;opacity:1}.choiceKey{border-top-width:4px}}
+
+/* Phone controls stay tappable but never inherit oversized dashboard typography. */
+.root button{font-family:var(--font-ui),var(--fuente-cuerpo),sans-serif;font-size:.875rem;line-height:1.35;overflow-wrap:normal;word-break:normal}
+@media(max-width:560px){
+ .root{font-size:.9375rem}
+ .heading h2{font-size:clamp(1.25rem,5vw,1.6rem)}
+ .toolbar,.viewSwitcher{gap:.45rem}
+ .toolbar>button{flex:1 1 calc(50% - .45rem);min-width:0;padding:.55rem .6rem}
+ .viewSwitcher button{flex:1 1 45%;padding:.55rem .65rem}
+ .causalFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:stretch}
+ .causalFilters button{flex:none;width:100%;min-width:0;padding:.55rem .45rem;font-size:.8rem;white-space:normal}
+ .causalFilters button:nth-of-type(3){grid-column:1/-1}
+ .causalFilters output{grid-column:1/-1;width:100%;margin:0;line-height:1.4}
+ .jumpForm button{flex:0 0 auto;min-width:80px}
+ .minimap button{font-size:.8rem}
+ .stage{padding:12px;gap:10px}
+ .stageContent{line-height:1.4}
+}
+/* Garciloga Vision 3.0 · module-specific finish / app/components/detroid/experience/decision-tree.module.css
+   Visual only; preserve roles, graph geometry, statuses and real data. */
+.root{
+ --v3m-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3m-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));
+ --v3m-depth:0 0 0 1px var(--v3m-line),0 18px 39px -29px color-mix(in srgb,var(--v3m-ink) 29%,transparent);
+ min-width:0;
+}
+.root :is(.overview,.textAlternative){border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:var(--v3m-depth);min-width:0}
+.root :is(.heading) :is(h1,h2,h3){
+ font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+ letter-spacing:-.029em;line-height:1.2;text-wrap:balance;
+}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+
+@media screen and (min-width:1100px){.root{max-width:100%; }}
+@media screen and (max-width:700px){
+ .root{min-width:0}
+ .root :is(.overview,.textAlternative){border-radius:12px}
+ .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
+ 
+}
+@media (prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media (forced-colors:active){.root :is(.overview,.textAlternative){box-shadow:none;border:1px solid CanvasText}}
