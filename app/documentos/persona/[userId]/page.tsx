@@ -15,7 +15,7 @@ const ACTION: Record<string, string> = {
   UPLOADED: "Subió un documento", DOWNLOADED: "Descargó un documento", VISIBILITY_CHANGED: "Cambió la visibilidad", LOCKED: "Bloqueó un documento",
   UNLOCKED: "Desbloqueó un documento", MOVED: "Movió un documento", RENAMED: "Renombró un documento", DELETED: "Eliminó un documento",
   FOLDER_CREATED: "Creó una carpeta", FOLDER_RENAMED: "Renombró una carpeta", FOLDER_ARCHIVED: "Archivó una carpeta",
-  SIGNATURE_REQUESTED: "Pidió un acuse o una firma", SIGNATURE_CANCELLED: "Canceló una solicitud de firma", SIGNED: "Firmó un documento", ACKNOWLEDGED: "Confirmó recibo de un documento",
+  SIGNATURE_REQUESTED: "Pidió un acuse o una firma", SIGNATURE_CANCELLED: "Canceló una solicitud de firma", SIGNATURE_DECLINED: "Rechazó un acuse o una firma", SIGNED: "Firmó un documento", ACKNOWLEDGED: "Confirmó recibo de un documento",
 };
 
 /** Archivero de una persona. Sin acceso (otro equipo, otra empresa o no existe) responde igual: 404. */

@@ -97,7 +97,8 @@ export const leaderGuides:UsageGuide[]=[
    {q:'¿Cómo se organizan documentos por empleado?',a:'Abre Documentos › «Archiveros del equipo» y selecciona una persona. El archivero separa los documentos por empleado, con carpetas que el responsable autorizado puede crear, renombrar o archivar. El gerente o supervisor solo ve su equipo directo; un administrador puede ver personas de su organización según permisos.'},
    {q:'¿Cómo subo un documento al archivero de una persona?',a:'Usa el botón de subir archivo dentro del archivero. Se aceptan PDF, Word, Excel, JPG, PNG o HEIC, con un tamaño máximo según tu rol.'},
    {q:'¿Cómo pido a un colaborador que firme o acuse un documento?',a:'Sube el documento y luego, en «Pedir acuse o firma», elige el documento y «Qué necesitas» (Acuse de recibo o Firma electrónica simple) y pulsa «Enviar solicitud».'},
-   {q:'¿Quién puede borrar un documento con firma pendiente?',a:'Nadie mientras exista la solicitud: el documento queda visible para la persona y bloqueado, y lo que se firma es esa versión exacta.'}
+   {q:'¿Quién puede borrar un documento con firma pendiente?',a:'Nadie mientras exista la solicitud: el documento queda visible para la persona y bloqueado, y lo que se firma es esa versión exacta.'},
+   {q:'¿Cómo pido de nuevo una firma rechazada?',a:'Recibes un aviso y la solicitud aparece como «Rechazada». En el archivero de la persona, dentro de «Firmas y acuses», lees el «Motivo del rechazo». Con «Pedir de nuevo» se prepara una solicitud nueva con el mismo documento; la rechazada se conserva y no se puede reabrir.'}
   ],
   sections:[
    {heading:'Pasos',steps:['Abre Documentos › «Archiveros del equipo».','Busca a la persona y abre su archivero.','Crea carpetas, sube el documento y, si hace falta, pide acuse o firma.']},

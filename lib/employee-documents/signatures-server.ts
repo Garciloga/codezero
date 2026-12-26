@@ -6,11 +6,11 @@ import "server-only";
  */
 import {fail, loadFile, logActivity, resolveAccess, type Access, type DocActor, type Failure} from "./server.ts";
 import {
-  CONSENT_VERSION, canCancelRequest, canRequestSignature, canSignRequest, consentText, isOverdue, isSignatureKind,
-  parseDueOn, sanitizeMessage, sanitizeTitle, sanitizeTypedName, type SignatureKind, type SignatureStatus,
+  CONSENT_VERSION, canCancelRequest, canDeclineRequest, canRequestSignature, canSignRequest, consentText, isOverdue, isSignatureKind,
+  parseDueOn, sanitizeDeclineReason, sanitizeMessage, sanitizeTitle, sanitizeTypedName, type SignatureKind, type SignatureStatus,
 } from "./signatures-policy.ts";
 import {isUuid} from "../workspace-sandbox";
-import {doneReminder, newRequestReminder, type ReminderRequest} from "./signature-reminders.ts";
+import {declinedReminder, doneReminder, newRequestReminder, type ReminderRequest} from "./signature-reminders.ts";
 import {sendReminders} from "./signature-reminders-server.ts";
 
 /** Fecha de hoy en la zona horaria de la empresa (México), formato YYYY-MM-DD. */
@@ -19,13 +19,13 @@ export const todayMx = () => new Date().toLocaleDateString("en-CA", {timeZone: "
 export type SignatureRow = {
   id: string; fileId: string; fileName: string; kind: SignatureKind; title: string; message: string | null; status: SignatureStatus;
   requestedAt: string; requestedByName: string; dueOn: string | null; overdue: boolean;
-  completedAt: string | null; typedName: string | null; cancelledAt: string | null; signerId: string; signerName: string;
+  completedAt: string | null; typedName: string | null; cancelledAt: string | null; declinedAt: string | null; declineReason: string | null; signerId: string; signerName: string;
 };
 
-const REQUEST_COLUMNS = "id,signer_user_id,file_id,kind,title,message,file_name,requested_by,requested_at,due_on,status,completed_at,cancelled_at";
+const REQUEST_COLUMNS = "id,signer_user_id,file_id,kind,title,message,file_name,requested_by,requested_at,due_on,status,completed_at,cancelled_at,declined_at,decline_reason";
 type RequestDb = {
   id: string; signer_user_id: string; file_id: string; kind: SignatureKind; title: string; message: string | null; file_name: string;
-  requested_by: string; requested_at: string; due_on: string | null; status: SignatureStatus; completed_at: string | null; cancelled_at: string | null;
+  requested_by: string; requested_at: string; due_on: string | null; status: SignatureStatus; completed_at: string | null; cancelled_at: string | null; declined_at: string | null; decline_reason: string | null;
 };
 
 async function namesOf(admin: DocActor["admin"], org: string, ids: string[]): Promise<Map<string, string> | null> {
@@ -52,7 +52,7 @@ async function hydrate(admin: DocActor["admin"], org: string, rows: RequestDb[])
   return rows.map(r => ({
     id: r.id, fileId: r.file_id, fileName: r.file_name, kind: r.kind, title: r.title, message: r.message, status: r.status,
     requestedAt: r.requested_at, requestedByName: names.get(r.requested_by) ?? "—", dueOn: r.due_on, overdue: isOverdue(r.status, r.due_on, today),
-    completedAt: r.completed_at, typedName: typed.get(r.id) ?? null, cancelledAt: r.cancelled_at,
+    completedAt: r.completed_at, typedName: typed.get(r.id) ?? null, cancelledAt: r.cancelled_at, declinedAt: r.declined_at, declineReason: r.decline_reason,
     signerId: r.signer_user_id, signerName: names.get(r.signer_user_id) ?? "—",
   }));
 }
@@ -129,6 +129,35 @@ export async function completeSignature(a: Access, requestId: unknown, input: {t
   return {id: String(data)};
 }
 
+/** Rechaza un acuse o una firma. Solo la propia persona y con motivo; el SQL decide si seguía pendiente. No crea evidencia de firma. */
+export async function declineSignature(a: Access, requestId: unknown, input: {reason: unknown}): Promise<{id: string} | Failure> {
+  if (!isUuid(requestId)) return fail("NOT_FOUND", 404);
+  if (!canSignRequest(a.scope, a.actor.userId, a.target.userId)) return fail("NOT_FOUND", 404);
+  const reason = sanitizeDeclineReason(input.reason);
+  if (!reason) return fail("SIGNATURE_REASON_REQUIRED", 422);
+  const {data: r, error: readError} = await a.actor.admin.from("emp_doc_signature_requests").select("id,kind,title,status,requested_by")
+    .eq("organization_id", a.actor.org).eq("signer_user_id", a.target.userId).eq("id", requestId).maybeSingle();
+  if (readError) return fail("SIGNATURE_UNAVAILABLE", 503);
+  if (!r) return fail("SIGNATURE_NOT_FOUND", 404);
+  if (!canDeclineRequest(a.scope, a.actor.userId, a.target.userId, r.status as SignatureStatus)) return fail("SIGNATURE_NOT_PENDING", 409);
+  const {data, error} = await a.actor.admin.rpc("emp_doc_decline_signature", {
+    p_org: a.actor.org, p_request: String(r.id), p_signer: a.target.userId, p_reason: reason, p_actor_role: a.actor.role,
+  });
+  if (error) {
+    const m = error.message ?? "";
+    if (m.includes("EMP_DOC_SIGNATURE_NOT_PENDING")) return fail("SIGNATURE_NOT_PENDING", 409);
+    if (m.includes("EMP_DOC_SIGNATURE_REASON_REQUIRED")) return fail("SIGNATURE_REASON_REQUIRED", 422);
+    if (m.includes("EMP_DOC_SIGNATURE_NOT_FOUND")) return fail("SIGNATURE_NOT_FOUND", 404);
+    return fail("SIGNATURE_UNAVAILABLE", 503);
+  }
+  if (r.requested_by !== a.actor.userId) {
+    const notice: ReminderRequest = {id: String(r.id), organizationId: a.actor.org, signerId: a.target.userId, requesterId: String(r.requested_by),
+      kind: r.kind as SignatureKind, title: String(r.title), status: "DECLINED", requestedDay: todayMx(), dueOn: null};
+    await sendReminders(a.actor.admin, notice, [declinedReminder(notice)]); // best-effort
+  }
+  return {id: String(data)};
+}
+
 /** Cancela una solicitud pendiente. El documento queda bloqueado: gestión decide si lo desbloquea. */
 export async function cancelSignature(a: Access, requestId: unknown): Promise<{ok: true} | Failure> {
   if (!isUuid(requestId)) return fail("NOT_FOUND", 404);
@@ -137,10 +166,12 @@ export async function cancelSignature(a: Access, requestId: unknown): Promise<{o
   if (error) return fail("SIGNATURE_UNAVAILABLE", 503);
   if (!r) return fail("SIGNATURE_NOT_FOUND", 404);
   if (!canCancelRequest(a.scope, r.status as SignatureStatus)) return fail(r.status === "PENDING" ? "FORBIDDEN" : "SIGNATURE_NOT_PENDING", r.status === "PENDING" ? 403 : 409);
-  const {error: upError} = await a.actor.admin.from("emp_doc_signature_requests")
+  const {data: closed, error: upError} = await a.actor.admin.from("emp_doc_signature_requests")
     .update({status: "CANCELLED", cancelled_by: a.actor.userId, cancelled_at: new Date().toISOString()})
-    .eq("organization_id", a.actor.org).eq("id", r.id).eq("status", "PENDING");
+    .eq("organization_id", a.actor.org).eq("id", r.id).eq("status", "PENDING").select("id");
   if (upError) return fail("SIGNATURE_UNAVAILABLE", 503);
+  // Si la persona firmó o rechazó en ese instante, su decisión gana: no se registra una cancelación que no ocurrió.
+  if (!closed?.length) return fail("SIGNATURE_NOT_PENDING", 409);
   await logActivity(a, "SIGNATURE_CANCELLED", {fileId: String(r.file_id)}, {requestId: String(r.id)});
   return {ok: true};
 }

@@ -4,7 +4,8 @@
  * Reglas:
  *  - Solo gestión (team leader sobre su equipo directo, admin sobre la empresa) pide un acuse o una firma.
  *  - Solo la propia persona firma o acusa recibo, desde su sesión. Nadie firma por otra persona, ni siquiera un admin.
- *  - Gestión puede cancelar una solicitud pendiente. Una solicitud resuelta (firmada o cancelada) es definitiva.
+ *  - La propia persona también puede rechazar una solicitud pendiente, con un motivo de 5 a 500 caracteres.
+ *  - Gestión puede cancelar una solicitud pendiente. Una solicitud resuelta (firmada, rechazada o cancelada) es definitiva.
  *  - Lo que se firma es la versión exacta del documento (SHA-256) vigente al pedir la firma.
  *
  * Alcance honesto: es firma electrónica SIMPLE (confirmación con sesión + nombre escrito). No es e.firma ni constancia
@@ -13,12 +14,14 @@
 import type {Scope} from "./policy.ts";
 
 export type SignatureKind = "ACKNOWLEDGE" | "SIGN";
-export type SignatureStatus = "PENDING" | "COMPLETED" | "CANCELLED";
+export type SignatureStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "DECLINED";
 
 export const CONSENT_VERSION = "2026-11-v1";
 export const TYPED_NAME_MIN = 2;
 export const TYPED_NAME_MAX = 120;
 export const MAX_DUE_DAYS = 365;
+export const DECLINE_REASON_MIN = 5;
+export const DECLINE_REASON_MAX = 500;
 
 export const isSignatureKind = (v: unknown): v is SignatureKind => v === "ACKNOWLEDGE" || v === "SIGN";
 
@@ -40,6 +43,19 @@ export function canSignRequest(scope: Scope, actorUserId: string, signerUserId: 
 /** Cancelar una solicitud: gestión, y solo mientras esté pendiente. */
 export function canCancelRequest(scope: Scope, status: SignatureStatus): boolean {
   return isManagement(scope) && status === "PENDING";
+}
+
+/** Rechazar: la misma persona que podría firmar, y solo mientras esté pendiente. Nadie rechaza por otra persona. */
+export function canDeclineRequest(scope: Scope, actorUserId: string, signerUserId: string, status: SignatureStatus): boolean {
+  return canSignRequest(scope, actorUserId, signerUserId) && status === "PENDING";
+}
+
+/** Motivo del rechazo: obligatorio. Devuelve null si no llega a 5 caracteres o pasa de 500 (no se recorta en silencio). */
+export function sanitizeDeclineReason(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  // eslint-disable-next-line no-control-regex
+  const clean = raw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
+  return [...clean].length >= DECLINE_REASON_MIN && [...clean].length <= DECLINE_REASON_MAX ? clean : null;
 }
 
 /** Texto de consentimiento que se muestra y se guarda tal cual junto con la evidencia. */
@@ -117,6 +133,7 @@ export const SIGNATURE_ERRORS: Record<string, string> = {
   SIGNATURE_FILE_CHANGED: "El documento cambió o ya no existe. Pide una nueva solicitud.",
   SIGNATURE_NAME_REQUIRED: "Escribe tu nombre completo para firmar.",
   SIGNATURE_ALREADY_PENDING: "Este documento ya tiene una solicitud pendiente para esa persona.",
+  SIGNATURE_REASON_REQUIRED: "Escribe el motivo del rechazo, de 5 a 500 caracteres.",
   CANNOT_REQUEST_SELF: "No puedes pedirte una firma a ti mismo.",
   INVALID_KIND: "Elige si es acuse de recibo o firma.",
   INVALID_DUE_DATE: "La fecha límite debe ser de hoy a un año.",

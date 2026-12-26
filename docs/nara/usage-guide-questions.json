@@ -1101,6 +1101,14 @@
       "guide": "firmar-documentos"
     },
     {
+      "question": "¿Cómo rechazo una firma?",
+      "guide": "firmar-documentos"
+    },
+    {
+      "question": "¿Cómo pido de nuevo una firma rechazada?",
+      "guide": "carpetas-y-documentos-del-equipo"
+    },
+    {
       "question": "¿Dónde está el laboratorio experimental de Nara?",
       "guide": "laboratorio-experimental-nara"
     },

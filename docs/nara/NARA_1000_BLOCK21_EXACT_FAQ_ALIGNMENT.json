@@ -9,7 +9,7 @@
   "guideFiles": [
     {
       "path": "lib/usage-guides/employee.ts",
-      "blobSha": "27907dfdcf2fae88b19f3c1d8b8f5baa63991ab9"
+      "blobSha": "e79695b48eb4476b9b89b4d79fe30c0206c661c4"
     },
     {
       "path": "lib/usage-guides/learning.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "lib/usage-guides/leaders.ts",
-      "blobSha": "615c9646820e99fe67c289c295edb31ec88a759e"
+      "blobSha": "3d884ad1465fbcc1b201f9b38d29b108defd6a64"
     },
     {
       "path": "lib/usage-guides/admin.ts",
@@ -160,7 +160,7 @@
       "categoryId": 13,
       "sourceGuideUrl": "https://garciloga.com/guias/mis-documentos",
       "guideSlug": "mis-documentos",
-      "guideBlobSha": "27907dfdcf2fae88b19f3c1d8b8f5baa63991ab9",
+      "guideBlobSha": "e79695b48eb4476b9b89b4d79fe30c0206c661c4",
       "sourceFile": "lib/usage-guides/employee.ts",
       "sourceLine": 131,
       "faqQuestion": "¿Cuál es el tamaño máximo permitido por archivo?",
@@ -176,7 +176,7 @@
       "categoryId": 13,
       "sourceGuideUrl": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
       "guideSlug": "carpetas-y-documentos-del-equipo",
-      "guideBlobSha": "615c9646820e99fe67c289c295edb31ec88a759e",
+      "guideBlobSha": "3d884ad1465fbcc1b201f9b38d29b108defd6a64",
       "sourceFile": "lib/usage-guides/leaders.ts",
       "sourceLine": 97,
       "faqQuestion": "¿Cómo se organizan documentos por empleado?",
