@@ -4,7 +4,7 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {coverageRisks,riskScore,riskLevel} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,MemberSelect,Empty,Pill,base,s,fmtDate} from '../ui';
 import {saveCriticalRole,deleteCriticalRole,recordAbsence,deleteAbsence,evaluateCoverage} from '../actions';
-import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
+import { Button, DatePicker, MultiSelect, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const RISK:Record<string,string>={no_backup:'Sin suplente designado',all_absent:'Titular y suplentes ausentes hoy',no_plan:'Sin plan de sustitución',no_knowledge:'Sin conocimiento documentado'};
@@ -23,11 +23,11 @@ export default async function CoveragePage({params,searchParams}:Props){
   <TextField label="Clave de puesto" name="position_key" defaultValue={role?.position_key??''} />
   <Select label="Criticidad" name="criticality" defaultValue={role?.criticality??'medium'} options={[{ id: "low", label: "Baja" }, { id: "medium", label: "Media" }, { id: "high", label: "Alta" }]} />
   <MemberSelect name="holder_id" members={members} label="Titular" value={role?.holder_id} t={t}/>
-  <Select label="Suplentes designados" name="backup_ids" defaultValue={role?.backup_ids??[]} options={[...members.map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
+  <MultiSelect label="Suplentes designados" name="backup_ids" defaultValue={role?.backup_ids??[]} options={[...members.map((m) => ({ id: String(m.user_id), label: String(m.display_name) }))]} />
   <TextField label="Competencias requeridas (separadas por coma)" name="competencies" defaultValue={(role?.competencies??[]).join(', ')} />
   <TextField label="Procesos que cubre (separados por coma)" name="processes" defaultValue={(role?.processes??[]).join(', ')} />
   <TextArea label="Plan de sustitución" name="substitution_plan" maxLength={4000} defaultValue={role?.substitution_plan??''} />
-  <Select label="Conocimiento documentado" name="knowledge_article_ids" defaultValue={role?.knowledge_article_ids??[]} options={[...(arts.data??[]).map((a) => ({ id: String(a.id), label: String(a.title) }))]} />
+  <MultiSelect label="Conocimiento documentado" name="knowledge_article_ids" defaultValue={role?.knowledge_article_ids??[]} options={[...(arts.data??[]).map((a) => ({ id: String(a.id), label: String(a.title) }))]} />
   <Button type="submit">{t('common.save')}</Button></form>;
  return <Shell org={org} company={c.companyName} active="coverage" t={t} title="Garciloga Coverage" search={sp}>
   <p className={s.muted} role="note">{t('coverage.disclaimer')}</p>

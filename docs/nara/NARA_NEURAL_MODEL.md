@@ -224,3 +224,11 @@ Las guías cambiaron desde el último artefacto. Candidato reentrenado y evaluad
 reemplazar `ranker-v1.json`: 122/122 no vistas, 333/333 de regresión, 0 regresiones y
 0 fallas de seguridad en 9 casos. Pesos: `115a42e999871e269da387856a88ff72523321a2382f21a8b277e3c9bdf67f70`.
 `productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.
+
+## Corpus de guías al 26 de diciembre de 2026
+
+Se agregaron las guías `business-operations`, `business-intelligence` y `nara-y-knowledge`, y se precisó
+`preguntarle-a-nara`. Candidato reentrenado y evaluado antes de reemplazar `ranker-v1.json`: 127/127 no vistas,
+338/338 de regresión, 0 regresiones y 0 fallas de seguridad en 9 casos. Pesos:
+`fcd026f677b8b2904f1444b30219a4ad81650de9e2eb1222af64e78880c89961`.
+`productionApproved`, `autoPublish` y `privateData` siguen en `false`: no se activa en producción.

@@ -4,6 +4,8 @@ import {getServerUser} from './supabase-server';
 import {companyContext,companyCapacity} from './company-server';
 import {operationsEnabled} from './operations-feature';
 import {retentionAlerts,type OrgSignal,type LearnerSignal,type DealSignal} from './retention-alerts';
+import {businessModuleReleased} from './business-operations/release';
+import {runBusinessAlerts} from './business-operations/alerts-job.mjs';
 import {customerAdoptionAlerts,type CustomerUsageSnapshot} from './crm-customer-adoption';
 /** Platform staff (Garciloga owner/admin) for CRM, retention and beta administration. */
 export async function operationsStaff(){
@@ -75,9 +77,13 @@ export async function companyImportContext(org:string){
   linkedEmployeeNumbers:linked.map(e=>String(e.employee_number??'')).filter(Boolean),
  };
 }
-/** Daily job: compute and store retention alerts, then purge expired operational data. */
+/**
+ * Daily job: overdue-work notices of Business Operations, then retention alerts and the purge of expired data.
+ * Business alerts go first and never throw, so neither part can stop the other.
+ */
 export async function runOperationsJob(now=Date.now()){
  const admin=createAdminSupabase();
+ const businessAlerts=await runBusinessAlerts(()=>admin.rpc('business_ops_scan_alerts_system'),{enabled:businessModuleReleased('operations')});
  const [orgs,learners,deals]=await Promise.all([
   admin.rpc('retention_org_signals'),admin.rpc('retention_learner_signals'),
   admin.from('crm_accounts').select('id,stage,next_step_at,updated_at').not('stage','in','(won,lost)')]);
@@ -97,5 +103,5 @@ export async function runOperationsJob(now=Date.now()){
  }
  const recorded=await admin.rpc('record_retention_alerts',{p_alerts:alerts});if(recorded.error)throw Error('ALERTS_NOT_RECORDED');
  const purged=await admin.rpc('purge_operational_data');if(purged.error)throw Error('PURGE_FAILED');
- return {computed:alerts.length,inserted:recorded.data as number,purged:purged.data};
+ return {computed:alerts.length,inserted:recorded.data as number,purged:purged.data,businessAlerts};
 }

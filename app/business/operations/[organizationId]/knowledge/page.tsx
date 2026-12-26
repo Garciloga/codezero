@@ -4,9 +4,11 @@ import {opsTranslator} from '../../../../../lib/business-operations/i18n';
 import {articleFreshness,searchTerms} from '../../../../../lib/business-operations/domain.mjs';
 import {Shell,Card,Kpi,Hidden,Empty,Pill,base,s,fmtDate} from '../ui';
 import {createArticle} from '../actions';
+import NaraCompanyKnowledge from '../../../../components/nara-company-knowledge';
 import { Button, DatePicker, Select, TextArea, TextField } from "../../../../ui";
 
 type Props={params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
+const NARA_COPY=['intro','question','placeholder','ask','loading','sources','stale','none','sensitive','rate','error','privacy','openArticle'] as const;
 export default async function KnowledgePage({params,searchParams}:Props){
  const {organizationId}=await params;const c=await requireOps(organizationId);const t=opsTranslator(c.ctx.locale);const org=c.ctx.organizationId;
  const sp=await searchParams;const q=typeof sp.q==='string'?sp.q.slice(0,200):'';const dept=typeof sp.department==='string'?sp.department.slice(0,80):'';const kind=typeof sp.kind==='string'?sp.kind:'';
@@ -23,6 +25,7 @@ export default async function KnowledgePage({params,searchParams}:Props){
    <Kpi value={(all.data??[]).filter(a=>a.status==='in_review').length} label={t('status.in_review')}/>
    <Kpi value={(all.data??[]).filter(a=>articleFreshness(a)==='stale').length} label="Contenido obsoleto (revisión vencida)"/>
   </div>
+  {process.env.GARCILOGA_NARA_ENABLED==='1'&&<Card title={t('nara.title')} id="nara"><NaraCompanyKnowledge organizationId={org} copy={Object.fromEntries(NARA_COPY.map(k=>[k,t('nara.'+k)])) as Record<typeof NARA_COPY[number],string>}/></Card>}
   <div className={s.two}>
    <Card title="Biblioteca" id="lib">
     <form className={`${s.form}`} role="search" method="get">

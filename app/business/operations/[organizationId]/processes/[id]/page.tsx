@@ -8,7 +8,7 @@ import {Shell,Card,Kpi,Hidden,MemberSelect,Pill,base,s,fmtDate} from '../../ui';
 import {Comments,Audit} from '../../blocks';
 import {TaskList,type TaskRow} from '../task-list';
 import {createTask,cancelWorkflow} from '../../actions';
-import { Button, Checkbox, DatePicker, Select, TextField } from "../../../../../ui";
+import { Button, Checkbox, DatePicker, MultiSelect, Select, TextField } from "../../../../../ui";
 
 type Props={params:Promise<{organizationId:string;id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function WorkflowPage({params,searchParams}:Props){
@@ -40,7 +40,7 @@ export default async function WorkflowPage({params,searchParams}:Props){
       <MemberSelect name="assignee_id" members={members} label={t('common.owner')} t={t}/>
       <Select label="Prioridad" name="priority" defaultValue="normal" options={[...['low','normal','high','critical'].map((p) => ({ id: String(p), label: String(t('priority.'+p)) }))]} />
       <DatePicker label={t('common.due')} name="due_at" />
-      <Select label="Dependencias" name="depends_on" options={[...tasks.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
+      <MultiSelect label="Dependencias" name="depends_on" options={[...tasks.map((x) => ({ id: String(x.id), label: String(x.title) }))]} />
       <Checkbox className={s.inline} name="requires_approval">Requiere aprobación</Checkbox>
       <Button type="submit">{t('common.create')}</Button></form>
     </Card>
