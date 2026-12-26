@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "title": "Paráfrasis de preguntas públicas — evaluación complementaria de Nara",
+  "authored": "2026-11-16",
+  "purpose": "newly authored natural-language variations of already documented public FAQs",
+  "usage": "offline evaluation only; NEVER train or tune against these cases",
+  "independentHumanReviewed": false,
+  "blind": false,
+  "customerBankOverlaps": 0,
+  "developmentChallengeOverlaps": 0,
+  "source": "public usage guide FAQs",
+  "cases": [
+    {
+      "id": 1,
+      "question": "Se me olvidó registrar la comida de ayer, ¿cómo pido que la corrijan?",
+      "guide": "corregir-asistencia",
+      "faqIndex": 0
+    },
+    {
+      "id": 2,
+      "question": "¿A qué persona se envía la petición de arreglar una checada?",
+      "guide": "corregir-asistencia",
+      "faqIndex": 1
+    },
+    {
+      "id": 3,
+      "question": "¿Puedo marcar mi entrada cuando se corta el Wi-Fi?",
+      "guide": "modo-sin-conexion",
+      "faqIndex": 0
+    },
+    {
+      "id": 4,
+      "question": "¿Qué ocurre con la checada provisional cuando vuelve el internet?",
+      "guide": "modo-sin-conexion",
+      "faqIndex": 1
+    },
+    {
+      "id": 5,
+      "question": "¿En qué pantalla veo mis checadas del mes?",
+      "guide": "registrar-asistencia",
+      "faqIndex": 4
+    },
+    {
+      "id": 6,
+      "question": "¿Cuál es el botón para regresar a trabajar después de comer?",
+      "guide": "registrar-asistencia",
+      "faqIndex": 3
+    },
+    {
+      "id": 7,
+      "question": "¿Puedo tramitar tiempo extra por intervalos de quince minutos?",
+      "guide": "solicitar-horas-extra",
+      "faqIndex": 1
+    },
+    {
+      "id": 8,
+      "question": "¿En qué parte reviso si aceptaron mi petición de tiempo adicional?",
+      "guide": "solicitar-horas-extra",
+      "faqIndex": 3
+    },
+    {
+      "id": 9,
+      "question": "¿En qué sección firmo la hoja de horas que trabajé este mes?",
+      "guide": "firmar-horas-periodo",
+      "faqIndex": 0
+    },
+    {
+      "id": 10,
+      "question": "Mi hoja de tiempo tiene diferencias, ¿qué hago antes de firmarla?",
+      "guide": "firmar-horas-periodo",
+      "faqIndex": 1
+    },
+    {
+      "id": 11,
+      "question": "¿Qué botón uso para mandar una petición de días de vacaciones?",
+      "guide": "pedir-vacaciones",
+      "faqIndex": 0
+    },
+    {
+      "id": 12,
+      "question": "¿Cómo compruebo cuántos días de vacaciones aún puedo tomar?",
+      "guide": "pedir-vacaciones",
+      "faqIndex": 3
+    },
+    {
+      "id": 13,
+      "question": "¿Dónde está la evidencia de un documento que firmé?",
+      "guide": "comprobantes-de-firma",
+      "faqIndex": 0
+    },
+    {
+      "id": 14,
+      "question": "¿Qué datos se incluyen en la constancia de mi firma?",
+      "guide": "comprobantes-de-firma",
+      "faqIndex": 1
+    },
+    {
+      "id": 15,
+      "question": "¿A cuál sección voy para consultar los contratos que compartieron conmigo?",
+      "guide": "mis-documentos",
+      "faqIndex": 2
+    },
+    {
+      "id": 16,
+      "question": "¿Dónde cambio el nombre que sale en mi certificado?",
+      "guide": "editar-perfil",
+      "faqIndex": 0
+    },
+    {
+      "id": 17,
+      "question": "¿Cómo doy de alta un día no laborable de mi calendario?",
+      "guide": "calendarios-festivos",
+      "faqIndex": 0
+    },
+    {
+      "id": 18,
+      "question": "¿Qué hago para silenciar ciertos avisos de Garciloga?",
+      "guide": "notificaciones-y-avisos",
+      "faqIndex": 2
+    },
+    {
+      "id": 19,
+      "question": "¿Dónde veo las alertas nuevas de la plataforma?",
+      "guide": "notificaciones-y-avisos",
+      "faqIndex": 0
+    },
+    {
+      "id": 20,
+      "question": "¿Cuántas personas caben gratis en una organización?",
+      "guide": "organizacion-gratuita",
+      "faqIndex": 0
+    },
+    {
+      "id": 21,
+      "question": "¿Cómo confirmo la recepción de un archivo que me envió Recursos Humanos?",
+      "guide": "firmar-documentos",
+      "faqIndex": 1
+    },
+    {
+      "id": 22,
+      "question": "¿Dónde se agrupan las tareas de firma sin completar?",
+      "guide": "firmar-documentos",
+      "faqIndex": 2
+    },
+    {
+      "id": 23,
+      "question": "¿Cómo quito mi permiso para mostrar evidencias de Talent?",
+      "guide": "garciloga-talent-candidato",
+      "faqIndex": 2
+    },
+    {
+      "id": 24,
+      "question": "¿Dónde sigo el trámite de privacidad que mandé?",
+      "guide": "privacidad-y-exportacion-de-datos",
+      "faqIndex": 3
+    },
+    {
+      "id": 25,
+      "question": "¿En qué lugar actualizo el jefe directo de alguien?",
+      "guide": "roles-y-permisos",
+      "faqIndex": 1
+    },
+    {
+      "id": 26,
+      "question": "¿Quién tiene permitido editar privilegios de usuarios?",
+      "guide": "roles-y-permisos",
+      "faqIndex": 4
+    },
+    {
+      "id": 27,
+      "question": "¿Qué requisitos debe cumplir la contraseña que voy a establecer?",
+      "guide": "recuperar-contrasena",
+      "faqIndex": 2
+    },
+    {
+      "id": 28,
+      "question": "¿Qué hago si nunca aparece el correo para recuperar mi acceso?",
+      "guide": "recuperar-contrasena",
+      "faqIndex": 4
+    },
+    {
+      "id": 29,
+      "question": "¿En qué parte del teléfono encuentro mis ajustes de perfil?",
+      "guide": "editar-perfil",
+      "faqIndex": 1
+    }
+  ]
+}

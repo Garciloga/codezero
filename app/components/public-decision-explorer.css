@@ -1,0 +1,190 @@
+.public-prisma-tree{margin-block:36px;padding:clamp(20px,4vw,46px);border:1px solid var(--vivo-primary);border-radius:12px;background:radial-gradient(ellipse at 10% 0,#27775866,transparent 55%),linear-gradient(140deg,#0c4637,#052c25);color:#f2fff7;box-shadow:0 20px 70px #052e231c;scroll-margin-top:100px;min-width:0}
+html[data-design="vivo"] .public-site .public-prisma-tree :is(h2,h3,p,legend,summary,strong,small){color:inherit}
+.ppt-heading{max-width:850px}.ppt-badge{display:inline-block;border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);border-radius:99px;padding:7px 12px;font-size:.73rem;letter-spacing:.08em;color:#c2f8dc}
+.ppt-heading h2{font-size:clamp(2rem,4.5vw,3.8rem);line-height:1.1;letter-spacing:-.045em;text-wrap:balance;margin:22px 0 14px}.ppt-heading p{line-height:1.65;font-size:1.05rem}.ppt-heading .ppt-note{font-size:.8rem;color:#c4e7d6!important}
+.ppt-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:24px}.ppt-presets,.ppt-zoom{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ppt-zoom output{min-width:45px;text-align:center}
+html[data-design="vivo"] .public-site .public-prisma-tree button,.public-prisma-tree button{font:inherit;border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);color:#effff6;-webkit-text-fill-color:#effff6;background:#ffffff0c;border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;line-height:1.4}
+html[data-design="vivo"] .public-site .public-prisma-tree button:hover{background:#ffffff1c;border-color:color-mix(in srgb,var(--vivo-primary) 35%,transparent)}.public-prisma-tree :is(button,a,summary,[tabindex]):focus-visible{outline:3px solid var(--g-focus);outline-offset:3px}.public-prisma-tree button:disabled{opacity:.55;cursor:not-allowed}
+.ppt-hint{font-size:.8rem!important;color:#c2dfd0!important;margin:16px 0 10px}.ppt-viewport{overflow:auto;border:1px solid var(--g-border-strong);border-radius:12px;background:linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px),#052e2780;background-size:28px 28px;max-width:100%;overscroll-behavior:contain}.ppt-board{position:relative;transform-origin:top left}.ppt-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ppt-link{fill:none;stroke:color-mix(in srgb,var(--vivo-primary) 35%,transparent);stroke-width:1.5;opacity:.52}.ppt-link.active{stroke:color-mix(in srgb,var(--vivo-primary) 35%,transparent);stroke-width:4;opacity:1;filter:drop-shadow(0 0 4px #79ffb888)}.ppt-effect{fill:none;stroke:#dbad7b;stroke-width:2;stroke-dasharray:7 6;opacity:.65}.ppt-effect.observed{stroke:#ffa58b;stroke-width:3;opacity:1;filter:drop-shadow(0 0 4px #ff926466)}
+html[data-design="vivo"] .public-site .public-prisma-tree .ppt-node{position:absolute;text-align:left;display:grid;align-content:center;gap:8px;padding:16px;border-radius:12px;background:linear-gradient(135deg,#1c5b49ed,#103f35ed);box-shadow:inset 0 1px 0 #b2f3d520,0 9px 25px #001f1826;backdrop-filter:blur(12px)}
+.ppt-node strong{font-size:1rem;line-height:1.2}.ppt-node small{font-size:.78rem;line-height:1.45;font-weight:400}.ppt-node-dot{width:8px;height:8px;border-radius:50%;background:var(--vivo-primary)}.ppt-node.visited .ppt-node-dot{background:var(--vivo-soft);box-shadow:0 0 10px #91ffc5}
+html[data-design="vivo"] .public-site .public-prisma-tree .ppt-node.current{border:2px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);box-shadow:0 0 22px #73ffc333,inset 0 1px 0 #c2f5d66e}.ppt-node.recovery{border-color:#e1c175!important}.ppt-node.terminal{background:var(--vivo-hover)!important}.ppt-effect-label{position:absolute;padding:5px 12px;background:var(--vivo-sidebar);border:1px dashed #d3b77e;border-radius:12px;font-size:.85rem}
+.ppt-legend{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:16px;font-size:.82rem}.ppt-legend>span{display:flex;align-items:center;gap:8px}.ppt-legend i{width:10px;height:10px;border-radius:50%;background:#79a18a}.ppt-legend .mint{background:var(--vivo-soft);box-shadow:0 0 9px #a6ffd0}.ppt-legend .coral{background:#ffa58b}.ppt-legend .gold{background:#e8ca84}
+.ppt-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:8px}.ppt-player,.ppt-results{min-width:0;padding:24px;background:#ffffff08;border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);border-radius:12px}.ppt-player>small{font-size:.75rem;color:#c3eed6!important;text-transform:uppercase}.ppt-player h3,.ppt-results h3{font-size:1.2rem;line-height:1.4;margin:10px 0 18px}.ppt-player fieldset{display:grid;gap:10px;border:0;margin:0;padding:0}.ppt-player legend{margin-bottom:12px;font-size:.84rem}.ppt-player fieldset button{text-align:left}.ppt-player button small{display:block;font-size:.75rem;margin-top:5px}.ppt-inspection{margin-top:20px;border-top:1px solid var(--g-border-strong);padding-top:18px}.ppt-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ppt-metrics>div{display:grid;gap:8px;padding:12px 8px;border:1px solid var(--g-border-strong);border-radius:12px}.ppt-metrics span{font-size:.76rem}.ppt-metrics strong{font-size:1.8rem}.ppt-metrics small{font-variant-numeric:tabular-nums}.ppt-results p,.ppt-results li{font-size:.9rem;line-height:1.6}.ppt-results details{border-top:1px solid var(--g-border-strong);padding-top:14px}.ppt-results summary{cursor:pointer;min-height:44px;line-height:1.5}.ppt-results ol{padding-left:20px}.ppt-results li{margin-bottom:8px}
+.ppt-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--g-border-strong);margin-top:24px;padding-top:22px}.ppt-footer strong{font-size:.95rem}.ppt-footer p{font-size:.78rem;color:#cae5d7!important;margin-bottom:0}.ppt-cta{display:flex;gap:12px;flex-wrap:wrap}.ppt-cta a{display:flex;align-items:center;min-height:46px;max-width:100%;padding:12px 16px;border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);border-radius:12px;color:#edfff5;text-decoration:none;font-weight:700}.ppt-cta a:first-child{background:#ff9d79;color:#18362a;border-color:#ffbb9e}
+@media(max-width:720px){.ppt-body{grid-template-columns:minmax(0,1fr)}.public-prisma-tree{padding:20px 14px;border-radius:12px}.ppt-player,.ppt-results{padding:18px}.ppt-presets button{font-size:.82rem!important;flex:1 1 42%}.ppt-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}.ppt-zoom{justify-content:center}.ppt-footer{align-items:stretch}.ppt-cta{width:100%}.ppt-cta a{flex:1 1 100%;justify-content:center;text-align:center}.ppt-viewport{max-height:510px}.ppt-legend{gap:10px 15px;font-size:.75rem}}
+
+/* Prisma public simulator mobile panel overhaul (2026-11-01).
+   The interactive map remains scrollable; results must not use three
+   narrow metrics when the available device width cannot support them. */
+.public-prisma-tree .ppt-body>*{min-width:0}
+.public-prisma-tree .ppt-results .ppt-metrics>div{min-width:0}
+.public-prisma-tree .ppt-results .ppt-metrics span{
+  overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+.public-prisma-tree .ppt-results .ppt-metrics strong{
+  white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.12;
+}
+.public-prisma-tree .ppt-results .ppt-metrics small{
+  font-size:.77rem;line-height:1.3;color:#bfe6d2;
+}
+.public-prisma-tree .ppt-results details[open] summary{margin-bottom:12px}
+.public-prisma-tree .ppt-results details ol{margin-block:0;padding-inline-start:22px}
+@media screen and (max-width:1100px){
+  .public-prisma-tree .ppt-body{grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:600px){
+  .public-prisma-tree{
+    min-width:0;max-width:100%;padding:clamp(16px,4vw,22px) 12px;
+    border-radius:12px;margin-block:24px;
+  }
+  .public-prisma-tree .ppt-heading{min-width:0}
+  .public-prisma-tree .ppt-heading h2{
+    font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.14;
+    margin:16px 0 10px;overflow-wrap:normal;
+  }
+  .public-prisma-tree .ppt-heading p{font-size:.96rem;line-height:1.55}
+  .public-prisma-tree .ppt-toolbar{gap:12px;margin-top:18px}
+  .public-prisma-tree .ppt-presets{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;
+  }
+  .public-prisma-tree .ppt-presets button{
+    width:100%;min-width:0;padding:10px 8px;overflow-wrap:break-word;
+    word-break:normal;hyphens:none;
+  }
+  /* An independent, two-row zoom panel keeps the % legible and the
+     fit action on its own line, even with Android text scaling. */
+  .public-prisma-tree .ppt-zoom{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    align-items:center;
+    justify-content:stretch;
+    gap:8px;
+    min-width:0;
+    width:100%;
+    padding:10px;
+    border:1px solid rgba(181,237,204,.38);
+    border-radius:12px;
+    background:linear-gradient(145deg,rgba(1,32,25,.35),rgba(255,255,255,.055));
+  }
+  .public-prisma-tree .ppt-zoom output{
+    display:flex;align-items:center;justify-content:center;
+    min-width:0;min-height:44px;padding:6px 8px;
+    border:1px solid rgba(170,236,205,.32);border-radius:12px;
+    background:rgba(1,38,31,.25);
+    color:#f2fff7;-webkit-text-fill-color:#f2fff7;
+    font-size:clamp(.875rem,3.6vw,1rem)!important;
+    font-weight:700;line-height:1.2;letter-spacing:0;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .public-prisma-tree .ppt-zoom button{
+    min-width:0;min-height:44px;padding:8px 6px;
+    border-radius:12px;
+  }
+  .public-prisma-tree .ppt-zoom button:first-child,
+  .public-prisma-tree .ppt-zoom button:nth-child(3){
+    width:100%;font-size:1.125rem!important;font-weight:700!important;
+    line-height:1!important;padding:0!important;
+  }
+  .public-prisma-tree .ppt-zoom button:last-child{
+    grid-column:1/-1;width:100%;margin:2px 0 0;
+    min-height:44px;padding:10px 12px;
+    background:rgba(185,246,213,.12);
+    font-size:.875rem!important;font-weight:650!important;
+    line-height:1.3;letter-spacing:.01em;white-space:normal;
+  }
+  .public-prisma-tree .ppt-hint{line-height:1.5}
+  .public-prisma-tree .ppt-viewport{border-radius:12px;max-height:360px}
+  .public-prisma-tree .ppt-legend{gap:8px 14px;line-height:1.4}
+  .public-prisma-tree .ppt-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .public-prisma-tree .ppt-player,.public-prisma-tree .ppt-results{
+    padding:18px 16px;border-radius:12px;min-width:0;
+    background:color-mix(in srgb,#ffffff 5%,transparent);
+  }
+  .public-prisma-tree .ppt-player h3,.public-prisma-tree .ppt-results h3{
+    margin:8px 0 16px;font-size:clamp(1.1rem,4.5vw,1.3rem);
+    line-height:1.35;overflow-wrap:normal;
+  }
+  .public-prisma-tree .ppt-player fieldset button{
+    width:100%;min-width:0;text-align:left;overflow-wrap:break-word;
+    hyphens:none;
+  }
+  .public-prisma-tree .ppt-results .ppt-metrics{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+  }
+  .public-prisma-tree .ppt-results .ppt-metrics>div{
+    display:grid;grid-template-columns:minmax(0,1fr) max-content;
+    grid-template-areas:"name value" "delta value";
+    align-items:center;column-gap:12px;row-gap:3px;
+    min-width:0;min-height:76px;padding:12px 16px;
+    border-radius:12px;
+  }
+  .public-prisma-tree .ppt-results .ppt-metrics span{
+    grid-area:name;min-width:0;font-size:.94rem;
+    font-weight:700;line-height:1.35;
+  }
+  .public-prisma-tree .ppt-results .ppt-metrics strong{
+    grid-area:value;min-width:0;font-size:clamp(1.7rem,7vw,2.15rem);
+    text-align:right;
+  }
+  .public-prisma-tree .ppt-results .ppt-metrics small{
+    grid-area:delta;min-width:0;font-size:.78rem;
+  }
+  .public-prisma-tree .ppt-results>p{
+    margin:16px 0;font-size:.91rem;line-height:1.55;
+    overflow-wrap:break-word;hyphens:none;
+  }
+  .public-prisma-tree .ppt-results details{margin-top:10px;padding-top:14px}
+  .public-prisma-tree .ppt-results summary{
+    cursor:pointer;overflow-wrap:break-word;word-break:normal;
+    hyphens:none;font-size:.94rem;line-height:1.5;
+  }
+  .public-prisma-tree .ppt-results li{overflow-wrap:break-word;hyphens:none}
+  .public-prisma-tree .ppt-footer{gap:14px;margin-top:20px;padding-top:18px}
+  .public-prisma-tree .ppt-cta{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+  .public-prisma-tree .ppt-cta a{width:100%;min-width:0;justify-content:center;text-align:center}
+}
+@media screen and (max-width:359px){
+  .public-prisma-tree .ppt-zoom{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;padding:8px}
+  .public-prisma-tree .ppt-zoom button{padding-inline:4px}
+  .public-prisma-tree .ppt-results .ppt-metrics>div{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.public-prisma-tree *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(forced-colors:active){.public-prisma-tree,.ppt-player,.ppt-results,.ppt-viewport{background:Canvas;color:CanvasText;border-color:CanvasText}html[data-design="vivo"] .public-site .public-prisma-tree button,html[data-design="vivo"] .public-site .public-prisma-tree .ppt-node{background:ButtonFace!important;color:ButtonText;-webkit-text-fill-color:ButtonText;border-color:ButtonText!important}.ppt-link,.ppt-effect{stroke:CanvasText}.ppt-link.active{stroke:Highlight}.ppt-cta a{background:Canvas!important;color:LinkText!important}.ppt-note,.ppt-hint{color:CanvasText!important}}
+
+
+/* Expanded Prisma decision map: the controls remain accessible and the
+ * board keeps its own horizontal/vertical scroll on narrow viewports. */
+.public-prisma-tree .ppt-node{min-height:138px;gap:6px!important;padding:13px!important}
+.public-prisma-tree .ppt-node strong{font-size:.91rem;line-height:1.22}
+.public-prisma-tree .ppt-node small{font-size:.72rem;line-height:1.35;overflow-wrap:break-word}
+.public-prisma-tree .ppt-node.current{background:linear-gradient(140deg,#236e52,#0e4739)!important}
+.public-prisma-tree .ppt-links .ppt-team-link{stroke:#be83ec;stroke-dasharray:5 4;opacity:.48}
+.public-prisma-tree .ppt-links .ppt-team-link.active{stroke:#d8a7ff;opacity:1;stroke-width:3.5;stroke-dasharray:none}
+.public-prisma-tree .ppt-links .ppt-recovery-link{stroke:#e8c775;opacity:.63}
+.public-prisma-tree .ppt-links .ppt-recovery-link.active{stroke:#ffe297;stroke-width:3.5;opacity:1}
+.public-prisma-tree .ppt-effect-label,
+.public-prisma-tree .ppt-team-label{position:absolute;pointer-events:none;padding:6px 12px;border-radius:999px;font-size:.8rem;line-height:1.2;white-space:nowrap}
+.public-prisma-tree .ppt-effect-label{border:1px dashed #e6a174;color:#ffe1c5;background:var(--vivo-sidebar)}
+.public-prisma-tree .ppt-team-label{border:1px dashed #be83ec;color:#eed4ff;background:var(--vivo-sidebar)}
+.public-prisma-tree .ppt-legend>span{line-height:1.5}
+.public-prisma-tree .ppt-impact-signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:16px}
+.public-prisma-tree .ppt-impact-signals>div{border:1px solid var(--g-border-strong);border-radius:12px;padding:12px;display:grid;gap:7px;min-width:0}
+.public-prisma-tree .ppt-impact-signals span{font-size:.78rem;line-height:1.3;color:#d5f7e5}
+.public-prisma-tree .ppt-impact-signals strong{font-size:1.32rem;font-variant-numeric:tabular-nums}
+.public-prisma-tree .ppt-skills-title{font-size:1rem;margin:20px 0 10px;color:#edfff5}
+.public-prisma-tree .ppt-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.public-prisma-tree .ppt-skill{min-width:0}
+.public-prisma-tree .ppt-skill label{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;margin-bottom:6px;color:#e6ffef}
+.public-prisma-tree .ppt-skill label strong{font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.public-prisma-tree .ppt-skill meter{display:block;width:100%;height:11px;accent-color:#83f5bd}
+.public-prisma-tree .ppt-skill meter::-webkit-meter-bar{background:var(--vivo-hover);border-radius:9px;border:0}
+.public-prisma-tree .ppt-skill meter::-webkit-meter-optimum-value{background:var(--vivo-primary);border-radius:9px}
+.public-prisma-tree .ppt-simulation-note{font-size:.73rem!important;line-height:1.5!important;color:#c6e7d6!important}
+.public-prisma-tree .ppt-inspection p{overflow-wrap:break-word;line-height:1.55}
+@media(max-width:600px){
+ .public-prisma-tree .ppt-impact-signals{grid-template-columns:minmax(0,1fr)}
+ .public-prisma-tree .ppt-skills{grid-template-columns:minmax(0,1fr)}
+ .public-prisma-tree .ppt-viewport{touch-action:pan-x pan-y}
+ .public-prisma-tree .ppt-legend{padding-block:12px}
+}

@@ -18,7 +18,7 @@
   word-break:normal;
   overscroll-behavior:contain;
   padding:18px !important;
-  border-radius:18px;
+  border-radius:12px;
   border:1px solid var(--vivo-border,var(--vivo-soft));
   background:var(--vivo-surface);
   color:var(--vivo-text);
@@ -99,6 +99,33 @@
    notification popover back into flex/grid layout. */
 html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {
   position:absolute !important;
+  /* The enterprise-wide .card max-width:100% rule otherwise clamps this
+     absolute panel to the width of its containing Avisos button. */
+  width:min(360px,calc(100vw - 32px)) !important;
+  max-width:calc(100vw - 32px) !important;
+  min-width:0 !important;
+  inline-size:min(360px,calc(100vw - 32px)) !important;
+  max-inline-size:calc(100vw - 32px) !important;
+  box-sizing:border-box;
   overflow-x:hidden !important;
   overflow-y:auto !important;
+  background:var(--vivo-surface) !important;
+  color:var(--vivo-text) !important;
+}
+html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover :where(p,a) {
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+  line-height:1.5;
+}
+html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover > p {
+  margin:0 0 12px;
+}
+@media(max-width:380px) {
+  html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {
+    width:min(360px,calc(100vw - 24px)) !important;
+    max-width:calc(100vw - 24px) !important;
+    inline-size:min(360px,calc(100vw - 24px)) !important;
+    max-inline-size:calc(100vw - 24px) !important;
+  }
 }

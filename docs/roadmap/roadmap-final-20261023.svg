@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" role="img" aria-label="Garciloga roadmap de lo que viene tras el Cierre, corte 23 de octubre de 2026">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071124"/><stop offset="1" stop-color="#071f30"/></linearGradient></defs>
+<rect width="1600" height="960" fill="url(#bg)"/>
+<text x="80" y="110" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="52" font-weight="800" fill="#ffffff" text-anchor="start">Garciloga 360° · Roadmap · lo que viene</text>
+<text x="80" y="160" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="400" fill="#8fb3d9" text-anchor="start">Corte 23 oct 2026 · Siguiente bloque: Lote 7 · Publicación en tiendas (en espera)</text>
+<text x="80" y="198" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#6f8aa8" text-anchor="start">Solo trabajo pendiente: los Lotes 1 a 6, el 7.1–7.3 y el Cierre ya están en producción (PR #169 a #183).</text>
+<rect x="80" y="222" width="22" height="22" rx="6" fill="#38bdf8" stroke="none" stroke-width="2"/>
+<text x="112" y="240" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">SIGUIENTE BLOQUE</text>
+<rect x="330" y="222" width="22" height="22" rx="6" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="362" y="240" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">En cola</text>
+<rect x="490" y="222" width="22" height="22" rx="6" fill="#a78bfa" stroke="none" stroke-width="2"/>
+<text x="522" y="240" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">Al final</text>
+<rect x="660" y="222" width="22" height="22" rx="6" fill="#fbbf24" stroke="none" stroke-width="2"/>
+<text x="692" y="240" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">Compras</text>
+<rect x="60" y="270" width="1480" height="118" rx="18" fill="#0b192b" stroke="#fbbf24" stroke-width="1.5"/>
+<rect x="60" y="270" width="14" height="118" rx="7" fill="#fbbf24" stroke="none" stroke-width="2"/>
+<rect x="100" y="296" width="64" height="64" rx="32" fill="#fbbf24" stroke="none" stroke-width="2"/>
+<text x="132" y="340" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" fill="#071124" text-anchor="middle">7</text>
+<text x="190" y="326" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 7 · Publicación en tiendas (7.4–7.6)</text>
+<text x="190" y="362" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Android (Google Play) e iOS (App Store) · en espera de tu aprobación de compras</text>
+<rect x="1340" y="300" width="160" height="40" rx="20" fill="#fbbf24" stroke="none" stroke-width="2"/>
+<text x="1420" y="327" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN ESPERA</text>
+<text x="80" y="450" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="800" fill="#fbbf24" text-anchor="start">Compras y suscripciones pendientes</text>
+<text x="80" y="486" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="start">Nada se contrata sin tu aprobación. Facturama: precio de su sitio oficial (22 oct 2026). Lo marcado «por confirmar» se cotiza antes de pagar.</text>
+<rect x="60" y="510" width="1480" height="380" rx="18" fill="#1a1708" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="100" y="550" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" fill="#fde68a" text-anchor="start">Servicio</text>
+<text x="470" y="550" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" fill="#fde68a" text-anchor="start">Costo</text>
+<text x="980" y="550" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" fill="#fde68a" text-anchor="start">Para qué</text>
+<text x="1280" y="550" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" fill="#fde68a" text-anchor="start">Nota</text>
+<line x1="80" y1="570" x2="1520" y2="570" stroke="#3f3a1a" stroke-width="1"/>
+<text x="100" y="598" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" fill="#fef3c7" text-anchor="start">Facturama · API CFDI</text>
+<text x="470" y="598" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">$1,650 MXN/año + $0.50 MXN por folio</text>
+<text x="470" y="620" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">(1–10,000)</text>
+<text x="980" y="598" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Timbrar CFDI (Lote 1, apagado)</text>
+<text x="1280" y="598" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Comparar PAC antes de</text>
+<text x="1280" y="620" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">contratar</text>
+<line x1="80" y1="634" x2="1520" y2="634" stroke="#3f3a1a" stroke-width="1"/>
+<text x="100" y="662" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" fill="#fef3c7" text-anchor="start">Dominio propio</text>
+<text x="470" y="662" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Por confirmar (registro anual)</text>
+<text x="980" y="662" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Remitente oficial de correo e</text>
+<text x="980" y="684" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">invitaciones</text>
+<text x="1280" y="662" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Bloquea migrar invitaciones</text>
+<text x="1280" y="684" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">a la cola común</text>
+<line x1="80" y1="698" x2="1520" y2="698" stroke="#3f3a1a" stroke-width="1"/>
+<text x="100" y="726" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" fill="#fef3c7" text-anchor="start">Resend</text>
+<text x="470" y="726" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Plan gratuito por ahora · plan de pago por</text>
+<text x="470" y="748" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">confirmar si crece el volumen</text>
+<text x="980" y="726" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Envío de correo y eventos de</text>
+<text x="980" y="748" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">entrega</text>
+<text x="1280" y="726" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">En uso con remitente de</text>
+<text x="1280" y="748" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">pruebas</text>
+<line x1="80" y1="762" x2="1520" y2="762" stroke="#3f3a1a" stroke-width="1"/>
+<text x="100" y="790" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" fill="#fef3c7" text-anchor="start">Google Play Console</text>
+<text x="470" y="790" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">$25 USD pago único · por confirmar si ya</text>
+<text x="470" y="812" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">existe cuenta</text>
+<text x="980" y="790" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Publicar la app Android (Lote</text>
+<text x="980" y="812" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">7)</text>
+<text x="1280" y="790" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Cuenta a nombre de la</text>
+<text x="1280" y="812" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">empresa</text>
+<line x1="80" y1="826" x2="1520" y2="826" stroke="#3f3a1a" stroke-width="1"/>
+<text x="100" y="854" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" fill="#fef3c7" text-anchor="start">Apple Developer Program</text>
+<text x="470" y="854" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">$99 USD/año · por confirmar</text>
+<text x="980" y="854" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Publicar la app iOS (Lote 7)</text>
+<text x="1280" y="854" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">Cuenta a nombre de la</text>
+<text x="1280" y="876" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#e5e7eb" text-anchor="start">empresa</text>
+<text x="80" y="940" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#6f8aa8" text-anchor="start">Fuentes: PR #169 a #183 · Supabase QA/producción · Vercel · facturama.mx/api-facturacion-electronica</text>
+</svg>

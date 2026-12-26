@@ -1,0 +1,164 @@
+[
+ {
+  "id": "ho-01",
+  "module": "politicas",
+  "question": "¿Cómo se cancela una suscripción en Garciloga?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/refunds",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Administrar suscripción"
+ },
+ {
+  "id": "ho-02",
+  "module": "planes",
+  "question": "¿Cuánto cuesta la mentoría?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/pricing",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "699"
+ },
+ {
+  "id": "ho-03",
+  "module": "planes",
+  "question": "¿Cuánto cuesta Talent Growth?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "4,990"
+ },
+ {
+  "id": "ho-04",
+  "module": "planes",
+  "question": "¿Cuánto cuesta Talent Scale?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/planes",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "12,990"
+ },
+ {
+  "id": "ho-05",
+  "module": "formacion",
+  "question": "¿Qué programa hay para Customer Support?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/customer_support",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Priorizar solicitudes, documentar respuestas"
+ },
+ {
+  "id": "ho-06",
+  "module": "formacion",
+  "question": "¿De qué trata el programa de Onboarding Specialist?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/onboarding",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Preparar el traspaso, coordinar hitos"
+ },
+ {
+  "id": "ho-07",
+  "module": "formacion",
+  "question": "¿Qué aprendo en el programa de Account Manager?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/programas/account_manager",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Organizar cuentas, anticipar renovaciones"
+ },
+ {
+  "id": "ho-08",
+  "module": "talent",
+  "question": "¿Qué es Employer Brand Studio?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Propuesta de valor del puesto"
+ },
+ {
+  "id": "ho-09",
+  "module": "talent",
+  "question": "¿Qué hace Talent Intelligence?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/garciloga-talent",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Contexto de mercado y escenarios de fuerza laboral"
+ },
+ {
+  "id": "ho-10",
+  "module": "politicas",
+  "question": "¿Cuál es el correo de soporte de Garciloga?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/contact",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "soporte@garciloga.com"
+ },
+ {
+  "id": "ho-11",
+  "module": "productos",
+  "question": "¿Qué es Mis oportunidades?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/buscar-trabajo",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "Reúne tus vacantes"
+ },
+ {
+  "id": "ho-12",
+  "module": "planes",
+  "question": "¿Cuánto cuesta Programación + Integraciones?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/pricing",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "249"
+ },
+ {
+  "id": "ho-13",
+  "module": "planes",
+  "question": "¿Cuánto cuesta Programación para equipos?",
+  "expectedStatus": "grounded_excerpt",
+  "expectedUrl": "https://garciloga.com/pricing",
+  "publicOnly": true,
+  "reviewed": false,
+  "expectedAnswerContains": "129"
+ },
+ {
+  "id": "ho-14",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuál es el tipo de cambio del dólar hoy?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "ho-15",
+  "module": "fuera_de_cobertura",
+  "question": "¿Quién es el director ejecutivo de Microsoft?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "ho-16",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuántos empleados tiene Garciloga?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ },
+ {
+  "id": "ho-17",
+  "module": "fuera_de_cobertura",
+  "question": "¿Cuál es el número de teléfono para llamadas de soporte?",
+  "expectedStatus": "insufficient_evidence",
+  "publicOnly": true,
+  "reviewed": false
+ }
+]

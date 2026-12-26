@@ -1,0 +1,207 @@
+.gx-mobile-priority-shortcut { display: none; }
+/*
+ * Adaptive Workspace · mobile only · 2026-10-23.
+ * Preserves Next.js content, account boundaries, and server-authoritative progress.
+ * No Android/iOS inset override, zoom tricks, native permissions or billing changes.
+ * Authenticated student home only; desktop and public pages are unaffected.
+ */
+.gx-mobile-preferences { display: none; }
+@media (max-width: 900px) {
+  html[data-design="vivo"] .gx-personalize-options .gx-mobile-preferences {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 12px 0;
+    border-block: 1px solid var(--vivo-border, color-mix(in srgb, currentColor 14%, transparent));
+  }
+  html[data-design="vivo"] .gx-mobile-preferences h3 {
+    margin: 0;
+    color: var(--vivo-text);
+    font: 700 .9rem/1.35 var(--fuente-cuerpo, inherit);
+  }
+  html[data-design="vivo"] .gx-mobile-preferences label {
+    display: grid;
+    gap: 4px;
+    min-height: 0;
+    padding: 0;
+  }
+  html[data-design="vivo"] .gx-mobile-preferences label > span {
+    font-size: .8rem;
+    font-weight: 650;
+    color: var(--vivo-muted);
+  }
+  html[data-design="vivo"] .gx-mobile-preferences select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--vivo-border, color-mix(in srgb, currentColor 15%, transparent));
+    background: var(--vivo-surface);
+    color: var(--vivo-text);
+    font: 600 .86rem/1.3 var(--fuente-cuerpo, inherit);
+  }
+  html[data-design="vivo"] .gx-mobile-preferences select:focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 2px;
+  }
+
+  /* Keep visual and assistive-technology order consistent.
+     A keyboard-accessible featured shortcut changes destination, not visual DOM order. */
+  html[data-design="vivo"] .gx-personalize-toolbar .gx-mobile-priority-shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--vivo-surface);
+    color: var(--vivo-primary);
+    border: 1px solid var(--vivo-border, color-mix(in srgb, currentColor 16%, transparent));
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .gx-personalize-toolbar .gx-mobile-priority-shortcut:focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 2px;
+  }
+
+  html[data-design="vivo"] .gx-personalized-home :is(#mission-title,#gx-home-overview) {
+    scroll-margin-top: calc(78px + env(safe-area-inset-top,0px));
+  }
+  html[data-design="vivo"] .gx-personalized-home :is(#mission-title,#gx-home-overview):focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 3px;
+  }
+
+  /* Dense is the default for new installations; every real control remains >=44px. */
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-home {
+    gap: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-heading.gx-executive-hero {
+    min-height: 0;
+    padding: 14px 16px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-hero h1 {
+    font-size: clamp(1.3rem, 5.3vw, 1.6rem);
+    line-height: 1.17;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-hero .gx-eyebrow {
+    font-size: .64rem;
+    letter-spacing: .08em;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-hero .gx-hero-lead {
+    font-size: .78rem;
+    line-height: 1.4;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-hero .gx-role {
+    padding: 5px 9px;
+    max-width: 100%;
+    font-size: .73rem;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-mission {
+    min-height: 0;
+    padding: 15px 16px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-mission-icon {
+    display: none;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-mission h2 {
+    font-size: clamp(1.2rem, 4.5vw, 1.45rem);
+    line-height: 1.2;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-mission p:not(.gx-eyebrow) {
+    font-size: .82rem;
+    line-height: 1.45;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-mission .gx-button {
+    min-height: 44px;
+    padding: 10px 14px;
+    margin-top: 2px;
+    border-radius: 12px;
+    font-size: .9rem;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-focus {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpi {
+    padding: 10px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpi-icon { display: none; }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpi h2 {
+    font-size: .74rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpi strong {
+    font-size: 1.42rem;
+    font-weight: 650;
+    line-height: 1.1;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpi p {
+    font-size: .73rem;
+    line-height: 1.25;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-destinations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-destinations > a,
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-links > a {
+    min-height: 52px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-links { gap: 8px; }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-destinations .gx-icon,
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-executive-links .gx-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-progress { padding: 0; }
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-details { padding-top: 4px; }
+}
+@media (max-width: 380px) {
+  /* Override the old one-column KPI rule at 320/360px; keep labels wrapping. */
+  html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  .gx-mobile-preferences { display: none !important; }
+}
+
+
+/* The native-inspired toolkit is discoverable only in the mobile workspace. */
+.gx-mobile-hub-entry { display: none; }
+@media (max-width:900px) {
+  html[data-design="vivo"] .gx-mobile-hub-entry { display:block; }
+  html[data-design="vivo"] .gx-mobile-hub-entry > a {
+    display:flex;align-items:center;min-height:48px;min-width:0;
+    padding:12px 14px;border:1px solid var(--vivo-border,color-mix(in srgb,currentColor 16%,transparent));
+    border-radius:12px;background:var(--vivo-surface);color:var(--vivo-primary);
+    font-weight:700;text-decoration:none;overflow-wrap:anywhere;
+  }
+}

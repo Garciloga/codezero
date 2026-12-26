@@ -1,0 +1,206 @@
+{
+ "description": "Regla de AGENTS.md: ninguna pantalla nueva se integra sin su guía en lib/usage-guides. Cada ruta de primer nivel de app/ debe aparecer aquí como guía (guided), exención justificada (exempt) o pendiente (backlog). tests/nara-guide-coverage.test.mjs falla si aparece una ruta que no está en este archivo o si una guía referenciada no existe. Para cerrar un pendiente: escribe la guía, muévelo a guided.",
+ "guidedSubroutes": {
+  "inventario/mis-activos": "mis-activos",
+  "mobile/modulos": "mis-activos",
+  "asistencia/rotaciones": "turnos-rotativos",
+  "business/intelligence/[organizationId]/[module]": "business-intelligence",
+  "business/operations/[organizationId]/knowledge": "nara-y-knowledge",
+  "teams/[organizationId]/company-courses": "abrir-inscripcion-formacion-propia",
+  "teams/[organizationId]/endorsements": "kudos-entre-personas",
+  "gastos/configuracion": "aprobar-gastos-equipo"
+ },
+ "guided": {
+  "service-360": "garciloga-service-360-tickets",
+  "admin": "seguimiento-de-prospectos-por-correo",
+  "ajustes": "notificaciones-y-avisos",
+  "analytics": "analitica-orbit",
+  "asistencia": "registrar-asistencia",
+  "bi": "tablero-ejecutivo-bi",
+  "business": "business-operations",
+  "certificate": "certificados-de-programa",
+  "certificates": "certificados-de-programa",
+  "checkout": "facturacion-y-planes",
+  "community": "comunidad",
+  "competencies": "pasaporte-profesional",
+  "comunicaciones": "darse-de-baja-de-correos",
+  "customer-feedback": "opinion-trimestral",
+  "dashboard": "dashboard-ruta-de-aprendizaje",
+  "decisions": "decisiones-profesionales-faro",
+  "diferenciadores": "suite-de-desarrollo",
+  "diplomas": "diplomas-de-bloque",
+  "documentos": "mis-documentos",
+  "employment-kit": "kit-de-empleabilidad",
+  "growth": "suite-de-desarrollo",
+  "help": "contactar-soporte",
+  "inicio": "panel-principal",
+  "install": "instalar-app-android",
+  "inventario": "inventario-360",
+  "leadership": "liderazgo-y-procesos",
+  "learn": "lecciones-examenes-proyectos",
+  "logros-compartibles": "certificados-de-programa",
+  "mentoring": "mentorias",
+  "mi-diagnostico": "diagnostico-punto-de-partida",
+  "mi-trabajo": "navegar-en-el-celular",
+  "misiones": "misiones-internas",
+  "modules": "modulos-de-la-empresa",
+  "nara": "preguntarle-a-nara",
+  "notifications": "notificaciones-y-avisos",
+  "offboarding": "offboarding-checklist",
+  "offline": "modo-sin-conexion",
+  "one-on-one": "one-on-one",
+  "organizations": "organizacion-gratuita",
+  "pasaporte": "pasaporte-profesional",
+  "plan-90": "plan-de-90-dias",
+  "portfolio": "portafolio-publico",
+  "positions": "ruta-por-puesto",
+  "practicar": "practica-guiada",
+  "practice": "practica-guiada",
+  "primeros-pasos": "onboarding-primeros-pasos",
+  "privacy-requests": "privacidad-y-exportacion-de-datos",
+  "profile": "editar-perfil",
+  "project-proof": "project-proof",
+  "radar-profesional": "radar-profesional",
+  "reset-password": "recuperar-contrasena",
+  "resources": "centro-de-recursos",
+  "role-training": "ruta-por-puesto",
+  "suite-desarrollo": "suite-de-desarrollo",
+  "talent": "garciloga-talent-candidato",
+  "teams": "invitar-personas",
+  "technical-addon": "complemento-tecnico",
+  "time-off": "pedir-vacaciones",
+  "weekly-cases": "casos-semanales",
+  "desempeno": "ciclos-de-evaluacion-90-180-360",
+  "retro": "evaluadores-externos",
+  "courses": "inscribirme-a-cursos",
+  "gastos": "gastos-y-recibos",
+  "viajes": "viajes-itinerario"
+ },
+ "exempt": {
+  "about": "Página pública de marketing: se explica por sí misma y ya está en el sitemap.",
+  "beta": "Programa beta por invitación; sus instrucciones llegan con la invitación.",
+  "consentimiento": "Enlace privado de consentimiento para personas candidatas de Screening; apagado mientras GARCILOGA_SCREENING_BACKGROUND no sea 1. No se indexa. Sus instrucciones están en la propia página.",
+  "customer-success": "Revisión interna de proyectos Customer Success para administración, no es una pantalla de personas usuarias.",
+  "demo-prisma": "Demostración comercial guiada por el equipo de Garciloga.",
+  "detroid": "Programa/ambiente de demostración dirigido por Garciloga.",
+  "evolucion": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_SHARE no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "faq": "Página pública de preguntas frecuentes (ya indexada).",
+  "guides": "Contenido editorial de la propia ayuda.",
+  "impacto": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_IMPACT no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "internal": "Rutas internas de operación; no son públicas ni para usuarios finales.",
+  "mi-carrera": "Apagada en producción: devuelve 404 mientras CODEZERO_EVOLUTION_CAREER no sea 1. El Radar profesional (/radar-profesional) sí tiene guía.",
+  "mi-evolucion": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_MONTHLY no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "mobile": "Contenedor de la app móvil; cubierto por la guía de instalación.",
+  "my-modules": "Apagada en producción: devuelve 404 mientras GARCILOGA_SUITE_MODULES_ENABLED no sea 1. Los módulos de la organización sí tienen guía (/teams/.../modules).",
+  "news": "Novedades publicadas por Garciloga.",
+  "oportunidades": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_OPPORTUNITIES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "p": "Enlaces cortos/compartidos de contenido; sin flujo propio que explicar.",
+  "p0": "Pantallas de pruebas y QA internas.",
+  "planes-empresa": "Contratación de planes en modo prueba de Stripe; apagada en producción mientras GARCILOGA_PLAN_STRIPE_TEST_CHECKOUT no sea 1 (Stripe Live sin cambios). Escribir su guía al habilitar el cobro real y mover a guided.",
+  "prisma-evolution": "Laboratorio QA de Prisma Evolution: acceso exclusivo de QA, no es una pantalla de personas usuarias.",
+  "retos": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_EVOLUTION_CHALLENGES no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "role-skills": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_TOOL_LABS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "screening": "Screening Background apagado en producción mientras GARCILOGA_SCREENING_BACKGROUND no sea 1 (pendiente revisión legal MX y política de retención). No se publica guía de una función no lanzada; escribirla al activarlo y mover a guided.",
+  "simulator": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_SITUATION_SIMULATOR no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "skillproof": "Apagada en producción: la pantalla devuelve 404 mientras CODEZERO_SKILLPROOF_LINKS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "support-return": "Redirección de retorno desde Soporte.",
+  "tool-labs": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_TOOL_LABS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "tutor": "Sin OPENAI_API_KEY definida en producción (verificado en Vercel el 2026-11-16): la pantalla no queda lista y el panel dice «próximamente». Escribe la guía al activarlo.",
+  "tutor-preview": "Vista previa interna del Tutor (noindex).",
+  "verificar": "Verificación pública de documentos por enlace/QR.",
+  "verify": "Verificación pública de documentos por enlace/QR.",
+  "workshops": "Apagada en producción: la pantalla devuelve 404 mientras GARCILOGA_WORKSHOPS no sea 1 (verificado en las variables de Vercel el 2026-11-16). Escribe su guía al activarla y muévela a guided.",
+  "referencia": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Enlace privado y temporal para referencias laborales; no se publica guía de una función no lanzada.",
+  "verificar-informe": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Comprobación de autenticidad de un informe por código, sin datos personales; no se publica guía de una función no lanzada.",
+  "portal-verificaciones": "Parte de Garciloga Background Screening, apagado mientras GARCILOGA_SCREENING_BACKGROUND no esté activo. Portal autenticado de empresas cliente por invitación; no se publica guía de una función no lanzada."
+ },
+ "backlog": [],
+ "public": {
+  "buscar-trabajo": {
+   "exempt": "Su módulo Mis oportunidades está apagado en producción (GARCILOGA_OPPORTUNITIES); sin guía hasta activarlo."
+  },
+  "como-funciona": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "companies": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "confianza": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "contact": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "cookies": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "demo": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "descargas": "instalar-app-android",
+  "diagnostico": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "experience-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "experiencia": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "garciloga-talent": "garciloga-talent-empresas",
+  "guias": "contactar-soporte",
+  "login": "recuperar-contrasena",
+  "modular-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "overview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "planes": "facturacion-y-planes",
+  "posiciones": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "practice-preview": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "pricing": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "privacy": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "productos": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "programas": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "refunds": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "roadmap": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "ruta": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "simulador-prisma": "simulador-prisma",
+  "soluciones": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "suite": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "talento": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  },
+  "terms": {
+   "exempt": "Página pública de marketing o legal: se explica por sí misma y ya está en el sitemap."
+  }
+ },
+ "featureGuides": {
+  "admin/nara-conocimiento#laboratorio-experimental": "laboratorio-experimental-nara",
+  "admin/crm/propuestas": "propuestas-comerciales-personalizadas",
+  "checkout/propuesta": "propuestas-comerciales-personalizadas"
+ }
+}

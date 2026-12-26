@@ -1,0 +1,26 @@
+{
+  "id": "nara-v51-initial-diagnostic",
+  "schema": 1,
+  "moduleSha": "9e4ade56b4278611921c5db9b141b8afc4137da3",
+  "diagnostics": {
+    "passed": 7,
+    "total": 8
+  },
+  "failedCheck": "billing safe reformulation",
+  "metrics": {
+    "positiveTotal": 16,
+    "positiveBefore": 16,
+    "positiveAfter": 16,
+    "negativeTotal": 14,
+    "negativeBefore": 7,
+    "negativeAfter": 0,
+    "billingTotal": 3,
+    "billingClarified": 1,
+    "billingAdmitted": 1,
+    "overlap": 1,
+    "previousFailuresHeld": 3
+  },
+  "knownFailure": "V49 no_documentary_terms retained the invoice process query despite publicOnly returning true.",
+  "productionApproved": false,
+  "independentCertified": false
+}

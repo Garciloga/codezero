@@ -33,8 +33,8 @@ html[data-design="vivo"] .garciloga-mobile-tabs {box-shadow:0 -2px 14px -9px col
 html[data-design="vivo"] :is(.public-hero,.vivo-content,.public-section) {min-width:0;}
 html[data-design="vivo"] :is(.public-site,.vivo-content) :is(p,h1,h2,h3,li) {overflow-wrap:break-word;}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
- html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card {transition:box-shadow .26s ease,transform .26s ease,border-color .26s ease;}
- html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card:hover {transform:translateY(-3px);box-shadow:var(--garci-elevation-high);}
+ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card {transition:box-shadow 250ms ease,border-color 250ms ease;}
+ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card:hover {box-shadow:var(--garci-elevation-high);}
 }
 @media(max-width:900px){
  html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card {transform:none!important;}

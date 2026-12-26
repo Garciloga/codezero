@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b35">
+<meta name="description" content="Recorrido visual de Garciloga con datos ficticios. Todas las acciones ocurren solo en este navegador.">
+<title>Garciloga · Recorrido visual de módulos (DEMO)</title>
+<link rel="stylesheet" href="/recorrido/styles.css">
+<script type="module" src="/recorrido/app.mjs"></script>
+</head>
+<body>
+<a class="skip-to-tour" href="#content">Saltar al contenido del recorrido</a>
+<div class="app">
+  <aside class="sidebar" aria-label="Navegación de demostración">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◆</span>Garciloga <span class="brand-note">LAB</span></div>
+    <p class="sidebar-caption">EXPLORAR PLATAFORMA</p>
+    <nav class="nav" aria-label="Módulos">
+      <button type="button" class="nav-item active" data-route="inicio" aria-current="page">⌂ <span>Inicio</span></button>
+      <button type="button" class="nav-item" data-route="academia">▤ <span>Academia</span></button>
+      <button type="button" class="nav-item" data-route="equipos">♧ <span>Equipos y licencias</span></button>
+      <button type="button" class="nav-item" data-route="crm">◈ <span>CRM</span></button>
+      <button type="button" class="nav-item" data-route="finanzas">◉ <span>Finanzas</span></button>
+      <button type="button" class="nav-item" data-route="soporte">◎ <span>Soporte</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="live-dot" aria-hidden="true"></span> DEMO · Datos ficticios
+      <p>Sin registro, pagos ni conexión a producción.</p>
+      <a href="../experience-center/index.html">← Volver al Experience Center</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <a class="demo-back-mobile" href="../experience-center/index.html">← Volver al Experience Center</a>
+      <div><p class="eyebrow">VISITA GUIADA · VERSIÓN CONCEPTUAL</p><div class="page-location" id="breadcrumb">Inicio / Resumen</div><p class="tour-subtitle">Seis módulos · Tres perfiles · Datos simulados</p></div>
+      <div class="header-actions">
+        <label for="role-switch">Vista del perfil</label>
+        <select id="role-switch" aria-label="Cambiar perfil de demostración">
+          <option value="Administrador">Administrador</option>
+          <option value="Líder">Líder de equipo</option>
+          <option value="Colaborador">Colaborador</option>
+        </select>
+        <button id="reset" type="button" class="button outline">Restablecer</button>
+      </div>
+    </header>
+    <div class="main-shell">
+      <div class="demo-warning"><strong>Entorno de demostración</strong> · Este recorrido muestra funciones en desarrollo. Los nombres y montos son inventados. Los cambios desaparecen al cerrar o recargar la página.</div>
+      <div id="flash" role="status" aria-live="polite"></div>
+      <main id="content" tabindex="-1" aria-label="Contenido del módulo" aria-live="polite"></main>
+      <nav class="tour-pagination" aria-label="Avanzar entre los seis módulos">
+        <button id="tour-prev" class="button outline tour-page-button" type="button" disabled>← Anterior</button>
+        <span id="tour-progress" class="tour-page-count" role="status" aria-live="polite">Módulo 1 de 6</span>
+        <button id="tour-next" class="button tour-page-button" type="button">Siguiente: Academia →</button>
+      </nav>
+      <footer class="page-footer"><span>Garciloga · Laboratorio visual aislado</span><span>Sin backend · Sin correos · Sin cobros</span></footer>
+    </div>
+  </div>
+</div>
+</body>
+</html>

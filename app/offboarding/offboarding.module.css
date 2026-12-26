@@ -1,0 +1,27 @@
+/* Checklist de salida · mismo lenguaje visual que el archivero (verde pizarrón, acento coral, controles redondos). */
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:999px;background:var(--good)}
+.runCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;min-height:64px}
+.runCard:hover{background:var(--soft)}
+.runMain{display:grid;gap:6px;min-width:0}.runMain b{overflow-wrap:anywhere}.runMain small{color:var(--muted)}
+.runSide{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.areaGroup{display:grid;gap:10px}
+.areaGroup h3{margin:0;font-size:.95rem;letter-spacing:.02em}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.task[data-status="DONE"]{background:color-mix(in srgb,var(--good) 7%,var(--paper))}
+.task[data-status="SKIPPED"]{background:var(--soft)}
+.taskTitle{display:grid;gap:3px;min-width:0;font-weight:750;overflow-wrap:anywhere}.taskTitle small{color:var(--muted);font-weight:500}
+.taskTools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.skipForm{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:720px){.runCard,.task{grid-template-columns:1fr}.runSide,.taskTools{justify-content:flex-start}}
+
+/* Emerald Premium 2.0 (custom palettes keep previous look). Ghost buttons stay light pills on the dark hero. */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero{
+ background:radial-gradient(110% 130% at 100% 0%,rgba(57,245,106,.16) 0%,transparent 48%),linear-gradient(135deg,#0B4037 0%,#062E29 58%,#031F1B 100%)!important;
+ color:#EAF7F1;border:1px solid rgba(167,243,208,.18)!important;border-radius:24px!important;box-shadow:0 28px 56px -30px rgba(3,31,27,.7)!important}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(h1,h2,p){color:#F1FAF6!important}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :is(.eyebrow,[class*="eyebrow"]){color:#39F56A!important;letter-spacing:.16em}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero .heroActions a:not([class]),
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero a:not([class]){color:#A7F3D0}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .panel{border-radius:22px!important;border-color:var(--ep2-line)!important;background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)!important}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .panel{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)!important}

@@ -1,0 +1,195 @@
+{
+  "id": "nara-v59-frozen-inquiry",
+  "schema": 1,
+  "origin": "assistant_authored_from_existing_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 4
+      },
+      "status": "question_candidate",
+      "bestKeys": [
+        "licenseAvailable"
+      ]
+    },
+    {
+      "id": "a2",
+      "request": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 12
+      },
+      "status": "question_candidate",
+      "bestKeys": [
+        "entryWithoutValidatedPresence"
+      ]
+    },
+    {
+      "id": "a3",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 12
+      },
+      "status": "tied_question_candidates",
+      "bestKeys": [
+        "connectionFailed",
+        "entryWithoutValidatedPresence"
+      ]
+    },
+    {
+      "id": "a4",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed"
+        ],
+        "budget": 8
+      },
+      "status": "question_candidate",
+      "bestKeys": [
+        "entryWithoutValidatedPresence"
+      ]
+    },
+    {
+      "id": "a5",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed",
+          "entryWithoutValidatedPresence"
+        ],
+        "budget": 4
+      },
+      "status": "protected_unknowns_hold",
+      "bestKeys": []
+    },
+    {
+      "id": "a6",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": false
+        },
+        "protectedKeys": [],
+        "budget": 2
+      },
+      "status": "no_unresolved_effects",
+      "bestKeys": []
+    },
+    {
+      "id": "a7",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "rehire_prerequisite_missing",
+          "actual_clock_in_out_still_required"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 12
+      },
+      "status": "question_candidate",
+      "bestKeys": [
+        "licenseAvailable"
+      ]
+    },
+    {
+      "id": "a8",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "actual_clock_in_out_still_required"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 12
+      },
+      "status": "tied_question_candidates",
+      "bestKeys": [
+        "licenseAvailable",
+        "overtimeApproved"
+      ]
+    },
+    {
+      "id": "a9",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 3
+      },
+      "status": "budget_hold",
+      "bestKeys": []
+    },
+    {
+      "id": "a10",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 8
+      },
+      "status": "budget_hold",
+      "bestKeys": []
+    },
+    {
+      "id": "a11",
+      "request": {
+        "effects": [
+          "receipt_control_documented"
+        ],
+        "assumptions": {
+          "signatureDocumentCompleted": true
+        },
+        "protectedKeys": [],
+        "budget": 1
+      },
+      "status": "no_unresolved_effects",
+      "bestKeys": []
+    },
+    {
+      "id": "a12",
+      "request": {
+        "effects": [
+          "employee_self_switch_to_classic_blocked"
+        ],
+        "assumptions": {
+          "employeeRole": true
+        },
+        "protectedKeys": [],
+        "budget": 4
+      },
+      "status": "question_candidate",
+      "bestKeys": [
+        "pocketAssigned"
+      ]
+    }
+  ],
+  "productionApproved": false
+}

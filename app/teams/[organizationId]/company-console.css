@@ -1,0 +1,89 @@
+/* Company self-service: one visual language for modules, capabilities, upgrades and API access. */
+main.company-console {
+  display: grid;
+  gap: clamp(18px, 2.2vw, 28px);
+  padding-block: clamp(22px, 3vw, 42px) 72px;
+  color: var(--gui-ink);
+}
+.company-console > :is(a, p:first-child) { margin: 0; }
+.company-console > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-card);
+  background: var(--gui-surface);
+}
+.company-console > nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: var(--gui-radius-control); text-decoration: none; color: var(--gui-ink); font-weight: 650; }
+.company-console > nav a:hover, .company-console > nav a:focus-visible { background: var(--gui-primary-soft); }
+.company-console > :is(.editorial-hero, .gx-heading) {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-panel);
+  background: linear-gradient(118deg, var(--gui-primary-soft), var(--gui-surface) 75%);
+  box-shadow: var(--gui-shadow-2);
+}
+.company-console > :is(.editorial-hero, .gx-heading)::after {
+  content: '';
+  position: absolute;
+  right: -90px;
+  top: -170px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid var(--gui-line-strong);
+  border-radius: 50%;
+  opacity: .45;
+  pointer-events: none;
+}
+.company-console > :is(.editorial-hero, .gx-heading) h1 {
+  max-width: 20ch;
+  margin-block: 8px 14px;
+  font-family: var(--gui-font-display);
+  line-height: 1.06;
+  letter-spacing: -.04em;
+}
+.company-console > :is(.editorial-hero, .gx-heading) p:last-child { max-width: 72ch; color: var(--gui-muted); }
+.company-console > .card,
+.company-console > form.card {
+  min-width: 0;
+  padding: clamp(22px, 2.5vw, 32px);
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-card);
+  background: var(--gui-surface);
+  box-shadow: var(--gui-shadow-1);
+}
+.company-console > .card > h2,
+.company-console > form.card > h2 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gui-line-soft);
+  font-family: var(--gui-font-display);
+}
+.company-console > .card :is(ul, ol) { padding-inline-start: 20px; }
+.company-console > .card li { padding-block: 8px; border-bottom: 1px solid var(--gui-line-soft); }
+.company-console > .card li:last-child { border-bottom: 0; }
+.company-console > .card li form { display: inline-flex; margin: 6px 0 6px 12px; }
+.company-console > .card :is(code, pre) { overflow-wrap: anywhere; }
+.company-console > .card code { padding: 2px 5px; border-radius: 5px; background: var(--gui-surface-muted); font-family: var(--gui-font-mono); font-size: .87em; }
+.company-console > .card :is(a, button) { scroll-margin-top: 80px; }
+.company-console > .card .gui-btn { margin: 4px 4px 4px 0; }
+.company-console > form.card { display: grid; gap: 16px; }
+.company-console > form.card label { display: grid; gap: 7px; font-weight: 650; }
+.company-console > form.card :is(input:not([type='checkbox']), select, textarea) { width: 100%; max-width: 520px; min-height: 44px; }
+.company-console > form.card fieldset { padding: 16px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.company-console > form.card legend { padding-inline: 6px; font-weight: 700; }
+.company-console > form.card fieldset label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.company-console > form.card fieldset input { flex: none; }
+.company-console > [role='alert'], .company-console > [role='status'] { padding: 14px 18px; border-radius: var(--gui-radius-control); background: var(--gui-surface); }
+.company-console > [role='alert'] { border-inline-start: 4px solid var(--gui-danger); }
+.company-console > [role='status'] { border-inline-start: 4px solid var(--gui-success); }
+@media (max-width: 700px) {
+  main.company-console { padding-block: 16px 48px; }
+  .company-console > :is(.editorial-hero, .gx-heading) { padding: 24px; }
+  .company-console > .card, .company-console > form.card { padding: 20px; }
+  .company-console > .card li form { display: flex; margin-inline: 0; }
+}

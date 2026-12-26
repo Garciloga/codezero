@@ -12,17 +12,65 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Garciloga
+      - path: Shared
+    scheme:
+      testTargets:
+        - GarcilogaTests
+    entitlements:
+      path: Garciloga/Garciloga.entitlements
+      properties:
+        # PR #220 · M2/M7. APNs y App Group requieren el Apple Developer Program para firmar en un iPhone.
+        aps-environment: development
+        com.apple.security.application-groups:
+          - group.com.garciloga.ios
+    dependencies:
+      - target: GarcilogaWidget
+        embed: true
     info:
       path: Garciloga/Info.plist
       properties:
         CFBundleDisplayName: Garciloga
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: com.garciloga.ios
+            CFBundleURLSchemes:
+              - garciloga
+        NSFaceIDUsageDescription: "Garciloga solicita Face ID si eliges proteger el regreso a la aplicación."
+        NSCameraUsageDescription: "Garciloga solicita la cámara solo cuando eliges capturar una evidencia o practicar una simulación."
+        NSMicrophoneUsageDescription: "Garciloga solicita el micrófono solo si eliges grabar una nota de voz o un video."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.garciloga.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_STYLE: Automatic
+  GarcilogaWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: GarcilogaWidget
+      - path: Shared
+    entitlements:
+      path: GarcilogaWidget/GarcilogaWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.garciloga.ios
+    info:
+      path: GarcilogaWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Garciloga
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.garciloga.ios.widget
         TARGETED_DEVICE_FAMILY: "1,2"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: 1

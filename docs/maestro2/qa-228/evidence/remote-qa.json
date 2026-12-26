@@ -1,0 +1,100 @@
+{
+  "project": "lfbviwinvgcydgcpfezp",
+  "pr": 228,
+  "sourceSha": "149e13f44f44e2719bcbd7db199283979f57d971",
+  "migration": [
+    {
+      "version": "20261024004640",
+      "name": "pm2_academic_lesson_prerequisites_qa"
+    }
+  ],
+  "acceptance": [
+    {
+      "qa_result": {
+        "count": 19,
+        "scope": "real QA SQL/RPC/RLS, no browser login",
+        "checks": [
+          "create version through real editorial save",
+          "stale hash rejected",
+          "four eyes enforced",
+          "second editor approves and publishes",
+          "dependent read denied before prerequisites",
+          "sequential read and idempotent retry",
+          "other learner cannot reuse progress",
+          "RLS own reads visible",
+          "own prerequisite can be unmarked",
+          "authenticated server RPC denied",
+          "RLS other learner reads hidden",
+          "anonymous reads denied",
+          "unmarking ancestor locks stale descendant",
+          "restored ancestor unlocks descendant",
+          "new published version starts without reads",
+          "superseded version rejected",
+          "archived course rejected",
+          "database CHECK rejects forward references and cycles",
+          "all synthetic rows rolled back"
+        ],
+        "status": "PASS",
+        "residue": 0
+      }
+    }
+  ],
+  "concurrency": {
+    "parallelCalls": 6,
+    "errors": 0,
+    "verification": [
+      {
+        "stored_reads": 1
+      }
+    ],
+    "cleanup": "course removed; final database residue checked separately"
+  },
+  "advisorsBefore": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 70,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "advisorsAfter": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 70,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "performance": [
+    {
+      "name": "unindexed_foreign_keys",
+      "level": "INFO",
+      "count": 78,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys"
+    },
+    {
+      "name": "unused_index",
+      "level": "INFO",
+      "count": 96,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index"
+    },
+    {
+      "name": "multiple_permissive_policies",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies"
+    }
+  ]
+}

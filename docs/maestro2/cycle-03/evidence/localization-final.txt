@@ -1,0 +1,14 @@
+✔ new visible labels and placeholders are detected, while form values and opaque code stay literal (7.782855ms)
+✔ all detected authored strings have three translations (701.314211ms)
+✔ every level has a complementary example, an error case, a variation and a primary resource (57.360814ms)
+✔ technical glossary preserves meaning and literal identifiers after catalog regeneration (6.550199ms)
+✔ UI catalog stays within its transfer budget and supplemental lessons remain server-only (5.565516ms)
+✔ localization audit handles Windows and POSIX separators consistently (0.214353ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 789.785508

@@ -1,0 +1,24 @@
+{
+  "base": "de527e0a6487a23c2d5ef6f71915c4f886bd825f",
+  "changed": [
+    "app/components/detroid/experience/decision-stages.tsx",
+    "app/components/detroid/experience/decision-tree.module.css",
+    "app/components/detroid/experience/decision-tree.tsx",
+    "app/components/detroid/experience/tree-copy.ts",
+    "app/components/orbit-navigation.tsx",
+    "docs/orbit-x/CHECKPOINT.md",
+    "docs/orbit-x/STAGES-20261028.md",
+    "docs/orbit-x/qa/README.md",
+    "docs/orbit-x/qa/source-runtime.cjs",
+    "docs/orbit-x/qa/stages-dom.cjs",
+    "docs/orbit-x/qa/vendors.json",
+    "docs/orbit-x/stages-dom.json",
+    "docs/orbit-x/stages-source-checks.json",
+    "docs/orbit-x/stages-tests.log",
+    "docs/orbit-x/tasks.json"
+  ],
+  "parsed": 4,
+  "status": "PASS",
+  "failures": [],
+  "limits": "Syntax/import existence and selected use-before-declaration checks only; not TypeScript semantic checking or Next build."
+}

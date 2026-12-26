@@ -1,0 +1,198 @@
+{
+  "id": "nara-v64-executed-diagnostic",
+  "schema": 1,
+  "method": "Actual V21/V56–V59/V61–V64 modules executed in isolated JavaScript with export transformation; known regression scenarios and synthetic injected faults, not independent.",
+  "rows": [
+    {
+      "id": "a1",
+      "status": "no_unresolved_effects",
+      "rounds": 2,
+      "examined": 31,
+      "ok": true
+    },
+    {
+      "id": "a2",
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26,
+      "ok": true
+    },
+    {
+      "id": "a3",
+      "status": "budget_hold",
+      "rounds": 1,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "id": "a4",
+      "status": "budget_hold",
+      "rounds": 0,
+      "examined": 12,
+      "ok": true
+    },
+    {
+      "id": "a5",
+      "status": "budget_hold",
+      "rounds": 0,
+      "examined": 0,
+      "ok": true
+    },
+    {
+      "id": "a6",
+      "status": "protected_unknowns_hold",
+      "rounds": 0,
+      "examined": 12,
+      "ok": true
+    },
+    {
+      "id": "a7",
+      "status": "no_unresolved_effects",
+      "rounds": 0,
+      "examined": 3,
+      "ok": true
+    },
+    {
+      "id": "a8",
+      "status": "round_limit",
+      "rounds": 1,
+      "examined": 28,
+      "ok": true
+    },
+    {
+      "id": "a9",
+      "status": "no_unresolved_effects",
+      "rounds": 1,
+      "examined": 26,
+      "ok": true
+    }
+  ],
+  "faults": [
+    {
+      "kind": "revision_jump",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "kind": "budget_increase",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "kind": "round_jump",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "kind": "unsafe_result",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "kind": "exception",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    },
+    {
+      "kind": "repeated_premise",
+      "status": "supervision_fault_hold",
+      "revision": 0,
+      "rounds": 0,
+      "examined": 20,
+      "ok": true
+    }
+  ],
+  "checks": [
+    [
+      "nine V63 regressions",
+      true
+    ],
+    [
+      "six injected faults",
+      true
+    ],
+    [
+      "invalid premise retains current",
+      true
+    ],
+    [
+      "stale request preserves state",
+      true
+    ],
+    [
+      "two rounds resolve",
+      true
+    ],
+    [
+      "bounded audit",
+      true
+    ],
+    [
+      "audit defensive",
+      true
+    ],
+    [
+      "audit metadata only",
+      true
+    ],
+    [
+      "expiry",
+      true
+    ],
+    [
+      "cancellation",
+      true
+    ],
+    [
+      "safe outputs",
+      true
+    ]
+  ],
+  "metrics": {
+    "regressions": 9,
+    "matched": 9,
+    "faults": 6,
+    "held": 6,
+    "auditCapacity": 16,
+    "auditEvicted": 5
+  },
+  "diagnostics": {
+    "passed": 11,
+    "total": 11
+  },
+  "provenance": {
+    "composer": "be1996bfddaa753f1ed05fd1c021439f42012441",
+    "index": "92eab1b50d44c9ca71c4084ed7d6bbbcd34ce6a5",
+    "v9": "2e48ba603c3a569dec3286589e049a132c6f144c",
+    "prior": "bdfe9a22ac263f02ba88fb71ac61933893934451",
+    "cases": "dcef5ccd7bd7dea53425ad0ec7fc636f0fdfe309",
+    "causal": "5a4d26f0519c5f7030b9be5737d11ac1f6e6224e",
+    "proof": "8f6fbc49b047febe57751eccf24a03b978ced9ca",
+    "comparator": "0ae71477d99b75e862ca9b9e23a719a37b223d8b",
+    "uncertainty": "31e75a5d45f4728d5217acbf1e2b229cf2ffa277",
+    "inquiry": "a54e963cd401c496d13e4495124892f9e2c66b8b",
+    "consistent": "ad6b6b1d930aa1f33b71817c0e00c13d1ef6e3c0",
+    "integrated": "e463630573678975d01d714a6214336e88c68782",
+    "coordinated": "54096e805d86fbd4da64706c5e62826c21eb9747",
+    "supervised": "47520f56c068555f9347373386e24fd639ce25b2"
+  },
+  "productionApproved": false,
+  "nativeNodeExecuted": false,
+  "independentCertified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

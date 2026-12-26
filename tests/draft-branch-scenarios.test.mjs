@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {draftScenarioPhases,draftBranchTrace,draftBranchPressure,DRAFT_BRANCH_COURSES} from '../lib/draft-branch-scenarios.ts';
 const stages=(c,topic='Evaluación comercial')=>draftScenarioPhases(c,topic,'Análisis de hechos','Distinguir hechos y consecuencias','La evidencia inicial no coincide','La capacidad se reduce un 30 %');
-test('all twelve scenarios produce unique domain-specific choices in three phases',()=>{
- assert.equal(DRAFT_BRANCH_COURSES.length,12);
+test('all nineteen scenarios produce unique domain-specific choices in three phases',()=>{
+ assert.equal(DRAFT_BRANCH_COURSES.length,19);
  for(const c of DRAFT_BRANCH_COURSES){
   const p=stages(c);
   assert.deepEqual(p.map(z=>z.phase),['diagnóstico','ejecución','revisión']);

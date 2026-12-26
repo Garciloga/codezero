@@ -1,6 +1,7 @@
 "use client";
 import {useState,type FormEvent} from 'react';
 import LocalizedContent from './localization/client';
+import { Button, Checkbox, Select, TextArea, TextField } from "../ui";
 export default function OwnerUserCreate(){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[link,setLink]=useState('');
  async function submit(event:FormEvent<HTMLFormElement>){
@@ -11,8 +12,8 @@ export default function OwnerUserCreate(){
   }catch{setMessage('No pudimos confirmar el alta. Actualiza la tabla antes de volver a intentarlo.');}finally{setBusy(false);}
  }
  return <LocalizedContent><section className="card"><h2>Agregar usuario sin Stripe</h2><p>Solo el propietario de Garciloga puede dar este acceso. Las cuentas nuevas son alumnos; este formulario nunca crea propietarios ni administradores.</p>
- <form className="owner-user-form" onSubmit={submit}><label>Nombre completo<input name="full_name" minLength={2} maxLength={100} required autoComplete="off"/></label><label>Correo del usuario<input name="email" type="email" maxLength={200} required autoComplete="off"/></label><label>Acceso asignado<select name="plan_name" defaultValue="free"><option value="free">Free</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></label><label><input type="checkbox" name="send_invitation" value="1" defaultChecked/>Enviar invitación por correo</label><button className="btn" disabled={busy}>{busy?'Creando…':'Crear usuario sin cobro'}</button></form>
+ <form className="owner-user-form" onSubmit={submit}><TextField label="Nombre completo" name="full_name" maxLength={100} minLength={2} isRequired /><TextField label="Correo del usuario" name="email" maxLength={200} isRequired type="email" /><Select label="Acceso asignado" name="plan_name" defaultValue="free" options={[{ id: "free", label: "Free" }, { id: "starter", label: "Starter" }, { id: "pro", label: "Pro" }, { id: "enterprise", label: "Enterprise" }]} /><Checkbox defaultSelected name="send_invitation" value="1">Enviar invitación por correo</Checkbox><Button type="submit" disabled={busy}>{busy?'Creando…':'Crear usuario sin cobro'}</Button></form>
  <p className="muted">Si el usuario ya figura en la tabla, revisa su estado y acceso; no lo vuelvas a crear. El envío de invitaciones depende del límite y configuración de correo de Supabase.</p>
- <p role="status">{message}</p>{link&&<><label>Enlace privado de activación<textarea className="setup-link" readOnly rows={4} value={link}/></label><button type="button" className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(link);setMessage('Enlace copiado. Compártelo únicamente con el destinatario.');}catch{setMessage('Selecciona y copia el enlace de activación.');}}}>Copiar enlace</button><p>El enlace es de un solo uso y vence según la configuración de autenticación. Elegiste compartir el enlace sin enviar correo.</p><a className="btn secondary" href="/admin">Actualizar tabla de usuarios</a></>}</section></LocalizedContent>;
+ <p role="status">{message}</p>{link&&<><TextArea label="Enlace privado de activación" value={link} rows={4} /><Button variant="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(link);setMessage('Enlace copiado. Compártelo únicamente con el destinatario.');}catch{setMessage('Selecciona y copia el enlace de activación.');}}}>Copiar enlace</Button><p>El enlace es de un solo uso y vence según la configuración de autenticación. Elegiste compartir el enlace sin enviar correo.</p><a className="btn secondary" href="/admin">Actualizar tabla de usuarios</a></>}</section></LocalizedContent>;
 }
 

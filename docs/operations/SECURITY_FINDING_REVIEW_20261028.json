@@ -1,0 +1,23 @@
+{
+  "reviewedFindings": 777,
+  "exactFileTypeHashesAdded": 777,
+  "credentialValuesPrinted": false,
+  "detectorsDisabled": false,
+  "blanketFileExclusionsAdded": false,
+  "reasons": {
+    "Reviewed low-entropy synthetic test marker/reference; provider credential formats rejected": 16,
+    "Explicit technical checksum field in historical evidence, not an authentication field": 69,
+    "SHA-256 verified against a committed file": 71,
+    "Existing Git object identifier verified locally": 591,
+    "Public Vercel deployment identifier, not a share capability or credential": 8,
+    "JavaScript typeof guard literal": 4,
+    "Historical content/key MD5 fingerprint fields, not credentials": 2,
+    "Historical pseudonymous telemetry actor digest, not an authentication token": 4,
+    "JavaScript type/array guard expression, not a configured secret": 1,
+    "Synthetic privacy canary asserted to be hidden or rejected; never used for authentication": 3,
+    "Reviewed negative URL-validation fixture with deliberately invalid inline userinfo": 3,
+    "Intentionally invalid short provider-like secretRef in an asserted rejection; not a usable provider key": 1,
+    "Synthetic secret reference identifier in a stubbed transport test, not credential material": 2,
+    "Fixed four-character fake credential in a non-delivering negative fixture": 2
+  }
+}

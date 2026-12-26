@@ -1,0 +1,550 @@
+{
+ "generatedAt": null,
+ "summary": {
+  "schemaVersion": 1,
+  "siteOrigin": "https://garciloga.com",
+  "sitemapUrl": "https://garciloga.com/sitemap.xml",
+  "sitemapStatus": 200,
+  "publicSitemapParsed": true,
+  "sitemapError": null,
+  "guideCount": 66,
+  "expectedGuideCount": 66,
+  "guideUrlsMatch": true,
+  "verifiedPublicGuideCount": 62,
+  "failures": 4,
+  "complete": false,
+  "safeForNaraCert": false,
+  "crawlCompletedAt": "2026-11-17T21:39:56.105Z",
+  "note": "External public HTTP evidence only. Does NOT validate factual accuracy or reviewer identity."
+ },
+ "pages": [
+  {
+   "url": "https://garciloga.com/guias/pedir-vacaciones",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/registrar-asistencia",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/corregir-asistencia",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/solicitar-horas-extra",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/firmar-horas-periodo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/mis-documentos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/firmar-documentos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/comprobantes-de-firma",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/editar-perfil",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/recuperar-contrasena",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/notificaciones-y-avisos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/instalar-app-android",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/modo-sin-conexion",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/preguntarle-a-nara",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/contactar-soporte",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/darse-de-baja-de-correos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/opinion-trimestral",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/panel-principal",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/centro-de-recursos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/ruta-por-puesto",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/lecciones-examenes-proyectos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/misiones-internas",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/practica-guiada",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/diagnostico-punto-de-partida",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/certificados-de-programa",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/diplomas-de-bloque",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/portafolio-publico",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/pasaporte-profesional",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/mentorias",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/comunidad",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/casos-semanales",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/project-proof",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/liderazgo-y-procesos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/complemento-tecnico",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/suite-de-desarrollo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/decisiones-profesionales-faro",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/dashboard-ruta-de-aprendizaje",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/simulador-prisma",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/aprobar-ausencias-del-equipo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/asistencia-del-equipo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/horas-extra-y-correcciones-del-equipo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/carpetas-y-documentos-del-equipo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/one-on-one",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/offboarding-checklist",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/onboarding-primeros-pasos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/plan-de-90-dias",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/analitica-orbit",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/simulaciones-compartidas-prisma",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/politicas-time-off",
+   "httpStatus": 200,
+   "publicNoAuth": false,
+   "inSitemap": true,
+   "faqAnchorsPresent": false,
+   "error": "EXPECTED_PUBLIC_FAQ_MISSING"
+  },
+  {
+   "url": "https://garciloga.com/guias/calendarios-festivos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/reglas-de-asistencia-qr-ubicacion-wifi",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/configurar-asistencia-y-horas-extra",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/modulos-de-la-empresa",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/invitar-personas",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/roles-y-permisos",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/facturacion-y-planes",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+   "httpStatus": 200,
+   "publicNoAuth": false,
+   "inSitemap": true,
+   "faqAnchorsPresent": false,
+   "error": "EXPECTED_PUBLIC_FAQ_MISSING"
+  },
+  {
+   "url": "https://garciloga.com/guias/privacidad-y-seguridad",
+   "httpStatus": 200,
+   "publicNoAuth": false,
+   "inSitemap": false,
+   "faqAnchorsPresent": false,
+   "error": "PUBLIC_PAGE_TEXT_UNVERIFIED"
+  },
+  {
+   "url": "https://garciloga.com/guias/organizacion-gratuita",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/tablero-ejecutivo-bi",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/administrar-contratos-laborales",
+   "httpStatus": 200,
+   "publicNoAuth": false,
+   "inSitemap": false,
+   "faqAnchorsPresent": false,
+   "error": "PUBLIC_PAGE_TEXT_UNVERIFIED"
+  },
+  {
+   "url": "https://garciloga.com/guias/seguimiento-de-prospectos-por-correo",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/kit-de-empleabilidad",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/radar-profesional",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/garciloga-talent-candidato",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  },
+  {
+   "url": "https://garciloga.com/guias/garciloga-talent-empresas",
+   "httpStatus": 200,
+   "publicNoAuth": true,
+   "inSitemap": true,
+   "faqAnchorsPresent": true,
+   "error": null
+  }
+ ]
+}

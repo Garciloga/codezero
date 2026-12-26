@@ -1,0 +1,27 @@
+.root{display:grid;gap:16px;margin-block:18px;color:var(--text);min-width:0}
+.root :is(a,button):focus-visible{outline:3px solid var(--accent,#278f73);outline-offset:3px}
+.hero,.card,.notice{border:1px solid color-mix(in srgb,var(--text) 14%,transparent);border-radius:12px;padding:clamp(14px,2vw,20px);background:var(--surface,#fff)}
+.hero{display:flex;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(110deg,color-mix(in srgb,var(--accent,#278f73) 10%,var(--surface,#fff)),var(--surface,#fff))}
+.hero h2{margin:0 0 8px;font-size:1.32rem}.hero p{margin:0;line-height:1.5;font-size:.86rem}
+.hero a,.card a{color:var(--text);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{min-width:0;display:grid;align-content:start;gap:11px}
+.card h3{font-size:1.06rem;margin:0}.card p{font-size:.83rem;line-height:1.5;margin:0}.card small{opacity:.75;line-height:1.45}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.card li{border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:10px;padding:9px;display:grid;gap:4px;font-size:.83rem}
+.card li strong{font-size:.88rem}
+.card .pill{font-size:.72rem;font-weight:750;color:var(--text)}
+.track{height:7px;background:color-mix(in srgb,var(--text) 10%,transparent);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent,#278f73);border-radius:8px}
+.notice{font-size:.84rem;line-height:1.5}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
+/* Garciloga Vision 3.0 · platform-wide / app/components/enterprise/enterprise-performance-dossier.module.css */
+.root{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
+.root :is(.card){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.root :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+
+@media(max-width:700px){.root :is(.card){border-radius:12px}.root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.root :is(.card){border:1px solid CanvasText;box-shadow:none}}

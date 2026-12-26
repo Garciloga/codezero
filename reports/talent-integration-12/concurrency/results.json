@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "certified": false,
+  "scope": "local-postgresql17-all-schemas",
+  "checks": [
+    "two sessions: stale CAS loses after row lock",
+    "two sessions: accepted outbox consumed once, second caller replays",
+    "two sessions: consent orders after candidate lock; later withdrawal wins"
+  ]
+}

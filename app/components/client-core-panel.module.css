@@ -1,0 +1,49 @@
+.root { display: grid; gap: var(--gds-space-5, 24px); min-width: 0; color: var(--gds-ink, var(--vivo-text)); }
+.root > * { min-width: 0; }
+.root > h1 { margin: 0; overflow-wrap: anywhere; }
+.root > p[role="status"] { margin: 0; padding: var(--gds-space-4, 16px); border: 1px solid var(--gds-line, var(--vivo-border)); border-radius: var(--gds-radius-md, 16px); background: var(--gds-surface, var(--vivo-surface)); }
+.root > :global(.grid.grid3) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gds-space-3, 12px); }
+.root :global(.card) {
+  min-width: 0;
+  margin: 0;
+  padding: var(--gds-space-5, 24px);
+  border: 1px solid var(--gds-line, var(--vivo-border));
+  border-radius: var(--gds-radius-md, 16px);
+  background: var(--gds-surface, var(--vivo-surface));
+  box-shadow: var(--gds-shadow-1);
+}
+.root :global(.card) :is(h2, h3, p) { overflow-wrap: anywhere; }
+.root :global(.card) > h2 { margin-top: 0; font-size: var(--gds-text-xl, 1.5rem); }
+.root section > article { margin-block: var(--gds-space-3, 12px); padding-block: var(--gds-space-3, 12px); border-top: 1px solid var(--gds-line, var(--vivo-border)); }
+.root section > article h3 { margin-top: 0; }
+.root section ul { display: grid; gap: 8px; padding-inline-start: 22px; }
+.root section li { overflow-wrap: anywhere; }
+.root details summary { min-height: 44px; cursor: pointer; font-weight: 700; }
+.root section details { margin-block: var(--gds-space-3, 12px); }
+.root form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3, 12px) var(--gds-space-4, 16px); min-width: 0; margin-block: var(--gds-space-4, 16px); }
+.root form label { display: grid; align-content: start; gap: 8px; min-width: 0; font-weight: 600; }
+.root form label:has(textarea) { grid-column: 1 / -1; }
+.root form :is(input:not([type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--gds-line-strong, var(--vivo-border));
+  border-radius: var(--gds-radius-sm, 10px);
+  background: var(--gds-surface, var(--vivo-surface));
+  color: var(--gds-ink, var(--vivo-text));
+  font: inherit;
+  font-size: 16px;
+}
+.root form textarea { min-height: 120px; line-height: 1.5; resize: vertical; }
+.root :global(.btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.root form > :global(.btn) { grid-column: 1 / -1; justify-self: start; }
+.preformatted { white-space: pre-wrap; overflow-wrap: anywhere; }
+.root :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--gds-primary, var(--vivo-primary)); outline-offset: 3px; }
+@media (max-width: 900px) { .root > :global(.grid.grid3) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .root { gap: var(--gds-space-4, 16px); }
+  .root :global(.card) { padding: var(--gds-space-4, 16px); }
+  .root form { grid-template-columns: minmax(0, 1fr); }
+  .root form > :global(.btn) { width: 100%; }
+}

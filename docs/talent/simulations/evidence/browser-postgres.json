@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "node": "v24.19.0",
+  "chromium": "151.0.7922.34",
+  "journeys": [
+    {
+      "fixture": "support-prudent-v1",
+      "assessmentId": "9a1b0aa5-997e-4843-b2fa-eca8b20c4d06",
+      "score": 75,
+      "mode": "individual",
+      "source": "browser → actual route → adapter → PGlite foundation RLS"
+    },
+    {
+      "fixture": "success-recovery-v1",
+      "assessmentId": "bac6746e-bbc0-47bf-b8a3-f6dd8f4a399b",
+      "score": 50,
+      "mode": "individual",
+      "source": "browser → actual route → adapter → PGlite foundation RLS"
+    },
+    {
+      "fixture": "account-pressure-v1",
+      "assessmentId": "03e42c5d-5080-4b4b-b132-e1274fc19e71",
+      "score": 65,
+      "mode": "team",
+      "source": "browser → actual route → adapter → PGlite foundation RLS"
+    }
+  ],
+  "checks": [
+    "bundle excludes future case content and server secret",
+    "browser saves reproducible support-prudent-v1",
+    "three chapters persisted support-prudent-v1",
+    "exact chained transcript support-prudent-v1",
+    "browser saves reproducible success-recovery-v1",
+    "three chapters persisted success-recovery-v1",
+    "exact chained transcript success-recovery-v1",
+    "browser saves reproducible account-pressure-v1",
+    "three chapters persisted account-pressure-v1",
+    "exact chained transcript account-pressure-v1",
+    "counterfactual rendered from real engine",
+    "human criterion adjustment persists weighted score and reason",
+    "Team Challenge Arena compares collective attempts",
+    "no horizontal overflow at 320",
+    "no horizontal overflow at 390",
+    "no horizontal overflow at 768",
+    "no horizontal overflow at 1440",
+    "RLS denies 00000000-0000-4000-8000-000000000015",
+    "RLS denies 00000000-0000-4000-8000-000000000022",
+    "RLS denies 00000000-0000-4000-8000-000000000099",
+    "RLS denies 00000000-0000-4000-8000-000000000014",
+    "cross-tenant application denied",
+    "revoked assessment consent denies access",
+    "no academic tables required or modified",
+    "no browser runtime errors"
+  ],
+  "errors": [],
+  "limits": "Verified identity and production baseline are fixtures. Does not certify live Supabase Auth, full Next routing, or production schema. No production access."
+}

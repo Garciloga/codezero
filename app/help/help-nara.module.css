@@ -1,0 +1,39 @@
+.hero{
+  margin:8px 0 0;padding:clamp(40px,6vw,72px) clamp(16px,4vw,48px) clamp(32px,5vw,56px);
+  border-radius:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;scroll-margin-top:80px;
+  background:color-mix(in srgb,var(--vivo-primary,#09634d) 9%,var(--vivo-bg,#f6f5f0));
+  border:1px solid color-mix(in srgb,var(--vivo-primary,#09634d) 16%,transparent);
+  color:var(--vivo-text,#142b24);
+}
+.eyebrow{margin:0;font-size:13px;font-weight:800;letter-spacing:.16em;color:var(--vivo-muted,#52665d)}
+.hero h1{margin:0;font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.025em;font-weight:800}
+.lead{margin:0 0 8px;max-width:720px;font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--vivo-muted,#52665d)}
+
+.people{margin:32px 0 0;display:flex;flex-direction:column;gap:16px}
+.peopleHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.peopleHead h2{margin:0;font-size:22px}
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.channel{display:flex;align-items:center;gap:14px;padding:18px;border-radius:12px;text-decoration:none!important;color:var(--vivo-text,#142b24)!important;
+  background:var(--vivo-surface,#fffefb);border:1px solid color-mix(in srgb,var(--vivo-text,#142b24) 11%,transparent);min-height:44px}
+.channel:hover{border-color:color-mix(in srgb,var(--vivo-primary,#09634d) 45%,transparent)}
+.channel:focus-visible{outline:2px solid var(--ds-focus,#bf481f);outline-offset:2px}
+.icon{width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center}
+.whatsapp{background:color-mix(in srgb,#0b7567 14%,var(--vivo-surface,#fffefb));color:#0b7567}
+.email{background:color-mix(in srgb,#2c5282 14%,var(--vivo-surface,#fffefb));color:#2c5282}
+.ticket{background:color-mix(in srgb,#b4380f 13%,var(--vivo-surface,#fffefb));color:#b4380f}
+.copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.copy strong{font-size:16px}
+.copy span{font-size:14px;color:var(--vivo-muted,#52665d);overflow-wrap:anywhere}
+html[data-appearance="dark"] .whatsapp{color:#73d5bf}
+html[data-appearance="dark"] .email{color:#9cc3f0}
+html[data-appearance="dark"] .ticket{color:#ffb199}
+
+
+/* Emerald Premium: give Nara a full-width support canvas on desktop and Pocket. */
+.hero{align-items:stretch;text-align:left;gap:13px;padding:clamp(12px,2.4vw,28px);
+  border:1px solid color-mix(in srgb,var(--vivo-primary,#09634d) 22%,transparent);
+  background:color-mix(in srgb,var(--vivo-primary,#09634d) 5%,var(--vivo-bg,#f6f5f0))}
+.hero .eyebrow{font-size:11px;color:var(--vivo-primary,#09634d)}
+.hero h1{font-size:clamp(27px,3.2vw,38px);letter-spacing:-.04em}
+.hero .lead{font-size:clamp(13px,1.5vw,16px);max-width:880px;margin:0;color:var(--vivo-muted,#52665d)}
+@media(max-width:650px){.hero{padding:10px;border-radius:12px}.hero h1{font-size:27px}}

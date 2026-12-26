@@ -1,0 +1,133 @@
+/* Garciloga | Approved premium asymmetrical mobile menu.
+   Native <details> keeps keyboard, escape and close-on-navigation behavior.
+   Applies to public navigation without changing the authenticated shell. */
+@media (max-width:1023px) {
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium {
+    position:relative;
+    min-width:0;
+  }
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary {
+    position:relative;
+    display:grid;
+    place-items:center;
+    box-sizing:border-box;
+    width:48px;
+    min-width:48px;
+    min-height:48px;
+    padding:0;
+    list-style:none;
+    cursor:pointer;
+    border:1px solid color-mix(in srgb,var(--vivo-text,#103c2d) 25%,transparent);
+    border-radius:12px;
+    background:color-mix(in srgb,var(--vivo-surface,#fff) 86%,transparent);
+    color:var(--vivo-text,#103c2d);
+    box-shadow:0 6px 16px -13px rgba(4,55,39,.55),inset 0 1px 0 color-mix(in srgb,var(--vivo-surface,#fff) 90%,transparent);
+    -webkit-backdrop-filter:blur(12px) saturate(125%);
+    backdrop-filter:blur(12px) saturate(125%);
+    transition:background-color .24s ease,border-color .24s ease,box-shadow .24s ease,transform .24s ease;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary::-webkit-details-marker {display:none}
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary::marker {content:""}
+  /* Override the original generated ☰/× glyph on the public mobile home. */
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary::before,
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary::after {
+    content:none !important;display:none !important;
+  }
+  .public-mobile-menu--premium .public-menu-toggle-label {
+    position:absolute;
+    width:1px;height:1px;
+    padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  .public-mobile-menu--premium .public-menu-toggle-icon {
+    display:block;
+    position:relative;
+    width:26px;height:24px;
+    color:inherit;
+    flex:none;
+  }
+  .public-mobile-menu--premium .public-menu-toggle-line {
+    position:absolute;left:1px;
+    display:block;
+    height:3px;border-radius:999px;
+    background:currentColor;
+    transform-origin:center;
+    transition:width 250ms cubic-bezier(.2,.8,.2,1),top 250ms cubic-bezier(.2,.8,.2,1),transform 250ms cubic-bezier(.2,.8,.2,1),opacity .18s ease;
+  }
+  .public-mobile-menu--premium .public-menu-toggle-line:nth-child(1) {top:4px;width:24px}
+  .public-mobile-menu--premium .public-menu-toggle-line:nth-child(2) {top:11px;width:17px}
+  .public-mobile-menu--premium .public-menu-toggle-line:nth-child(3) {top:18px;width:12px}
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary:is(:hover,:focus-visible),
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium[open] > summary {
+    background:color-mix(in srgb,var(--vivo-primary,#07815c) 12%,var(--vivo-surface,#fff));
+    border-color:color-mix(in srgb,var(--vivo-primary,#07815c) 55%,transparent);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--vivo-primary,#07815c) 11%,transparent),0 9px 22px -14px color-mix(in srgb,var(--vivo-primary,#07815c) 65%,transparent);
+  }
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary:active {transform:scale(.96)}
+  .public-mobile-menu--premium[open] .public-menu-toggle-line:nth-child(1) {top:11px;width:24px;transform:rotate(45deg)}
+  .public-mobile-menu--premium[open] .public-menu-toggle-line:nth-child(2) {opacity:0;transform:translateX(7px) scale(.6)}
+  .public-mobile-menu--premium[open] .public-menu-toggle-line:nth-child(3) {top:11px;width:24px;transform:rotate(-45deg)}
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary:focus-visible {
+    outline:3px solid var(--vivo-primary,#07815c);
+    outline-offset:3px;
+  }
+  html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu--premium > summary {
+    width:44px;min-width:44px;min-height:44px;
+  }
+}
+/* On small inner pages, align brand, language and menu in the same row. */
+@media (max-width:767px) {
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner.public-header-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(82px,auto) 48px;
+    grid-template-areas:"brand locale toggle" "auth auth auth";
+    align-items:center;
+    gap:8px;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner > .public-brand {
+    grid-area:brand;grid-column:auto;grid-row:auto;min-width:0;max-width:100%;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner > .language-selector {
+    grid-area:locale;grid-column:auto;grid-row:auto;
+    min-width:0;max-width:100%;width:auto;margin:0;padding:0;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner > .language-selector select {
+    width:100%;max-width:110px;min-width:0;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner > .public-mobile-menu--premium {
+    grid-area:toggle;grid-column:auto;grid-row:auto;
+    width:48px !important;min-width:48px;order:initial;justify-self:end;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-header-inner > .public-auth {
+    grid-area:auth;grid-column:auto;grid-row:auto;
+    min-width:0;max-width:100%;width:100%;margin:0;order:initial;
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-mobile-menu--premium[open] > .public-nav {
+    position:absolute;right:0;top:calc(100% + 10px);
+    z-index:120;width:min(320px,calc(100vw - 24px));
+    max-height:min(72dvh,650px);overflow:auto;
+    display:grid;grid-template-columns:1fr;gap:3px;
+    padding:10px;
+    border:1px solid color-mix(in srgb,var(--vivo-text,#103c2d) 20%,transparent);
+    border-radius:12px;
+    background:var(--vivo-surface,#fff);
+    color:var(--vivo-text,#103c2d);
+    box-shadow:0 20px 46px -24px rgba(2,39,28,.55);
+  }
+  html[data-design="vivo"] .public-site .public-header:not(.public-header--orbit-home) .public-mobile-menu--premium[open] > .public-nav a {
+    min-width:0;min-height:44px;padding:9px 12px;border-radius:10px;
+    overflow-wrap:anywhere;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary,
+  .public-mobile-menu--premium .public-menu-toggle-line {transition:none}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .public-site .public-mobile-menu--premium > summary {
+    background:Canvas;color:CanvasText;border:2px solid ButtonText;
+    box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+}

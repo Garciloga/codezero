@@ -1,0 +1,18 @@
+PASS extension applies over the exact front 01 schema
+PASS RLS enabled on all six tables; anonymous access denied
+PASS rubric authoring restricted to owner/recruiter and tenant isolated
+PASS invalid weights and duplicate rubric criteria rejected by database
+PASS composite tenant FKs and assigned-vacancy scopes prevent cross-access
+PASS forged evaluation actors rejected
+PASS persistent revisions fence stale and skipped versions
+PASS scores, evidence justification, human completeness and status validated in SQL
+PASS protected documents persist with integrity and strict tenancy
+PASS evidence references must belong to the same application
+PASS committee decisions are human, version-bound and isolated
+PASS export requires current consent, correct client, validation and staff permission; revocation takes effect
+PASS history, rubrics, documents and audit are append-only for every staff role
+PASS neither preliminary scores nor committee opinions reject or move a candidate
+PASS profile suspension revokes assessment and document access
+PASS evaluation versions and document bytes survive a database restart
+PASS extension rollback preserves foundation and re-applies cleanly
+Talent 05: 17 database checks passed

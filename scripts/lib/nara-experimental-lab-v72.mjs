@@ -1,0 +1,42 @@
+// Fixed, bounded owner-only demonstration. No network, database, or operational executor.
+import {RELATIONS,buildCausalModel,simulateCausal} from './nara-causal-v21.mjs';
+import {createProofReasoner} from './nara-proof-reasoner-v56.mjs';
+import {createHypothesisComparator} from './nara-hypothesis-comparator-v57.mjs';
+import {createUncertaintyReasoner} from './nara-uncertainty-v58.mjs';
+import {createInquiryReasoner} from './nara-inquiry-v59.mjs';
+import {createConsistentInquiry} from './nara-consistent-inquiry-v61.mjs';
+import {createIntegratedReasoner} from './nara-integrated-reasoner-v62.mjs';
+import {createCoordinatedInquiry} from './nara-coordinated-inquiry-v63.mjs';
+import {createSupervisedInquiry} from './nara-supervised-inquiry-v64.mjs';
+import {createInitiativeV66} from './nara-initiative-v66.mjs';
+import {createGoalReviewV67} from './nara-goal-review-v67.mjs';
+import {createReviewPlannerV68} from './nara-review-planner-v68.mjs';
+import {createPlanEvaluatorV69} from './nara-plan-evaluator-v69.mjs';
+import {createPlanDecisionV70} from './nara-plan-decision-v70.mjs';
+import {createSimulationV71} from './nara-simulation-v71.mjs';
+import {createSelfEvaluationV72} from './nara-self-evaluation-v72.mjs';
+export function runExperimentalLabV72({scenario,reasoning,answers,manifest}){
+ if(!['clear','obstacle'].includes(scenario))throw Error('INVALID_SCENARIO');
+ const model=buildCausalModel(RELATIONS,reasoning,answers,manifest,'be1996bfddaa753f1ed05fd1c021439f42012441');
+ const explain=createProofReasoner({model,simulate:simulateCausal});
+ const compare=createHypothesisComparator({model,explain});
+ const uncertainty=createUncertaintyReasoner({model,explain,compare});
+ const inquire=createInquiryReasoner({model,uncertainty});
+ const integrated=createIntegratedReasoner({model,explain,compare,uncertainty,inquire});
+ let start=createCoordinatedInquiry({model,integrated,createConsistentInquiry,clock:()=>1000});
+ for(const wrap of [createSupervisedInquiry,createInitiativeV66,createGoalReviewV67,createReviewPlannerV68,createPlanEvaluatorV69,createPlanDecisionV70,createSimulationV71,createSelfEvaluationV72])start=wrap({start});
+ const s=start({effects:['hr_review_pending'],assumptions:{},protectedKeys:[],budget:100,maxRounds:3,ttlMs:100});
+ const send=q=>{const r=s.dispatch(q);if(r.selfEvaluationOutcome==='fault_closed'||r.executionAuthorized!==false||r.productionApproved!==false||r.actions?.length!==0||r.liveFactEstablished!==false)throw Error('LAB_HOLD');return r;};
+ const p=send({kind:'propose'}).pending;if(!p)throw Error('NO_PROPOSAL');
+ send({kind:'review',ticket:p.ticket,expectedRevision:p.revision,decision:'accept'});
+ const e=send({kind:'plan',ticket:p.ticket,expectedRevision:p.revision,maxTasks:3}).evaluation;if(!e?.candidate)throw Error('NO_PLAN');
+ const t=send({kind:'evaluate',planId:e.planId,candidate:e.candidate}).reviewTicket;if(!t)throw Error('NO_REVIEW');
+ const r=send({kind:'decide_plan',reviewId:t.reviewId,expectedRevision:t.revision,decision:'accept',reason:'structure_and_scope_reviewed'});
+ if(r.decisionOutcome!=='accepted_for_simulated_review_only')throw Error('NO_ACCEPTANCE');
+ const args={reviewId:t.reviewId,expectedRevision:t.revision};
+ const opened=send({kind:'simulate_start',...args});if(opened.simulation?.status!=='running')throw Error('NO_RUN');
+ for(let i=1;i<=(scenario==='obstacle'?2:3);i++)send({kind:'simulate_step',...args,taskId:i,scenario:scenario==='obstacle'&&i===2?'obstacle':'clear'});
+ const result=send({kind:'self_evaluate',...args});
+ if(result.selfEvaluationOutcome!=='evaluated'||!result.selfEvaluation||result.selfEvaluation.status!==(scenario==='clear'?'hypothetical_objective_met':'hypothetical_objective_not_met'))throw Error('NO_EVALUATION');
+ return {version:72,scenario,tasks:result.simulation.tasks.map(t=>({id:t.id,code:t.code,result:result.simulation.results.find(x=>x.id===t.id)?.result??'pending'})),evaluation:result.selfEvaluation,executionAuthorized:false};
+}

@@ -1,0 +1,1239 @@
+/* Asistencia · mismos tokens Orbit X que desempeño */
+.page{--ink:var(--user-text,var(--vivo-text,var(--ox-ink,#13201b)));--paper:var(--user-surface,var(--vivo-surface,var(--ox-surface,#fff)));--muted:var(--user-muted,var(--vivo-muted,var(--ox-ink-secondary,#5b6b64)));--accent:var(--user-accent,var(--vivo-primary,#1f6f54));--on-accent:var(--user-accent-foreground,#fff);--line:color-mix(in srgb,var(--ink) 14%,transparent);--soft:color-mix(in srgb,var(--ink) 4%,var(--paper));--good:#1f8a5b;--warn:#b7791f;--bad:#c2410c;display:grid;gap:18px;color:var(--ink);padding:clamp(18px,3vw,42px) clamp(14px,3vw,28px);max-width:1120px;margin-inline:auto;min-width:0}
+.page *{box-sizing:border-box}
+.hero{background:radial-gradient(circle at 98% 5%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 55%),var(--paper);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);border-radius:var(--ox-radius-card,26px);padding:clamp(20px,3vw,36px)}
+.eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--accent);margin:0}
+.hero h1{margin:8px 0 6px;line-height:1.13;font-size:clamp(1.6rem,3.4vw,2.6rem);letter-spacing:-.03em}
+.lead{color:var(--muted);max-width:72ch;line-height:1.6;margin:0}
+.panel{border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.3vw,24px);background:var(--paper);min-width:0}
+.panel h2{font-size:clamp(1.05rem,1.8vw,1.3rem);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px;margin:0}
+.metrics>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.metrics dt{color:var(--muted);font-size:.85rem}
+.metrics dd{margin:4px 0 0;font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:.85rem}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.btn,.btnGhost,.btnBig{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;font-weight:750;font-size:.92rem;cursor:pointer;border:0}
+.btn{background:var(--accent);color:var(--on-accent)}
+.btnGhost{background:transparent;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 24%,transparent)}
+.btnBig{background:var(--accent);color:var(--on-accent);min-height:64px;font-size:1.1rem;width:100%}
+.btn:disabled,.btnGhost:disabled,.btnBig:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.btnGhost:focus-visible,.btnBig:focus-visible,.input:focus{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.reportFilters{border:0;padding:0;margin:0;min-inline-size:0}
+.clock{display:grid;gap:14px;text-align:center}
+.timer{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:0}
+.state{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--soft);font-weight:750;font-size:.85rem}
+.alerts{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.alert{border-left:4px solid var(--accent);background:var(--soft);padding:10px 12px;border-radius:10px;font-size:.9rem}
+.alertWARNING{border-left-color:var(--warn)}.alertCRITICAL{border-left-color:var(--bad)}
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px}
+.list>li{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.list>li+li{border-top:1px solid var(--line)}
+.name{font-weight:750;margin:0}
+.badge{font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft)}
+.sevHIGH,.sevCRITICAL{color:var(--bad)}.sevMEDIUM{color:var(--warn)}
+.input{min-height:42px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--paper);color:var(--ink);font:inherit;max-width:100%}
+.form{display:grid;gap:10px}
+.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.table{width:100%;border-collapse:collapse;font-size:.88rem}
+.table th,.table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tableWrap{overflow-x:auto}
+
+
+/* Compact dashboard time tracking card, shared with authenticated /asistencia. */
+.homeClock{
+ --ink:var(--user-text,var(--vivo-text,#13201b));
+ --surface:var(--user-surface,var(--vivo-surface,#fff));
+ --muted:var(--user-muted,var(--vivo-muted,#5b6b64));
+ --accent:var(--user-accent,var(--vivo-primary,#1f6f54));
+ --on-accent:var(--user-accent-foreground,#fff);
+ --soft:color-mix(in srgb,var(--ink) 6%,var(--surface));
+ --good:var(--vivo-positive,#1f8a5b);
+ --warn:#b7791f;
+ --bad:var(--vivo-reinforce,#c2410c);
+ --line:color-mix(in srgb,var(--ink) 17%,transparent);
+ display:grid;gap:14px;min-width:0;padding:clamp(16px,2.2vw,24px);
+ color:var(--ink);background:var(--surface);
+ border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));
+ border-radius:12px;
+ box-shadow:0 8px 30px color-mix(in srgb,var(--ink) 6%,transparent);
+}
+.homeClock *{box-sizing:border-box}
+.homeClockHead{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.homeClockHead h2{font-size:clamp(1.2rem,2.2vw,1.5rem);margin:4px 0 8px;line-height:1.2}
+.homeClockHead p{margin:0}
+.homeClockEyebrow{font-size:.72rem;font-weight:800;letter-spacing:.095em;color:var(--accent)}
+.homeClockMain{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+.homeClockTimer{margin:4px 0;font-size:clamp(1.9rem,4.5vw,3.1rem);line-height:1.1;font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+.homeClockActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:100%}
+.homeClockActions :is(button,a){min-width:120px;flex:1 1 auto}
+.homeClockAttest{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.homeClockAttest legend{font-weight:800;padding:0 4px}
+.homeClockAttest label{display:flex;align-items:center;gap:8px}
+.homeClockFooter{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding-top:8px;border-top:1px solid var(--line)}
+.homeClockFooter a{font-size:.83rem;color:var(--accent);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:580px){.homeClockMain{display:grid}.homeClockActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.homeClockActions :is(button,a){min-width:0;line-height:1.25;padding-inline:12px}}
+
+
+/* Garciloga Visual 2.0 · Asistencia (presentational only).
+   Uses the same state machine, route and business rules as prior release. */
+.page{
+ --tt2-shadow:0 2px 3px -2px color-mix(in srgb,var(--ink) 10%,transparent),
+  0 16px 34px -25px color-mix(in srgb,var(--ink) 25%,transparent);
+ --tt2-control:color-mix(in srgb,var(--ink) 20%,var(--paper));
+}
+.hero,.panel,.homeClock{box-shadow:var(--tt2-shadow)}
+.hero{border-radius:12px}
+.panel{border-radius:12px}
+.panel h2{letter-spacing:-.018em;line-height:1.24}
+.lead,.panel :is(p,li){line-height:1.6}
+.btn,.btnGhost,.btnBig{
+ border-radius:12px;
+ letter-spacing:-.005em;
+ box-shadow:0 2px 7px -5px color-mix(in srgb,var(--ink) 30%,transparent);
+ transition:box-shadow 170ms ease,border-color 170ms ease,transform 170ms ease;
+}
+.btnGhost{box-shadow:none}
+.btn:is(:disabled,[aria-disabled="true"],[aria-busy="true"]),
+.btnGhost:is(:disabled,[aria-disabled="true"],[aria-busy="true"]),
+.btnBig:is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
+ box-shadow:none;transform:none
+}
+.input{
+ min-height:44px;
+ border-color:var(--tt2-control,var(--line));
+ box-shadow:inset 0 1px 2px color-mix(in srgb,var(--ink) 3%,transparent);
+}
+.input:focus-visible{
+ border-color:var(--accent);
+ outline:3px solid var(--accent);
+ outline-offset:2px
+}
+.tableWrap{
+ max-width:100%;
+ overflow-x:auto;
+ border:1px solid var(--line);
+ border-radius:12px;
+ scrollbar-width:thin;
+ overscroll-behavior-inline:contain
+}
+.table :is(td,th){padding:12px 14px;line-height:1.5}
+.table th{font-size:.82rem;font-weight:750;letter-spacing:.02em}
+.timer,.homeClockTimer{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.homeClock{
+ --tt2-shadow:0 2px 3px -2px color-mix(in srgb,var(--ink) 10%,transparent),
+  0 16px 34px -25px color-mix(in srgb,var(--ink) 25%,transparent);
+ border-radius:12px;
+ border-color:color-mix(in srgb,var(--accent) 29%,var(--line));
+}
+.homeClockHead h2{letter-spacing:-.025em;line-height:1.2}
+.homeClockActions button{white-space:normal;line-height:1.3}
+.homeClockFooter{gap:10px 20px}
+@media(min-width:1050px) and (hover:hover){
+ .btn:hover:not(:disabled),.btnBig:hover:not(:disabled){
+  box-shadow:0 5px 12px -8px color-mix(in srgb,var(--ink) 45%,transparent);
+  transform:translateY(-1px)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .btn,.btnGhost,.btnBig{transition:none}
+ .btn:hover,.btnGhost:hover,.btnBig:hover{transform:none}
+}
+@media(forced-colors:active){
+ .hero,.panel,.homeClock,.tableWrap{border:1px solid CanvasText;box-shadow:none}
+ .btn,.btnGhost,.btnBig{box-shadow:none}
+}
+
+
+/* Garciloga Visual 2.1 · Ancho útil y formularios de Asistencia.
+   Visual-only: all Time Tracking policies, actions and punches remain unchanged.
+   2.0 was capped at 1120px on PC, creating the empty margins reported by owner. */
+.page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(16px, 2vw, 32px) clamp(12px, 2vw, 34px) 64px;
+  gap: clamp(16px, 1.6vw, 26px);
+  --tt21-outline: color-mix(in srgb, var(--ink) 19%, var(--paper));
+  --tt21-edge: color-mix(in srgb, var(--ink) 11%, var(--paper));
+  --tt21-elevated: 0 2px 4px -3px color-mix(in srgb, var(--ink) 24%, transparent),
+    0 18px 48px -34px color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.page > .hero {
+  border: 1px solid color-mix(in srgb, var(--accent) 33%, var(--tt21-edge));
+  border-radius: 12px;
+  box-shadow: var(--tt21-elevated);
+  padding: clamp(22px, 2.3vw, 38px);
+}
+.page > .panel,
+.page > .grid2 > .panel {
+  border-radius: 12px;
+  border: 1px solid var(--tt21-edge);
+  box-shadow: var(--tt21-elevated);
+  padding: clamp(18px, 1.75vw, 30px);
+}
+.page > .grid2 {
+  gap: clamp(14px, 1.5vw, 24px);
+  align-items: start;
+}
+.page > .panel > h2,
+.page > .grid2 > .panel > h2 {
+  font-size: clamp(1.14rem, 1rem + .52vw, 1.48rem);
+  font-weight: 780;
+  line-height: 1.24;
+  letter-spacing: -.025em;
+  margin: 0 0 20px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--tt21-edge);
+}
+.page .grid2,
+.page .form,
+.page .panel,
+.page .panel > *,
+.page .form > * {
+  min-width: 0;
+}
+.page .grid2 {gap: clamp(14px, 1.15vw, 22px)}
+.page .form {
+  gap: clamp(14px, 1.1vw, 20px);
+  margin-block-start: 18px;
+}
+.page .form :is(label, legend) {
+  line-height: 1.48;
+  font-weight: 620;
+}
+.page .panel .form :is(input.input, select.input, textarea.input) {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--tt21-outline);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.page .panel .form :is(input.input, select.input, textarea.input):focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.page .panel .form :is(input.input, select.input, textarea.input):disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+.page .panel .form > .row:last-child {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-block-start: 8px;
+  padding-block-start: 14px;
+  border-top: 1px solid var(--tt21-edge);
+}
+.page .panel .form > .row:last-child .btn {
+  min-height: 48px;
+  padding: 11px 22px;
+  min-width: 152px;
+  border-radius: 12px;
+  font-weight: 750;
+  box-shadow: 0 7px 19px -13px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.page .panel .form > .row:last-child :is([role="status"],[role="alert"]) {
+  flex-basis: 100%;
+  text-align: end;
+}
+.page .panel .form input[type="checkbox"] {
+  inline-size: 19px;
+  block-size: 19px;
+  flex: 0 0 19px;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+.page .panel .form > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 9px;
+}
+.page .tableWrap {
+  border-color: var(--tt21-edge);
+  border-radius: 12px;
+  margin-block: 12px 20px;
+}
+.page .table :is(th,td) {
+  padding: 13px 16px;
+  line-height: 1.48;
+}
+.page .table th {
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  color: var(--ink);
+  font-weight: 750;
+}
+.page .empty,
+.page .list {
+  border-color: var(--tt21-edge);
+  border-radius: 12px;
+}
+.page .list > li {padding: 13px 15px}
+.page .row {
+  min-width: 0;
+  row-gap: 10px;
+}
+.page [id] {scroll-margin-top: 110px}
+
+/* Tablet and Android: usable controls, no page-level horizontal overflow.
+   Tables retain their own deliberate horizontal scroll. */
+@media (max-width: 900px) {
+  .page {
+    padding: 18px clamp(12px, 2.6vw, 20px) 84px;
+    gap: 16px;
+  }
+  .page > .grid2,
+  .page .grid2 {grid-template-columns: minmax(0, 1fr)}
+  .page > .panel,
+  .page > .grid2 > .panel {padding: clamp(16px, 2.8vw, 22px)}
+  .page .tableWrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 520px) {
+  .page {
+    padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+  .page > .hero {padding: 18px}
+  .page > .panel,
+  .page > .grid2 > .panel {padding: 17px 15px;border-radius: 12px}
+  .page > .panel > h2,
+  .page > .grid2 > .panel > h2 {margin-bottom: 16px}
+  .page .panel .form > .row:last-child {
+    justify-content: stretch;
+  }
+  .page .panel .form > .row:last-child .btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+  }
+  .page .panel .form > .row:last-child :is([role="status"],[role="alert"]) {
+    text-align: start;
+  }
+  .page .panel .form :is(input.input,select.input,textarea.input) {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  .page .row > :is(a.btn,a.btnGhost,button.btn,button.btnGhost) {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .panel .form :is(input.input,select.input,textarea.input) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .page > .hero,
+  .page > .panel,
+  .page > .grid2 > .panel {border-color: CanvasText; box-shadow: none}
+  .page .panel .form :is(input.input,select.input,textarea.input) {border-color: CanvasText}
+}
+
+
+/* Editorial polish for the exact long configuration screen shown in the
+   owner's reference: clear section identity and compact wide-screen fields. */
+.page > .panel,
+.page > .grid2 > .panel {
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--accent) 4%, var(--paper)) 0%,
+    var(--paper) 52%);
+}
+.page > .panel > h2::before,
+.page > .grid2 > .panel > h2::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: .94em;
+  margin-inline-end: 11px;
+  vertical-align: -.09em;
+  border-radius: 999px;
+  background: var(--accent);
+}
+@media screen and (min-width: 1440px) {
+  /* Three measured columns in large employee, policy and shift forms;
+     compact geofence/holiday cards stay at two internal columns. */
+  .page :global(#empleados) > .form > .grid2,
+  .page :global(#politicas) > .form > .grid2,
+  .page :global(#turnos) > .form > .grid2 {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    column-gap: clamp(16px,1.4vw,26px);
+  }
+}
+@media (forced-colors: active) {
+  .page > .panel,
+  .page > .grid2 > .panel {
+    background: Canvas;
+  }
+  .page > .panel > h2::before,
+  .page > .grid2 > .panel > h2::before {
+    background: Highlight;
+  }
+}
+/* Garciloga Vision 3.0 · platform-wide / app/asistencia/asistencia.module.css
+   Preserve records, semantics, attendance and assistant escalation logic. */
+.page{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
+.page :is(.panel,.homeClock){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.page :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.page :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+@media(min-width:1100px){.page{width:100%;max-width:none;margin-inline:0}}
+@media(max-width:700px){.page :is(.panel,.homeClock){border-radius:12px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.page :is(.panel,.homeClock){border:1px solid CanvasText;box-shadow:none}}
+/* Vision 3.0 · Jornada Pulse. Scoped to the real compact time-clock widgets. */
+.jornadaPulse{
+ --jp-edge:color-mix(in srgb,var(--ink) 13%,var(--surface));
+ --jp-wash:color-mix(in srgb,var(--accent) 5%,var(--surface));
+ width:100%;min-width:0;max-width:100%;position:relative;isolation:isolate;
+ gap:clamp(12px,1.5vw,18px);padding:clamp(16px,2.3vw,26px);
+ background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 49%),linear-gradient(135deg,var(--jp-wash),var(--surface) 66%);
+ border:1px solid var(--jp-edge);border-radius:clamp(19px,2.3vw,26px);
+ box-shadow:0 1px 1px color-mix(in srgb,var(--ink) 8%,transparent),0 17px 32px -27px color-mix(in srgb,var(--ink) 30%,transparent);
+}
+.jornadaPulse::before{
+ content:"";position:absolute;top:0;left:clamp(18px,2vw,28px);width:58px;height:3px;
+ border-radius:0 0 5px 5px;background:var(--accent);
+}
+.jornadaPulse .homeClockHead{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:start;
+}
+.jornadaPulseIntro{min-width:0}
+.jornadaPulse .homeClockEyebrow{
+ color:var(--accent);font-size:.7rem;font-weight:800;letter-spacing:.11em;line-height:1.5;
+}
+.jornadaPulse .homeClockHead h2{
+ margin:5px 0 5px;font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-size:clamp(1.35rem,2.4vw,1.95rem);line-height:1.14;letter-spacing:-.04em;
+ color:var(--ink);text-wrap:balance;
+}
+.jornadaPulse .homeClockHead .muted{font-size:.84rem;line-height:1.4;overflow-wrap:break-word}
+.jornadaPulse .state{
+ align-self:start;border:1px solid var(--jp-edge);background:var(--surface);color:var(--ink);
+ font-size:.76rem;line-height:1.35;padding:8px 11px;border-radius:999px;
+ white-space:normal;text-align:center;max-width:142px;
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state{
+ border-color:color-mix(in srgb,var(--good) 45%,var(--surface));
+ background:color-mix(in srgb,var(--good) 10%,var(--surface));
+}
+.jornadaPulse .homeClockMain{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,auto);
+ gap:clamp(12px,2vw,26px);align-items:center;
+}
+.jornadaPulseTime{min-width:0}
+.jornadaPulseTimeLabel{
+ display:block;font-size:.7rem;font-weight:750;letter-spacing:.085em;
+ line-height:1.35;color:var(--muted);
+}
+.jornadaPulse .homeClockTimer{
+ margin:5px 0 0;color:var(--ink);
+ font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-size:clamp(2.1rem,4.8vw,3.25rem);font-weight:800;
+ font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+ letter-spacing:-.045em;line-height:1.12;white-space:nowrap;
+}
+.jornadaPulseTime .muted{font-size:.76rem;line-height:1.4}
+.jornadaPulse .homeClockActions{
+ display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;align-items:stretch;max-width:100%;
+}
+.jornadaPulse .homeClockActions :is(button,a){
+ min-width:0;flex:1 1 160px;min-height:50px;padding:11px 15px;
+ border-radius:12px;line-height:1.25;font-size:.92rem;font-weight:750;box-shadow:none;
+}
+.jornadaPulse .homeClockActions .btn{
+ background:var(--accent);color:var(--on-accent);
+ box-shadow:0 9px 20px -14px color-mix(in srgb,var(--accent) 64%,transparent);
+}
+.jornadaPulse .homeClockActions .btnGhost{
+ background:var(--surface);color:var(--ink);border-color:var(--jp-edge);
+}
+.jornadaPulse .homeClockFooter{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+ gap:9px;padding-top:12px;border-top:1px solid var(--jp-edge);
+}
+.jornadaPulse .homeClockFooter a{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ min-width:0;min-height:48px;padding:10px 12px;text-decoration:none;
+ border-radius:12px;border:1px solid var(--jp-edge);
+ background:color-mix(in srgb,var(--accent) 3%,var(--surface));
+ color:var(--ink);font-size:.83rem;font-weight:700;
+ line-height:1.35;overflow-wrap:break-word;
+}
+.jornadaPulseLinkIcon{
+ display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;
+ background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);
+}
+.jornadaPulse :is(button,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:680px){
+ .jornadaPulse .homeClockMain{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:13px}
+ .jornadaPulse .homeClockTimer{font-size:clamp(2.05rem,8vw,2.85rem);letter-spacing:-.05em}
+ .jornadaPulse .homeClockActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+ .jornadaPulse .homeClockActions :is(button,a){width:100%;min-height:50px;flex:none}
+ .jornadaPulse .homeClockActions :only-child{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .jornadaPulse{gap:13px;padding:16px 15px;border-radius:12px}
+ .jornadaPulse .homeClockHead{gap:8px;grid-template-columns:minmax(0,1fr) auto}
+ .jornadaPulse .homeClockHead h2{font-size:clamp(1.28rem,5.6vw,1.47rem);line-height:1.14;letter-spacing:-.03em}
+ .jornadaPulse .homeClockHead .muted{font-size:.78rem;line-height:1.38}
+ .jornadaPulse .state{padding:7px 9px;font-size:.72rem;max-width:118px}
+ .jornadaPulse .homeClockTimer{font-size:clamp(2rem,9.8vw,2.65rem)}
+ .jornadaPulse .homeClockActions :is(button,a){padding:10px 11px;font-size:.88rem}
+ .jornadaPulse .homeClockFooter{gap:8px}
+ .jornadaPulse .homeClockFooter a{padding:9px 10px}
+}
+@media(max-width:345px){
+ .jornadaPulse .homeClockHead{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulse .state{justify-self:start;max-width:none}
+ .jornadaPulse .homeClockActions{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulse .homeClockFooter{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.jornadaPulse :is(button,a){transition:none;transform:none}}
+@media(forced-colors:active){
+ .jornadaPulse,.jornadaPulse .state,.jornadaPulse .homeClockFooter a{
+  background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;
+ }
+ .jornadaPulse::before{background:Highlight}
+ .jornadaPulse :is(button,a):focus-visible{outline:2px solid Highlight}
+}
+
+/* Long configuration page: the section index is a tab bar that stays visible while scrolling. */
+.sectionTabs{position:sticky;top:76px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:6px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--paper) 92%,transparent);box-shadow:0 8px 24px -18px color-mix(in srgb,var(--ink) 45%,transparent);scrollbar-width:none}
+.sectionTabs a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);font-weight:650;font-size:.9rem;text-decoration:none;white-space:nowrap}
+.sectionTabs a:hover,.sectionTabs a:focus-visible{background:color-mix(in srgb,var(--accent) 12%,var(--paper));color:var(--accent)}
+.page :is(section,form)[id]{scroll-margin-top:140px}
+
+/* No open shift: show a neutral zero clock instead of dashes, in muted ink. */
+.timer[data-idle="true"]{color:var(--vivo-muted);opacity:.7}
+
+/* Teléfono: celdas más compactas y palabras enteras; la tabla se desplaza
+   dentro de su marco si no cabe, en vez de partir cada palabra. */
+@media (max-width: 600px) {
+  .page .table {font-size: .84rem}
+  .page .table :is(th,td) {padding: 11px 10px; overflow-wrap: normal; word-break: normal; hyphens: manual}
+  .page .table th {font-size: .76rem; letter-spacing: 0}
+  .page .table :is(th,td):first-child {padding-left: 14px; white-space: nowrap}
+  .page .table :is(th,td):last-child {padding-right: 14px}
+}
+
+/* Rediseño móvil A (nov 2026): asistencia y Time Off con encabezado limpio, tarjetas suaves y acción coral. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  .page{gap:20px;padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+  .hero{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+  .hero h1{font-size:1.85rem;margin:2px 0 6px;letter-spacing:-.02em}
+  .eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
+  .lead{font-size:.92rem}
+  .panel{border:0;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}
+  .panel h2{font-size:1.02rem}
+  .btn,.btnBig{background:#e8693a;color:#35170e}
+  .btn,.btnGhost{min-height:48px}
+  .btnGhost{background:color-mix(in srgb,var(--ink) 7%,transparent);border:0}
+  .btn:focus-visible,.btnGhost:focus-visible,.btnBig:focus-visible{outline-color:#e8693a}
+  .sectionTabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:999px;padding:4px}
+  .tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+  .alert{border-left:0;border-radius:12px;padding:12px 14px}
+}
+@media (prefers-reduced-motion:reduce){.page *{scroll-behavior:auto}}
+@media (forced-colors:active){.panel{border:1px solid CanvasText}}
+
+
+/* Emerald Command · propuesta 1 aprobada para Mi jornada.
+   Solo presentación: los registros, permisos, horarios y fuentes de tiempo
+   siguen siendo los de Checada/FreeHomeClock; nunca se muestran datos ficticios. */
+.jornadaPulse{
+ --jp-mint:#8cf4c9;
+ --jp-ink:#f3fff9;
+ --jp-muted:#c3ded2;
+ --jp-outline:rgba(136,246,203,.32);
+ --jp-focus:#a4ffdd;
+ --jp-glass:rgba(10,76,57,.30);
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ width:100%;max-width:100%;min-width:0;
+ gap:clamp(16px,2.1vw,26px);
+ padding:clamp(20px,2.8vw,36px);
+ color:var(--jp-ink);
+ background:
+  radial-gradient(ellipse at 46% 95%,rgba(15,203,140,.15),transparent 57%),
+  radial-gradient(ellipse at 96% -10%,rgba(38,189,137,.19),transparent 44%),
+  linear-gradient(112deg,rgba(7,54,42,.94),rgba(5,31,24,.92) 57%,rgba(5,45,34,.90));
+ border:1px solid var(--jp-outline);
+ border-radius:clamp(20px,2.5vw,28px);
+ box-shadow:0 22px 48px -38px rgba(0,37,27,.8),
+  0 0 0 1px rgba(89,247,183,.06),inset 0 1px 0 rgba(221,255,242,.13);
+ -webkit-backdrop-filter:blur(22px) saturate(133%);
+ backdrop-filter:blur(22px) saturate(133%);
+}
+.jornadaPulse::before{
+ content:"";position:absolute;left:3%;top:0;width:40%;height:1px;
+ border-radius:0;background:linear-gradient(90deg,transparent,var(--jp-mint),transparent);
+ box-shadow:0 0 13px 1px rgba(90,242,182,.38);
+}
+.jornadaPulseHero{
+ display:grid;
+ grid-template-columns:minmax(0,1.18fr) minmax(0,.86fr) minmax(0,.95fr);
+ grid-template-areas:"intro status action" "intro timer action";
+ gap:clamp(8px,1vw,14px) clamp(12px,1.8vw,24px);
+ align-items:center;
+ min-width:0;
+}
+.jornadaPulseHero>.homeClockHead,
+.jornadaPulseHero>.homeClockMain{display:contents}
+.jornadaPulseHero .jornadaPulseIntro{grid-area:intro;min-width:0;align-self:center;padding-right:clamp(0px,1.2vw,16px)}
+.jornadaPulseHero .homeClockEyebrow{
+ color:var(--jp-mint);
+ font-size:.72rem;letter-spacing:.11em;line-height:1.4;font-weight:780;
+}
+.jornadaPulseHero .homeClockHead h2{
+ margin:clamp(12px,1.6vw,24px) 0 8px;
+ color:var(--jp-ink);
+ font-size:clamp(1.5rem,2.6vw,2.45rem);
+ line-height:1.08;letter-spacing:-.042em;
+ text-wrap:balance;
+}
+.jornadaPulseHero .homeClockHead .muted{
+ color:var(--jp-muted);
+ font-size:clamp(.8rem,.85vw,.96rem);
+ line-height:1.5;
+ overflow-wrap:normal;word-break:normal;
+}
+.jornadaPulseHero .state{
+ grid-area:status;justify-self:center;align-self:end;
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ max-width:100%;min-height:38px;padding:8px 13px;
+ color:var(--jp-ink);
+ background:rgba(195,234,217,.095);
+ border:1px solid rgba(214,255,238,.36);
+ border-radius:999px;
+ font-size:.78rem;font-weight:700;white-space:normal;text-align:center;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.jornadaPulseHero .state::before{
+ content:"";display:block;flex:none;
+ width:8px;height:8px;border-radius:50%;
+ background:#c8e1d6;
+ box-shadow:0 0 0 3px rgba(213,240,227,.1);
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state{
+ color:#d6ffeb;
+ background:rgba(36,196,129,.14);
+ border-color:rgba(132,242,191,.55);
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state::before{
+ background:#58f2a6;box-shadow:0 0 0 3px rgba(88,242,166,.13);
+}
+.jornadaPulseHero .jornadaPulseTime{
+ grid-area:timer;min-width:0;
+ align-self:start;text-align:center;
+ padding:2px 0 6px;
+}
+.jornadaPulseHero .jornadaPulseTimeLabel{
+ display:block;color:var(--jp-muted);
+ font-size:.7rem;letter-spacing:.105em;font-weight:750;
+ line-height:1.4;
+}
+.jornadaPulseHero .homeClockTimer{
+ margin:10px 0 0;
+ color:var(--jp-ink);
+ font-size:clamp(2rem,3.9vw,3.6rem);
+ line-height:1.12;letter-spacing:-.045em;
+ font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-weight:750;font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+ text-shadow:0 0 25px rgba(83,243,181,.26);
+}
+.jornadaPulseHero .jornadaPulseTime .muted{
+ display:block;margin:7px 0 0;color:var(--jp-muted);
+ font-size:.74rem;line-height:1.4;
+}
+.jornadaPulseHero .homeClockActions{
+ grid-area:action;display:flex;flex-direction:column;flex-wrap:nowrap;
+ justify-content:center;align-items:stretch;gap:9px;
+ min-width:0;max-width:100%;
+ padding:0 0 0 clamp(0px,1vw,12px);
+}
+.jornadaPulseHero .homeClockActions :is(button,a){
+ display:inline-flex;justify-content:center;align-items:center;gap:10px;
+ flex:0 0 auto;width:100%;min-width:0;min-height:58px;
+ padding:12px 16px;border-radius:15px;
+ font-size:clamp(.81rem,1vw,1rem);font-weight:760;line-height:1.3;
+ text-align:center;white-space:normal;
+ border:1px solid rgba(210,255,235,.34);
+ transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+ transform:none;
+}
+.jornadaPulseHero .homeClockActions .btn{
+ background:linear-gradient(125deg,#a3ffe1 0%,#70eec0 52%,#40daa7 100%);
+ color:#06382c;
+ border-color:#b8ffe5;
+ box-shadow:0 0 24px rgba(91,237,179,.17),inset 0 1px 0 rgba(255,255,255,.46);
+}
+.jornadaPulseHero .homeClockActions .btnGhost{
+ background:rgba(119,229,183,.10);
+ border-color:rgba(156,248,211,.26);
+ color:var(--jp-ink);box-shadow:none;
+}
+.jornadaPulseHero .homeClockActions svg{
+ flex:0 0 20px;width:20px;height:20px;
+ color:inherit;
+}
+.jornadaPulseHero .homeClockActions .muted{
+ color:var(--jp-muted);margin:2px 0 0;
+ font-size:.73rem;line-height:1.45;max-width:100%;
+}
+.jornadaPulseHero .homeClockActions :is(button,a):hover:not(:disabled){
+ transform:none;
+ border-color:#c8ffe9;
+ box-shadow:0 0 26px rgba(109,245,192,.23);
+}
+.jornadaPulse .homeClockFooter{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(10px,1.6vw,16px);
+ margin:0;padding:clamp(12px,1.7vw,20px) 0 0;
+ border-top:1px solid rgba(194,255,223,.19);
+}
+.jornadaPulse .homeClockFooter a{
+ display:flex;align-items:center;justify-content:flex-start;
+ gap:clamp(10px,1.25vw,15px);
+ min-width:0;min-height:66px;padding:12px clamp(12px,1.45vw,18px);
+ border-radius:16px;
+ border:1px solid rgba(159,246,209,.30);
+ background:var(--jp-glass);color:var(--jp-ink);
+ font-size:clamp(.85rem,1vw,1.02rem);font-weight:680;line-height:1.4;
+ text-decoration:none;
+}
+.jornadaPulse .homeClockFooter a>span:nth-child(2){
+ min-width:0;flex:1 1 auto;
+ overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+.jornadaPulse .homeClockFooter a>svg{
+ flex:0 0 17px;width:17px;height:17px;color:var(--jp-mint);
+}
+.jornadaPulse .jornadaPulseLinkIcon{
+ flex:0 0 43px;display:grid;place-items:center;
+ width:43px;height:43px;padding:0;
+ border-radius:12px;
+ background:rgba(52,216,154,.13);color:var(--jp-mint);
+ border:1px solid rgba(113,249,192,.14);
+}
+.jornadaPulse .jornadaPulseLinkIcon svg{
+ display:block;width:21px;height:21px;stroke-width:1.8;
+}
+.jornadaPulse :is(.homeClockAttest,.alerts,.ok,.bad){
+ min-width:0;
+}
+.jornadaPulse .homeClockAttest{
+ border-color:rgba(197,252,225,.31);background:rgba(8,54,41,.42);
+ color:var(--jp-ink);
+}
+.jornadaPulse .homeClockAttest :is(legend,label){
+ color:var(--jp-ink);
+}
+.jornadaPulse .homeClockAttest textarea{
+ background:rgba(7,44,35,.85);color:var(--jp-ink);
+ border-color:rgba(179,255,222,.38);
+}
+.jornadaPulse .ok{color:#a1ffd3}
+.jornadaPulse .bad{color:#ffc9be}
+.jornadaPulse .alert{color:var(--jp-ink);background:rgba(196,255,222,.1)}
+.jornadaPulse :is(button,a):focus-visible{
+ outline:3px solid var(--jp-focus);outline-offset:3px;
+}
+@media(max-width:1299px){
+ .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"intro status" "intro timer" "action action";
+ }
+ .jornadaPulseHero .homeClockActions{
+  padding:0;flex-direction:row;flex-wrap:wrap;
+ }
+ .jornadaPulseHero .homeClockActions :is(button,a){
+  flex:1 1 170px;width:auto;min-height:54px;
+ }
+}
+@media(max-width:700px){
+ .jornadaPulse{padding:clamp(17px,4.4vw,24px);gap:16px;border-radius:20px}
+ .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro" "status" "timer" "action";
+  gap:13px;
+ }
+ .jornadaPulseHero .jornadaPulseIntro{padding:0}
+ .jornadaPulseHero .homeClockHead h2{font-size:clamp(1.5rem,5.8vw,2rem);margin:7px 0}
+ .jornadaPulseHero .state{justify-self:start;align-self:center}
+ .jornadaPulseHero .jornadaPulseTime{padding:4px 0 0;text-align:left}
+ .jornadaPulseHero .homeClockTimer{font-size:clamp(2.1rem,9vw,3.3rem)}
+ .jornadaPulseHero .homeClockActions{flex-direction:column}
+ .jornadaPulseHero .homeClockActions :is(button,a){width:100%;min-height:52px}
+ .jornadaPulse .homeClockFooter{gap:9px}
+ .jornadaPulse .homeClockFooter a{min-height:58px;padding:9px 11px;font-size:.83rem}
+ .jornadaPulse .jornadaPulseLinkIcon{flex-basis:35px;width:35px;height:35px}
+}
+@media(max-width:510px){
+ .jornadaPulse .homeClockFooter{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulseHero .homeClockTimer{font-size:clamp(2rem,9vw,2.9rem)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .jornadaPulse{
+  background:#073329;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ .jornadaPulse .homeClockFooter a{background:#154a3c}
+}
+@media(prefers-reduced-motion:reduce){
+ .jornadaPulse :is(button,a){transition:none;transform:none}
+}
+@media(forced-colors:active){
+ .jornadaPulse,.jornadaPulse .homeClockFooter a,.jornadaPulse .state,
+ .jornadaPulseHero .homeClockActions :is(button,a){
+  color:CanvasText;background:Canvas;
+  border:1px solid CanvasText;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,
+ .homeClockHead .muted,.jornadaPulseTimeLabel,.homeClockFooter a>svg){color:CanvasText}
+ .jornadaPulse :is(button,a):focus-visible{outline:3px solid Highlight}
+}
+
+
+/* Emerald Command · móvil compacto y cristal translúcido · 2026-11-23.
+   La tarjeta no debe cubrir el branding del fondo ni estirar el CTA como
+   una celda de cuadrícula. No cambia ninguna operación de fichaje. */
+.jornadaPulse{
+ background:
+  radial-gradient(ellipse at 6% 6%,rgba(37,178,128,.12),transparent 52%),
+  radial-gradient(ellipse at 96% 94%,rgba(40,201,141,.10),transparent 58%),
+  linear-gradient(112deg,rgba(5,54,40,.69),rgba(5,30,24,.67) 53%,rgba(6,55,42,.64));
+ -webkit-backdrop-filter:blur(9px) saturate(117%);
+ backdrop-filter:blur(9px) saturate(117%);
+ box-shadow:0 16px 38px -34px rgba(0,29,21,.64),inset 0 1px 0 rgba(220,255,242,.17);
+}
+.jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+ box-sizing:border-box;
+ height:auto;
+}
+@media(max-width:700px){
+ .jornadaPulse{padding:clamp(15px,3.8vw,20px);gap:14px;border-radius:18px}
+ .jornadaPulse .jornadaPulseHero{gap:11px;align-content:start;align-items:start}
+ .jornadaPulse .jornadaPulseHero .jornadaPulseIntro{align-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockHead h2{
+  font-size:clamp(1.37rem,5.3vw,1.78rem);
+  line-height:1.13;letter-spacing:-.03em;
+  margin:7px 0 5px;text-wrap:pretty;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockHead .muted{
+  font-size:clamp(.79rem,3.35vw,.94rem);line-height:1.42;
+ }
+ .jornadaPulse .jornadaPulseHero .state{
+  min-height:34px;padding:6px 11px;
+  font-size:.77rem;justify-self:start;
+ }
+ .jornadaPulse .jornadaPulseHero .jornadaPulseTime{align-self:start;padding:0}
+ .jornadaPulse .jornadaPulseHero .jornadaPulseTimeLabel{
+  font-size:.66rem;letter-spacing:.075em;line-height:1.35;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockTimer{
+  margin-top:7px;font-size:clamp(1.95rem,8.3vw,2.8rem);
+  line-height:1.13;letter-spacing:-.04em;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockActions{
+  display:flex;flex-direction:column;flex-wrap:nowrap;
+  grid-area:action;align-self:start;justify-self:stretch;
+  justify-content:flex-start;align-items:stretch;
+  gap:8px;min-height:0;height:auto;max-height:none;padding:0;
+ }
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+  display:inline-flex;box-sizing:border-box;
+  flex:0 0 52px;align-self:stretch;
+  min-width:0;width:100%;height:52px;min-height:52px;max-height:52px;
+  margin:0;padding:10px 14px;border-radius:13px;
+  font-size:.89rem;line-height:1.25;
+ }
+ .jornadaPulse .homeClockFooter{padding-top:12px}
+ .jornadaPulse .homeClockFooter a{min-height:54px}
+}
+@media(max-width:380px){
+ .jornadaPulse .jornadaPulseHero .homeClockHead h2{font-size:1.32rem}
+ .jornadaPulse .jornadaPulseHero .homeClockTimer{font-size:clamp(1.8rem,8.4vw,2.25rem)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .jornadaPulse{
+  background:#073329;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+}
+@media(forced-colors:active){
+ .jornadaPulse{background:Canvas;color:CanvasText;box-shadow:none}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){
+  background:ButtonFace;color:ButtonText;border:1px solid ButtonText;
+ }
+}
+
+
+/* Time Tracking · editor de políticas simplificado sin alterar el motor de reglas. */
+.policySimpleHeading{display:flex;justify-content:space-between;align-items:start;gap:14px;flex-wrap:wrap}
+.policySimpleHeading h2{margin:6px 0 7px}
+.policySimpleHeading p:last-child{margin:0}
+.policyHowTo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0;
+ min-width:0}
+.policyHowTo>div{display:flex;align-items:start;gap:11px;min-width:0;padding:14px;
+ border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.policyHowTo b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;
+ background:color-mix(in srgb,var(--accent) 16%,var(--paper));color:var(--ink);font-size:.95rem}
+.policyHowTo span{display:grid;gap:4px;min-width:0}
+.policyHowTo strong{font-size:.87rem;color:var(--ink);line-height:1.35}
+.policyHowTo small{color:var(--muted);font-size:.78rem;line-height:1.4}
+.policyAccordion{border:1px solid var(--line);border-radius:13px;background:var(--paper);overflow:clip;
+ min-width:0}
+.policyAccordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ min-height:62px;padding:16px 18px;cursor:pointer;list-style:none;color:var(--ink)}
+.policyAccordion>summary::-webkit-details-marker{font-size:0}
+.policyAccordion>summary strong{font-size:.96rem;line-height:1.35}
+.policyAccordion>summary small{font-size:.81rem;line-height:1.4;color:var(--muted)}
+.policyAccordion>summary:after{content:"+";margin-left:auto;font-size:1.36rem;font-weight:500;color:var(--muted)}
+.policyAccordion[open]>summary:after{content:"−"}
+.policyAccordion[open]>summary{background:color-mix(in srgb,var(--accent) 6%,var(--paper));
+ border-bottom:1px solid var(--line)}
+.policyAccordion>.panel{margin:12px;border:0;box-shadow:none;padding:12px;background:transparent}
+.policyAccordion>textarea{display:block;margin:14px;max-width:calc(100% - 28px)}
+.policyAccordion>p{margin:0 14px 14px}
+.policyAccordion summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#editor{scroll-margin-top:105px}
+@media(max-width:720px){
+ .policyHowTo{grid-template-columns:1fr}
+ .policyHowTo>div{padding:12px}
+ .policyAccordion>summary{align-items:flex-start;padding:14px}
+ .policyAccordion>.panel{margin:8px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .policyAccordion *{scroll-behavior:auto;transition:none}
+}
+@media(forced-colors:active){
+ .policyHowTo>div,.policyAccordion,.policyAccordion[open]>summary{
+  background:Canvas;color:CanvasText;border:1px solid CanvasText}
+}
+
+/* Command Center · Bento + Horizon. Keep the existing attendance actions intact. */
+.jornadaPulse{container-type:inline-size;gap:16px;--jp-tile:rgba(9,58,43,.28)}
+.jornadaPulse .jornadaPulseHero{
+ grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);
+ grid-template-areas:"intro status" "timer timeline" "action action";
+ align-items:center;gap:14px 24px;
+ border:1px solid var(--jp-outline);border-radius:20px;
+ background:var(--jp-tile);padding:clamp(14px,2.3vw,24px);
+}
+.jornadaPulse .jornadaPulseHero .jornadaPulseTime{text-align:left;padding:0;align-self:center}
+.jornadaPulse .jornadaPulseHero .state{justify-self:end;align-self:center}
+.jornadaPulse .jornadaPulseHero .homeClockHead h2{margin:5px 0 4px}
+.jornadaPulse .jornadaPulseHero .homeClockActions{padding:0;flex-direction:row;flex-wrap:wrap;gap:10px}
+.jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:1 1 155px;width:auto;min-height:48px;height:auto;max-height:none}
+.commandTimeline{grid-area:timeline;min-width:0;display:grid;gap:10px;padding:12px 0}
+.commandCardHeading{display:flex;align-items:center;gap:9px;margin:0;color:var(--jp-ink);font-size:.9rem;font-weight:750;line-height:1.35}
+.commandCardHeading svg{flex:none;color:var(--jp-mint)}
+.commandValue{margin:0;color:var(--jp-ink);font-size:clamp(1.04rem,2.1cqi,1.45rem);line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.commandMuted{margin:0;color:var(--jp-muted);font-size:.78rem;line-height:1.55;overflow-wrap:anywhere}
+.commandProgress{width:100%;height:10px;border-radius:999px;background:rgba(183,226,205,.23);overflow:hidden}
+.commandProgress span{display:block;height:100%;background:#56eab0;border-radius:inherit}
+.commandScale{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;margin:0;color:var(--jp-muted);font-size:.72rem}
+.commandEvents{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.commandEvents li{display:flex;gap:9px;align-items:center;font-size:.83rem;color:var(--jp-ink)}
+.commandEvents li span{font-variant-numeric:tabular-nums;color:var(--jp-mint)}
+.commandBento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.commandTile{display:grid;align-content:start;gap:10px;min-width:0;padding:16px;border:1px solid var(--jp-outline);border-radius:17px;background:var(--jp-tile);transform:none;overflow-wrap:anywhere}
+.commandTile a{color:var(--jp-mint);font-weight:700;font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
+.commandTile .alert{font-size:.78rem;line-height:1.45;padding:8px 10px}
+@container (max-width:750px){.commandBento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:480px){
+ .jornadaPulse .jornadaPulseHero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "timeline" "action";padding:14px;gap:12px}
+ .jornadaPulse .jornadaPulseHero .state{justify-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockActions{flex-direction:column;flex-wrap:nowrap}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:0 0 auto;width:100%;min-height:52px;height:auto;max-height:none}
+ .commandBento{grid-template-columns:minmax(0,1fr)}
+ .commandTile{padding:13px}
+}
+@media(max-width:700px){
+ .jornadaPulse .jornadaPulseHero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "timeline" "action";padding:14px;gap:12px}
+ .jornadaPulse .jornadaPulseHero .state{justify-self:start}
+ .jornadaPulse .jornadaPulseHero .homeClockActions{flex-direction:column;flex-wrap:nowrap}
+ .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a){flex:0 0 auto;width:100%;min-height:52px;height:auto;max-height:none}
+ .commandBento{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-transparency:reduce){.jornadaPulse{--jp-tile:#124637}}
+@media(forced-colors:active){
+ .jornadaPulse .jornadaPulseHero,.commandTile{background:Canvas;color:CanvasText;border-color:CanvasText}
+ .commandCardHeading,.commandCardHeading svg,.commandValue,.commandMuted,.commandScale,.commandEvents li,.commandEvents li span,.commandTile a{color:CanvasText}
+ .commandProgress{background:Canvas;border:1px solid CanvasText}
+ .commandProgress span{background:Highlight;forced-color-adjust:none}
+}
+
+/* Respect the actual application appearance setting, including the explicit opaque option. */
+:global(html[data-appearance="light"]) .jornadaPulse{
+ --jp-ink:var(--vivo-text,#142b24);--jp-muted:var(--vivo-muted,#52665d);
+ --jp-mint:var(--vivo-primary,#09634d);--jp-focus:var(--g-focus,#09634d);
+ --jp-outline:color-mix(in srgb,var(--jp-mint) 28%,transparent);
+ --jp-tile:color-mix(in srgb,var(--vivo-surface,#fffefb) 72%,transparent);
+ --jp-glass:color-mix(in srgb,var(--vivo-surface,#fffefb) 62%,transparent);
+ background:linear-gradient(115deg,rgba(221,246,236,.82),rgba(251,255,252,.79));
+ color:var(--jp-ink);
+}
+:global(html[data-appearance="light"]) .jornadaPulse[data-jornada-state="WORKING"] .state{color:#12563e;background:rgba(23,128,83,.10);border-color:rgba(23,128,83,.4)}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockTimer{text-shadow:none}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockAttest{background:rgba(255,255,255,.7)}
+:global(html[data-appearance="light"]) .jornadaPulse .homeClockAttest textarea{background:#fff;color:var(--jp-ink);border-color:var(--jp-outline)}
+:global(html[data-appearance="light"]) .jornadaPulse .ok{color:#146244}
+:global(html[data-appearance="light"]) .jornadaPulse .bad{color:#a12e20}
+:global(html[data-appearance="light"]) .commandProgress{background:rgba(10,95,72,.16)}
+:global(html[data-appearance="light"]) .commandProgress span{background:#147b56}
+:global(html[data-glass-effects="opaque"]) .jornadaPulse{background:#103d30;backdrop-filter:none;-webkit-backdrop-filter:none;--jp-tile:#164b3b}
+:global(html[data-appearance="light"][data-glass-effects="opaque"]) .jornadaPulse{background:#eff8f2;--jp-tile:#fff}
+@media(prefers-reduced-transparency:reduce){
+ :global(html[data-appearance="light"]) .jornadaPulse{background:#eff8f2;--jp-tile:#fff;--jp-glass:#fff}
+}
+@media(forced-colors:active){
+ :global(html[data-appearance]) .jornadaPulse{background:Canvas;--jp-ink:CanvasText;--jp-muted:CanvasText;--jp-mint:LinkText;--jp-tile:Canvas;--jp-glass:Canvas;--jp-outline:CanvasText}
+}
+
+/* Clear Glass · preserve the actual Garciloga artwork beneath Mi jornada.
+   One very light tint, no full-card blur: nested surfaces must not compound
+   opacity. Text and interactive controls retain their own full contrast. */
+@media (forced-colors:none){
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:rgba(9,58,43,.12);
+  --jp-glass:rgba(9,58,43,.14);
+  background:linear-gradient(112deg,rgba(5,54,40,.19),rgba(5,30,24,.12));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 12px 36px -30px rgba(0,29,21,.42),inset 0 1px 0 rgba(220,255,242,.15);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .jornadaPulseHero,
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .commandTile{
+  background:var(--jp-tile);-webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:rgba(255,255,255,.16);--jp-glass:rgba(255,255,255,.18);
+  background:linear-gradient(115deg,rgba(221,246,236,.20),rgba(251,255,252,.12));
+ }
+ :global(html:not([data-appearance="light"]):not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){
+  text-shadow:0 1px 4px rgba(0,20,15,.85);
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){
+  text-shadow:0 1px 3px rgba(255,255,255,.88);
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse .homeClockFooter a{background:var(--jp-glass)}
+}
+
+@media (prefers-reduced-transparency:reduce){
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#124637;--jp-glass:#154a3c;background:#073329;
+ }
+ :global(html[data-appearance="light"]:not([data-glass-effects="opaque"])) .jornadaPulse{
+  --jp-tile:#fff;--jp-glass:#fff;background:#eff8f2;
+ }
+ :global(html:not([data-glass-effects="opaque"])) .jornadaPulse :is(.homeClockHead h2,.homeClockTimer,.homeClockEyebrow,.commandValue,.commandCardHeading,.commandMuted,.commandScale,.jornadaPulseTimeLabel,.muted){text-shadow:none}
+}
+
+/* Rediseño fase 2: confirmación de salida como tarjeta con los tokens del sistema. */
+.attestCard{text-align:left;margin:0;border:1px solid var(--gui-line-soft);border-radius:var(--gui-radius-card);padding:16px;background:var(--gui-surface)}
+.attestCard legend{padding:0 6px}
+/* Rediseño fase 2: patrones de rotación en una fila compacta que se reacomoda en celular. */
+.patternRow{display:grid;grid-template-columns:88px minmax(120px,1fr) auto 150px 150px 96px;gap:10px;align-items:end;padding:8px 0;border-bottom:1px solid var(--gui-line-soft)}
+.patternDays{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:48px}
+@media (max-width:960px){.patternRow{grid-template-columns:1fr 1fr}.patternDays{grid-column:1/-1}}
+/* Rediseño fase 2: valores relacionados lado a lado; en celular uno debajo de otro. */
+.fieldPair,.fieldTrio{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fieldTrio{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.fieldPair,.fieldTrio{grid-template-columns:1fr}}
+.mono textarea{font-family:var(--gui-font-mono);font-size:14px}
+
+
+/* Mobile HR · opción 2. Presentation only; existing punches, timeline,
+   permissions and accessible state announcements remain unchanged. */
+@media screen and (max-width: 767px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse {
+  min-width:0; box-sizing:border-box; padding:10px; gap:10px; border-radius:18px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  align-items:start; gap:10px; padding:12px; border-radius:14px; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead h2 {
+  font-size:clamp(1.25rem,5.4vw,1.55rem); line-height:1.2; margin:3px 0 4px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockHead .muted {
+  font-size:.8rem; line-height:1.4; margin:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockEyebrow {
+  font-size:.62rem; line-height:1.3; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {
+  justify-self:end; align-self:start; white-space:normal; max-width:112px;
+  font-size:.72rem; line-height:1.25; padding:6px 8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTime {
+  width:100%; min-width:0; padding:10px 12px; box-sizing:border-box;
+  border:1px solid var(--jp-outline); border-radius:12px; background:var(--jp-tile);
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .jornadaPulseTimeLabel {
+  font-size:.68rem; letter-spacing:.035em;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockTimer {
+  font-size:clamp(1.9rem,9vw,2.8rem); line-height:1.1; margin:4px 0 0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions {
+  display:flex; flex-direction:row; flex-wrap:wrap; gap:8px;
+  align-items:stretch; width:100%; min-width:0;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions :is(button,a) {
+  flex:1 1 130px; width:auto; height:auto; min-height:48px; max-height:none;
+  padding:8px 10px; margin:0; white-space:normal; border-radius:12px;
+  line-height:1.25; font-size:.83rem;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .homeClockActions .muted {
+  flex:1 0 100%; min-width:0; overflow-wrap:anywhere;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTimeline {
+  padding:8px 0 0; border-top:1px solid var(--jp-outline); gap:6px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandCardHeading {font-size:.82rem;gap:6px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandMuted {font-size:.78rem;line-height:1.45}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandTile {padding:10px;gap:6px;border-radius:12px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter {padding-top:6px;gap:8px}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .homeClockFooter a {min-height:48px;padding:8px;font-size:.82rem}
+}
+@media screen and (max-width: 359px) and (forced-colors: none) {
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .jornadaPulseHero .state {justify-self:start;max-width:100%}
+ :global(html[data-mobile-experience="classic"] .inicio-page) .jornadaPulse .commandBento {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Mobile HR option 2: classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{width:100%;box-sizing:border-box;gap:12px;min-width:0;padding:12px 12px calc(110px + env(safe-area-inset-bottom,0px))}
+ :global(html[data-mobile-experience="classic"]) .page>.hero{padding:14px;border-radius:16px;border:1px solid var(--line)}
+ :global(html[data-mobile-experience="classic"]) .hero h1{font-size:clamp(1.4rem,6vw,1.85rem);overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .lead{font-size:.86rem;line-height:1.5}
+ :global(html[data-mobile-experience="classic"]) .page .panel{padding:12px;border-radius:14px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .page .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metrics>div{padding:10px;overflow-wrap:anywhere}
+ :global(html[data-mobile-experience="classic"]) .page .row{gap:8px}
+ :global(html[data-mobile-experience="classic"]) .page .row>a{max-width:100%;min-height:44px;white-space:normal;text-align:center}
+ :global(html[data-mobile-experience="classic"]) .tableWrap{max-width:100%;min-width:0;overflow-x:auto}
+ :global(html[data-mobile-experience="classic"]) .page .policyAccordion>summary{padding:12px;gap:8px;min-height:52px}
+ :global(html[data-mobile-experience="classic"]) .page .policyHowTo>div{padding:10px}
+ :global(html[data-mobile-experience="classic"]) .page .patternRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+}
+
+/* HR mobile option 2: attendance configuration only. */
+@media screen and (max-width:767px){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs){
+  min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > .sectionTabs{
+  min-width:0;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;padding-block:5px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page > .sectionTabs a{
+  flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;scroll-snap-align:start;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) :is(.grid2,.fieldPair,.fieldTrio){
+  grid-template-columns:minmax(0,1fr);min-width:0;gap:10px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel{
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),select,textarea){
+  min-width:0;max-width:100%;width:100%;min-height:44px;font-size:16px;box-sizing:border-box;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .patternRow{
+  grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .patternDays{
+  grid-column:auto;gap:8px 12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"]) .page:has(> .sectionTabs) .panel .form button[type="submit"]{
+  min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+ }
+}
+
+/* Emerald HR classic home: one distinct, high-contrast working-time card.
+   Existing clock state, attestation, history, and all punch actions stay intact. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{
+  --jp-ink:#f3fff8;--jp-muted:#c1e9d1;--jp-mint:#a3f1c2;--jp-outline:#ffffff30;--jp-tile:#ffffff10;--jp-glass:#ffffff12;
+  order:-1;position:relative;min-width:0;gap:11px;padding:14px;border-radius:24px;
+  color:var(--jp-ink);border:1px solid #397c5b;background:radial-gradient(ellipse at 95% 0,#25815b55,transparent 55%),linear-gradient(145deg,#103d2dbb,#073329cc);
+  box-shadow:0 12px 30px -18px #073e2c80;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro status" "timer timer" "action action" "timeline timeline";
+  border:0;background:transparent;padding:2px;gap:12px;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockHead h2{color:#f5fff9;font-size:1.35rem;letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse :is(.homeClockEyebrow,.jornadaPulseTimeLabel,.homeClockHead .muted,.commandMuted,.commandScale){color:#c1e9d1;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseTime{
+  text-align:center;display:grid;justify-items:center;padding:19px 10px;border-radius:17px;background:#ffffff12;border:1px solid #ffffff24;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockTimer{color:#f7fff9;font-size:clamp(2.3rem,10vw,3.2rem);font-weight:800;letter-spacing:-.05em;line-height:1.1;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btn{
+  background:#b6f3cf;color:#073c29;border-color:transparent;min-height:52px;border-radius:15px;font-weight:800;
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btnGhost{border:1px solid #a6e6c278;color:#ecfff3;background:#ffffff0e;border-radius:15px;min-height:48px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandBento{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandTile{background:#ffffff0e;border-color:#ffffff22;border-radius:15px;box-shadow:none;padding:11px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse :is(.commandValue,.commandCardHeading){color:#f3fff8;text-shadow:none}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{background:#ffffff12;color:#f3fff8;border:1px solid #ffffff25;border-radius:12px}
+}
+@media screen and (max-width:340px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "status" "timer" "action" "timeline";
+ }
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .commandBento{grid-template-columns:minmax(0,1fr)}
+}
+
+@media screen and (max-width:767px) and (forced-colors:none) and (prefers-reduced-transparency:reduce){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{background:#103d2d;backdrop-filter:none}
+}
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"][data-glass-effects="opaque"] body .vivo-content main.inicio-page) .jornadaPulse{background:#103d2d;backdrop-filter:none}
+}
+
+/* Emerald Compact: compact live clock on the Classic home only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse{padding:12px;gap:9px;border-radius:20px;background:linear-gradient(145deg,#174c3e,#092c25);border-color:#4f9878}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseHero{gap:9px;padding:0}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .jornadaPulseTime{padding:9px 12px;justify-items:start;text-align:left;background:#ffffff09}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockTimer{font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.035em}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions{display:flex;flex-direction:row;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions :is(button,a){flex:1 1 42%;min-width:0;width:auto;min-height:44px;font-size:.78rem;padding:8px;border-radius:12px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockActions .btn{background:linear-gradient(135deg,#0ac78a,#087652);color:#fff}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter{display:flex;flex-wrap:wrap;gap:7px}
+ :global(html[data-design="vivo"][data-mobile-experience="classic"] body .vivo-content main.inicio-page) .jornadaPulse .homeClockFooter a{flex:1 1 42%;min-width:0}
+}
+.homeClockActions .clockNote,.clockNote{flex:1 0 100%;grid-column:1/-1;width:100%;margin:0;line-height:1.45}

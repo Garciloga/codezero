@@ -1,0 +1,40 @@
+name: Talent 11 commercial preview
+on:
+  pull_request:
+    paths:
+      - 'app/talent/**'
+      - 'app/components/talent-commercial/**'
+      - 'app/api/talent/commercial/**'
+      - 'lib/talent/commercial/**'
+      - 'tests/talent-commercial*'
+      - 'tests/fixtures/talent-commercial*'
+      - 'scripts/talent-commercial*'
+      - '.github/workflows/talent-commercial-11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/localization-sections.mjs
+      - run: npm run typecheck
+      - run: node tests/talent-commercial.test.mjs && node tests/talent-core-contract.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --prefix /tmp/talent-qa-tools --no-save axe-core@4.14.0
+      - run: node scripts/talent-commercial-browser-check.mjs
+        env:
+          AXE_PATH: /tmp/talent-qa-tools/node_modules/axe-core/axe.min.js
+          TALENT_QA_OUTPUT: /tmp/talent-commercial-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-commercial-preview-evidence
+          path: /tmp/talent-commercial-evidence

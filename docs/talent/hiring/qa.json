@@ -1,0 +1,142 @@
+{
+  "schema": "talent.qa.front07.v1",
+  "front": "07",
+  "branch": "feature/talent-07-hiring-room-offers",
+  "baseSha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+  "certified": false,
+  "integrationStatus": "BLOCKED",
+  "productionStatus": "BLOCKED",
+  "cases": [
+    {
+      "id": "HR01",
+      "name": "Presentación autorizada de finalistas",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log; browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "HR02",
+      "name": "Evidencia consentida y privada excluida; adaptadores 05/06",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log; browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "HR03",
+      "name": "Hiring Manager asignado/no asignado",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log; browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "HR04",
+      "name": "Opinión de comité existente y decisión humana auditada",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "http.log; suite.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "OD01",
+      "name": "Oferta versionada, revisión y autorización",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "OD02",
+      "name": "Aceptación, rechazo, retirada y expiración",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "OD03",
+      "name": "Reintentos y aceptación concurrente",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "concurrency.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "OD04",
+      "name": "Acceso a oferta ajena, aislamiento multiempresa",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log; browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "HR05",
+      "name": "Revocación en sesión abierta",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log; browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "OD05",
+      "name": "Outbox atómico/idempotente hacia 08",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "concurrency.log; suite.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "UI01",
+      "name": "Móvil 320/390/768/1440 y foco de teclado",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "UI02",
+      "name": "Localización de controles ES/EN/PT/FR",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "browser.json",
+      "requiredIntegratedE2E": "BLOCKED"
+    },
+    {
+      "id": "SEC01",
+      "name": "Denegación de consentimiento ambiguo por timestamp",
+      "status": "PASS",
+      "scope": "local; baseline y sesión Auth sustituidos, salvo concurrencia PostgreSQL real con baseline stub",
+      "evidence": "suite.log",
+      "requiredIntegratedE2E": "BLOCKED"
+    }
+  ],
+  "blocked": [
+    {
+      "id": "LIVE01",
+      "status": "BLOCKED",
+      "name": "Baseline Supabase QA, Auth/PostgREST/Storage, advisors y revocación autenticada real"
+    },
+    {
+      "id": "INT01",
+      "status": "BLOCKED",
+      "name": "Adopción contractual 01/12, secuencia autoritativa de consentimiento y composición 02/04"
+    },
+    {
+      "id": "HANDOFF08",
+      "status": "BLOCKED",
+      "name": "Consumidor 08 con inbox y placement atómicos, crash/retry/ack reales"
+    },
+    {
+      "id": "A11Y01",
+      "status": "BLOCKED",
+      "name": "Axe, lector de pantalla, orden completo de teclado y dispositivo físico"
+    },
+    {
+      "id": "LEGAL01",
+      "status": "BLOCKED",
+      "name": "Condiciones y aceptación jurídica, retención y rescisión"
+    }
+  ]
+}

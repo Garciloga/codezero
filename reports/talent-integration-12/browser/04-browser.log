@@ -1,0 +1,14 @@
+[
+  {
+    "width": 390,
+    "status": "PASS",
+    "flow": "explicit consent → application → status → concierge; all tabs no overflow; no browser errors",
+    "transport": "MOCKED, not full end-to-end"
+  },
+  {
+    "width": 1440,
+    "status": "PASS",
+    "flow": "explicit consent → application → status → concierge; all tabs no overflow; no browser errors",
+    "transport": "MOCKED, not full end-to-end"
+  }
+]

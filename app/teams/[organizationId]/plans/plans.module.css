@@ -1,0 +1,42 @@
+.page { display: grid; gap: 20px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.header, .panel { min-width: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.header { display: grid; gap: 8px; }
+.header :is(h1, p) { margin: 0; }
+.header h1, .panel :is(h2, h3) { font-family: var(--gui-font-display); font-weight: 500; }
+.header p, .panel p { line-height: 1.6; }
+.panel { display: grid; align-content: start; gap: 16px; }
+.panel :is(h2, h3) { margin: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); align-items: start; gap: 18px; }
+.mainColumn, .sideColumn { min-width: 0; }
+.planList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.planList li { display: grid; gap: 6px; min-width: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.planList a { font-weight: 700; overflow-wrap: anywhere; text-underline-offset: 3px; }
+.planList span, .planList small { color: var(--gui-muted); line-height: 1.4; }
+.empty { padding: 16px; border: 1px dashed var(--gui-line-strong); border-radius: var(--gui-radius-control); color: var(--gui-muted); }
+.progressMetrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.progressMetrics p { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.progressMetrics strong { font-family: var(--gui-font-display); font-size: clamp(1.5rem, 3vw, 2rem); font-variant-numeric: tabular-nums; line-height: 1; }
+.progressMetrics span { color: var(--gui-muted); font-size: .875rem; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px; border-bottom: 1px solid var(--gui-line-soft); }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.activityList { display: grid; gap: 8px; margin: 0; padding-inline-start: 24px; line-height: 1.5; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions form { margin: 0; }
+.actions :global(.gui-btn), .page > p > :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; }
+.form label:not(.checkOption) { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.form :is(input:not([type=hidden]):not([type=checkbox]), select, textarea) { width: 100%; min-width: 0; min-height: var(--gui-control-h); padding: 10px 12px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font: inherit; font-size: 16px; }
+.form textarea { min-height: 100px; resize: vertical; }
+.form fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.form legend { padding-inline: 4px; font-weight: 700; }
+.checkList { display: grid; gap: 4px; max-height: 320px; overflow-y: auto; }
+.checkOption { display: flex; align-items: center; gap: 10px; min-height: var(--gui-touch); padding: 8px; border-radius: var(--gui-radius-control); line-height: 1.4; }
+.checkOption:hover { background: var(--gui-surface-muted); }
+.checkOption input { flex: none; width: 18px; height: 18px; }
+.form :global(.gui-btn) { justify-self: start; min-height: var(--gui-touch); }
+.page :is(a, button, input, select, textarea, .tableScroll):focus-visible, .form :is(input, select, textarea):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .page { gap: 16px; } .header, .panel { padding: 18px; } .progressMetrics { grid-template-columns: minmax(0, 1fr); } .actions :global(.gui-btn), .form :global(.gui-btn), .page > p > :global(.gui-btn) { width: 100%; } }

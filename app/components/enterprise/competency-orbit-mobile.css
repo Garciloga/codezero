@@ -1,0 +1,74 @@
+/* Garciloga Orbit X — first approved competency screen.
+ * Read-only presentation on top of authorized canonical competency summaries. */
+.training-competency-panel{--oxc-bg:var(--user-surface,var(--vivo-surface,#fff));--oxc-ink:var(--user-text,var(--vivo-text,#18382c));--oxc-muted:var(--user-muted,var(--vivo-muted,#697d75));--oxc-accent:var(--user-accent,var(--vivo-primary,#0a9274));--oxc-border:var(--user-border,color-mix(in srgb,var(--oxc-ink) 17%,transparent));color:var(--oxc-ink)}
+.training-competency-panel .orbit-competency-mobile{display:none}
+.training-competency-panel :is(.orbit-competency-extra,.orbit-competency-notice){min-width:0;margin:.65rem 0;border:1px solid var(--oxc-border);border-radius:12px;padding:.25rem .8rem;background:var(--oxc-bg)}
+.training-competency-panel :is(.orbit-competency-extra,.orbit-competency-notice)>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:.92rem;font-weight:650;line-height:1.35;overflow-wrap:break-word}
+.training-competency-panel :is(.orbit-competency-extra,.orbit-competency-notice)>p{font-size:.85rem;line-height:1.55;color:var(--oxc-muted)}
+.training-competency-panel :is(.orbit-competency-extra,.orbit-competency-notice) :focus-visible{outline:3px solid var(--oxc-accent);outline-offset:3px}
+@media(max-width:900px){
+ .training-competency-panel{min-width:0;padding:clamp(12px,3.5vw,18px);font-size:.92rem;line-height:1.45;overflow-wrap:normal}
+ .training-competency-panel>h2{font-size:clamp(1.27rem,4.8vw,1.65rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+ .training-competency-panel>p:not([role="note"]){font-size:.83rem;color:var(--oxc-muted);line-height:1.45}
+ .training-competency-panel>.vivo-table-scroll,.training-competency-panel>.orbit-competency-desktop-gaps{display:none}
+ .training-competency-panel>.vivo-table-scroll+p{display:none}
+ .training-competency-panel .orbit-competency-mobile{display:grid;min-width:0;gap:12px;margin:1rem 0 1.2rem}
+ .orbit-competency-mobile>h3{font-size:1.1rem;line-height:1.3;letter-spacing:-.01em;margin:.5rem 0 0}
+ .orbit-competency-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .orbit-competency-stats>div{display:grid;gap:5px;min-width:0;padding:11px 8px;border:1px solid var(--oxc-border);border-radius:12px;background:color-mix(in srgb,var(--oxc-accent) 6%,var(--oxc-bg))}
+ .orbit-competency-stats span{font-size:.72rem;line-height:1.3;color:var(--oxc-muted);overflow-wrap:break-word}
+ .orbit-competency-stats strong{font:750 1.35rem/1.1 var(--font-orbit-heading),sans-serif;font-variant-numeric:tabular-nums}
+ .orbit-competency-help{font-size:.81rem;line-height:1.45;color:var(--oxc-muted);margin:0}
+ .orbit-competency-card{display:grid;gap:13px;min-width:0;border:1px solid color-mix(in srgb,var(--oxc-accent) 30%,var(--oxc-border));border-radius:12px;padding:clamp(13px,3.3vw,18px);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--oxc-accent) 9%,transparent),transparent 70%),var(--oxc-bg);box-shadow:0 12px 30px -28px var(--oxc-ink)}
+ .orbit-competency-card-head{display:flex;align-items:flex-start;gap:12px}
+ .orbit-competency-card-head>div{min-width:0;flex:1}
+ .orbit-competency-card-head h4{font:700 clamp(1rem,4.2vw,1.23rem)/1.3 var(--font-orbit-heading),sans-serif;letter-spacing:-.015em;margin:1px 0 7px;overflow-wrap:break-word}
+ .orbit-competency-card-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;color:var(--oxc-accent);background:color-mix(in srgb,var(--oxc-accent) 13%,var(--oxc-bg))}
+ .orbit-competency-state{display:inline-block;border-radius:999px;padding:4px 9px;background:color-mix(in srgb,#f08f75 16%,var(--oxc-bg));border:1px solid color-mix(in srgb,#f08f75 40%,var(--oxc-bg));color:var(--oxc-ink);font-size:.73rem;font-weight:700;line-height:1.3}
+ .orbit-competency-numbers{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between;color:var(--oxc-muted);font-size:.77rem;line-height:1.25}
+ .orbit-competency-numbers strong{font-size:1.22rem;color:var(--oxc-ink);font-variant-numeric:tabular-nums}
+ .orbit-competency-card>progress{display:block;width:100%;height:7px;accent-color:var(--oxc-accent);border-radius:99px;overflow:hidden}
+ .orbit-competency-card>progress::-webkit-progress-bar{border-radius:99px;background:color-mix(in srgb,var(--oxc-ink) 14%,var(--oxc-bg))}
+ .orbit-competency-card>progress::-webkit-progress-value{border-radius:99px;background:var(--oxc-accent)}
+ .orbit-competency-expander{border:1px solid var(--oxc-border);border-radius:12px;min-width:0;background:color-mix(in srgb,var(--oxc-accent) 3%,var(--oxc-bg))}
+ .orbit-competency-expander>summary{display:flex;align-items:center;gap:.65rem;min-height:46px;cursor:pointer;padding:.7rem .8rem;font-size:.86rem;font-weight:600;line-height:1.35;list-style:none}
+ .orbit-competency-expander>summary::-webkit-details-marker{display:none}
+ .orbit-competency-expander>summary::after{content:"⌄";margin-inline-start:auto;font-size:1rem;color:var(--oxc-muted)}
+ .orbit-competency-expander[open]>summary::after{content:"⌃"}
+ .orbit-competency-expander>summary svg{color:var(--oxc-accent);flex:none}
+ .orbit-competency-expander :is(p,ul){font-size:.82rem;line-height:1.5;margin:.25rem .85rem .8rem;color:var(--oxc-muted)}
+ .orbit-competency-expander ul{padding-left:1.15rem;overflow-wrap:break-word}
+ .orbit-competency-expander a{color:var(--oxc-accent)}
+ .orbit-competency-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:3px}
+ .orbit-competency-actions a{display:flex;align-items:center;justify-content:center;text-align:center;gap:5px;min-width:0;min-height:45px;padding:9px;border-radius:12px;font-size:.85rem;font-weight:700;line-height:1.3;text-decoration:none}
+ .orbit-competency-actions .orbit-competency-secondary{border:1px solid var(--oxc-border);color:var(--oxc-ink);background:var(--oxc-bg)}
+ .orbit-competency-actions .orbit-competency-primary{border:1px solid var(--oxc-accent);color:var(--g-primary-text);background:var(--vivo-positive,#5fe0bc)}
+ .orbit-competency-actions a:only-child{grid-column:1/-1}
+ .orbit-competency-actions a:focus-visible,.orbit-competency-expander summary:focus-visible{outline:3px solid var(--oxc-accent);outline-offset:2px}
+ .orbit-competency-overview{border:1px solid var(--oxc-border);border-radius:12px;min-width:0;padding:.3rem .8rem}
+ .orbit-competency-overview>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.88rem;font-weight:700}
+ .orbit-competency-overview ul{margin:.5rem 0;padding:0;list-style:none}
+ .orbit-competency-overview li{display:grid;gap:3px;border-top:1px solid var(--oxc-border);padding:.65rem .1rem}
+ .orbit-competency-overview li strong{font-size:.84rem}
+ .orbit-competency-overview li span{font-size:.78rem;color:var(--oxc-muted)}
+ .orbit-competency-no-gap{padding:1rem;border:1px solid var(--oxc-border);border-radius:12px;color:var(--oxc-muted);font-size:.88rem}
+}
+@media(max-width:350px){.orbit-competency-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.orbit-competency-stats>div:last-child{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.orbit-competency-card *{transition:none!important}}
+@media(forced-colors:active){.orbit-competency-card,.orbit-competency-expander,.orbit-competency-actions a{border:1px solid CanvasText}}
+
+@media(max-width:900px){
+ .orbit-competency-actions details.orbit-competency-secondary{display:block;min-width:0;min-height:45px;padding:0;align-self:start}
+ .orbit-competency-actions details.orbit-competency-secondary>summary{display:grid;place-items:center;min-height:45px;padding:8px;font-size:.85rem;font-weight:700;list-style:none;cursor:pointer}
+ .orbit-competency-actions details.orbit-competency-secondary>summary::-webkit-details-marker{display:none}
+ .orbit-competency-actions details.orbit-competency-secondary>p,.orbit-competency-actions details.orbit-competency-secondary ul{padding:0 10px;font-size:.78rem;line-height:1.4;text-align:start}
+ .orbit-competency-actions details.orbit-competency-secondary[open]{grid-column:1/-1;grid-row:2}
+ .orbit-competency-actions details.orbit-competency-secondary summary:focus-visible{outline:3px solid var(--oxc-accent);outline-offset:2px}
+}
+
+/* Management use of this panel retains reinforcement forms; never hide writable controls. */
+@media(max-width:900px){
+ .training-competency-panel>.orbit-competency-desktop-gaps.orbit-competency-assignable{display:block}
+ .training-competency-panel>.orbit-competency-desktop-gaps.orbit-competency-assignable h3{font-size:1.08rem}
+ .training-competency-panel>.orbit-competency-desktop-gaps.orbit-competency-assignable>div{padding:12px;border:1px solid var(--oxc-border);border-radius:12px;margin-block:10px}
+}

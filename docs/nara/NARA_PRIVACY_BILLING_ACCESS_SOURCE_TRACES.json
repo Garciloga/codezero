@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Supplemental static UI and API source evidence for privacy, seats, access audit, and Nara citations. Not production certification.",
+  "totalCases": 4,
+  "independentlyCertified": 0,
+  "liveSiteVerified": false,
+  "ciNodeSuiteRun": false,
+  "traces": [
+    {
+      "id": 907,
+      "question": "¿Cómo solicito acceso o rectificación de mis datos?",
+      "sourceGuideUrl": "https://garciloga.com/guias/privacidad-y-exportacion-de-datos",
+      "codeEvidence": [
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "const {data:{user}} = await supabase.auth.getUser();",
+          "matchedLine": 13,
+          "sourceExcerpt": "const {data:{user}} = await supabase.auth.getUser();"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\"",
+          "matchedLine": 30,
+          "sourceExcerpt": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\""
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>",
+          "matchedLine": 33,
+          "sourceExcerpt": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "{ id: \"Privacidad · Rectificación de mis datos\", label: \"Rectificación de datos\" },",
+          "matchedLine": 37,
+          "sourceExcerpt": "{ id: \"Privacidad · Rectificación de mis datos\", label: \"Rectificación de datos\" },"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "needle": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>",
+          "matchedLine": 47,
+          "sourceExcerpt": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "needle": "const { data: { user } } = await supabase.auth.getUser();",
+          "matchedLine": 24,
+          "sourceExcerpt": "const { data: { user } } = await supabase.auth.getUser();"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "needle": "const category = categories.has(categoryRaw) ? categoryRaw : \"otro\";",
+          "matchedLine": 42,
+          "sourceExcerpt": "const category = categories.has(categoryRaw) ? categoryRaw : \"otro\";"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "needle": "if (category === \"privacidad\" && hasEvidence) {",
+          "matchedLine": 52,
+          "sourceExcerpt": "if (category === \"privacidad\" && hasEvidence) {"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "needle": "const result = await admin.rpc(\"mutate_support_ticket\", {",
+          "matchedLine": 114,
+          "sourceExcerpt": "const result = await admin.rpc(\"mutate_support_ticket\", {"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "needle": "p_payload: { subject, description, category, original_query: originalQuery, affected_module: affecte",
+          "matchedLine": 116,
+          "sourceExcerpt": "p_payload: { subject, description, category, original_query: originalQuery, affected_module: affectedModule, ...(evidenceId ? {evidence_id:evidenceId} : {}), ...(requestId ? {request_id:requestId,request_fingerprint:requestFingerprint} : {}) },"
+        }
+      ],
+      "staticSourceInterpretation": "El formulario autenticado permite la categoría 'privacidad' y el motivo de rectificación; el endpoint valida sesión, bloquea archivos adjuntos y solicita crear caso por RPC. No se verificó el RPC, aceptación en base de datos, plazos de tratamiento ni identidad de usuario real.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 927,
+      "question": "¿Existe un mínimo de usuarios para contratar un plan empresarial?",
+      "sourceGuideUrl": "https://garciloga.com/guias/facturacion-y-planes",
+      "codeEvidence": [
+        {
+          "path": "app/teams/seats/page.tsx",
+          "blobSha": "c5da3e1bc0664494959c103c1d145dd4faf2a32c",
+          "needle": "return <LocalizedContent><main className=\"wrap team-development-page gx-page gds-app team-governance",
+          "matchedLine": 28,
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap team-development-page gx-page gds-app team-governance team-seats\"><header className=\"gx-heading\"><p className=\"gx-eyebrow\">Licencias</p><h1>Contratar usuarios para tu organización</h1><p>El mínimo es tu usuario más cuatro seats adicionales: cinco usuarios en total. Cada persona cuenta una vez dentro de"
+        },
+        {
+          "path": "app/teams/seats/purchase.tsx",
+          "blobSha": "42d5f3e733d1a810ebf56798f8e7af73966448d8",
+          "needle": "<TextField label=\"Nombre de organización\" name=\"company_name\" maxLength={120} minLength={2} defaultV",
+          "matchedLine": 44,
+          "sourceExcerpt": "<TextField label=\"Nombre de organización\" name=\"company_name\" maxLength={120} minLength={2} defaultValue={initial?.company_name??''} isRequired /><label>Plan por persona<select name=\"plan\" value={plan} onChange={e=>setPlan(e.target.value)}>{visiblePrices.map(p=><option key={p.name} value={p.name}>{p.name==='starter'?'Starter':p.name==='pro'?'Pro':'",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
+        },
+        {
+          "path": "lib/seat-policy.ts",
+          "blobSha": "e46006c69967cb9f86b2cc161bcfd7524c2c0412",
+          "needle": "export const MINIMUM_TEAM_SEATS=5;",
+          "matchedLine": 1,
+          "sourceExcerpt": "export const MINIMUM_TEAM_SEATS=5;"
+        },
+        {
+          "path": "lib/seat-policy.ts",
+          "blobSha": "e46006c69967cb9f86b2cc161bcfd7524c2c0412",
+          "needle": "export function validSeatQuantity(value:unknown):value is number{return typeof value==='number'&&Num",
+          "matchedLine": 2,
+          "sourceExcerpt": "export function validSeatQuantity(value:unknown):value is number{return typeof value==='number'&&Number.isSafeInteger(value)&&value>=MINIMUM_TEAM_SEATS&&value<=100000;}"
+        },
+        {
+          "path": "app/api/stripe/seats/route.ts",
+          "blobSha": "ca28c9912307e95dd7851ef231ff1125073e9097",
+          "needle": "import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';",
+          "matchedLine": 13,
+          "sourceExcerpt": "import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
+        },
+        {
+          "path": "app/api/stripe/seats/route.ts",
+          "blobSha": "ca28c9912307e95dd7851ef231ff1125073e9097",
+          "needle": "if(!isUuid(request)||!validSeatQuantity(seats)||",
+          "matchedLine": 26,
+          "sourceExcerpt": "if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro','enterprise'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});",
+          "reanchoredBlock23": "Upstream added Enterprise Base plan; the cited validations (company name 2–120, UUID request, seat quantity, payment authorization, permissions acknowledgment) remain. Manual review, not certification."
+        }
+      ],
+      "staticSourceInterpretation": "La pantalla comunica mínimo cinco usuarios, el formulario fija min=5 y la ruta de pago invoca validSeatQuantity, cuyo predicado exige cinco como mínimo. No se probó Checkout real, catálogo ni Stripe Live.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 175,
+      "question": "¿Cómo se auditan los cambios de roles y accesos?",
+      "sourceGuideUrl": "https://garciloga.com/guias/roles-y-permisos",
+      "codeEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "permissions: \"Puestos y permisos\",",
+          "matchedLine": 37,
+          "sourceExcerpt": "permissions: \"Puestos y permisos\","
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "history: \"Historial de cambios\",",
+          "matchedLine": 39,
+          "sourceExcerpt": "history: \"Historial de cambios\","
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": ": [\"permissions\", \"modules\", \"history\"].includes(section)",
+          "matchedLine": 56,
+          "sourceExcerpt": ": [\"permissions\", \"modules\", \"history\"].includes(section)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "? [\"owner\", \"admin\"]",
+          "matchedLine": 57,
+          "sourceExcerpt": "? [\"owner\", \"admin\"]"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "const d = await requireOrganization(org, allowed);",
+          "matchedLine": 59,
+          "sourceExcerpt": "const d = await requireOrganization(org, allowed);"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "d.supabase",
+          "matchedLine": 184,
+          "sourceExcerpt": "d.supabase"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": ".from(\"organization_audit_log\")",
+          "matchedLine": 171,
+          "sourceExcerpt": ".from(\"organization_audit_log\")"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": ".eq(\"organization_id\", org)",
+          "matchedLine": 187,
+          "sourceExcerpt": ".eq(\"organization_id\", org)"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "{section === \"history\" && (",
+          "matchedLine": 439,
+          "sourceExcerpt": "{section === \"history\" && ("
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "needle": "{audit.data.map((a) => (",
+          "matchedLine": 455,
+          "sourceExcerpt": "{audit.data.map((a) => ("
+        }
+      ],
+      "staticSourceInterpretation": "Los apartados Puestos y permisos e Historial de cambios existen en la UI; acceso declarado owner/admin y consulta por organization_id al registro. No se ha probado RLS multitenant, exhaustividad de eventos ni un cambio autenticado.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 787,
+      "question": "¿Cómo puedo verificar la fuente de una respuesta de Nara?",
+      "sourceGuideUrl": "https://garciloga.com/guias/preguntarle-a-nara",
+      "codeEvidence": [
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "const {data:{user},error}=await session.auth.getUser();",
+          "matchedLine": 31,
+          "sourceExcerpt": "const {data:{user},error}=await session.auth.getUser();"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "if(error||!user)return respond({error:'UNAUTHORIZED'},401);",
+          "matchedLine": 32,
+          "sourceExcerpt": "if(error||!user)return respond({error:'UNAUTHORIZED'},401);"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});",
+          "matchedLine": 58,
+          "sourceExcerpt": "const {data,error:queryError}=await db.rpc('nara_site_search',{p_terms:tokens,p_limit:40});"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));",
+          "matchedLine": 60,
+          "sourceExcerpt": "const pages=data.map(p=>({url:p.source_url,title:p.source_title,text:p.source_text}));"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "typeof item.source_checked_at==='string'?item.source_checked_at:null);",
+          "matchedLine": 65,
+          "sourceExcerpt": "typeof item.source_checked_at==='string'?item.source_checked_at:null);"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "const answer=brain.responder({entendimiento:understanding,paginas:pages});",
+          "matchedLine": 68,
+          "sourceExcerpt": "const answer=brain.responder({entendimiento:understanding,paginas:pages});"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "return respond({...answer,",
+          "matchedLine": 76,
+          "sourceExcerpt": "return respond({...answer,"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "sources:answer.sources.map(source=>({",
+          "matchedLine": 78,
+          "sourceExcerpt": "sources:answer.sources.map(source=>({"
+        },
+        {
+          "path": "app/api/nara/conocimiento/route.ts",
+          "blobSha": "b80490a98ff1c34c267e7d5a70f9825ff8f7ea4e",
+          "needle": "indexedCandidates:data.length,provenance:'public_garciloga_website_only',",
+          "matchedLine": 84,
+          "sourceExcerpt": "indexedCandidates:data.length,provenance:'public_garciloga_website_only',"
+        }
+      ],
+      "staticSourceInterpretation": "El endpoint exige usuario autenticado, consulta nara_site_search y devuelve fuentes con fecha de verificación y provenance público. No se verificó la visibilidad de citas en pantalla real, frescura de fuentes, existencia de resultados o respuestas concretas.",
+      "staticCodeObserved": true,
+      "actualUiFeatureVerified": false,
+      "authenticatedBrowserTestRun": false,
+      "tenantPermissionValidated": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

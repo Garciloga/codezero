@@ -1,0 +1,9 @@
+PASS lost response retries the same payload once and rewinding never creates another stored attempt
+PASS restarting creates a distinct saved run and own history is isolated by real local RLS
+PASS case journey, lazy depth view, keyboard and mobile layout at 320px
+PASS case journey, lazy depth view, keyboard and mobile layout at 360px
+PASS case journey, lazy depth view, keyboard and mobile layout at 390px
+PASS case journey, lazy depth view, keyboard and mobile layout at 412px
+PASS case journey, lazy depth view, keyboard and mobile layout at 1280px
+PASS history source failure is honest and does not block practice
+PASS server ignores forged user and score and rejects malformed and foreign-origin requests

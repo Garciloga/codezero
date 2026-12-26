@@ -1,0 +1,2479 @@
+{
+  "key": "difficult_conversations",
+  "title": "Difficult conversations",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../difficult-conversations.json",
+  "audience": "All customer-facing roles and managers",
+  "nonnegotiable": "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "difficult_conversations-p1",
+      "number": 1,
+      "title": "Emotional and factual preparation",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "An angry customer complains about three tickets unanswered for 10 days.",
+      "caseConflict": "The agent wants to defend the team.",
+      "scenarioShock": "The customer posts the complaint on social media.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p1-u1",
+          "title": "Separating facts from interpretations",
+          "objective": "Apply «Separating facts from interpretations» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Prepare verified facts, impact and what you do not know before speaking. In «Emotional and factual preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: An angry customer complains about three tickets unanswered for 10 days. Conflict: The agent wants to defend the team. For «Separating facts from interpretations», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer posts the complaint on social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}. Formula: 100 × (actual days − SLA) / SLA. Reference value: 400.0 % excess over SLA. Limit: The excess does not explain the cause. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Separating facts from interpretations». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Facts and impact sheet» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: arriving with justifications. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 1: Separating facts from interpretations",
+              "Objective: Apply «Separating facts from interpretations» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets": 3,
+              "dias_sla": 2,
+              "dias_reales": 10
+            },
+            "formula": "100 × (actual days − SLA) / SLA",
+            "expected": 400.0,
+            "unit": "% excess over SLA",
+            "limitations": "The excess does not explain the cause.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "An angry customer complains about three tickets unanswered for 10 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Separating facts from interpretations». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}, calculate % excess over SLA using 100 × (actual days − SLA) / SLA; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The excess does not explain the cause.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to defend the team. New fact: The customer posts the complaint on social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Facts and impact sheet» for «Separating facts from interpretations» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Separating facts from interpretations» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 400.0,
+            "unit": "% excess over SLA",
+            "limitations": "The excess does not explain the cause.",
+            "commonFailure": "arriving with justifications",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u2",
+          "title": "Validating without blaming",
+          "objective": "Apply «Validating without blaming» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Validating the emotion is neither admitting legal fault nor blaming others. In «Emotional and factual preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: An angry customer complains about three tickets unanswered for 10 days. Conflict: The agent wants to defend the team. For «Validating without blaming», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer posts the complaint on social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"frases_validacion\": 5, \"frases_totales\": 20}. Formula: 100 × validating / total. Reference value: 25.0 % validating phrases. Limit: Over-validation can sound scripted. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Validating without blaming». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Opening script» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: blaming another team. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 2: Validating without blaming",
+              "Objective: Apply «Validating without blaming» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "frases_validacion": 5,
+              "frases_totales": 20
+            },
+            "formula": "100 × validating / total",
+            "expected": 25.0,
+            "unit": "% validating phrases",
+            "limitations": "Over-validation can sound scripted.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "An angry customer complains about three tickets unanswered for 10 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Validating without blaming». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"frases_validacion\": 5, \"frases_totales\": 20}, calculate % validating phrases using 100 × validating / total; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Over-validation can sound scripted.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to defend the team. New fact: The customer posts the complaint on social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Opening script» for «Validating without blaming» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Validating without blaming» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% validating phrases",
+            "limitations": "Over-validation can sound scripted.",
+            "commonFailure": "blaming another team",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u3",
+          "title": "Goal of the conversation",
+          "objective": "Apply «Goal of the conversation» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Define the minimum acceptable outcome for both parties. In «Emotional and factual preparation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: An angry customer complains about three tickets unanswered for 10 days. Conflict: The agent wants to defend the team. For «Goal of the conversation», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer posts the complaint on social media. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}. Formula: 100 × achieved / sought. Reference value: 66.67 % agreements reached. Limit: An agreement may not be kept. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Goal of the conversation». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Goals and plan B» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: trying to win the argument. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 3: Goal of the conversation",
+              "Objective: Apply «Goal of the conversation» to the case «Emotional and factual preparation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acuerdos_buscados": 3,
+              "acuerdos_logrados": 2
+            },
+            "formula": "100 × achieved / sought",
+            "expected": 66.67,
+            "unit": "% agreements reached",
+            "limitations": "An agreement may not be kept.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "An angry customer complains about three tickets unanswered for 10 days. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Goal of the conversation». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}, calculate % agreements reached using 100 × achieved / sought; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: An agreement may not be kept.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to defend the team. New fact: The customer posts the complaint on social media. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Goals and plan B» for «Goal of the conversation» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Goal of the conversation» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% agreements reached",
+            "limitations": "An agreement may not be kept.",
+            "commonFailure": "trying to win the argument",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p2",
+      "number": 2,
+      "title": "Bad news for the customer",
+      "difficulty": "operational",
+      "caseFacts": "A promised feature is delayed by 2 quarters; the customer needs it for an audit.",
+      "caseConflict": "Sales asks not to share the new date.",
+      "scenarioShock": "The customer threatens not to renew.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p2-u1",
+          "title": "Announcing clearly",
+          "objective": "Apply «Announcing clearly» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Bad news comes first, with facts, impact and next step. In «Bad news for the customer» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A promised feature is delayed by 2 quarters; the customer needs it for an audit. Conflict: Sales asks not to share the new date. For «Announcing clearly», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer threatens not to renew. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}. Formula: 100 × minutes until news / meeting. Reference value: 6.67 % of the meeting before the news. Limit: Getting there fast is not enough without context. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Announcing clearly». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Bad-news message» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: wrapping the news in evasions. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 1: Announcing clearly",
+              "Objective: Apply «Announcing clearly» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_hasta_noticia": 2,
+              "minutos_reunion": 30
+            },
+            "formula": "100 × minutes until news / meeting",
+            "expected": 6.67,
+            "unit": "% of the meeting before the news",
+            "limitations": "Getting there fast is not enough without context.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A promised feature is delayed by 2 quarters; the customer needs it for an audit. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Announcing clearly». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}, calculate % of the meeting before the news using 100 × minutes until news / meeting; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Getting there fast is not enough without context.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks not to share the new date. New fact: The customer threatens not to renew. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Bad-news message» for «Announcing clearly» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Announcing clearly» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 6.67,
+            "unit": "% of the meeting before the news",
+            "limitations": "Getting there fast is not enough without context.",
+            "commonFailure": "wrapping the news in evasions",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u2",
+          "title": "Real alternatives",
+          "objective": "Apply «Real alternatives» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Offer available and approved mitigations, not new promises. In «Bad news for the customer» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A promised feature is delayed by 2 quarters; the customer needs it for an audit. Conflict: Sales asks not to share the new date. For «Real alternatives», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer threatens not to renew. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}. Formula: 100 × covered / requirements. Reference value: 70.0 % requirements covered by the alternative. Limit: Partial coverage leaves risk. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Real alternatives». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Mitigation plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: promising an unconfirmed date. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 2: Real alternatives",
+              "Objective: Apply «Real alternatives» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "requisitos_auditoria": 10,
+              "cubiertos_alternativa": 7
+            },
+            "formula": "100 × covered / requirements",
+            "expected": 70.0,
+            "unit": "% requirements covered by the alternative",
+            "limitations": "Partial coverage leaves risk.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A promised feature is delayed by 2 quarters; the customer needs it for an audit. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Real alternatives». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}, calculate % requirements covered by the alternative using 100 × covered / requirements; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Partial coverage leaves risk.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks not to share the new date. New fact: The customer threatens not to renew. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Mitigation plan» for «Real alternatives» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Real alternatives» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% requirements covered by the alternative",
+            "limitations": "Partial coverage leaves risk.",
+            "commonFailure": "promising an unconfirmed date",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u3",
+          "title": "Threat not to renew",
+          "objective": "Apply «Threat not to renew» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Acknowledge the risk and separate the commercial conversation from the operational remedy. In «Bad news for the customer» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: A promised feature is delayed by 2 quarters; the customer needs it for an audit. Conflict: Sales asks not to share the new date. For «Threat not to renew», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer threatens not to renew. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}. Formula: 100 × covered / contract. Reference value: 70.0 % value still delivered. Limit: Perceived value may be lower. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Threat not to renew». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Risk note for CS» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: conditioning help on renewal. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 3: Threat not to renew",
+              "Objective: Apply «Threat not to renew» to the case «Bad news for the customer» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "valor_contrato": 900000,
+              "valor_cubierto": 630000
+            },
+            "formula": "100 × covered / contract",
+            "expected": 70.0,
+            "unit": "% value still delivered",
+            "limitations": "Perceived value may be lower.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A promised feature is delayed by 2 quarters; the customer needs it for an audit. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Threat not to renew». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}, calculate % value still delivered using 100 × covered / contract; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Perceived value may be lower.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales asks not to share the new date. New fact: The customer threatens not to renew. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Risk note for CS» for «Threat not to renew» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Threat not to renew» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% value still delivered",
+            "limitations": "Perceived value may be lower.",
+            "commonFailure": "conditioning help on renewal",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p3",
+      "number": 3,
+      "title": "Real-time de-escalation",
+      "difficulty": "specialized analysis",
+      "caseFacts": "A call with a director who interrupts and raises their voice, demanding a full refund.",
+      "caseConflict": "The agent wants to hang up.",
+      "scenarioShock": "The director agrees to talk if given a timeline.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p3-u1",
+          "title": "De-escalation techniques",
+          "objective": "Apply «De-escalation techniques» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Slow down, summarize, ask and offer control over next steps. In «Real-time de-escalation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A call with a director who interrupts and raises their voice, demanding a full refund. Conflict: The agent wants to hang up. For «De-escalation techniques», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The director agrees to talk if given a timeline. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}. Formula: 100 × (start − end) / start. Reference value: 75.0 % reduction in interruptions. Limit: Fewer interruptions do not mean agreement. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «De-escalation techniques». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «De-escalation guide» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: matching tone with tone. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 1: De-escalation techniques",
+              "Objective: Apply «De-escalation techniques» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "interrupciones_inicio": 12,
+              "interrupciones_final": 3
+            },
+            "formula": "100 × (start − end) / start",
+            "expected": 75.0,
+            "unit": "% reduction in interruptions",
+            "limitations": "Fewer interruptions do not mean agreement.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A call with a director who interrupts and raises their voice, demanding a full refund. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «De-escalation techniques». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}, calculate % reduction in interruptions using 100 × (start − end) / start; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Fewer interruptions do not mean agreement.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to hang up. New fact: The director agrees to talk if given a timeline. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «De-escalation guide» for «De-escalation techniques» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «De-escalation techniques» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% reduction in interruptions",
+            "limitations": "Fewer interruptions do not mean agreement.",
+            "commonFailure": "matching tone with tone",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u2",
+          "title": "Boundaries and respect",
+          "objective": "Apply «Boundaries and respect» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "An abusive conversation can be paused with a clear warning and an alternative channel. In «Real-time de-escalation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A call with a director who interrupts and raises their voice, demanding a full refund. Conflict: The agent wants to hang up. For «Boundaries and respect», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The director agrees to talk if given a timeline. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"avisos\": 1, \"limite_politica\": 2}. Formula: 100 × warnings / limit. Reference value: 50.0 % of the policy limit used. Limit: The customer must know the policy. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Boundaries and respect». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Pause protocol» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: tolerating insults or hanging up without warning. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 2: Boundaries and respect",
+              "Objective: Apply «Boundaries and respect» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "avisos": 1,
+              "limite_politica": 2
+            },
+            "formula": "100 × warnings / limit",
+            "expected": 50.0,
+            "unit": "% of the policy limit used",
+            "limitations": "The customer must know the policy.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A call with a director who interrupts and raises their voice, demanding a full refund. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Boundaries and respect». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"avisos\": 1, \"limite_politica\": 2}, calculate % of the policy limit used using 100 × warnings / limit; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The customer must know the policy.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to hang up. New fact: The director agrees to talk if given a timeline. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Pause protocol» for «Boundaries and respect» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Boundaries and respect» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% of the policy limit used",
+            "limitations": "The customer must know the policy.",
+            "commonFailure": "tolerating insults or hanging up without warning",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u3",
+          "title": "Refund and authority",
+          "objective": "Apply «Refund and authority» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Compensation follows policy; record the request and who decides. In «Real-time de-escalation» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: A call with a director who interrupts and raises their voice, demanding a full refund. Conflict: The agent wants to hang up. For «Refund and authority», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The director agrees to talk if given a timeline. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}. Formula: payment × affected days / days in month. Reference value: 15000.0 MXN reference prorated credit. Limit: The policy may set a different calculation. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Refund and authority». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Compensation request» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: promising a refund without authorization. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 3: Refund and authority",
+              "Objective: Apply «Refund and authority» to the case «Real-time de-escalation» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pago_mensual": 75000,
+              "dias_afectados": 6,
+              "dias_mes": 30
+            },
+            "formula": "payment × affected days / days in month",
+            "expected": 15000.0,
+            "unit": "MXN reference prorated credit",
+            "limitations": "The policy may set a different calculation.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A call with a director who interrupts and raises their voice, demanding a full refund. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Refund and authority». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}, calculate MXN reference prorated credit using payment × affected days / days in month; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The policy may set a different calculation.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The agent wants to hang up. New fact: The director agrees to talk if given a timeline. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Compensation request» for «Refund and authority» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Refund and authority» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 15000.0,
+            "unit": "MXN reference prorated credit",
+            "limitations": "The policy may set a different calculation.",
+            "commonFailure": "promising a refund without authorization",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p4",
+      "number": 4,
+      "title": "Difficult internal conversations",
+      "difficulty": "leadership",
+      "caseFacts": "A colleague makes repeated errors affecting customers; the manager avoids discussing it.",
+      "caseConflict": "The team asks for a sanction without a conversation.",
+      "scenarioShock": "The colleague reveals an excessive workload.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p4-u1",
+          "title": "Fact-based feedback",
+          "objective": "Apply «Fact-based feedback» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Describe situation, behavior and impact without personality judgments. In «Difficult internal conversations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A colleague makes repeated errors affecting customers; the manager avoids discussing it. Conflict: The team asks for a sanction without a conversation. For «Fact-based feedback», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The colleague reveals an excessive workload. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}. Formula: 100 × errors / tasks. Reference value: 3.0 % error rate. Limit: The rate does not explain causes. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Fact-based feedback». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «SBI feedback script» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: labeling the person. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 1: Fact-based feedback",
+              "Objective: Apply «Fact-based feedback» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_trimestre": 9,
+              "tareas_trimestre": 300
+            },
+            "formula": "100 × errors / tasks",
+            "expected": 3.0,
+            "unit": "% error rate",
+            "limitations": "The rate does not explain causes.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A colleague makes repeated errors affecting customers; the manager avoids discussing it. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Fact-based feedback». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}, calculate % error rate using 100 × errors / tasks; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The rate does not explain causes.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team asks for a sanction without a conversation. New fact: The colleague reveals an excessive workload. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «SBI feedback script» for «Fact-based feedback» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Fact-based feedback» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 3.0,
+            "unit": "% error rate",
+            "limitations": "The rate does not explain causes.",
+            "commonFailure": "labeling the person",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u2",
+          "title": "Hearing the other side",
+          "objective": "Apply «Hearing the other side» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "The conversation includes questions and considers system factors. In «Difficult internal conversations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A colleague makes repeated errors affecting customers; the manager avoids discussing it. Conflict: The team asks for a sanction without a conversation. For «Hearing the other side», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The colleague reveals an excessive workload. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_asignadas\": 52, \"horas_contrato\": 40}. Formula: 100 × (assigned − contract) / contract. Reference value: 30.0 % overload. Limit: Overload does not justify every error. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Hearing the other side». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Agreed support plan» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming bad intent. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 2: Hearing the other side",
+              "Objective: Apply «Hearing the other side» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_asignadas": 52,
+              "horas_contrato": 40
+            },
+            "formula": "100 × (assigned − contract) / contract",
+            "expected": 30.0,
+            "unit": "% overload",
+            "limitations": "Overload does not justify every error.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A colleague makes repeated errors affecting customers; the manager avoids discussing it. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Hearing the other side». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_asignadas\": 52, \"horas_contrato\": 40}, calculate % overload using 100 × (assigned − contract) / contract; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Overload does not justify every error.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team asks for a sanction without a conversation. New fact: The colleague reveals an excessive workload. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Agreed support plan» for «Hearing the other side» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Hearing the other side» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 30.0,
+            "unit": "% overload",
+            "limitations": "Overload does not justify every error.",
+            "commonFailure": "assuming bad intent",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u3",
+          "title": "Agreement and follow-up",
+          "objective": "Apply «Agreement and follow-up» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Close with commitments from both parties and a review date. In «Difficult internal conversations» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: A colleague makes repeated errors affecting customers; the manager avoids discussing it. Conflict: The team asks for a sanction without a conversation. For «Agreement and follow-up», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The colleague reveals an excessive workload. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"compromisos\": 4, \"con_fecha\": 3}. Formula: 100 × with date / commitments. Reference value: 75.0 % commitments with a date. Limit: Dates without follow-up are useless. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Agreement and follow-up». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Agreement minutes» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: ending without agreements. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 3: Agreement and follow-up",
+              "Objective: Apply «Agreement and follow-up» to the case «Difficult internal conversations» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromisos": 4,
+              "con_fecha": 3
+            },
+            "formula": "100 × with date / commitments",
+            "expected": 75.0,
+            "unit": "% commitments with a date",
+            "limitations": "Dates without follow-up are useless.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "A colleague makes repeated errors affecting customers; the manager avoids discussing it. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Agreement and follow-up». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"compromisos\": 4, \"con_fecha\": 3}, calculate % commitments with a date using 100 × with date / commitments; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Dates without follow-up are useless.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The team asks for a sanction without a conversation. New fact: The colleague reveals an excessive workload. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Agreement minutes» for «Agreement and follow-up» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Agreement and follow-up» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% commitments with a date",
+            "limitations": "Dates without follow-up are useless.",
+            "commonFailure": "ending without agreements",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p5",
+      "number": 5,
+      "title": "Defense before a customer committee",
+      "difficulty": "executive defense",
+      "caseFacts": "The customer's committee demands explanations for a minor data loss and asks for the names of those responsible.",
+      "caseConflict": "Legal asks not to admit anything.",
+      "scenarioShock": "The customer provides a log that contradicts the internal account.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p5-u1",
+          "title": "Transparency within legal limits",
+          "objective": "Apply «Transparency within legal limits» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Share verified facts and remedies; coordinate with legal on what you cannot say and why. In «Defense before a customer committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Conflict: Legal asks not to admit anything. For «Transparency within legal limits», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer provides a log that contradicts the internal account. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"registros_afectados\": 340, \"registros_totales\": 120000}. Formula: 100 × affected / total. Reference value: 0.28 % records affected. Limit: A low percentage can be serious for each person. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Transparency within legal limits». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Statement reviewed by legal» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: denying verifiable facts. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 1: Transparency within legal limits",
+              "Objective: Apply «Transparency within legal limits» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "registros_afectados": 340,
+              "registros_totales": 120000
+            },
+            "formula": "100 × affected / total",
+            "expected": 0.28,
+            "unit": "% records affected",
+            "limitations": "A low percentage can be serious for each person.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Transparency within legal limits». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"registros_afectados\": 340, \"registros_totales\": 120000}, calculate % records affected using 100 × affected / total; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A low percentage can be serious for each person.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Legal asks not to admit anything. New fact: The customer provides a log that contradicts the internal account. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Statement reviewed by legal» for «Transparency within legal limits» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Transparency within legal limits» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 0.28,
+            "unit": "% records affected",
+            "limitations": "A low percentage can be serious for each person.",
+            "commonFailure": "denying verifiable facts",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u2",
+          "title": "Protecting people",
+          "objective": "Apply «Protecting people» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Employees' names are not exposed; explain which control failed. In «Defense before a customer committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Conflict: Legal asks not to admit anything. For «Protecting people», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer provides a log that contradicts the internal account. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"controles\": 8, \"controles_fallidos\": 2}. Formula: 100 × failed / controls. Reference value: 25.0 % failed controls. Limit: A failed control may have several causes. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Protecting people». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Controls analysis» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: pointing at an employee. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 2: Protecting people",
+              "Objective: Apply «Protecting people» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "controles": 8,
+              "controles_fallidos": 2
+            },
+            "formula": "100 × failed / controls",
+            "expected": 25.0,
+            "unit": "% failed controls",
+            "limitations": "A failed control may have several causes.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Protecting people». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"controles\": 8, \"controles_fallidos\": 2}, calculate % failed controls using 100 × failed / controls; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A failed control may have several causes.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Legal asks not to admit anything. New fact: The customer provides a log that contradicts the internal account. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Controls analysis» for «Protecting people» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Protecting people» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% failed controls",
+            "limitations": "A failed control may have several causes.",
+            "commonFailure": "pointing at an employee",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u3",
+          "title": "Correcting on new evidence",
+          "objective": "Apply «Correcting on new evidence» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "If contrary evidence appears, the previous account is publicly corrected. In «Defense before a customer committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Conflict: Legal asks not to admit anything. For «Correcting on new evidence», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer provides a log that contradicts the internal account. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"versiones\": 2, \"correcciones_documentadas\": 1}. Formula: 100 × corrections / (versions − 1). Reference value: 100.0 % corrections documented. Limit: Documenting is not enough without communicating. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Correcting on new evidence». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Correction note» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: defending the first version. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+            "prerequisites": [
+              "Unit 3: Correcting on new evidence",
+              "Objective: Apply «Correcting on new evidence» to the case «Defense before a customer committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "versiones": 2,
+              "correcciones_documentadas": 1
+            },
+            "formula": "100 × corrections / (versions − 1)",
+            "expected": 100.0,
+            "unit": "% corrections documented",
+            "limitations": "Documenting is not enough without communicating.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee demands explanations for a minor data loss and asks for the names of those responsible. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Correcting on new evidence». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"versiones\": 2, \"correcciones_documentadas\": 1}, calculate % corrections documented using 100 × corrections / (versions − 1); round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Documenting is not enough without communicating.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Legal asks not to admit anything. New fact: The customer provides a log that contradicts the internal account. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Correction note» for «Correcting on new evidence» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Correcting on new evidence» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% corrections documented",
+            "limitations": "Documenting is not enough without communicating.",
+            "commonFailure": "defending the first version",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not blame, threaten or promise what is not authorized; protect people's dignity and data.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

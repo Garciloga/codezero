@@ -1,0 +1,76 @@
+{
+  "scope": "local-fixtures-only",
+  "certified": false,
+  "results": [
+    {
+      "id": "12-composed-browser",
+      "command": "node --experimental-strip-types scripts/talent-integration-12/browser-check.mjs",
+      "startedAt": "2026-11-03T10:25:54.687Z",
+      "finishedAt": "2026-11-03T10:26:09.807Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/12-composed-browser.log"
+    },
+    {
+      "id": "02-browser",
+      "command": "node --experimental-strip-types scripts/talent-02/browser-check.mjs",
+      "startedAt": "2026-11-03T10:26:09.809Z",
+      "finishedAt": "2026-11-03T10:26:29.739Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/02-browser.log"
+    },
+    {
+      "id": "04-browser",
+      "command": "node --experimental-strip-types scripts/talent-candidate-browser-check.mjs",
+      "startedAt": "2026-11-03T10:26:29.739Z",
+      "finishedAt": "2026-11-03T10:26:42.192Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/04-browser.log"
+    },
+    {
+      "id": "05-browser",
+      "command": "node --experimental-strip-types scripts/talent-05/browser-check.mjs",
+      "startedAt": "2026-11-03T10:26:42.193Z",
+      "finishedAt": "2026-11-03T10:26:54.035Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/05-browser.log"
+    },
+    {
+      "id": "06-browser",
+      "command": "node --experimental-strip-types scripts/talent-simulations-browser.mjs",
+      "startedAt": "2026-11-03T10:26:54.035Z",
+      "finishedAt": "2026-11-03T10:27:18.139Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/06-browser.log"
+    },
+    {
+      "id": "07-browser",
+      "command": "node --experimental-strip-types scripts/talent-07/browser-check.mjs",
+      "startedAt": "2026-11-03T10:27:18.139Z",
+      "finishedAt": "2026-11-03T10:27:34.384Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/07-browser.log"
+    },
+    {
+      "id": "09-browser",
+      "command": "node --experimental-strip-types scripts/talent-09/browser-check.mjs",
+      "startedAt": "2026-11-03T10:27:34.384Z",
+      "finishedAt": "2026-11-03T10:27:43.285Z",
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/09-browser.log"
+    }
+  ]
+}

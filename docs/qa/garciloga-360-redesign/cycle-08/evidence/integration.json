@@ -1,0 +1,238 @@
+{
+  "scope": "Local integration inventory; not a merged candidate or release certification",
+  "source": "508a6dea0ced4446c9ceaeeedf0ed6466a3cd444",
+  "destination": "c88bb9eae10de97f305686fafb8069895510ca9a",
+  "target": "origin/release/zona-de-abordaje-20261013",
+  "base": "c3c1f8fb7f55daf794e589efd75ec00feeb9ae98",
+  "divergence": [
+    425,
+    494
+  ],
+  "conflictCount": 44,
+  "conflicts": [
+    {
+      "path": ".env.example",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/(public)/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/(public)/pricing/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/(public)/programas/[position]/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/(public)/programas/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/admin/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/api/admin/support/tickets/update/route.ts",
+      "area": "support",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/api/support/tickets/[id]/evidence/route.ts",
+      "area": "support",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/api/support/tickets/route.ts",
+      "area": "support",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/bi/[organizationId]/bi-dashboard.module.css",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/bi/[organizationId]/bi-dashboard.tsx",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/components/public-footer.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/garciloga-pulido-20261021.css",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/globals.css",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/internal/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/layout.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/manifest.ts",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/notifications/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "app/teams/[organizationId]/[section]/page.tsx",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "docs/business-intelligence/checkpoint.md",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "docs/localization-section-sizes.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/business-intelligence/query.mjs",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/en-client-extension.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/en-server.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/fr-client-extension.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/fr-server.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/internal-en.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/internal-es.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/internal-fr.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/internal-pt.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/pt-client-extension.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/pt-server.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/localization/source-server.json",
+      "area": "translations",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "lib/notifications-server.ts",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "package.json",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "public/experience-center/index.html",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "supabase/migrations/20261015120000_support_ticket_module_evidence.sql",
+      "area": "support",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/brand-polish.test.mjs",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/business-intelligence-comparison-ui.test.mjs",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/business-intelligence-export-load.test.mjs",
+      "area": "analytics",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/experience-center-static.test.mjs",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/support-evidence-runtime.test.mjs",
+      "area": "support",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "tests/tactile-system.test.mjs",
+      "area": "shared",
+      "resolution": "pending-review"
+    },
+    {
+      "path": "vercel.json",
+      "area": "shared",
+      "resolution": "pending-review"
+    }
+  ],
+  "mergeTree": "7d9881891bc815e46a32b9b94e2a74a60edb9433",
+  "mergeable": false,
+  "branchModified": false,
+  "deploymentAuthorized": false
+}

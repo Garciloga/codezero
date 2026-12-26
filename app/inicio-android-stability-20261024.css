@@ -1,0 +1,27 @@
+/*
+ * Inicio Android performance guard · 2026-10-24
+ *
+ * Preserve the initial premium entrance animations, but stop perpetual motion
+ * and view-timeline re-renders on touch screens, where the loaded dashboard,
+ * charts and dialogs already compete for paint time.
+ * Desktop hover/3D experience stays unchanged.
+ */
+@media (hover:none) and (pointer:coarse) {
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-heading.gx-executive-hero::before,
+  html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-kpi-icon,.gx-mission-icon) svg,
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-role,
+  html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-destinations > a,.gx-executive-links > a) {
+    animation:none!important;
+    animation-timeline:auto!important;
+  }
+  /* Avoid repeated compositing of large card backgrounds while scrolling. */
+  html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-panel,.gx-dashboard-widget) {
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .vivo-content .inicio-page * {
+    scroll-behavior:auto;
+  }
+}

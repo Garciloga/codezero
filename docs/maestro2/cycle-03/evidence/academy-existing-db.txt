@@ -1,0 +1,8 @@
+PASS workshop reminders: in-app for active registrations, email only to confirmed addresses, idempotent, no session link
+PASS workshop category and operations can be disabled in preferences
+PASS lesson reads: only through the server function and only for existing lessons of published versions
+PASS course assignments: managers assign only people they can manage, team members included, idempotent
+PASS course assignments: learners read only their own rows; revoking keeps history
+PASS playbooks: only editors write; members read published only; reads follow the current version
+PASS weekly league: opt-in by owner/admin, team totals only for teams of five or more, partners and unreviewed work excluded
+academy assignments DB check: 7 checks passed

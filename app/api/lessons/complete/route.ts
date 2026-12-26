@@ -48,6 +48,7 @@ export async function POST(req: Request) {
   const lessonUrl = (query: string) => new URL(`/learn/${levelNumber}/${lesson.slug}?${query}`, req.url);
   // Evidence is read on the server; nothing the browser sends can declare a lesson passed.
   const gate = await lessonGate(user.id, lessonId, Number(lesson.level_id));
+  if (!gate.available) return NextResponse.json({error:"EVIDENCE_UNAVAILABLE"},{status:503});
   // Idempotent: a completed lesson (historical or verified) is never rewritten.
   if (gate.completed) return NextResponse.redirect(lessonUrl("completed=1"), 303);
   if (!gate.unlocked) return NextResponse.redirect(new URL(`/learn/${levelNumber}?locked=1`, req.url), 303);

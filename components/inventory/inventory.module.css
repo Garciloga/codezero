@@ -1,0 +1,241 @@
+.shell {
+  width: min(100%, 76rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.personal {
+  max-width: 60rem;
+}
+.shell > p:first-child {
+  margin: 0 0 .5rem;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.shell > a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-bottom: .75rem;
+  padding: .45rem .875rem;
+  border: 1px solid var(--user-border, #a9cbbd);
+  border-radius: .75rem;
+}
+
+.surface {
+  --inventory-accent: #047857;
+  --inventory-tint: #ecfdf5;
+  --inventory-border: #b8dbc9;
+  --inventory-control: #fff;
+  --inventory-panel: rgb(255 255 255 / 76%);
+  --inventory-ink: #173429;
+  --inventory-muted: #41594e;
+  --inventory-error: #9e2530;
+  min-width: 0;
+  color: var(--inventory-ink);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+:global(html[data-appearance="dark"]) .surface {
+  --inventory-accent: #86efbc;
+  --inventory-tint: #14392e;
+  --inventory-border: #507164;
+  --inventory-control: #183129;
+  --inventory-panel: rgb(24 49 41 / 78%);
+  --inventory-ink: #eef8f2;
+  --inventory-muted: #c7d9cf;
+  --inventory-error: #ffc1c6;
+}
+
+.surface :where(h1, h2, h3, h4, p, dl, dd) { margin: 0; }
+.surface :where(h1) { font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.2; }
+.surface :where(h2) { font-size: 1.25rem; }
+.surface :where(h3) { font-size: 1.075rem; }
+.surface :where(h4, legend) { font-size: 1rem; font-weight: 650; }
+.surface :where(header p) { margin-top: .375rem; }
+.surface :where(ul) { list-style: none; margin: 0; padding: 0; }
+.surface :where(ol) { margin: 0; padding-inline-start: 1.5rem; }
+
+.surface :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--inventory-accent);
+  outline-offset: 3px;
+}
+.surface :where(button, input:not([type="checkbox"]):not([type="radio"]), select, summary) {
+  min-height: 2.75rem;
+}
+.surface :where(button, select, label, fieldset, article, li, td, th, dd) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.surface :where(fieldset) { padding: 0; margin: 0; border: 0; }
+.surface :where(select, input, textarea) { max-width: 100%; font: inherit; }
+.surface :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: var(--inventory-control);
+  border: 1px solid var(--inventory-border);
+  border-radius: .75rem;
+  color: inherit;
+  padding: .5rem .75rem;
+}
+.surface :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--inventory-accent);
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+.surface :where(label:has(> input:not([type="checkbox"]):not([type="radio"])), label:has(> select), label:has(> textarea)) {
+  display: grid;
+  gap: .35rem;
+  align-content: start;
+}
+.surface :where(button, a:global(.rounded-xl)) {
+  background: var(--inventory-control);
+  color: inherit;
+  border: 1px solid var(--inventory-border);
+  border-radius: .75rem;
+  font: inherit;
+  font-weight: 600;
+  padding: .45rem .8rem;
+}
+.surface :where(button:not(:disabled), summary) { cursor: pointer; }
+.surface :where(button:not(:disabled)):hover { border-color: var(--inventory-accent); }
+.surface :where(button:global(.bg-emerald-700)) {
+  color: #fff;
+  background: #086147;
+  border-color: #086147;
+}
+.surface :where(button:global(.underline), a:global(.underline)) {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.surface button[aria-pressed="true"] {
+  border-color: var(--inventory-accent);
+  background: var(--inventory-tint);
+  color: var(--inventory-ink);
+}
+.surface :where([role="alert"]) { color: var(--inventory-error); }
+.surface :where([role="status"], [role="alert"]):empty { display: none; }
+.surface :where(:global(.hidden)) { display: none; }
+.surface :where(video) { display: block; width: min(100%, 30rem); }
+
+.hero, .navigation {
+  border: 1px solid var(--inventory-border);
+  border-radius: 1.25rem;
+  padding: clamp(.875rem, 2.5vw, 1.5rem);
+}
+.hero { background: linear-gradient(125deg, var(--inventory-tint), transparent 90%); }
+.hero svg { width: 1.75rem; height: 1.75rem; color: var(--inventory-accent); }
+.navigation {
+  background: color-mix(in srgb, var(--inventory-tint) 54%, transparent);
+  backdrop-filter: blur(10px);
+}
+.navigation :where(button) { display: inline-flex; align-items: center; gap: .5rem; text-align: left; }
+.navigation svg { width: 1rem; height: 1rem; flex: none; color: var(--inventory-accent); }
+
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--inventory-border);
+  border-radius: .75rem;
+}
+.table :where(table) { width: 100%; min-width: 36rem; border-collapse: collapse; text-align: left; }
+.table :where(th, td) { padding: .625rem; vertical-align: top; }
+.table :where(thead) { background: var(--inventory-tint); }
+.table :where(tbody tr + tr) { border-top: 1px solid var(--inventory-border); }
+
+/* Inventory markup shares these layout classes. Keep their rules local to the inventory surfaces. */
+.surface :where(:global(.grid)) { display: grid; grid-template-columns: minmax(0,1fr); gap: .75rem; }
+.surface :where(:global(.grid-cols-2)) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.surface :where(:global(.grid-cols-3)) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.surface :where(:global(.flex)) { display: flex; }
+.surface :where(:global(.flex-wrap)) { flex-wrap: wrap; }
+.surface :where(:global(.items-center)) { align-items: center; }
+.surface :where(:global(.items-start)) { align-items: start; }
+.surface :where(:global(.items-end), :global(.self-end)) { align-self: end; }
+.surface :where(:global(.justify-between)) { justify-content: space-between; }
+.surface :where(:global(.flex-1)) { flex: 1 1 12rem; min-width: 0; }
+.surface :where(:global(.gap-2)) { gap: .5rem; }
+.surface :where(:global(.gap-3)) { gap: .75rem; }
+.surface :where(:global(.gap-4)) { gap: 1rem; }
+.surface :where(:global(.block)) { display: block; }
+.surface :where(:global(.inline)) { display: inline; }
+.surface :where(:global(.w-full)) { width: 100%; }
+.surface :where(:global(.max-w-md)) { max-width: 30rem; }
+.surface :where(:global(.text-sm)) { font-size: .9rem; }
+.surface :where(:global(.text-xs)) { font-size: .8rem; }
+.surface :where(:global(.font-semibold), :global(.font-medium)) { font-weight: 650; }
+.surface :where(:global(.opacity-70), :global(.opacity-80)) { color: var(--inventory-muted); }
+.surface :where(:global(.tabular-nums)) { font-variant-numeric: tabular-nums; }
+.surface :where(:global(.border)) { border: 1px solid var(--inventory-border); }
+.surface :where(:global(.border-t)) { border-top: 1px solid var(--inventory-border); }
+.surface :where(:global(.rounded-xl)) { border-radius: .75rem; }
+.surface :where(:global(.rounded-2xl)) { border-radius: 1rem; }
+.surface :where(:global(.rounded-full)) { border-radius: 999px; padding: .125rem .5rem; }
+.surface :where(:global(.rounded-2xl):global(.border)) { background: var(--inventory-panel); }
+.surface :where(:global(.p-2)) { padding: .5rem; }
+.surface :where(:global(.p-3)) { padding: .75rem; }
+.surface :where(:global(.p-4)) { padding: 1rem; }
+.surface :where(:global(.pt-3)) { padding-top: .75rem; }
+.surface :where(:global(.mt-1)) { margin-top: .25rem; }
+.surface :where(:global(.mt-2)) { margin-top: .5rem; }
+.surface :where(:global(.mt-3)) { margin-top: .75rem; }
+.surface :where(:global(.mt-4)) { margin-top: 1rem; }
+.surface :where(:global(.space-y-1)) > * + * { margin-top: .25rem; }
+.surface :where(:global(.space-y-2)) > * + * { margin-top: .5rem; }
+.surface :where(:global(.space-y-3)) > * + * { margin-top: .75rem; }
+.surface :where(:global(.space-y-4)) > * + *, .personal > .surface > * + * { margin-top: 1rem; }
+.surface :where(:global(.space-y-5)) > * + *, .surface > * + * { margin-top: 1.25rem; }
+
+@media (min-width: 40rem) {
+  .surface :where(:global(.sm\:grid-cols-2)) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .surface :where(:global(.sm\:grid-cols-\[2fr_1fr_1fr_auto\])) { grid-template-columns: minmax(0,2fr) repeat(2,minmax(0,1fr)) auto; }
+  .surface :where(:global(.sm\:col-span-2)) { grid-column: span 2; }
+}
+@media (min-width: 52rem) {
+  .surface :where(:global(.md\:grid-cols-2)) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .surface :where(:global(.md\:grid-cols-3)) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .surface :where(:global(.md\:col-span-2)) { grid-column: span 2; }
+  .surface :where(:global(.md\:col-span-3)) { grid-column: span 3; }
+}
+@media (min-width: 68rem) {
+  .surface :where(:global(.lg\:grid-cols-3), :global(.xl\:grid-cols-3)) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .surface :where(:global(.lg\:grid-cols-4)) { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+@media (forced-colors: active) {
+  .surface button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* Emerald Premium 2.0 · Inventory 360 (custom palettes keep the previous look). */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface {
+  --inventory-accent: #077A55; --inventory-tint: #ECFDF5; --inventory-border: rgba(8,23,20,.1);
+  --inventory-panel: #FFFFFF; --inventory-ink: #0A1F1A; --inventory-muted: #52645E;
+}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .surface {
+  --inventory-accent: #39F56A; --inventory-tint: rgba(57,245,106,.1); --inventory-border: rgba(167,243,208,.14);
+  --inventory-panel: rgba(14,44,38,.7); --inventory-control: rgba(3,20,17,.55); --inventory-ink: #F1FAF6; --inventory-muted: #9FBDB2;
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.rounded-2xl):global(.border)) {
+  border-radius: 22px; box-shadow: var(--ep2-shadow-2);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.rounded-xl)) { border-radius: 14px; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(:global(.tabular-nums)) { font-weight: 750; letter-spacing: -.02em; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface :where(button:global(.bg-emerald-700)) {
+  background: linear-gradient(180deg, #0B7D58, #09634D); color: #fff; border-color: transparent; border-radius: 14px;
+  box-shadow: 0 8px 20px -10px rgba(9,99,77,.6);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero {
+  background: radial-gradient(110% 130% at 100% 0%, rgba(57,245,106,.18), transparent 48%), linear-gradient(135deg, #0B4037 0%, #062E29 58%, #031F1B 100%);
+  color: #EAF7F1; border-color: rgba(167,243,208,.18); border-radius: 24px; box-shadow: 0 24px 48px -28px rgba(3,31,27,.7);
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero :where(h1, h2, h3, p) { color: inherit; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .hero svg { color: #39F56A; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .navigation { border-radius: 22px; box-shadow: var(--ep2-shadow-1); }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .navigation svg { color: var(--inventory-accent); }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .surface button[aria-pressed="true"] {
+  background: linear-gradient(90deg, #10B981, #2BD86A); color: #03231D; border-color: transparent;
+}
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .table { border-radius: 18px; }
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .table :where(th) { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--inventory-muted); }
+@media (max-width: 899px) {
+  .surface :where(button, a:global(.rounded-xl)) { min-height: 48px; }
+}

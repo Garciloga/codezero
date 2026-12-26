@@ -1,19 +1,22 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from "../../components/public-link";
+import "../../design-system/tokens.css";
+import "../../design-system/public-components.css";
 import { publicMetadata } from "../../../lib/public-metadata";
+import { PUBLIC_TERMS_VERSION } from "../../../lib/legal-document-version";
 
 export async function generateMetadata() { return translatedMetadata(publicMetadata("Términos", "Consulta los Términos de uso de Garciloga.", "/terms")); }
 
 export default function TermsPage() {
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div><span className="pill">LEGAL</span><h1>Términos de uso</h1></div>
-        <Link className="btn secondary" href="/">Inicio</Link>
-      </div>
-      <article className="card" style={{lineHeight:1.75}}>
-        <p>Última actualización: 7 de octubre de 2026.</p>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
+      </header>
+      <article className="gds-block gds-prose card">
+        <p>Última actualización: {PUBLIC_TERMS_VERSION}.</p>
 
         <h2>Responsable del servicio</h2>
         <p>
@@ -28,9 +31,17 @@ export default function TermsPage() {
 
         <h2>Objeto del servicio</h2>
         <p>
-          Garciloga ofrece contenido educativo, ejercicios, evaluaciones, proyectos y funciones
-          digitales para aprender programación, SaaS e integraciones. El acceso a determinadas
-          funciones depende del plan contratado.
+          Garciloga ofrece, según el plan y los módulos efectivamente habilitados, herramientas
+          para el desarrollo profesional y de competencias: formación, ejercicios, simulación de
+          decisiones, seguimiento y analítica. Para organizaciones puede incluir organigrama,
+          gestión de personal, asistencia, seguimiento de tiempo y ausencias, documentos y
+          otros flujos de trabajo. Garciloga Talent puede ofrecer búsqueda y selección de talento.
+        </p>
+        <p>
+          Una funcionalidad anunciada, demostrativa, en pruebas o identificada como próximamente
+          disponible no se considera parte del servicio contratado hasta que esté habilitada
+          en el plan correspondiente. El alcance y las condiciones particulares de servicios
+          empresariales u on demand se indican antes de su contratación.
         </p>
 
         <h2>Usuarios menores de edad</h2>
@@ -48,11 +59,28 @@ export default function TermsPage() {
           cuentas ante uso abusivo, fraude, intentos de vulneración o incumplimiento de estos términos.
         </p>
 
+        <h2>Espacios empresariales y datos del personal</h2>
+        <p>
+          Cada organización administra los accesos de sus integrantes conforme a los permisos
+          disponibles. Quienes carguen documentos o datos de empleados y postulantes deben
+          contar con las facultades y avisos correspondientes. Las métricas, evaluaciones y mapas
+          de decisiones son herramientas de apoyo; no sustituyen una evaluación humana ni
+          constituyen por sí solos una determinación laboral o profesional.
+        </p>
+
         <h2>Suscripciones</h2>
         <p>
-          Los planes de pago se cobran de forma recurrente a través de Stripe. El precio,
-          periodicidad y moneda se muestran antes de confirmar la compra. Puedes administrar o
-          cancelar una suscripción desde el portal de facturación disponible en tu perfil.
+          Los planes de suscripción se cobran de forma recurrente mediante Stripe, de manera
+          mensual o anual según la modalidad elegida y efectivamente disponible. La renovación
+          es automática hasta que canceles. El precio, impuestos aplicables, moneda, periodicidad
+          e importe final se presentan antes de confirmar el pago.
+        </p>
+        <p>
+          Puedes administrar o solicitar la cancelación desde el portal de facturación disponible
+          en tu perfil. La cancelación programada al cierre del ciclo evita la siguiente renovación,
+          sin afectar el acceso del período ya cubierto, sujeto a las condiciones del plan.
+          Los servicios de pago único, cuando se ofrezcan, deberán identificarse expresamente como tales.
+          Consulta <PublicLink href="/refunds">Cancelaciones y reembolsos</PublicLink>.
         </p>
 
         <h2>Exámenes, diplomas y certificados incluidos</h2>
@@ -60,11 +88,12 @@ export default function TermsPage() {
         <p>Los certificados ya emitidos se conservan al cancelar o bajar de plan. Publicar un enlace de verificación requiere consentimiento y puedes retirarlo desde Mis certificados.</p>
         <h2>Alcance de los certificados</h2>
         <p>Los documentos acreditan formación en Garciloga. No se presentan como títulos con reconocimiento oficial, licencias profesionales ni garantía de empleo. Los módulos identificados como Próximamente no forman parte de la entrega disponible ni generan derechos por apuntarse a una lista de espera.</p>
-        <h2>Contenido educativo</h2>
+        <h2>Alcance de resultados y recomendaciones</h2>
         <p>
-          Garciloga busca ofrecer material útil y actualizado, pero no garantiza resultados
-          profesionales, laborales, académicos ni comerciales específicos. El contenido no
-          sustituye asesoría profesional especializada.
+          Los cursos, evaluaciones, simulaciones, analíticas, recomendaciones y demás herramientas
+          de Garciloga sirven como apoyo para el aprendizaje y la gestión. No garantizan empleos,
+          ascensos, desempeños concretos ni resultados comerciales, y no sustituyen asesoría
+          laboral, jurídica, médica, fiscal o profesional especializada.
         </p>
 
         <h2>Uso permitido</h2>

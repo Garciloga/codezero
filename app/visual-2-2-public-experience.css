@@ -1,0 +1,221 @@
+/* Garciloga Visual 2.2 · Public site, marketing, login, Talent offerings.
+ * Preserve the official logo, brand palette and high-contrast hero layouts.
+ * Restrained elevation and typography, not a rebuilt landing page. */
+html[data-design="vivo"] .public-site{
+  --gv22-public-ink:var(--user-text,var(--vivo-text,#172821));
+  --gv22-public-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --gv22-public-muted:var(--user-muted,var(--vivo-muted,#54675d));
+  --gv22-public-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --gv22-public-line:color-mix(in srgb,var(--gv22-public-ink) 13%,var(--gv22-public-paper));
+  --gv22-public-shadow:0 2px 4px -3px color-mix(in srgb,var(--gv22-public-ink) 16%,transparent),
+    0 20px 45px -30px color-mix(in srgb,var(--gv22-public-ink) 29%,transparent);
+  --gv22-public-transition:cubic-bezier(.22,.7,.25,1);
+}
+/* Homepage and broader offering pages share a clear visual rhythm. */
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-section,.public-value-section){
+  min-width:0;
+  scroll-margin-top:100px;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-section,.public-value-section)>:is(h2,h3){
+  line-height:1.18;
+  letter-spacing:-.029em;
+  text-wrap:balance;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-section,.public-value-section)>p{
+  line-height:1.62;
+}
+/* Public cards including solutions/prices — keep featured/discount status
+ * and dark-hero foregrounds; the card's authored background is authoritative. */
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview,.public-audience
+) :is(
+  .card:not(.featured):not(.primary):not(.accent):not(.destructive),
+  .public-plan:not(.featured),.suite-visual
+){
+  border-color:var(--gv22-public-line);
+  box-shadow:var(--gv22-public-shadow);
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview,.public-audience
+) :is(.card,.public-plan,.suite-visual){
+  border-radius:clamp(16px,1.4vw,22px);
+  min-width:0;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.card,.public-plan,.suite-visual) :is(h2,h3){
+  letter-spacing:-.024em;
+  line-height:1.25;
+  text-wrap:pretty;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.card,.public-plan,.suite-visual) :is(p,li,small){
+  line-height:1.56;
+}
+/* Login, lead capture and public forms: better precision and readable labels.
+ * Preserve any explicitly authored contrast in a dark public section. */
+html[data-design="vivo"] .public-site :is(
+  .public-login,.suite-lead-form,.public-pricing,.public-section
+) form :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]),
+  select,textarea
+){
+  min-height:46px;
+  min-width:0;
+  max-width:100%;
+  border-radius:12px;
+  border-color:color-mix(in srgb,var(--gv22-public-ink) 25%,var(--gv22-public-paper));
+}
+html[data-design="vivo"] .public-site :is(
+  .public-login,.suite-lead-form,.public-pricing,.public-section
+) form :is(input,select,textarea):focus-visible{
+  outline:3px solid var(--gv22-public-accent);
+  outline-offset:3px;
+  border-color:var(--gv22-public-accent);
+}
+html[data-design="vivo"] .public-site :is(
+  .public-login,.suite-lead-form,.public-pricing,.public-section
+) form :is(input,select,textarea)[aria-invalid="true"]{
+  border-color:var(--vivo-reinforce,#bd3d26);
+}
+/* Button geometry only; existing branded foregrounds and accents remain. */
+html[data-design="vivo"] .public-site :is(a.btn,button.btn,input[type="submit"].btn){
+  min-height:46px;
+  border-radius:12px;
+  font-weight:700;
+  letter-spacing:-.004em;
+  transition:background-color 180ms var(--gv22-public-transition),
+    border-color 180ms var(--gv22-public-transition),
+    color 180ms var(--gv22-public-transition),
+    box-shadow 180ms var(--gv22-public-transition);
+}
+html[data-design="vivo"] .public-site :is(
+  .public-actions,.public-auth,.suite-card-grid
+)>.btn{
+  max-width:100%;
+  white-space:normal;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-nav,.public-auth,.public-mobile-menu
+) :is(a,summary):focus-visible{
+  outline:3px solid var(--gv22-public-accent);
+  outline-offset:3px;
+}
+/* Footer is a service surface, not a second brand hero. */
+html[data-design="vivo"] .public-site .public-footer{
+  border-top-color:var(--gv22-public-line);
+}
+html[data-design="vivo"] .public-site .public-footer :is(a,p,small){
+  line-height:1.52;
+}
+@media screen and (min-width:1050px){
+  html[data-design="vivo"] .public-site .public-home :is(
+    .suite-card-grid,.public-audience
+  ){
+    gap:clamp(17px,1.6vw,28px);
+  }
+  html[data-design="vivo"] .public-site .public-home .public-section{
+    margin-block-start:clamp(44px,5vw,88px);
+  }
+}
+@media screen and (max-width:767px){
+  html[data-design="vivo"] .public-site :is(
+    .public-home,.public-pricing,.suite-overview
+  ) :is(.public-section,.public-value-section){
+    margin-block-start:clamp(26px,7vw,46px);
+  }
+  html[data-design="vivo"] .public-site :is(
+    .public-home,.public-pricing,.suite-overview
+  ) :is(.public-audience,.suite-card-grid){
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  html[data-design="vivo"] .public-site :is(
+    .public-home,.public-pricing,.suite-overview
+  ) :is(.card,.suite-visual,.public-plan){
+    padding:clamp(16px,4vw,22px);
+  }
+  html[data-design="vivo"] .public-site .public-actions :is(a.btn,button.btn){
+    min-height:48px;
+    line-height:1.4;
+    text-align:center;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site :is(a.btn,button.btn,input[type="submit"].btn){
+    transition:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .public-site :is(.card,.suite-visual,.public-plan){
+    border-color:CanvasText;
+    box-shadow:none;
+  }
+}
+/* Garciloga Vision 3.0 · public surfaces, in place. Keep logos and branded hero untouched. */
+html[data-design="vivo"] .public-site{
+  --g3-public-ink:var(--user-text,var(--vivo-text,#16231e));
+  --g3-public-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --g3-public-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --g3-public-frame:color-mix(in srgb,var(--g3-public-ink) 14%,var(--g3-public-paper));
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-section,.public-value-section)>:is(h2,h3){
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  letter-spacing:-.032em;line-height:1.18;text-wrap:balance;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-plan:not(.featured),.suite-visual,
+  .card:not(.primary):not(.accent):not(.featured):not(.destructive)){
+  box-shadow:0 0 0 1px var(--g3-public-frame),
+    0 18px 36px -27px color-mix(in srgb,var(--g3-public-ink) 23%,transparent);
+  border-radius:clamp(17px,1.3vw,22px);
+}
+html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+  min-height:48px;border-radius:12px;letter-spacing:-.008em;font-weight:700;
+}
+html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn):focus-visible{
+  outline:3px solid var(--g3-public-accent);outline-offset:3px;
+}
+@media screen and (max-width:767px){
+  html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+    max-width:100%;white-space:normal;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+    transition:none;transform:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .public-site :is(.public-home,.public-pricing,.suite-overview)
+    :is(.public-plan,.suite-visual,.card){border:1px solid CanvasText;box-shadow:none}
+}
+/* Garciloga Vision 3.0 · platform-wide / public web.
+   Official logos, illustrations, brand heroes and plan statuses stay intact. */
+html[data-design="vivo"] .public-site{
+ --v3all-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3all-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3all-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3all-line:color-mix(in srgb,var(--v3all-ink) 14%,var(--v3all-paper));
+}
+html[data-design="vivo"] .public-site :is(.public-home,.public-pricing,.suite-overview) :is(.public-section,.public-value-section) > :is(h2,h3){
+ letter-spacing:-.039em;line-height:1.17;text-wrap:balance;
+}
+html[data-design="vivo"] .public-site :is(.public-home,.public-pricing,.suite-overview) :is(.public-plan:not(.featured),.suite-visual,.card:not(.featured):not(.primary):not(.accent)){
+ border-color:var(--v3all-line);border-radius:clamp(18px,1.4vw,23px);
+ box-shadow:0 0 0 1px var(--v3all-line),0 20px 41px -31px color-mix(in srgb,var(--v3all-ink) 28%,transparent);
+}
+html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn):focus-visible{outline:3px solid var(--v3all-accent);outline-offset:3px}
+@media(max-width:700px){html[data-design="vivo"] .public-site :is(.public-plan,.suite-visual,.card){max-width:100%}}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .public-site :is(a.btn,button.btn){transition:none}}
+@media(forced-colors:active){html[data-design="vivo"] .public-site :is(.public-plan,.suite-visual,.card){border:1px solid CanvasText;box-shadow:none}}

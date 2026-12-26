@@ -1,0 +1,58 @@
+/* Orbit X 2.1: responsive compact mobile header, team metrics and unobtrusive help */
+@media(max-width:900px){
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar{
+  position:sticky;top:0;z-index:90;
+  min-height:0;
+  transition:padding-block .18s ease,box-shadow .18s ease;
+ }
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar{
+  padding-top:max(3px,env(safe-area-inset-top,0px));
+  padding-bottom:3px;
+  box-shadow:0 8px 24px -18px #0009;
+ }
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar>.vivo-logo .brand-logo{max-height:29px}
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar>.vivo-logo{min-height:44px}
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar>.vivo-search-slot .gx-search-trigger{width:44px;height:44px}
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"]>.vivo-sidebar .vivo-mobile-navigation>summary{min-height:44px;height:44px}
+ /* Keep safe-area; the help button is smaller and no longer dominates content. */
+ .gx-support{--support-size:42px;--support-gap:8px}
+ .gx-support-trigger{border-radius:12px;box-shadow:0 5px 16px #062b2037}
+ .gx-support-trigger svg{width:21px;height:21px}
+ .gx-support-panel{right:8px}
+}
+.ox21-team-overview{display:grid;gap:10px}
+.ox21-team-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.ox21-team-metric{border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 16%,transparent));border-radius:12px;padding:13px;display:grid;gap:8px;background:var(--vivo-surface)}
+.ox21-team-metric strong{font:750 clamp(1.3rem,3vw,1.7rem)/1.1 var(--fuente-titulo,sans-serif);font-variant-numeric:tabular-nums}
+.ox21-team-metric small{color:var(--vivo-muted);line-height:1.4}
+.ox21-team-metric progress{width:100%;height:7px;accent-color:var(--vivo-primary)}
+.ox21-team-links{display:flex;gap:8px;flex-wrap:wrap}
+.ox21-team-links a{min-height:44px;display:inline-flex;align-items:center;padding:9px 12px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 18%,transparent));border-radius:12px;text-decoration:none;color:var(--vivo-text);font-weight:650}
+.ox21-notice-groups{display:grid;gap:14px}
+.ox21-notice-group{display:grid;gap:9px;min-width:0}
+.ox21-notice-group>h2{font-size:1rem;margin:0}
+.ox21-notice-card{display:grid;gap:7px;min-width:0;padding:14px}
+.ox21-notice-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ox21-notice-card h3{margin:0;font-size:1.04rem;line-height:1.3}
+.ox21-notice-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ox21-notice-card footer a{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-shell>.vivo-sidebar{transition:none}}
+
+/* Local draft feedback is not a remote synchronization indicator. */
+.ox21-draft-recovery{display:grid;gap:.4rem;margin:7px 0 12px;min-width:0;line-height:1.4}
+.ox21-draft-recovery small{font-size:.77rem;color:var(--vivo-muted);overflow-wrap:break-word}
+.ox21-draft-actions{display:flex;gap:8px;flex-wrap:wrap}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button{
+ min-height:44px;padding:8px 12px;font-weight:650;font-size:.85rem;line-height:1.35;
+ color:var(--vivo-text);background:var(--vivo-surface);
+ border:1px solid color-mix(in srgb,var(--vivo-text) 20%,transparent);border-radius:12px;
+ cursor:pointer;
+}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button:first-child{
+ border-color:var(--vivo-primary);
+ background:color-mix(in srgb,var(--vivo-primary) 10%,var(--vivo-surface));
+}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button:focus-visible{
+ outline:3px solid var(--vivo-primary);outline-offset:2px;
+}
+@media(max-width:360px){.ox21-team-metrics{grid-template-columns:minmax(0,1fr)}}

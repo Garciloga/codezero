@@ -1,0 +1,163 @@
+{
+  "recordedAt": "2026-10-28T10:44:20.144586+00:00",
+  "candidateCode": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+  "branches": [
+    {
+      "branch": "main",
+      "sha": "0f99ac02f44683f386f011ec92c0a5c0e815c876"
+    },
+    {
+      "branch": "detroid",
+      "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe"
+    },
+    {
+      "branch": "feat/detroid-chat-01-motor",
+      "sha": "793c929521108dd3cf44e6ad2239806ce8bc76a6"
+    },
+    {
+      "branch": "feat/detroid-chat-02-capitulos",
+      "sha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182"
+    },
+    {
+      "branch": "feat/detroid-chat-03-competencias",
+      "sha": "c23ede2f39b5ae9da5e0742d9c2559e4ad956e17"
+    },
+    {
+      "branch": "feat/detroid-chat-04-corporativo",
+      "sha": "7f48119515a045c5703dd7015d44505b78d8536f"
+    },
+    {
+      "branch": "feat/detroid-chat-05-experiencia",
+      "sha": "235d6d8484eef8e85d6214f6562b510fc15c0830"
+    },
+    {
+      "branch": "feat/detroid-chat-06-integracion",
+      "sha": "6939e3e286bb62291e7452314c95e33ed12957b1"
+    },
+    {
+      "branch": "feat/detroid-chat-06-reconciled-dba",
+      "sha": "5e97ef646777f7ee7d1fe31edd5e7b2034ca9e5f"
+    },
+    {
+      "branch": "feat/detroid-dba-concurrency-migrations",
+      "sha": "2a6e4e4347cdff9b354aa33e2994caa2154fa508"
+    },
+    {
+      "branch": "planning/zona-de-abordaje-20261026",
+      "sha": "6939e3e286bb62291e7452314c95e33ed12957b1"
+    }
+  ],
+  "unmergedSource06Delta": {
+    "from": "829e9389171fc986c3184008adc90f80baa202b0",
+    "to": "6939e3e286bb62291e7452314c95e33ed12957b1",
+    "paths": [
+      "app/(public)/como-funciona/page.tsx",
+      "app/(public)/descargas/page.tsx",
+      "app/(public)/page.tsx",
+      "app/(public)/roadmap/page.tsx",
+      "app/api/mobile/engagement/route.ts",
+      "app/api/mobile/engagement/state/route.ts",
+      "app/api/mobile/push/route.ts",
+      "app/api/teams/eco/route.ts",
+      "app/teams/[organizationId]/eco/[module]/page.tsx",
+      "docs/android-engagement/README.md",
+      "docs/android-engagement/baseline.json",
+      "docs/android-engagement/qa-s25-ultra.md",
+      "docs/android-engagement/validation.json",
+      "docs/localization-section-sizes.json",
+      "docs/office/DELEGACION.md",
+      "docs/office/ORGANIGRAMA.md",
+      "docs/office/draft-migrations/20261027000000_office_agents_base.sql",
+      "docs/operations/ZONA_DE_ABORDAJE_20261026.md",
+      "docs/operations/ZONA_INTEGRATION_20261028.json",
+      "docs/operations/ZONA_INTEGRATION_FILES_20261028.txt",
+      "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.json",
+      "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.md",
+      "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.json",
+      "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.md",
+      "docs/qa/academy-360/RECONCILIATION_20261026.json",
+      "docs/qa/academy-360/RECONCILIATION_20261026.md",
+      "docs/qa/academy-360/reconciliation-source-hashes.json",
+      "lib/android-approved-release.mjs",
+      "lib/android-engagement-server.ts",
+      "lib/android-engagement.ts",
+      "lib/data-contract.ts",
+      "lib/firebase-android-config.mjs",
+      "lib/localization/en-complete.json",
+      "lib/localization/fr-complete.json",
+      "lib/localization/pt-complete.json",
+      "lib/mobile-push-server.ts",
+      "lib/mobile-push.ts",
+      "lib/mobile-study.ts",
+      "lib/office-agents.d.mts",
+      "lib/office-agents.mjs",
+      "lib/product-roadmap.ts",
+      "lib/product-status.ts",
+      "lib/release-notes.ts",
+      "mobile/android/.gitignore",
+      "mobile/android/app/build.gradle.kts",
+      "mobile/android/app/src/main/AndroidManifest.xml",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementActivity.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementBootReceiver.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementPolicy.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementPreferences.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementStore.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementSync.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/EngagementSyncJob.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/GarcilogaMessagingService.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/GarcilogaWidgetProvider.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/NativeBiometricGate.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/NativeTools.kt",
+      "mobile/android/app/src/main/java/com/garciloga/android/StudyReminderReceiver.kt",
+      "mobile/android/app/src/main/res/drawable/widget_background.xml",
+      "mobile/android/app/src/main/res/layout/widget_garciloga_small.xml",
+      "mobile/android/app/src/main/res/values-en/engagement.xml",
+      "mobile/android/app/src/main/res/values-fr/engagement.xml",
+      "mobile/android/app/src/main/res/values-pt/engagement.xml",
+      "mobile/android/app/src/main/res/values/engagement.xml",
+      "mobile/android/app/src/main/res/xml/garciloga_widget.xml",
+      "mobile/android/app/src/test/java/com/garciloga/android/EngagementPolicyTest.kt",
+      "mobile/android/app/src/test/java/com/garciloga/android/EngagementPreferencesTest.kt",
+      "mobile/android/app/src/test/java/com/garciloga/android/EngagementVaultTest.kt",
+      "public/downloads/garciloga-1.3.0.apk",
+      "scripts/academy-reconciliation-plan.mjs",
+      "scripts/configure-android-firebase.mjs",
+      "scripts/localization-secret-allowlist.json",
+      "scripts/qa/draft-course-editorial-acceptance.sql",
+      "scripts/qa/production-academy-e2e.mjs",
+      "scripts/qa/production-real-session-check.mjs",
+      "scripts/sql/academy-reconciliation-assertions.sql",
+      "scripts/sql/course-reconciliation-assertions.sql",
+      "supabase/drafts/android-engagement/README.md",
+      "supabase/migrations/20261025214327_android_engagement_account_state.sql",
+      "supabase/migrations/20261025214405_android_engagement_study_reminders.sql",
+      "supabase/migrations/20261026150001_academy_automation_schedule_disabled.sql",
+      "supabase/migrations/20261026150002_academy_live_attendance_partner_revocation_no_email.sql",
+      "tests/academy-pulse-installed-schema.test.mjs",
+      "tests/android-engagement-bundle.test.mjs",
+      "tests/android-engagement-http.test.mjs",
+      "tests/android-engagement.test.mjs",
+      "tests/approved-android-artifact.test.mjs",
+      "tests/brand-polish.test.mjs",
+      "tests/data-contract.test.mjs",
+      "tests/desktop-readability-20261024.test.mjs",
+      "tests/firebase-android-config.test.mjs",
+      "tests/garciloga-proposal-f-brand.test.mjs",
+      "tests/localization-quality.test.mjs",
+      "tests/mobile-downloads.test.mjs",
+      "tests/mobile-server-integrations.test.mjs",
+      "tests/mobile-study-db.test.mjs",
+      "tests/mobile-study-http.test.mjs",
+      "tests/mobile-study-push.test.mjs",
+      "tests/mobile-study-reminders-db.test.mjs",
+      "tests/mobile-study.test.mjs",
+      "tests/mobile-toolkit-contract.test.mjs",
+      "tests/mobile-widget-daily.test.mjs",
+      "tests/office-agents.test.mjs",
+      "tests/public-editorial-refresh.test.mjs"
+    ],
+    "count": 105,
+    "decision": "held outside P0 candidate; no merge, no APK substitution"
+  }
+}

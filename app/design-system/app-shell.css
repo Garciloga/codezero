@@ -1,0 +1,366 @@
+/*
+ * Signed-in shell · Garciloga design system (tokens in tokens.css).
+ *
+ * Loaded last by the root layout and scoped to .vivo-content (the signed-in shell),
+ * so public pages are never affected. Several dated sheets give page titles different
+ * fonts, weights and sizes (a light serif hero on one page, a small bold title on the next).
+ * This keeps one page-title style everywhere. :root raises the prefix by one class so it
+ * wins over those sheets without !important.
+ */
+html[data-design="vivo"]:root .vivo-content main h1 {
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+}
+
+/* ---------- Indicator cards (KPI): one look for every company screen ---------- */
+/* Label on top, large number in the brand heading font. Used by insights, licenses and the monthly report. */
+html[data-design="vivo"]:root .vivo-content .gds-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--gds-space-3);
+  margin-block: var(--gds-space-4);
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 7.5rem;
+  margin: 0;
+  padding: var(--gds-space-4) var(--gds-space-5);
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-label {
+  margin: 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value {
+  margin: 0;
+  color: var(--vivo-text);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .bar { margin-top: auto; }
+/* Legacy indicator cards (card > muted label + .stat), mostly Administration: same KPI look without touching markup. */
+html[data-design="vivo"]:root .vivo-content .card:has(> .stat) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 7.5rem;
+  padding: var(--gds-space-4) var(--gds-space-5);
+}
+html[data-design="vivo"]:root .vivo-content .card:has(> .stat) > :is(.muted, small):first-child {
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content .card > .stat {
+  margin: 0;
+  color: var(--vivo-text);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Readable small type ---------- */
+/* A sweep of every signed-in screen found labels at 10-11.8px on phones (eyebrows, kickers,
+ * overlines, <small>). Eyebrow-type labels share one 12px size; <small> never drops below 12px. */
+html[data-design="vivo"]:root .vivo-content main :is([class*="eyebrow" i], [class*="kicker" i], [class*="overline" i]) {
+  font-size: .75rem;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content main small {
+  font-size: max(.75rem, .85em);
+}
+
+/* ---------- Contrast fixes found by the contrast sweep ---------- */
+/* Dark editorial heroes set a light text colour; titles inside follow it instead of
+ * the shell-wide dark heading ink (that made them 1.2:1 on dark green). */
+html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color: inherit; }
+/* Default palette: the main .btn is coral (design-system-20261022.css, text --ds-on-coral),
+ * but a later sheet forces white text on every .btn with !important, assuming a green
+ * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
+ * Same selector list as that rule plus the palette condition, so it wins; custom
+ * palettes (green or user accent) and the green tabs of the internal finance nav keep white. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn):not(main.gds-page .btn):not(.admin-links .btn) {
+  color: var(--ds-on-coral, #35170e) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---------- Brand watermark: smaller G + full Garciloga logo (requested 2026-11-06) ---------- */
+/* The large G behind every page competed with the content. It stays (same approved asset),
+ * at about a third of its size and lighter. The full logo becomes a quiet watermark fixed in
+ * the bottom-right corner, so the brand is present without sitting behind headings. Focus
+ * mode, high contrast, forced colours and print keep hiding them (rules in the aurora sheet). */
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"] { --garciloga-global-g-opacity: .09; }
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+  top: clamp(84px, 11vh, 120px);
+  right: clamp(12px, 2vw, 40px);
+  width: clamp(150px, 17vw, 260px);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-design="vivo"]:root main.wrap.inicio-page::before {
+  width: clamp(150px, 17vw, 260px);
+  top: clamp(40px, 6vh, 80px);
+  right: clamp(12px, 2vw, 40px);
+  opacity: .09;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after {
+  content: "";
+  position: fixed;
+  top: auto;
+  right: clamp(16px, 2.5vw, 40px);
+  bottom: clamp(16px, 3vh, 32px);
+  width: clamp(180px, 18vw, 300px);
+  height: auto;
+  aspect-ratio: 415 / 106;
+  background: url("/brand-wordmark.svg") center / contain no-repeat;
+  opacity: .07;
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-design="vivo"][data-appearance="dark"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { filter: invert(1) hue-rotate(180deg); opacity: .09; }
+@media (max-width: 900px) {
+  /* Phones: the bottom navigation owns the bottom edge; keep only the small G. */
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { display: none; }
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"]::before,
+  html[data-design="vivo"]:root main.wrap.inicio-page::before { width: clamp(110px, 30vw, 160px); top: 72px; }
+}
+html[data-design="vivo"]:root .vivo-shell[data-focus-mode="on"] > .vivo-content[data-brand-aurora]::after { display: none; }
+@media (prefers-contrast: more), (forced-colors: active), print {
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { display: none; }
+}
+
+/* ---------- One empty state for every module ---------- */
+/* A new account sees many empty sections. They used 8+ different looks (radius, padding,
+ * alignment, tint). One pattern: centred, dashed, soft brand tint, inbox icon on top. */
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty, .ds-state[data-kind="empty"]) {
+  display: grid;
+  justify-items: center;
+  gap: var(--gds-space-2);
+  margin-block: var(--gds-space-2);
+  padding: var(--gds-space-6) var(--gds-space-5);
+  border: 1.5px dashed color-mix(in srgb, var(--vivo-primary) 28%, var(--vivo-surface));
+  border-radius: var(--gds-radius-md);
+  background: color-mix(in srgb, var(--vivo-primary) 4%, var(--vivo-surface));
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  line-height: 1.55;
+  text-align: center;
+}
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty):is(p, div, section)::before {
+  content: "";
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vivo-primary) 12%, var(--vivo-surface)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke='%2309634d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 12 16 12 14 15 10 15 8 12 2 12'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+html[data-design="vivo"]:root .vivo-content main .ds-state[data-kind="empty"] :is(h1, h2) { font-size: var(--gds-text-lg); color: var(--vivo-text); }
+
+/* ---------- Inicio: compact time clock on desktop ---------- */
+/* The clock sat above the greeting as a tall card with a 50px timer. On desktop it becomes
+ * one row: title on the left, timer and actions on the right, links underneath. */
+@media (min-width: 901px) {
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"]:not([class*="jornadaPulseIntro"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--gds-space-3) var(--gds-space-6);
+    padding: var(--gds-space-4) var(--gds-space-5);
+  }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockHead"] { grid-column: 1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockMain"] { grid-column: 2; flex-wrap: nowrap; gap: var(--gds-space-4); }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > :not([class*="homeClockHead"]):not([class*="homeClockMain"]) { grid-column: 1 / -1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="homeClockTimer"] { font-size: clamp(1.5rem, 2vw, 2rem); margin: 0; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] [class*="homeClockHead"] h2 { margin: 2px 0; font-size: var(--gds-text-lg); }
+}
+html[data-design="vivo"]:root .vivo-content main .gds-empty :is(h2, h3) { margin: 0; color: var(--vivo-text); font-size: var(--gds-text-lg); }
+html[data-design="vivo"]:root .vivo-content main .gds-empty p { margin: 0; }
+/* Lead paragraph right after a system heading keeps the muted intro style it had under a bare h1. */
+html[data-design="vivo"] .vivo-content main.wrap > .gx-heading + p { max-width: 76ch; color: var(--vivo-muted); line-height: 1.55; }
+/* Compact empty message inside a card or list ("No hay…", "Sin…"): same family as the big empty state, one line high. */
+html[data-design="vivo"] .vivo-content .gds-empty-inline {
+  display: flex; align-items: center; gap: .6rem;
+  margin: var(--gds-space-2, .5rem) 0; padding: .7rem .9rem;
+  border: 1px dashed color-mix(in srgb, var(--vivo-primary) 32%, var(--vivo-border, #d8ddd9));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vivo-primary) 5%, transparent);
+  color: var(--vivo-muted); font-size: var(--gds-text-sm, .875rem); line-height: 1.45;
+}
+html[data-design="vivo"] .vivo-content .gds-empty-inline::before {
+  content: ""; flex: none; width: 1.1rem; height: 1.1rem; opacity: .7;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media print { html[data-design="vivo"] .vivo-content .gds-empty-inline::before { display: none; } }
+/* ---------- Data tables: one look for every plain table in the panel ---------- */
+/* Only class-less tables, so module tables (CRM, finance, Detroid, mobile cards) keep their own design. */
+html[data-design="vivo"] .vivo-content main table:not([class]) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--vivo-border, #dfe4e0);
+  border-radius: 12px;
+  background: var(--vivo-surface, #fff);
+  font-size: var(--gds-text-sm, .875rem);
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) th {
+  padding: .65rem .9rem;
+  background: color-mix(in srgb, var(--vivo-primary) 6%, transparent);
+  color: var(--vivo-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) td {
+  padding: .7rem .9rem;
+  border-top: 1px solid var(--vivo-border, #e6eae7);
+  vertical-align: middle;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:first-child td { border-top-color: var(--vivo-border, #dfe4e0); }
+html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-child th:first-child { border-start-start-radius: 13px; }
+html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-child th:last-child { border-start-end-radius: 13px; }
+@media (hover: hover) {
+  html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:hover td { background: color-mix(in srgb, var(--vivo-primary) 4%, transparent); }
+}
+/* ---------- Readable minimum (12px) for labels the closing sweep found at 11px ---------- */
+/* Inicio clock and badge, Admin command links, settings counts, Prisma tags, mobile-mode option details,
+ * radar priority and the Suite 360 filters/info strip. Exact class suffixes only; decorative mock windows are left alone. */
+html[data-design="vivo"]:root .vivo-content :is(
+  [class$="_jornadaPulseTimeLabel"], [class$="_heroBadge"], [class$="_commandLink"] > span,
+  .settings-count, span[class$="_critical"], [class$="_optionBody"] > [class$="_detail"],
+  [class$="_priority"], .gx-heading > .gx-eyebrow,
+  [class$="_miniNetwork"] span, [class$="_filters"] > label, [class$="_scope"], [class$="_infoStrip"] > p
+) { font-size: .75rem !important; }
+/* ---------- Route levels (Formación por puesto): closed levels side by side, the open one full width ---------- */
+html[data-design="vivo"]:root .vivo-content .gds-level-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3); margin-block: var(--gds-space-4);
+}
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card { margin: 0; min-width: 0; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card:has(details[open]) { grid-column: 1 / -1; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid summary { font-weight: 650; cursor: pointer; }
+@media (max-width: 760px) { html[data-design="vivo"]:root .vivo-content .gds-level-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Compact lesson list of the learning map: two or three columns on wide screens instead of one long column. */
+html[data-design="vivo"]:root .vivo-content .gx-route-stage:not([data-mode="2d"]):not([data-mode="3d"]) .gx-route-nodes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+/* ---------- Admin home quick links: a tidy grid of neutral tiles instead of a wall of coral buttons ---------- */
+html[data-design="vivo"]:root .vivo-content nav.admin-links {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--gds-space-2, .5rem);
+}
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%;
+  justify-content: space-between !important; gap: .5rem; min-height: 48px; margin: 0;
+  background: var(--vivo-surface, #fff) !important;
+  color: var(--vivo-text) !important; -webkit-text-fill-color: var(--vivo-text) !important;
+  border: 1px solid var(--vivo-border, #dfe4e0) !important; box-shadow: none !important;
+  font-weight: 600; text-align: start;
+}
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; margin-inline-start: auto !important; color: var(--vivo-primary); background: none !important; flex: none; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn:hover { border-color: var(--vivo-primary) !important; }
+/* Phones: indicators two per row and shorter, instead of one tall card per screen row. */
+@media (max-width: 600px) {
+  html[data-design="vivo"]:root .vivo-content .gds-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-2, .5rem); }
+  html[data-design="vivo"]:root .vivo-content :is(.gds-kpi, .card:has(> .stat)) { min-height: 5.25rem; padding: .8rem .9rem; gap: .4rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value,
+  html[data-design="vivo"]:root .vivo-content .card > .stat { font-size: 1.5rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-heading-actions > .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* Keyboard focus for the new tiles, level toggles and table rows' links: same visible ring everywhere. */
+html[data-design="vivo"]:root .vivo-content :is(nav.admin-links > a.btn, .gds-level-grid summary, .gds-link-grid > a, .gds-heading-actions > .btn):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--vivo-primary) 70%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"]:root .vivo-content nav.admin-links > a.btn { transition: none; }
+}
+/* The global .btn decoration (::before) was taking flex space and pulling the arrow next to the text. */
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::before { display: none !important; }
+/* ---------- Lesson reading (learn/[level]/[lesson]): structured prose instead of one pre-wrapped block ---------- */
+html[data-design="vivo"]:root .vivo-content .lesson-prose { display: grid; gap: 14px; max-width: 74ch; margin-top: 18px; font-size: 1.02rem; line-height: 1.75; color: var(--vivo-text); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose p { margin: 0; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose strong { color: var(--vivo-text); font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-lead {
+  padding: 14px 16px; border-radius: 12px; border-inline-start: 4px solid var(--vivo-primary);
+  background: color-mix(in srgb, var(--vivo-primary) 7%, transparent); font-size: 1.05rem;
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-list { display: grid; gap: 6px; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-list-lead { font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose :is(ul, ol) { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose ol li::marker { color: var(--vivo-primary); font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose ul li::marker { color: var(--vivo-primary); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--vivo-border, #e3e7e4); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section {
+  display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 12px; background: var(--vivo-surface, #fff);
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo)); font-size: 1.05rem; font-weight: 700; color: var(--vivo-text);
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 small { color: var(--vivo-muted); font-family: inherit; font-size: .85rem; font-weight: 500; }
+@media print { html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section { break-inside: avoid; } }
+/* Lesson page: content gets two thirds, progress is a sticky side panel that does not stretch to the content height. */
+@media (min-width: 900px) {
+  html[data-design="vivo"]:root .vivo-content .grid.lesson-layout { grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); align-items: start; }
+  html[data-design="vivo"]:root .vivo-content .grid.lesson-layout > .lesson-aside { position: sticky; top: 88px; }
+}
+/* ---------- Tutor IA: a single readable column instead of the shell's wrapping flex form ---------- */
+html[data-design="vivo"]:root .vivo-content .tutor-card { display: grid; gap: 14px; max-width: 860px; }
+html[data-design="vivo"]:root .vivo-content .tutor-card > h2 { margin: 0; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: stretch; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form label { font-weight: 650; margin-top: 6px; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form :is(select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form > p { margin: 6px 0 0; }
+html[data-design="vivo"]:root .vivo-content .tutor-note {
+  margin: 0; padding: 12px 14px; border-radius: 12px; border-inline-start: 4px solid #d97706;
+  background: color-mix(in srgb, #d97706 10%, transparent); color: var(--vivo-text);
+}
+html[data-design="vivo"]:root .vivo-content .tutor-error { margin: 0; color: #b42318; font-weight: 600; }
+html[data-design="vivo"]:root .vivo-content .tutor-answer {
+  display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--vivo-border, #e3e7e4);
+  background: color-mix(in srgb, var(--vivo-primary) 5%, var(--vivo-surface, #fff)); line-height: 1.7;
+}
+html[data-design="vivo"]:root .vivo-content .tutor-answer p { margin: 0; }
+html[data-design="vivo"]:root .vivo-content .tutor-answer-label { color: var(--vivo-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html[data-design="vivo"][data-appearance="dark"]:root .vivo-content .tutor-error { color: #ff9b8f; }
+/* Long checkbox lists (e.g. MentorMatch topics): two or three columns of tappable options. */
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 6px 14px; }
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > legend { grid-column: 1 / -1; }
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label {
+  padding: 6px 10px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 10px; background: var(--vivo-surface, #fff); cursor: pointer;
+}
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label:has(input:checked) {
+  border-color: var(--vivo-primary); background: color-mix(in srgb, var(--vivo-primary) 7%, var(--vivo-surface, #fff));
+}
+/* Playbook editor modules: label text above its field (an older rule laid them side by side, squeezing "Pasos"). */
+html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > label {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; gap: 6px; align-items: start;
+}
+html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > label > :is(input, textarea) { width: 100%; box-sizing: border-box; }
+/* ---------- Single-column forms (Help: suggestions, tickets): full-width fields, button at its natural size ---------- */
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form { display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form label { display: grid; gap: 6px; font-weight: 600; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form :is(button, .btn)[type="submit"] { justify-self: start; width: auto; min-width: 12rem; }

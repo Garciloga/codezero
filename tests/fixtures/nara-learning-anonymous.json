@@ -1,0 +1,12 @@
+{
+  "description": "Datos sintéticos locales; no representan valoraciones ni preguntas reales.",
+  "questions": [
+    {"question_text":"como desactivo las alertas","times_asked":5},
+    {"question_text":"quiero desactivar mis alertas","times_asked":3},
+    {"question_text":"como cancelo mi hoja de ruta","times_asked":4},
+    {"question_text":"como cancelo las notificaciones de pedro","times_asked":3}
+  ],
+  "votes": [
+    {"source_url":"https://garciloga.com/guias/pedir-vacaciones","vote_day":"2026-11-16","helpful_count":2,"not_helpful_count":23}
+  ]
+}

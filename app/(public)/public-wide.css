@@ -1,0 +1,18 @@
+/* Sitio público a lo ancho (rediseño fase 2, 26 nov 2026).
+ * En pantallas de 1280 px o más, la barra superior, el contenido y el pie comparten un solo ancho
+ * fluido: aprovechan la pantalla con márgenes laterales proporcionales, hasta 1680 px.
+ * Celular y tablet no cambian. Los textos largos conservan su ancho de lectura (--ancho-texto). */
+@media (min-width: 1280px) {
+  .public-site:not(#\#) {
+    --public-gutter: clamp(40px, 6vw, 120px);
+    --ancho-publico: min(1680px, calc(100vw - 2 * var(--public-gutter)));
+  }
+  .public-site:not(#\#) main.wrap,
+  .public-site:not(#\#) .public-header-inner,
+  .public-site:not(#\#) .public-footer-inner,
+  .public-site:not(#\#) .public-footer-base,
+  .public-site:not(#\#) .public-footer nav {
+    max-width: var(--ancho-publico);
+    padding-inline: 0;
+  }
+}

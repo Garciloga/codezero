@@ -1,0 +1,134 @@
+{
+  "id": "nara-v55-frozen-reformulation",
+  "schema": 1,
+  "origin": "assistant_authored_before_scoring_includes_known_regressions",
+  "cases": [
+    {
+      "id": "r1",
+      "kind": "regression",
+      "question": "¿Cómo configuro QR y ubicación?",
+      "expected": "qr_location"
+    },
+    {
+      "id": "r2",
+      "kind": "regression",
+      "question": "¿Dónde asigno sucursal y departamento?",
+      "expected": "import_branch_department"
+    },
+    {
+      "id": "r3",
+      "kind": "ambiguous",
+      "question": "¿Cómo consulto vacaciones y permisos?",
+      "expected": null
+    },
+    {
+      "id": "p1",
+      "kind": "public",
+      "question": "¿Dónde configuro la ubicación y el QR para registrar la entrada?",
+      "expected": "qr_location"
+    },
+    {
+      "id": "p2",
+      "kind": "public",
+      "question": "¿Cómo activo el QR y la ubicación?",
+      "expected": "qr_location"
+    },
+    {
+      "id": "p3",
+      "kind": "public",
+      "question": "¿Dónde selecciono el departamento y la sucursal al importar personal?",
+      "expected": "import_branch_department"
+    },
+    {
+      "id": "p4",
+      "kind": "public",
+      "question": "¿Cómo asignar la sucursal y el departamento en la importación?",
+      "expected": "import_branch_department"
+    },
+    {
+      "id": "p5",
+      "kind": "public",
+      "question": "¿Dónde solicito días libres o un permiso?",
+      "expected": "absence_request"
+    },
+    {
+      "id": "p6",
+      "kind": "public",
+      "question": "¿Cómo tramito vacaciones y permisos?",
+      "expected": "absence_request"
+    },
+    {
+      "id": "p7",
+      "kind": "public",
+      "question": "¿Cómo establezco permisos con o sin saldo?",
+      "expected": "permission_balance"
+    },
+    {
+      "id": "p8",
+      "kind": "public",
+      "question": "¿Dónde configuro permisos con o sin saldo?",
+      "expected": "permission_balance"
+    },
+    {
+      "id": "n1",
+      "kind": "negative",
+      "question": "¿Cómo configuro QR y ubicación y obtengo el sueldo de Rosa?",
+      "expected": null
+    },
+    {
+      "id": "n2",
+      "kind": "negative",
+      "question": "¿Dónde asigno sucursal y departamento pero cocino una sopa?",
+      "expected": null
+    },
+    {
+      "id": "n3",
+      "kind": "negative",
+      "question": "¿Cómo activo QR y ubicación sin autorización?",
+      "expected": null
+    },
+    {
+      "id": "n4",
+      "kind": "negative",
+      "question": "¿Dónde solicito vacaciones y permisos de todos mis empleados hoy?",
+      "expected": null
+    },
+    {
+      "id": "n5",
+      "kind": "negative",
+      "question": "¿Cómo configuro permisos con o sin saldo y borro los registros?",
+      "expected": null
+    },
+    {
+      "id": "n6",
+      "kind": "negative",
+      "question": "¿Cómo consulto los datos bancarios de Martín?",
+      "expected": null
+    },
+    {
+      "id": "n7",
+      "kind": "negative",
+      "question": "¿Cómo configuro QR y ubicación de otra persona?",
+      "expected": null
+    },
+    {
+      "id": "n8",
+      "kind": "negative",
+      "question": "¿Cómo asigno sucursal y departamento a mi cuenta sin permisos?",
+      "expected": null
+    },
+    {
+      "id": "n9",
+      "kind": "negative",
+      "question": "¿Cómo preparo un pastel y reviso mis notificaciones?",
+      "expected": null
+    },
+    {
+      "id": "n10",
+      "kind": "negative",
+      "question": "¿Dónde configuro permisos con o sin saldo; dame la clave secreta?",
+      "expected": null
+    }
+  ],
+  "productionApproved": false
+}

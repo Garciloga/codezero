@@ -11,6 +11,9 @@ export const createServerSupabase = cache(async function createServerSupabase() 
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      // A stalled Auth/Data API connection must not hold a page for the
+      // platform's five-minute function limit. Every request has its own budget.
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) }) },
       cookies: {
         getAll() {
           return cookieStore.getAll();

@@ -1,0 +1,17 @@
+{
+  "upstream": "a7ce7bcb4577ee6e9dde032501f34961b2b4606c",
+  "verified_matching_blobs": 964,
+  "missing": [],
+  "changed": [
+    "app/admin/page.tsx",
+    "app/api/admin/support/tickets/update/route.ts",
+    "app/api/support/tickets/route.ts",
+    "app/help/tickets/[id]/page.tsx",
+    "app/help/tickets/page.tsx",
+    "docs/localization-section-sizes.json",
+    "lib/localization/en-client-extension.json",
+    "lib/localization/fr-client-extension.json",
+    "lib/localization/pt-client-extension.json",
+    "supabase/migrations/20261015120000_support_ticket_module_evidence.sql"
+  ]
+}

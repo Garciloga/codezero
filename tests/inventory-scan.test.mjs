@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {classifyScan} from "../lib/inventory/scan.mjs";
+import {createAssetLabel} from "../lib/inventory/asset-label.mjs";
+const org="12345678-1234-1234-1234-123456789abc",other="22345678-1234-1234-1234-123456789abc",asset="87654321-4321-4321-4321-cba987654321";
+test("own label resolves to an asset id only",()=>assert.deepEqual(classifyScan(createAssetLabel(org,asset),org),{type:"asset",assetId:asset}));
+test("foreign label is rejected",()=>assert.equal(classifyScan(createAssetLabel(other,asset),org).type,"invalid"));
+test("serials and product barcodes become searches",()=>{assert.deepEqual(classifyScan(" 7501234567890 ",org),{type:"search",term:"7501234567890"});assert.equal(classifyScan("SN-ABC",org).type,"search");});
+test("external links are never opened",()=>assert.match(classifyScan("https://evil.example/x",org).message,/enlace externo/));
+test("empty and control characters rejected",()=>{assert.equal(classifyScan("",org).type,"invalid");assert.equal(classifyScan("a\u0007b",org).type,"invalid");});

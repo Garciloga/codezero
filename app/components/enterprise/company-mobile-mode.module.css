@@ -1,0 +1,22 @@
+.panel{display:grid;gap:15px;margin:18px 0;scroll-margin-top:100px;padding:20px;border:1px solid var(--vivo-border,#d2ddd7);border-radius:12px;background:var(--vivo-surface,#fff);color:var(--vivo-text,#152b24)}
+.heading{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.heading h2{font-size:clamp(1.15rem,2.7vw,1.45rem);line-height:1.25;margin:5px 0 8px;color:inherit}
+.heading p:not(.eyebrow){font-size:.89rem;line-height:1.5;max-width:70ch;margin:0;color:var(--vivo-muted,#53685e)}
+.eyebrow{font-size:.69rem;letter-spacing:.1em;font-weight:800;color:var(--vivo-primary,#09634d);margin:0}
+.selection{display:inline-flex;padding:7px 10px;border-radius:50px;background:var(--vivo-soft,#e1f0e8);border:1px solid var(--vivo-border,#d2ddd7);font-size:.77rem;color:var(--vivo-primary,#09634d);font-weight:800;white-space:nowrap}
+.form{display:grid;gap:12px}
+.options{border:0;min-width:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.options legend{font-size:.83rem;font-weight:750;margin:0 0 12px;color:var(--vivo-text,#152b24)}
+.option{display:flex;align-items:flex-start;gap:10px;padding:15px;border:1px solid var(--vivo-border,#d2ddd7);border-radius:12px;background:var(--vivo-surface,#fff);cursor:pointer;min-width:0;min-height:120px}
+.option:has(input:checked){border-color:var(--vivo-primary,#09634d);background:var(--vivo-soft,#e1f0e8);box-shadow:inset 0 0 0 1px var(--vivo-primary,#09634d)}
+.option:focus-within{outline:3px solid var(--vivo-primary,#09634d);outline-offset:2px}
+.option input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--vivo-primary,#09634d);flex:none}
+.optionBody{display:grid;gap:7px;min-width:0}
+.optionBody strong{font-size:.91rem;color:var(--vivo-text,#152b24)}
+.optionBody small{font-size:.8rem;line-height:1.38;color:var(--vivo-text,#152b24)}
+.detail{font-size:.72rem;line-height:1.37;color:var(--vivo-muted,#53685e)}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer p{margin:0;max-width:60ch;font-size:.76rem;line-height:1.45;color:var(--vivo-muted,#53685e)}
+.footer button{min-height:44px}
+.feedback{padding:10px 12px;margin:0;border:1px solid var(--vivo-border,#d2ddd7);border-radius:12px;color:var(--vivo-text,#152b24);background:var(--vivo-soft,#e1f0e8);font-size:.8rem}
+@media(max-width:630px){.panel{padding:15px}.options{grid-template-columns:minmax(0,1fr)}.option{min-height:0}.footer button{width:100%}}

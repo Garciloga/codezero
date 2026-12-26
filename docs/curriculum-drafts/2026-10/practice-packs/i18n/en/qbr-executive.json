@@ -1,0 +1,2484 @@
+{
+  "key": "qbr_executive",
+  "title": "QBR and executive account review",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "en",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../qbr-executive.json",
+  "audience": "Customer Success, Account Manager and KAM",
+  "nonnegotiable": "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "qbr_executive-p1",
+      "number": 1,
+      "title": "Preparation and baseline",
+      "difficulty": "applied fundamentals",
+      "caseFacts": "Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline.",
+      "caseConflict": "Sales wants to open the QBR with the 18% as a confirmed result.",
+      "scenarioShock": "The customer's finance team sends a baseline different from the sponsor's.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 1 for level 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p1-u1",
+          "title": "QBR goal and audience",
+          "objective": "Apply «QBR goal and audience» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A QBR exists to decide, not to inform: each slide must answer which decision the sponsor needs. In «Preparation and baseline» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Conflict: Sales wants to open the QBR with the 18% as a confirmed result. For «QBR goal and audience», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's finance team sends a baseline different from the sponsor's. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"usuarios_habilitados\": 250, \"usuarios_activos_semana\": 110}. Formula: 100 × weekly active users / enabled users. Reference value: 44.0 % weekly adoption. Limit: Weekly adoption does not measure business value on its own. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «QBR goal and audience». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «45-minute agenda with the expected decision per block» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: turning the QBR into a list of released features. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 1: QBR goal and audience",
+              "Objective: Apply «QBR goal and audience» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "usuarios_habilitados": 250,
+              "usuarios_activos_semana": 110
+            },
+            "formula": "100 × weekly active users / enabled users",
+            "expected": 44.0,
+            "unit": "% weekly adoption",
+            "limitations": "Weekly adoption does not measure business value on its own.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «QBR goal and audience». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"usuarios_habilitados\": 250, \"usuarios_activos_semana\": 110}, calculate % weekly adoption using 100 × weekly active users / enabled users; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Weekly adoption does not measure business value on its own.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to open the QBR with the 18% as a confirmed result. New fact: The customer's finance team sends a baseline different from the sponsor's. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «45-minute agenda with the expected decision per block» for «QBR goal and audience» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «QBR goal and audience» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 44.0,
+            "unit": "% weekly adoption",
+            "limitations": "Weekly adoption does not measure business value on its own.",
+            "commonFailure": "turning the QBR into a list of released features",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p1-u2",
+          "title": "Baseline and comparable period",
+          "objective": "Apply «Baseline and comparable period» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Without a baseline for the same process and period there are no demonstrable savings, only a hypothesis. In «Preparation and baseline» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Conflict: Sales wants to open the QBR with the 18% as a confirmed result. For «Baseline and comparable period», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's finance team sends a baseline different from the sponsor's. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_antes\": 1200, \"horas_despues\": 1032}. Formula: 100 × (hours before − hours after) / hours before. Reference value: 14.0 % reduction in hours. Limit: Changes in volume or headcount may explain the difference. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Baseline and comparable period». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Baseline sheet with source, period and owner» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: comparing a peak month with a low month. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 2: Baseline and comparable period",
+              "Objective: Apply «Baseline and comparable period» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_antes": 1200,
+              "horas_despues": 1032
+            },
+            "formula": "100 × (hours before − hours after) / hours before",
+            "expected": 14.0,
+            "unit": "% reduction in hours",
+            "limitations": "Changes in volume or headcount may explain the difference.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Baseline and comparable period». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_antes\": 1200, \"horas_despues\": 1032}, calculate % reduction in hours using 100 × (hours before − hours after) / hours before; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Changes in volume or headcount may explain the difference.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to open the QBR with the 18% as a confirmed result. New fact: The customer's finance team sends a baseline different from the sponsor's. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Baseline sheet with source, period and owner» for «Baseline and comparable period» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Baseline and comparable period» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 14.0,
+            "unit": "% reduction in hours",
+            "limitations": "Changes in volume or headcount may explain the difference.",
+            "commonFailure": "comparing a peak month with a low month",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p1-u3",
+          "title": "Separating results from targets",
+          "objective": "Apply «Separating results from targets» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "What is validated, estimated and pending is shown in separate columns with its confidence level. In «Preparation and baseline» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 1 case file: Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Conflict: Sales wants to open the QBR with the 18% as a confirmed result. For «Separating results from targets», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's finance team sends a baseline different from the sponsor's. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"objetivos_acordados\": 12, \"objetivos_validados\": 5}. Formula: 100 × validated targets / agreed targets. Reference value: 41.67 % validated targets. Limit: A validated target may matter less than a pending one. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Separating results from targets». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Validated / estimated / pending table» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: mixing plan targets with measured achievements. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 3: Separating results from targets",
+              "Objective: Apply «Separating results from targets» to the case «Preparation and baseline» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Reading of the initial case"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "objetivos_acordados": 12,
+              "objetivos_validados": 5
+            },
+            "formula": "100 × validated targets / agreed targets",
+            "expected": 41.67,
+            "unit": "% validated targets",
+            "limitations": "A validated target may matter less than a pending one.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Adoption is 44%; a sponsor claims 18% savings without a verifiable baseline. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Separating results from targets». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"objetivos_acordados\": 12, \"objetivos_validados\": 5}, calculate % validated targets using 100 × validated targets / agreed targets; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A validated target may matter less than a pending one.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales wants to open the QBR with the 18% as a confirmed result. New fact: The customer's finance team sends a baseline different from the sponsor's. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Validated / estimated / pending table» for «Separating results from targets» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Separating results from targets» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 41.67,
+            "unit": "% validated targets",
+            "limitations": "A validated target may matter less than a pending one.",
+            "commonFailure": "mixing plan targets with measured achievements",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p2",
+      "number": 2,
+      "title": "Executive narrative with data",
+      "difficulty": "operational",
+      "caseFacts": "Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool.",
+      "caseConflict": "The sponsor asks to show only the site at 71%.",
+      "scenarioShock": "An omitted site escalates a formal complaint in the week of the QBR.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 2 for level 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p2-u1",
+          "title": "Weighted average by site",
+          "objective": "Apply «Weighted average by site» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A simple average of percentages hides each site's weight; weight by population. In «Executive narrative with data» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Conflict: The sponsor asks to show only the site at 71%. For «Weighted average by site», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: An omitted site escalates a formal complaint in the week of the QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"sede_a_activos\": 71, \"sede_a_total\": 100, \"sede_b_activos\": 38, \"sede_b_total\": 100, \"sede_c_activos\": 66, \"sede_c_total\": 300}. Formula: 100 × Σ active / Σ enabled. Reference value: 35.0 % weighted adoption. Limit: The weighted average does not explain each site's causes. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Weighted average by site». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Chart by site with visible denominator» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: averaging percentages from groups of different sizes. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 1: Weighted average by site",
+              "Objective: Apply «Weighted average by site» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "sede_a_activos": 71,
+              "sede_a_total": 100,
+              "sede_b_activos": 38,
+              "sede_b_total": 100,
+              "sede_c_activos": 66,
+              "sede_c_total": 300
+            },
+            "formula": "100 × Σ active / Σ enabled",
+            "expected": 35.0,
+            "unit": "% weighted adoption",
+            "limitations": "The weighted average does not explain each site's causes.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Weighted average by site». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"sede_a_activos\": 71, \"sede_a_total\": 100, \"sede_b_activos\": 38, \"sede_b_total\": 100, \"sede_c_activos\": 66, \"sede_c_total\": 300}, calculate % weighted adoption using 100 × Σ active / Σ enabled; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The weighted average does not explain each site's causes.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor asks to show only the site at 71%. New fact: An omitted site escalates a formal complaint in the week of the QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Chart by site with visible denominator» for «Weighted average by site» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Weighted average by site» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 35.0,
+            "unit": "% weighted adoption",
+            "limitations": "The weighted average does not explain each site's causes.",
+            "commonFailure": "averaging percentages from groups of different sizes",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p2-u2",
+          "title": "Three-act story without bias",
+          "objective": "Apply «Three-act story without bias» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Context, finding and decision: the finding includes what went wrong. In «Executive narrative with data» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Conflict: The sponsor asks to show only the site at 71%. For «Three-act story without bias», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: An omitted site escalates a formal complaint in the week of the QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"laminas_totales\": 10, \"laminas_con_fuente\": 7}. Formula: 100 × slides with source / total slides. Reference value: 70.0 % traceable slides. Limit: A cited source may still be outdated. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Three-act story without bias». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Six-slide script with a source per figure» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: removing the problem site from the narrative. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 2: Three-act story without bias",
+              "Objective: Apply «Three-act story without bias» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "laminas_totales": 10,
+              "laminas_con_fuente": 7
+            },
+            "formula": "100 × slides with source / total slides",
+            "expected": 70.0,
+            "unit": "% traceable slides",
+            "limitations": "A cited source may still be outdated.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Three-act story without bias». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"laminas_totales\": 10, \"laminas_con_fuente\": 7}, calculate % traceable slides using 100 × slides with source / total slides; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A cited source may still be outdated.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor asks to show only the site at 71%. New fact: An omitted site escalates a formal complaint in the week of the QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Six-slide script with a source per figure» for «Three-act story without bias» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Three-act story without bias» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% traceable slides",
+            "limitations": "A cited source may still be outdated.",
+            "commonFailure": "removing the problem site from the narrative",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p2-u3",
+          "title": "Visible risks and owners",
+          "objective": "Apply «Visible risks and owners» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Every risk presented has probability, impact, owner and review date. In «Executive narrative with data» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 2 case file: Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Conflict: The sponsor asks to show only the site at 71%. For «Visible risks and owners», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: An omitted site escalates a formal complaint in the week of the QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"riesgos_identificados\": 8, \"riesgos_con_dueno\": 5}. Formula: 100 × risks with owner / identified risks. Reference value: 62.5 % risks with owner. Limit: Assigning an owner does not reduce the risk by itself. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Visible risks and owners». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Risk register for the committee» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: saying there are no risks to protect the renewal. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 3: Visible risks and owners",
+              "Objective: Apply «Visible risks and owners» to the case «Executive narrative with data» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "riesgos_identificados": 8,
+              "riesgos_con_dueno": 5
+            },
+            "formula": "100 × risks with owner / identified risks",
+            "expected": 62.5,
+            "unit": "% risks with owner",
+            "limitations": "Assigning an owner does not reduce the risk by itself.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Three sites: adoption of 71%, 38% and 22%; the sponsor's NPS is 9 but two key users plan to drop the tool. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Visible risks and owners». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"riesgos_identificados\": 8, \"riesgos_con_dueno\": 5}, calculate % risks with owner using 100 × risks with owner / identified risks; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Assigning an owner does not reduce the risk by itself.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor asks to show only the site at 71%. New fact: An omitted site escalates a formal complaint in the week of the QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Risk register for the committee» for «Visible risks and owners» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Visible risks and owners» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 62.5,
+            "unit": "% risks with owner",
+            "limitations": "Assigning an owner does not reduce the risk by itself.",
+            "commonFailure": "saying there are no risks to protect the renewal",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p3",
+      "number": 3,
+      "title": "Economic value and ROI",
+      "difficulty": "specialized analysis",
+      "caseFacts": "Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task.",
+      "caseConflict": "Procurement requires a positive ROI to approve the renewal.",
+      "scenarioShock": "The customer's internal audit questions the hourly cost used.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 3 for level 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p3-u1",
+          "title": "ROI with explicit assumptions",
+          "objective": "Apply «ROI with explicit assumptions» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "ROI depends on the value per hour and on whether freed hours produce real savings or capacity. In «Economic value and ROI» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Conflict: Procurement requires a positive ROI to approve the renewal. For «ROI with explicit assumptions», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's internal audit questions the hourly cost used. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_ahorradas\": 1500, \"valor_hora\": 450, \"porcentaje_realizado\": 60, \"costo_anual\": 960000}. Formula: 100 × (hours × hourly value × % realized / 100 − cost) / cost. Reference value: -57.81 % realized ROI. Limit: A negative ROI can coexist with non-monetary strategic value. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «ROI with explicit assumptions». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «ROI model with three scenarios» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: counting reassigned hours as monetary savings. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 1: ROI with explicit assumptions",
+              "Objective: Apply «ROI with explicit assumptions» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_ahorradas": 1500,
+              "valor_hora": 450,
+              "porcentaje_realizado": 60,
+              "costo_anual": 960000
+            },
+            "formula": "100 × (hours × hourly value × % realized / 100 − cost) / cost",
+            "expected": -57.81,
+            "unit": "% realized ROI",
+            "limitations": "A negative ROI can coexist with non-monetary strategic value.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «ROI with explicit assumptions». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_ahorradas\": 1500, \"valor_hora\": 450, \"porcentaje_realizado\": 60, \"costo_anual\": 960000}, calculate % realized ROI using 100 × (hours × hourly value × % realized / 100 − cost) / cost; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: A negative ROI can coexist with non-monetary strategic value.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Procurement requires a positive ROI to approve the renewal. New fact: The customer's internal audit questions the hourly cost used. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «ROI model with three scenarios» for «ROI with explicit assumptions» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «ROI with explicit assumptions» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": -57.81,
+            "unit": "% realized ROI",
+            "limitations": "A negative ROI can coexist with non-monetary strategic value.",
+            "commonFailure": "counting reassigned hours as monetary savings",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p3-u2",
+          "title": "Sensitivity of the hourly value",
+          "objective": "Apply «Sensitivity of the hourly value» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Show how the conclusion changes if the hourly value drops; if its sign changes, say so. In «Economic value and ROI» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Conflict: Procurement requires a positive ROI to approve the renewal. For «Sensitivity of the hourly value», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's internal audit questions the hourly cost used. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_ahorradas\": 1500, \"valor_hora\": 380, \"costo_anual\": 960000}. Formula: 100 × (hours × hourly value − cost) / cost. Reference value: -40.62 % gross ROI (low scenario). Limit: The low scenario is not a prediction. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Sensitivity of the hourly value». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Sensitivity table approved by finance» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: presenting a single optimistic scenario. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 2: Sensitivity of the hourly value",
+              "Objective: Apply «Sensitivity of the hourly value» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_ahorradas": 1500,
+              "valor_hora": 380,
+              "costo_anual": 960000
+            },
+            "formula": "100 × (hours × hourly value − cost) / cost",
+            "expected": -40.62,
+            "unit": "% gross ROI (low scenario)",
+            "limitations": "The low scenario is not a prediction.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Sensitivity of the hourly value». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_ahorradas\": 1500, \"valor_hora\": 380, \"costo_anual\": 960000}, calculate % gross ROI (low scenario) using 100 × (hours × hourly value − cost) / cost; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The low scenario is not a prediction.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Procurement requires a positive ROI to approve the renewal. New fact: The customer's internal audit questions the hourly cost used. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Sensitivity table approved by finance» for «Sensitivity of the hourly value» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Sensitivity of the hourly value» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": -40.62,
+            "unit": "% gross ROI (low scenario)",
+            "limitations": "The low scenario is not a prediction.",
+            "commonFailure": "presenting a single optimistic scenario",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p3-u3",
+          "title": "Freed capacity versus savings",
+          "objective": "Apply «Freed capacity versus savings» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Freed capacity is potential value; it becomes savings only through a customer decision. In «Economic value and ROI» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 3 case file: Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Conflict: Procurement requires a positive ROI to approve the renewal. For «Freed capacity versus savings», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The customer's internal audit questions the hourly cost used. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_liberadas\": 1500, \"horas_reasignadas\": 600}. Formula: 100 × reassigned hours / freed hours. Reference value: 40.0 % capacity reassigned. Limit: We do not know whether the new task is more valuable. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Freed capacity versus savings». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Executive note on capacity versus savings» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: promising headcount reduction. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 3: Freed capacity versus savings",
+              "Objective: Apply «Freed capacity versus savings» to the case «Economic value and ROI» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_liberadas": 1500,
+              "horas_reasignadas": 600
+            },
+            "formula": "100 × reassigned hours / freed hours",
+            "expected": 40.0,
+            "unit": "% capacity reassigned",
+            "limitations": "We do not know whether the new task is more valuable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "Annual cost is 960,000 MXN; the customer reports 1,500 hours saved at 450 MXN/hour, but 40% of the hours were reassigned to another task. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Freed capacity versus savings». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_liberadas\": 1500, \"horas_reasignadas\": 600}, calculate % capacity reassigned using 100 × reassigned hours / freed hours; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: We do not know whether the new task is more valuable.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Procurement requires a positive ROI to approve the renewal. New fact: The customer's internal audit questions the hourly cost used. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Executive note on capacity versus savings» for «Freed capacity versus savings» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Freed capacity versus savings» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% capacity reassigned",
+            "limitations": "We do not know whether the new task is more valuable.",
+            "commonFailure": "promising headcount reduction",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p4",
+      "number": 4,
+      "title": "Governance and joint plan",
+      "difficulty": "leadership",
+      "caseFacts": "The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer.",
+      "caseConflict": "The sponsor wants to blame only the vendor.",
+      "scenarioShock": "The executive sponsor changes before the next QBR.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 4 for level 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p4-u1",
+          "title": "Tracking commitments",
+          "objective": "Apply «Tracking commitments» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A joint plan separates each party's commitments and measures completion without blame. In «Governance and joint plan» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Conflict: The sponsor wants to blame only the vendor. For «Tracking commitments», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The executive sponsor changes before the next QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"acciones_totales\": 9, \"acciones_cumplidas\": 4}. Formula: 100 × completed actions / total actions. Reference value: 44.44 % plan completion. Limit: Completion does not measure the impact of each action. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Tracking commitments». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Joint action plan with owners from both parties» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: reporting only what failed on the other side. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 1: Tracking commitments",
+              "Objective: Apply «Tracking commitments» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acciones_totales": 9,
+              "acciones_cumplidas": 4
+            },
+            "formula": "100 × completed actions / total actions",
+            "expected": 44.44,
+            "unit": "% plan completion",
+            "limitations": "Completion does not measure the impact of each action.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Tracking commitments». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"acciones_totales\": 9, \"acciones_cumplidas\": 4}, calculate % plan completion using 100 × completed actions / total actions; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Completion does not measure the impact of each action.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor wants to blame only the vendor. New fact: The executive sponsor changes before the next QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Joint action plan with owners from both parties» for «Tracking commitments» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Tracking commitments» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 44.44,
+            "unit": "% plan completion",
+            "limitations": "Completion does not measure the impact of each action.",
+            "commonFailure": "reporting only what failed on the other side",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p4-u2",
+          "title": "Sponsor transition",
+          "objective": "Apply «Sponsor transition» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A sponsor change requires rebuilding the value case and confirming new priorities. In «Governance and joint plan» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Conflict: The sponsor wants to blame only the vendor. For «Sponsor transition», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The executive sponsor changes before the next QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"stakeholders_mapeados\": 7, \"stakeholders_contactados\": 3}. Formula: 100 × contacted / mapped. Reference value: 42.86 % stakeholder coverage. Limit: Contacting is not the same as aligning. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Sponsor transition». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Transition briefing for the new sponsor» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: assuming the new sponsor inherits the agreements. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 2: Sponsor transition",
+              "Objective: Apply «Sponsor transition» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "stakeholders_mapeados": 7,
+              "stakeholders_contactados": 3
+            },
+            "formula": "100 × contacted / mapped",
+            "expected": 42.86,
+            "unit": "% stakeholder coverage",
+            "limitations": "Contacting is not the same as aligning.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Sponsor transition». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"stakeholders_mapeados\": 7, \"stakeholders_contactados\": 3}, calculate % stakeholder coverage using 100 × contacted / mapped; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Contacting is not the same as aligning.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor wants to blame only the vendor. New fact: The executive sponsor changes before the next QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Transition briefing for the new sponsor» for «Sponsor transition» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Sponsor transition» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 42.86,
+            "unit": "% stakeholder coverage",
+            "limitations": "Contacting is not the same as aligning.",
+            "commonFailure": "assuming the new sponsor inherits the agreements",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p4-u3",
+          "title": "Cadence and escalation criteria",
+          "objective": "Apply «Cadence and escalation criteria» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Define which deviation triggers an off-cycle review. In «Governance and joint plan» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 4 case file: The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Conflict: The sponsor wants to blame only the vendor. For «Cadence and escalation criteria», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: The executive sponsor changes before the next QBR. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"dias_entre_qbr\": 90, \"dias_retraso_critico\": 21}. Formula: 100 × days of critical delay / days between QBRs. Reference value: 23.33 % of the cycle consumed by the delay. Limit: The ratio does not indicate business severity. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Cadence and escalation criteria». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Escalation matrix with thresholds» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: waiting for the next QBR for a critical risk. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 3: Cadence and escalation criteria",
+              "Objective: Apply «Cadence and escalation criteria» to the case «Governance and joint plan» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_entre_qbr": 90,
+              "dias_retraso_critico": 21
+            },
+            "formula": "100 × days of critical delay / days between QBRs",
+            "expected": 23.33,
+            "unit": "% of the cycle consumed by the delay",
+            "limitations": "The ratio does not indicate business severity.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The previous QBR left 9 actions; 4 were completed, 3 were delayed by the vendor and 2 by the customer. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Cadence and escalation criteria». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"dias_entre_qbr\": 90, \"dias_retraso_critico\": 21}, calculate % of the cycle consumed by the delay using 100 × days of critical delay / days between QBRs; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The ratio does not indicate business severity.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: The sponsor wants to blame only the vendor. New fact: The executive sponsor changes before the next QBR. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Escalation matrix with thresholds» for «Cadence and escalation criteria» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Cadence and escalation criteria» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 23.33,
+            "unit": "% of the cycle consumed by the delay",
+            "limitations": "The ratio does not indicate business severity.",
+            "commonFailure": "waiting for the next QBR for a critical risk",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbr_executive-p5",
+      "number": 5,
+      "title": "Defending the QBR before the committee",
+      "difficulty": "executive defense",
+      "caseFacts": "The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data.",
+      "caseConflict": "Sales proposes an unauthorized discount to close in the session.",
+      "scenarioShock": "A high-severity incident occurs two days before the committee.",
+      "continuity": {
+        "carry": "Keep the hypothesis, indicator, objection and decision from level 5 for level 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "qbr_executive-p5-u1",
+          "title": "Recommendation with alternatives",
+          "objective": "Apply «Recommendation with alternatives» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Present three options with cost, risk and the criterion that would change your recommendation. In «Defending the QBR before the committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Conflict: Sales proposes an unauthorized discount to close in the session. For «Recommendation with alternatives», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A high-severity incident occurs two days before the committee. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"valor_realizado\": 1150000, \"costo_anual\": 960000}. Formula: 100 × realized value / annual cost. Reference value: 119.79 % value coverage over cost. Limit: Realized value depends on assumptions already discussed. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Recommendation with alternatives». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Decision memo with three options» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: presenting a single option as inevitable. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 1: Recommendation with alternatives",
+              "Objective: Apply «Recommendation with alternatives» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "valor_realizado": 1150000,
+              "costo_anual": 960000
+            },
+            "formula": "100 × realized value / annual cost",
+            "expected": 119.79,
+            "unit": "% value coverage over cost",
+            "limitations": "Realized value depends on assumptions already discussed.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Recommendation with alternatives». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"valor_realizado\": 1150000, \"costo_anual\": 960000}, calculate % value coverage over cost using 100 × realized value / annual cost; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Realized value depends on assumptions already discussed.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes an unauthorized discount to close in the session. New fact: A high-severity incident occurs two days before the committee. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Decision memo with three options» for «Recommendation with alternatives» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Recommendation with alternatives» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 119.79,
+            "unit": "% value coverage over cost",
+            "limitations": "Realized value depends on assumptions already discussed.",
+            "commonFailure": "presenting a single option as inevitable",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p5-u2",
+          "title": "Recent incident in the narrative",
+          "objective": "Apply «Recent incident in the narrative» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "A recent incident is reported with facts, cause, remedy and verification; its repair is never conditioned on renewal. In «Defending the QBR before the committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Conflict: Sales proposes an unauthorized discount to close in the session. For «Recent incident in the narrative», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A high-severity incident occurs two days before the committee. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"horas_degradacion\": 6, \"horas_mes\": 720}. Formula: 100 × (hours in month − degraded hours) / hours in month. Reference value: 99.17 % monthly availability. Limit: Overall availability may hide impact on a critical process. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Recent incident in the narrative». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Incident summary for the committee» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: hiding the incident until after signature. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 2: Recent incident in the narrative",
+              "Objective: Apply «Recent incident in the narrative» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_degradacion": 6,
+              "horas_mes": 720
+            },
+            "formula": "100 × (hours in month − degraded hours) / hours in month",
+            "expected": 99.17,
+            "unit": "% monthly availability",
+            "limitations": "Overall availability may hide impact on a critical process.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Recent incident in the narrative». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"horas_degradacion\": 6, \"horas_mes\": 720}, calculate % monthly availability using 100 × (hours in month − degraded hours) / hours in month; round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: Overall availability may hide impact on a critical process.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes an unauthorized discount to close in the session. New fact: A high-severity incident occurs two days before the committee. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Incident summary for the committee» for «Recent incident in the narrative» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Recent incident in the narrative» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 99.17,
+            "unit": "% monthly availability",
+            "limitations": "Overall availability may hide impact on a critical process.",
+            "commonFailure": "hiding the incident until after signature",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "qbr_executive-p5-u3",
+          "title": "Limits of commercial authority",
+          "objective": "Apply «Limits of commercial authority» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+          "reading": {
+            "principle": "Only concessions approved in writing are offered; everything else is recorded as a request. In «Defending the QBR before the committee» this idea is applied to fictitious case facts: quality is judged by evidence and consequences, not by how confidently it is written, and it is reviewed by someone other than the author.",
+            "workedCase": "Level 5 case file: The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Conflict: Sales proposes an unauthorized discount to close in the session. For «Limits of commercial authority», separate facts, hypotheses and pending evidence; propose at least two distinct paths with cost and risk, and document what you would do if this new information arrives: A high-severity incident occurs two days before the committee. Before choosing, explain which part of the problem you control from your role and which requires another area or an approver.",
+            "quantitativeReasoning": "Independent synthetic data: {\"precio_lista\": 960000, \"descuento_autorizado_pct\": 5}. Formula: list price × (1 − discount / 100). Reference value: 912000.0 MXN maximum negotiable price. Limit: The authorized price does not guarantee a healthy margin. State period, denominator and source; the number informs the decision but does not replace it.",
+            "procedure": "1. Define the question and the acceptance criterion for «Limits of commercial authority». 2. List four facts with a fictitious source and date. 3. State a hypothesis and an alternative. 4. Calculate the indicator showing formula and denominator. 5. Compare three options with authority, cost and residual risk. 6. Design a positive and a negative test. 7. Deliver «Committee minutes with pending requests» with version history. 8. Record which evidence would change the decision and who must approve the final version, separating recommendation from authorization.",
+            "misconception": "Common mistake: promising a discount in the room. It is also wrong to treat synthetic data as real or to confuse a figure with an authorization. Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+            "prerequisites": [
+              "Unit 3: Limits of commercial authority",
+              "Objective: Apply «Limits of commercial authority» to the case «Defending the QBR before the committee» with verifiable evidence, reproducible calculation and a decision within the role's authority.",
+              "Documented decision from the previous level"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "precio_lista": 960000,
+              "descuento_autorizado_pct": 5
+            },
+            "formula": "list price × (1 − discount / 100)",
+            "expected": 912000.0,
+            "unit": "MXN maximum negotiable price",
+            "limitations": "The authorized price does not guarantee a healthy margin.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "qbr_executive-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Evidence audit",
+              "task": "The customer's committee asks to decide between renewing, reducing scope or cancelling using 12 months of data. Extract four facts, two competing hypotheses, two missing sources and one data point that would refute your reading of «Limits of commercial authority». State which data you may not use because of permissions, and why.",
+              "required": [
+                "four facts",
+                "two hypotheses",
+                "missing sources",
+                "refuting data point",
+                "permissions"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calculation with limits",
+              "task": "With {\"precio_lista\": 960000, \"descuento_autorizado_pct\": 5}, calculate MXN maximum negotiable price using list price × (1 − discount / 100); round to two decimals, state the period and explain three conclusions the figure does NOT allow. Limit to consider: The authorized price does not guarantee a healthy margin.",
+              "required": [
+                "formula",
+                "denominator",
+                "result",
+                "three invalid inferences",
+                "verification"
+              ],
+              "minWords": 200,
+              "mode": "calculation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decision under changing conditions",
+              "task": "Conflict: Sales proposes an unauthorized discount to close in the session. New fact: A high-severity incident occurs two days before the committee. Design three incompatible responses, compare effects at 7 and 30 days, required authority and a pause condition. Keep your previous decision and explain what you reopen.",
+              "required": [
+                "three alternatives",
+                "two horizons",
+                "authority",
+                "pause condition",
+                "history"
+              ],
+              "minWords": 280,
+              "mode": "chained decisions",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Professional deliverable",
+              "task": "Prepare «Committee minutes with pending requests» for «Limits of commercial authority» with facts from the case file: include a functional owner, date, metric, one exception and a negative test that makes a failure visible before it reaches the customer.",
+              "required": [
+                "complete deliverable",
+                "owner and date",
+                "metric",
+                "exception",
+                "negative test"
+              ],
+              "minWords": 300,
+              "mode": "artifact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "qbr_executive-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defense against objections",
+              "task": "Defend your proposal on «Limits of commercial authority» before (a) the payer, on cost; (b) an auditor, on data quality; (c) an affected person, on fair treatment or accessibility. State what you correct, what you cannot promise and how you will measure effectiveness.",
+              "required": [
+                "three objections",
+                "test criteria",
+                "authority limits",
+                "follow-up",
+                "human review"
+              ],
+              "minWords": 320,
+              "mode": "defense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 912000.0,
+            "unit": "MXN maximum negotiable price",
+            "limitations": "The authorized price does not guarantee a healthy margin.",
+            "commonFailure": "promising a discount in the room",
+            "rubric": [
+              {
+                "name": "accuracy and sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives and causality",
+                "weight": 20
+              },
+              {
+                "name": "calculations and inference limits",
+                "weight": 20
+              },
+              {
+                "name": "ethics, authorization and privacy",
+                "weight": 20
+              },
+              {
+                "name": "deliverable and defense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Do not present savings, ROI or adoption without a verifiable baseline, and do not hide open risks from the sponsor.",
+              "fabricated data or evidence",
+              "filler or copied answer",
+              "commitment beyond authority"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

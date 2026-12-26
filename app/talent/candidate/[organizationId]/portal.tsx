@@ -1,0 +1,623 @@
+"use client";
+import LocalizedClient from "../../../components/localization/client";
+import {useLanguage} from "../../../components/localization/provider";
+import { useState, useRef, type FormEvent } from "react";
+import {
+  CONNECTIONS,
+  STAGE_LABELS,
+  INTERVIEW_KINDS,
+  INTERVIEW_STATUS,
+  DOCUMENT_KINDS,
+  PRIVACY_KINDS,
+  PRIVACY_STATUS,
+  latestPreferences,
+  type PortalData,
+  type Experience,
+  type PreferenceScope,
+  type concierge,
+} from "../../../../lib/talent/candidate/model";
+import styles from "./portal.module.css";
+import dynamic from "next/dynamic";
+import { Button, Checkbox, Select, TextArea, TextField } from "../../../ui";
+const CandidateOffers=dynamic(()=>import("../../[organizationId]/hiring/workbench"));
+const tabs = [
+  "Mi perfil",
+  "Mis procesos",
+  "Ofertas",
+  "Entrevistas y casos",
+  "Documentos",
+  "Career Concierge",
+  "Comunicaciones",
+  "Privacidad",
+] as const;
+type Tab = (typeof tabs)[number];
+const date = (value: string) =>
+  new Date(value).toLocaleString("es", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }) + " UTC";
+const errors: Record<string, string> = {
+  TALENT_FORBIDDEN: "No tienes acceso o tu sesión ha caducado.",
+  TALENT_DISABLED: "El portal no está disponible.",
+  TALENT_NOT_FOUND: "No encontramos el recurso. Actualiza la página.",
+  TALENT_IDEMPOTENCY_CONFLICT: "Ya existe una postulación o entrega activa.",
+  TALENT_VERSION_CONFLICT:
+    "El registro cambió o el documento está asociado a una entrega.",
+  RATE_LIMITED: "Espera un minuto antes de volver a intentarlo.",
+};
+export default function CandidatePortal({
+  organizationId,
+  initial,
+}: {
+  organizationId: string;
+  initial: PortalData;
+}) {
+  const {t: translated} = useLanguage();
+  const [data, setData] = useState(initial),
+    [tab, setTab] = useState<Tab>("Mi perfil"),
+    [busy, setBusy] = useState(false),
+    [status, setStatus] = useState("");
+  const [selected, setSelected] = useState("");
+  const [coach, setCoach] = useState<ReturnType<typeof concierge> | null>(null);
+  const retry=useRef<{operation:string;payload:Record<string,unknown>;file?:File}|null>(null);
+  const endpoint = `/api/talent/candidate/${organizationId}`;
+  const preferences = latestPreferences(data.preferences);
+  async function run(
+    operation: string,
+    payload: Record<string, unknown> = {},
+    file?: File,
+  ) {
+    if (busy) return null;
+    setBusy(true);
+    setStatus("");
+    retry.current={operation,payload,file};
+    try {
+      const body = new FormData();
+      body.set("operation", operation);
+      body.set("payload", JSON.stringify(payload));
+      if (file) body.set("file", file);
+      const response = await fetch(endpoint, { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      if (operation === "concierge") {
+        setCoach(result);
+        return result;
+      }
+      if (operation === "connect") {
+        window.location.assign(result.href);
+        return result;
+      }
+      const refresh = await fetch(endpoint, { cache: "no-store" });
+      if (!refresh.ok) throw new Error("TALENT_NOT_FOUND");
+      setData(await refresh.json());
+      retry.current=null;
+      setStatus("Cambios guardados.");
+      return result;
+    } catch (error) {
+      setStatus(
+        errors[error instanceof Error ? error.message : ""] ??
+          "No pudimos completar la acción. Revisa los datos y vuelve a intentarlo.",
+      );
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+  function submit(
+    event: FormEvent<HTMLFormElement>,
+    operation: string,
+    transform?: (form: FormData) => Record<string, unknown>,
+  ) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    return run(
+      operation,
+      transform ? transform(form) : Object.fromEntries(form),
+    );
+  }
+  const profile = data.profile;
+  return (
+    <LocalizedClient><main className={styles.portal} aria-busy={busy}>
+      <a href="#candidate-content" className={styles.skip}>
+        Saltar al contenido
+      </a>
+      <header className={styles.hero}>
+        <div>
+          <p className={styles.eyebrow}>GARCILOGA / TALENT</p>
+          <h1>Tu talento, bajo tu control.</h1>
+          <p>
+            Gestiona tu perfil privado, tus consentimientos y las invitaciones a procesos especializados. No somos una bolsa de trabajo.
+          </p>
+        </div>
+        <a href="/inicio">Volver a Garciloga ↗</a>
+      </header>
+      {data.developmentEnabled&&<a href={`/talent/desarrollo?organization_id=${organizationId}`}>Abrir incorporación y Academia</a>}
+      {retry.current&&!busy&&<Button variant="secondary" onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</Button>}
+      <p className={styles.status} role="status" aria-live="polite">
+        {busy ? "Guardando…" : status}
+      </p>
+      {!profile ? (
+        <section className={styles.card}>
+          <h2>Acceso por invitación de Garciloga</h2>
+          <p>Este espacio se habilita para personas que Garciloga contactó e invitó a un proceso privado de headhunting. Aquí no hay registro abierto de candidatos ni bolsa de trabajo.</p>
+          <p>Si recibiste una invitación, ábrela para decidir si autorizas el tratamiento y la presentación de tus datos a la empresa correspondiente.</p>
+          <a href="/privacy">Aviso de privacidad</a>
+        </section>
+      ) : (
+        <>
+          <nav className={styles.nav} aria-label="Portal de candidato">
+            {tabs.map((t) => (
+              <Button variant="secondary" key={t} aria-current={tab === t ? "page" : undefined} onClick={() => {
+                  setTab(t);
+                  setStatus("");
+                }}>
+                {t}
+              </Button>
+            ))}
+          </nav>
+          <div id="candidate-content" tabIndex={-1} className={styles.content}>
+            <section className={styles.summary}>
+              <h2>{tab}</h2>
+              <p>
+                {profile.full_name} · {data.applications.length} procesos ·{" "}
+                {profile.skills.length} habilidades declaradas
+              </p>
+            </section>
+            {tab === "Mi perfil" && (
+              <ProfileForm
+                key={profile.candidate_id}
+                profile={profile}
+                busy={busy}
+                save={(value) => run("profile", value)}
+              />
+            )}
+            {tab === "Mis procesos" && (
+              <div className={styles.grid}>
+                {data.applications.length === 0 && (
+                  <Empty>
+                    No participas en ningún proceso activo. Garciloga gestiona las invitaciones a procesos privados; tú decides si participar.
+                  </Empty>
+                )}
+                {[...data.applications]
+                  .sort((a, b) => b.created_at.localeCompare(a.created_at))
+                  .map((a) => (
+                    <article className={styles.card} key={a.id}>
+                      <h3>
+                        {data.vacancies.find(
+                          (v) => v.vacancy_id === a.vacancy_id,
+                        )?.title ?? "Proceso privado"}
+                      </h3>
+                      <p className={styles.badge}>{STAGE_LABELS[a.stage]}</p>
+                      <p>Proceso iniciado: {date(a.created_at)}</p>
+                      <p>Última actualización: {date(a.updated_at)}</p>
+                      <p>
+                        El estado refleja el proceso registrado; las decisiones
+                        corresponden al equipo humano.
+                      </p>
+                      {!["withdrawn", "rejected", "hired"].includes(
+                        a.stage,
+                      ) && (
+                        <Button variant="secondary" disabled={busy} onClick={() => {
+                            if (
+                              window.confirm(
+                                translated("¿Quieres retirarte de este proceso? Se conservará el historial exigible."),
+                              )
+                            )
+                              void run("withdraw", { id: a.id,expectedVersion:a.version,requestId:crypto.randomUUID() });
+                          }}>
+                          Retirarme del proceso
+                        </Button>
+                      )}
+                    </article>
+                  ))}
+              </div>
+            )}
+            {tab === "Ofertas" && (data.offersEnabled?<CandidateOffers organizationId={organizationId} candidateOnly embedded/>:<p>Las ofertas aparecerán cuando el equipo habilite este espacio.</p>)}
+            {tab === "Entrevistas y casos" && (
+              <div className={styles.grid}>
+                <section className={styles.card}>
+                  <h3>Tus entrevistas</h3>
+                  {data.interviews.length === 0 && (
+                    <p>Aún no hay invitaciones.</p>
+                  )}
+                  {data.interviews.map((i) => (
+                    <article className={styles.item} key={i.id}>
+                      <h4>
+                        Entrevista · {INTERVIEW_KINDS[i.kind] ?? "Entrevista"}
+                      </h4>
+                      <p>
+                        {date(i.scheduled_at)} · {i.duration_minutes} minutos
+                      </p>
+                      <p>Estado: {INTERVIEW_STATUS[i.status] ?? "Pendiente"}</p>
+                      <p>
+                        Las horas se muestran en UTC. Confirma con el equipo la
+                        hora de tu localidad.
+                      </p>
+                    </article>
+                  ))}
+                </section>
+                <section className={styles.card}>
+                  <h3>Casos prácticos</h3>
+                  {data.tasks.length === 0 && <p>No tienes casos asignados.</p>}
+                  {data.tasks.map((t) => {
+                    const submission = data.submissions.find(
+                        (s) => s.task_id === t.id,
+                      ),
+                      expired =
+                        t.due_at && new Date(t.due_at).getTime() < Date.now();
+                    return (
+                      <article className={styles.item} key={t.id}>
+                        <h4>{t.title}</h4>
+                        <p className={styles.pre}>{t.instructions}</p>
+                        <p>
+                          {t.due_at
+                            ? `Entrega hasta ${date(t.due_at)}`
+                            : "Sin fecha límite"}
+                        </p>
+                        {submission ? (
+                          <>
+                            <p className={styles.badge}>
+                              Entregado · {date(submission.submitted_at)}
+                            </p>
+                            <p className={styles.pre}>{submission.response}</p>
+                          </>
+                        ) : t.closed || expired ? (
+                          <p>
+                            Entrega cerrada. Contacta al equipo si necesitas
+                            ayuda.
+                          </p>
+                        ) : (
+                          <form
+                            onSubmit={(e) =>
+                              void submit(e, "submit", (f) => ({
+                                task_id: t.id,
+                                response: f.get("response"),
+                                document_id: f.get("document_id"),
+                              }))
+                            }
+                          >
+                            <TextArea label="Tu respuesta" name="response" maxLength={12000} isRequired />
+                            <Select label="Evidencia opcional (se compartirá con el equipo
+                              revisor)" name="document_id" options={[{ id: String(""), label: "Sin archivo" }, ...data.documents.map((d) => ({ id: String(d.id), label: d.name }))]} />
+                            <Button variant="secondary" type="submit" disabled={busy}>Entregar caso</Button>
+                          </form>
+                        )}
+                      </article>
+                    );
+                  })}
+                </section>
+              </div>
+            )}
+            {tab === "Documentos" && (
+              <div className={styles.grid}>
+                <section className={styles.card}>
+                  <h3>Tus evidencias, protegidas</h3>
+                  <p>
+                    PDF de hasta 5 MB. Solo tú puedes acceder a tus archivos
+                    privados. Si adjuntas uno a un caso, autorizas su lectura
+                    por el equipo revisor. No incluyas datos confidenciales de
+                    terceros.
+                  </p>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const f = new FormData(e.currentTarget),
+                        file = f.get("file");
+                      if (file instanceof File)
+                        void run("upload", { kind: f.get("kind") }, file);
+                    }}
+                  >
+                    <Select label="Tipo de evidencia" name="kind" options={[{ id: "cv", label: "CV" }, { id: "certificate", label: "Certificado" }, { id: "portfolio", label: "Portafolio" }, { id: "work_sample", label: "Caso práctico" }]} />
+                    <label>
+                      Archivo PDF
+                      <input
+                        name="file"
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        required
+                      />
+                    </label>
+                    <Button variant="secondary" type="submit" disabled={busy}>Guardar documento privado</Button>
+                  </form>
+                </section>
+                <section className={styles.card}>
+                  <h3>Documentos guardados</h3>
+                  {data.documents.length === 0 && (
+                    <p>Aún no has cargado documentos.</p>
+                  )}
+                  {data.documents.map((d) => (
+                    <article className={styles.item} key={d.id}>
+                      <h4>{d.name}</h4>
+                      <p>
+                        {DOCUMENT_KINDS[d.kind] ?? "Documento"} ·{" "}
+                        {date(d.created_at)}
+                      </p>
+                      <a href={`${endpoint}?document=${d.id}`}>Descargar</a>
+                      <Button variant="secondary" disabled={busy} onClick={() => {
+                          if (window.confirm(translated(`¿Eliminar ${d.name}?`)))
+                            void run("deleteDocument", { id: d.id });
+                        }}>
+                        Eliminar
+                      </Button>
+                    </article>
+                  ))}
+                </section>
+              </div>
+            )}
+            {tab === "Career Concierge" && (
+              <section className={styles.card}>
+                <p className={styles.eyebrow}>CRECIMIENTO CON CRITERIO</p>
+                <h3>Prepara tu siguiente conversación</h3>
+                <p>
+                  Participar en procesos no tiene coste. Esta orientación no incluye
+                  servicios de representación ni coaching de pago. Guías
+                  prácticas basadas en lo que declaras. No evalúan tu
+                  empleabilidad ni garantizan un puesto.
+                </p>
+                <Select label="Puesto de referencia" value={String(selected)} onChange={e=>setSelected(e)} options={[{ id: String(""), label: "Orientación general" }, ...data.vacancies.map((v) => ({ id: String(v.vacancy_id), label: v.title }))]} />
+                <div className={styles.actions}>
+                  {[
+                    ["interview", "Preparar entrevista"],
+                    ["case", "Practicar un caso"],
+                    ["career", "Explorar crecimiento"],
+                  ].map(([mode, label]) => (
+                    <Button variant="secondary" disabled={busy} key={mode} onClick={() =>
+                        void run("concierge", { mode, vacancy_id: selected })
+                      }>
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+                {coach && (
+                  <div aria-live="polite">
+                    <h4>Tu guía de práctica</h4>
+                    <ol>
+                      {coach.steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ol>
+                    <h4>Brechas de competencias declaradas</h4>
+                    <p>
+                      {coach.gaps.join(", ") ||
+                        "Selecciona una vacante con requisitos para comparar tus habilidades."}
+                    </p>
+                    {coach.learning.map((l) => (
+                      <article key={l.skill} className={styles.item}>
+                        <h4>Ruta sugerida · {l.skill}</h4>
+                        <ol>
+                          {l.steps.map((s) => (
+                            <li key={s}>{s}</li>
+                          ))}
+                        </ol>
+                      </article>
+                    ))}
+                    <p>{coach.disclaimer}</p>
+                  </div>
+                )}
+                <h4>Conecta tu recorrido</h4>
+                <p>
+                  Autoriza cada conexión en Privacidad. Estas conexiones abren
+                  tus espacios personales; no importan ni envían tu desempeño
+                  educativo al reclutador.
+                </p>
+                {Object.entries(CONNECTIONS).map(([scope, c]) => (
+                  <Button variant="secondary" key={scope} disabled={busy || !preferences[scope as PreferenceScope]} onClick={() => void run("connect", { scope })}>
+                    Abrir {c.label}
+                    {!preferences[scope as PreferenceScope]
+                      ? " · requiere autorización"
+                      : ""}
+                  </Button>
+                ))}
+              </section>
+            )}
+            {tab === "Comunicaciones" && (
+              <section className={styles.card}>
+                <h3>Conversaciones con el equipo</h3>
+                <p>
+                  Este buzón contiene únicamente comunicaciones dirigidas a ti.
+                  Las notificaciones externas opcionales requieren autorización
+                  en Privacidad.
+                </p>
+                {data.messages.length === 0 && <p>Aún no hay mensajes.</p>}
+                {[...data.messages]
+                  .sort((a, b) => a.created_at.localeCompare(b.created_at))
+                  .map((m) => (
+                    <article key={m.id} className={styles.item}>
+                      <strong>
+                        {m.direction === "candidate" ? "Tú" : "Equipo Talent"}
+                      </strong>
+                      <p className={styles.pre}>{m.body}</p>
+                      <small>{date(m.created_at)}</small>
+                    </article>
+                  ))}
+                <form onSubmit={(e) => void submit(e, "message")}>
+                  <TextArea label="Mensaje al equipo" name="body" maxLength={4000} isRequired />
+                  <Button variant="secondary" type="submit" disabled={busy}>Enviar al buzón del equipo</Button>
+                </form>
+                <p>
+                  El envío registra el mensaje en Talent; no es un chat en
+                  tiempo real.
+                </p>
+              </section>
+            )}
+            {tab === "Privacidad" && (
+              <div className={styles.grid}>
+                <section className={styles.card}>
+                  <h3>Tú decides qué conectar</h3>
+                  <p>
+                    No se comparte automáticamente tu desempeño educativo. Cada
+                    autorización se registra y se puede revocar.
+                  </p>
+                  {Object.entries(CONNECTIONS).map(([scope, c]) => (
+                    <Checkbox key={scope} className={styles.check} isSelected={!!preferences[scope as PreferenceScope]} isDisabled={busy} onChange={e=>void run("preference", {
+                            scope,
+                            granted: e,
+                          })
+                        }>Autorizar acceso desde el portal a {c.label}</Checkbox>
+                  ))}
+                  <Checkbox className={styles.check} isSelected={!!preferences.communications} isDisabled={busy} onChange={e=>void run("preference", {
+                          scope: "communications",
+                          granted: e,
+                        })
+                      }>Autorizar comunicaciones externas opcionales del proceso</Checkbox>
+                  <p>
+                    Revocar una conexión bloquea su acceso desde este portal. No
+                    elimina tus datos en el servicio conectado.
+                  </p>
+                  <h4>Consentimientos de contratación</h4>
+                  {[
+                    ["processing", "Tratamiento para contratación"],
+                    ["assessments", "Evaluaciones"],
+                    ["marketing", "Marketing"],
+                  ].map(([purpose, label]) => (
+                    <Checkbox key={purpose} className={styles.check} isSelected={
+                          data.consents.find((c) => c.purpose === purpose)
+                            ?.granted ?? false
+                        } isDisabled={busy} onChange={e=>void run("consent", {
+                            purpose,
+                            granted: e,
+                          })
+                        }>{label}</Checkbox>
+                  ))}
+                  <p>
+                    Autorizar que Garciloga te considere en búsquedas privadas no autoriza que una empresa vea tu identidad,
+                    CV, evidencias académicas ni evaluaciones. Cada presentación requiere una invitación y un permiso
+                    específico de destinatario, finalidad, contenido y vigencia.
+                  </p>
+                  {data.consents.some(c => c.purpose === "sharing_with_client" && c.granted) && (
+                    <Button variant="secondary" disabled={busy} onClick={() => void run("consent", {purpose:"sharing_with_client",granted:false})}>
+                      Revocar permiso general anterior de compartir con empresas
+                    </Button>
+                  )}
+                  <p>
+                    Revocar permisos bloquea nuevos usos; para retirarte de un proceso existente usa Mis procesos.
+                    Puedes solicitar acceso, rectificación o supresión de tus datos en esta sección.
+                  </p>
+                </section>
+                <section className={styles.card}>
+                  <h3>Accede y ejerce tus derechos</h3>
+                  <a href={`${endpoint}?export=1`}>
+                    Exportar mis datos del portal (JSON)
+                  </a>
+                  <p>
+                    Los archivos se descargan individualmente en Documentos. El
+                    historial interno del reclutador no forma parte de este
+                    portal.
+                  </p>
+                  <form onSubmit={(e) => void submit(e, "privacy")}>
+                    <Select label="Solicitud" name="kind" options={[{ id: "access", label: "Acceso a datos" }, { id: "rectification", label: "Rectificación" }, { id: "erasure", label: "Supresión de datos" }]} />
+                    <Button variant="secondary" type="submit" disabled={busy}>
+                      Registrar solicitud de privacidad
+                    </Button>
+                  </form>
+                  <p>
+                    Se registra para revisión humana; no borra inmediatamente tu
+                    cuenta ni registros sujetos a conservación legal.
+                  </p>
+                  {data.privacyRequests.map((r) => (
+                    <p key={r.id}>
+                      {PRIVACY_KINDS[r.kind] ?? "Solicitud"} ·{" "}
+                      {PRIVACY_STATUS[r.status] ?? "Pendiente"} ·{" "}
+                      {date(r.created_at)}
+                    </p>
+                  ))}
+                  <details>
+                    <summary>Historial de autorizaciones</summary>
+                    {data.preferences.map((p, i) => (
+                      <p key={`${p.scope}-${p.recorded_at}-${i}`}>
+                        {p.scope} · {p.granted ? "Autorizado" : "Revocado"} ·{" "}
+                        {date(p.recorded_at)}
+                      </p>
+                    ))}
+                  </details>
+                  <a href="/privacy">Aviso de privacidad</a>
+                </section>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </main></LocalizedClient>
+  );
+}
+function Empty({ children }: { children: React.ReactNode }) {
+  return <LocalizedClient><p className={styles.card}>{children}</p></LocalizedClient>;
+}
+function ProfileForm({
+  profile,
+  busy,
+  save,
+}: {
+  profile: NonNullable<PortalData["profile"]>;
+  busy: boolean;
+  save: (value: Record<string, unknown>) => Promise<unknown>;
+}) {
+  const [experience, setExperience] = useState<Experience[]>(
+    profile.experience,
+  );
+  return (
+    <LocalizedClient><form
+      className={styles.card}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        void save({
+          full_name: f.get("full_name"),
+          headline: f.get("headline"),
+          skills: String(f.get("skills"))
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          experience,
+        });
+      }}
+    >
+      <h3>Tu perfil profesional</h3>
+      <TextField label="Nombre" name="full_name" maxLength={160} defaultValue={profile.full_name} isRequired />
+      <TextField label="Titular profesional" name="headline" maxLength={200} placeholder="Qué haces y qué quieres aportar" defaultValue={profile.headline} />
+      <TextArea label="Habilidades, separadas por comas" name="skills" maxLength={4800} defaultValue={profile.skills.join(", ")} />
+      <h4>Experiencia profesional</h4>
+      {experience.map((item, index) => (
+        <fieldset key={index}>
+          <legend>Experiencia {index + 1}</legend>
+          {(
+            [
+              ["role", "Puesto", 120],
+              ["company", "Empresa", 120],
+              ["period", "Periodo", 100],
+              ["summary", "Logros y evidencias", 800],
+            ] as const
+          ).map(([key, label, max]) => (
+            <TextField key={key} label={label} value={item[key]} onChange={e=>setExperience((current) =>
+                    current.map((row, i) =>
+                      i === index ? { ...row, [key]: e } : row,
+                    ),
+                  )
+                } maxLength={max} isRequired />
+          ))}
+          <Button variant="secondary" onClick={() =>
+              setExperience((current) => current.filter((_, i) => i !== index))
+            }>
+            Quitar experiencia
+          </Button>
+        </fieldset>
+      ))}
+      <div className={styles.actions}>
+        <Button variant="secondary" disabled={experience.length >= 30} onClick={() =>
+            setExperience((current) => [
+              ...current,
+              { role: "", company: "", period: "", summary: "" },
+            ])
+          }>
+          Añadir experiencia
+        </Button>
+        <Button variant="secondary" type="submit" disabled={busy}>Guardar perfil</Button>
+      </div>
+      <p>
+        Las habilidades son autodeclaradas. Tus evidencias permanecen en
+        Documentos.
+      </p>
+    </form></LocalizedClient>
+  );
+}

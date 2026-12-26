@@ -1,0 +1,366 @@
+"use client";
+
+import LocalizedClient from "./localization/client";
+import { useState } from "react";
+import type { Command } from "../../lib/detroid/engine";
+import { DEMO_COMPETENCIES, DEMO_DEPARTMENTS, DEMO_GROUPS, DEMO_PEOPLE, DEMO_MONTHS, DEMO_MISSIONS, demoSkillAt, demoProgressAt, demoMean, demoDecisionState, demoImpact, demoEvidence, type DemoPerson, type DemoAssignment } from "../../lib/prisma-demo-v2";
+import ClientDemoPrismaAtlas from "./client-demo-prisma-atlas";
+import ClientDemoCausalNetwork from "./client-demo-causal-network";
+import ClientDemoSuiteShowcase from "./client-demo-suite-showcase";
+import ClientDemoMissionControl, { ClientDemoSuite } from "./client-demo-mission-control";
+import {
+  Activity, ArrowRight, BookOpen, Building2, CalendarDays, CheckCircle2,
+  ChevronRight, ClipboardList, GitBranch, GraduationCap, Layers,
+  Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
+} from "lucide-react";
+import styles from "./client-demo-enterprise.module.css";
+import { Button, Select, Slider } from "../ui";
+
+type Perspective = "leader" | "employee" | "admin";
+type Section = "soluciones" | "red-causal" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte" | "misiones" | "suite";
+const competencies = [...DEMO_COMPETENCIES];
+const groups = DEMO_GROUPS;
+const people = [...DEMO_PEOPLE];
+
+const tour: { section: Section; label: string }[] = [
+  { section: "soluciones", label: "Descubre la suite comercial y cinco historias empresariales" },
+  { section: "red-causal", label: "Explora 84 situaciones y 357 conexiones de la red empresarial" },
+  { section: "decisiones", label: "Conoce las 24 situaciones del motor Detroid con efectos diferidos" },
+  { section: "misiones", label: "Explora una misión empresarial de principio a fin" },
+  { section: "organigrama", label: "Explora la estructura y elige un equipo" },
+  { section: "equipo", label: "Abre el expediente de un colaborador" },
+  { section: "competencias", label: "Compara habilidades y detecta brechas" },
+
+  { section: "evolucion", label: "Viaja por 24 meses de progreso" },
+  { section: "estrategia", label: "Analiza movilidad, sucesión y capacidad" },
+  { section: "acciones", label: "Asigna un plan de formación simulado" },
+  { section: "reporte", label: "Presenta una lectura ejecutiva" },
+  { section: "suite", label: "Descubre las soluciones de Garciloga" },
+];
+
+const mean = demoMean;
+function initials(name: string) { return name.split(" ").slice(0, 2).map(word => word[0]).join(""); }
+
+export default function ClientDemoEnterprise({initialFocus="prisma",guided=false}:{initialFocus?:string;guided?:boolean}) {
+  const [perspective, setPerspective] = useState<Perspective>("leader");
+  const [team, setTeam] = useState(0);
+  const [section, setSection] = useState<Section>(
+    initialFocus==="liderazgo"?"organigrama":initialFocus==="talent"?"misiones":
+    initialFocus==="suite"?"soluciones":initialFocus==="academia"?"acciones":"red-causal"
+  );
+  const [selectedId, setSelectedId] = useState("p2");
+  const [month, setMonth] = useState(DEMO_MONTHS - 1);
+  const [commands, setCommands] = useState<Command[]>([]);
+  const [missionIndex, setMissionIndex] = useState(initialFocus==="talent"?13:0);
+  const [missionStep, setMissionStep] = useState(0);
+  const [assignments, setAssignments] = useState<DemoAssignment[]>([]);
+  const [skill, setSkill] = useState("Negociación");
+  const [actionKind, setActionKind] = useState("Ruta de formación");
+  const [trainingHours, setTrainingHours] = useState(16);
+  const [step, setStep] = useState<number | null>(guided?0:null);
+  const [message, setMessage] = useState("");
+  const [causalImpact,setCausalImpact] = useState({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0});
+
+  const skillAt = (person:DemoPerson, skill:number, at:number)=>demoSkillAt(person,skill,at,commands,assignments);
+  const progressAt = (person:DemoPerson, at:number)=>demoProgressAt(person,at,assignments);
+  const decisionState = demoDecisionState(commands);
+  const decisionImpact = demoImpact(commands,month);
+  const visiblePeople = perspective === "admin" ? people :
+    perspective === "employee" ? people.filter(person => person.id === "p2") :
+    people.filter(person => person.team === team);
+  const current = visiblePeople.find(person => person.id === selectedId) ?? visiblePeople[0];
+  const activeTeam = groups[team];
+  const skills = competencies.map((name, index) => ({
+    name, score: mean(visiblePeople.map(person => skillAt(person, index, month))),
+  }));
+  const progress = mean(visiblePeople.map(person => progressAt(person, month)));
+  const skillMean = mean(skills.map(item => item.score));
+  const missing = skills.filter(item => item.score < 75);
+  const areas = new Set(visiblePeople.map(person => person.department)).size;
+  const allowedSections: Section[] = perspective === "employee"
+    ? ["soluciones", "red-causal", "equipo", "competencias", "decisiones", "evolucion", "suite"]
+    : ["soluciones", "red-causal", "organigrama", "equipo", "competencias", "decisiones", "evolucion", "misiones", "suite", "estrategia", "acciones", "reporte"];
+  const tabs = [
+    { key: "soluciones" as const, title: "Suite Garciloga 360", Icon: Layers },
+    { key: "red-causal" as const, title: "Red corporativa · 84", Icon: Network },
+    { key: "decisiones" as const, title: "Detroid · 24", Icon: GitBranch },
+    { key: "misiones" as const, title: "Misiones", Icon: Target },
+    { key: "suite" as const, title: "Ecosistema · 10", Icon: Layers },
+    { key: "organigrama" as const, title: "Organigrama", Icon: Network },
+    { key: "equipo" as const, title: perspective === "employee" ? "Mi expediente" : "Mi equipo", Icon: UsersRound },
+    { key: "competencias" as const, title: "Competencias", Icon: Target },
+
+    { key: "evolucion" as const, title: "Evolución", Icon: Activity },
+    { key: "estrategia" as const, title: "Estrategia", Icon: Layers },
+    { key: "acciones" as const, title: "Acciones", Icon: ClipboardList },
+    { key: "reporte" as const, title: "Reporte", Icon: GraduationCap },
+  ].filter(tab => allowedSections.includes(tab.key));
+
+  function setView(value: Perspective) {
+    setPerspective(value);
+    setSelectedId(value === "employee" ? "p2" : value === "leader" ? "p2" : "p1");
+    setSection(value === "employee" ? "equipo" : "organigrama");
+    setStep(null); setMessage("");
+  }
+  function changeTeam(value: number) {
+    setTeam(value); setSelectedId(people[value * 10 + 1].id); setMessage("");
+  }
+  function reset() {
+    setPerspective("leader"); setTeam(0); setSection("red-causal");
+    setSelectedId("p2"); setMonth(DEMO_MONTHS-1); setCommands([]); setMissionIndex(0); setMissionStep(0);
+    setAssignments([]); setTrainingHours(16); setCausalImpact({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0}); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
+  }
+  function guideNext() {
+    const next = step === null ? 0 : (step + 1) % tour.length;
+    setPerspective("leader"); setTeam(0); setSection(tour[next].section);
+    setSelectedId("p2"); setStep(next); setMessage("");
+  }
+  function assign() {
+    if (perspective === "employee") return;
+    if (!current) return;
+    setAssignments(existing => [...existing, { personId: current.id, skill, kind: actionKind, month }]);
+    setMessage(actionKind + " simulada para " + current.name + " · " + skill + ". No se modificaron datos ni se notificó a nadie.");
+  }
+  const monthlySeries = Array.from({ length: DEMO_MONTHS }, (_, index) => ({
+    month: index + 1,
+    progress: mean(visiblePeople.map(person => progressAt(person, index))),
+    skill: mean(visiblePeople.map(person => mean(competencies.map((_, competency) => skillAt(person, competency, index))))),
+  }));
+
+  return <LocalizedClient><section className={styles.root} aria-label="Empresa de demostración PRISMA">
+    <div className={styles.masthead}>
+      <div><span className={styles.kicker}><Building2 size={15}/> PRISMA TECHNOLOGIES · GEMELO EMPRESARIAL FICTICIO</span>
+        <h1>Centro de inteligencia y desarrollo</h1>
+        <p>Explora 120 personas ficticias, 12 equipos, 12 posiciones, 6 departamentos y 24 meses de evolución. Las decisiones se reproducen con el motor Detroid.</p>
+      </div>
+      <Button variant="secondary" className={styles.outline} onClick={reset}><RotateCcw size={16}/> Reiniciar experiencia</Button>
+    </div>
+
+    <div className={styles.accessNote}><ShieldCheck size={18}/>
+      <span>Solo demostración visual. Cambiar de perspectiva no concede permisos reales. Sin escritura, mensajes, cobros ni acceso a datos de clientes.</span>
+    </div>
+
+    <div className={styles.toolbar}>
+      <div className={styles.field}><Select label="Explorar como" value={perspective} onChange={event => setView(event as Perspective)} options={[{ id: "leader", label: "Team Leader" }, { id: "employee", label: "Colaborador" }, { id: "admin", label: "Administrador empresarial" }]} /></div>
+      {perspective === "leader" && <div className={styles.field}><Select label="Equipo a dirigir" value={String(team ?? "")} onChange={event => changeTeam(Number(event))} options={[...groups.map((group, index) => ({ id: String(index), label: String(group.name) }))]} /></div>}
+      <Slider id="enterprise-month" className={styles.field} label="Histórico simulado" minValue={0} maxValue={DEMO_MONTHS-1} value={month} onChange={setMonth} formatValue={v=>`Mes ${v + 1}`} />
+      <button className={styles.guideButton} type="button" onClick={guideNext}><Sparkles size={16}/>{step === null ? "Iniciar recorrido" : "Siguiente parada"}</button>
+    </div>
+    {step !== null && <div className={styles.tour} role="status"><strong>Paso {step + 1} / {tour.length}</strong><span>{tour[step].label}</span><Button variant="secondary" onClick={() => setStep(null)}>Salir del recorrido</Button></div>}
+
+    <div className={styles.statGrid}>
+      <div className={styles.stat}><span>Personas visibles</span><strong>{visiblePeople.length}</strong><small>{areas} área{areas === 1 ? "" : "s"} · alcance simulado</small></div>
+      <div className={styles.stat}><span>Progreso formativo medio</span><strong>{progress}%</strong><small>Mes {month + 1} de 12</small></div>
+      <div className={styles.stat}><span>Competencias promedio</span><strong>{skillMean}%</strong><small>Escala orientativa, no laboral</small></div>
+      <div className={styles.stat}><span>Brechas frente a 75%</span><strong>{missing.length}</strong><small>Áreas de práctica prioritarias</small></div>
+    </div>
+
+    <nav className={styles.tabs} aria-label="Áreas de la demostración empresarial">
+      {tabs.map(({ key, title, Icon }) => <button type="button" key={key} aria-current={section === key ? "page" : undefined}
+        className={section === key ? styles.active : ""} onClick={() => { setSection(key); setMessage(""); }}>
+        <Icon size={17}/>{title}</button>)}
+    </nav>
+
+    {message && <div className={styles.feedback} role="status"><CheckCircle2 size={17}/>{message}</div>}
+
+    {section === "soluciones" && <ClientDemoSuiteShowcase perspective={perspective} onNavigate={dest=>setSection(dest==="decisiones"?"red-causal":dest)}/>}
+    {section === "red-causal" && <ClientDemoCausalNetwork
+      month={Math.floor(month/2)} onMonthChange={n=>setMonth(Math.min(DEMO_MONTHS-1,n*2+1))}
+      onSignalsChange={setCausalImpact}
+    />}
+    {section === "misiones" && perspective !== "employee" && <ClientDemoMissionControl
+      missionIndex={missionIndex} setMissionIndex={setMissionIndex} missionStep={missionStep} setMissionStep={setMissionStep}
+      month={month} commands={commands} assignments={assignments} role={perspective}
+      onTeam={changeTeam} jump={(key)=>setSection(key as Section)}/>}
+    {section === "suite" && <ClientDemoSuite month={month} commands={commands} assignments={assignments} role={perspective} jump={(key)=>setSection(key as Section)}/>}
+    {section === "organigrama" && perspective !== "employee" && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>Organigrama navegable</h2><p>Selecciona un Team Leader para explorar sus reportes directos y responsabilidades.</p></div><span className={styles.tag}>6 departamentos · 12 equipos</span></div>
+      <div className={styles.orgRoot}><div className={styles.ceo}><span>Dirección general</span><strong>Beatriz Mendoza</strong><small>Perfil ejecutivo sintético</small></div><div className={styles.orgStem}/></div>
+      <div className={styles.orgGrid}>
+        {groups.map((group, index) => {
+          const lead = people[index * 10];
+          const teamAverage = mean(people.filter(person => person.team === index).map(person => progressAt(person, month)));
+          return <button key={group.name} type="button" className={styles.orgCard + (team === index ? " " + styles.orgActive : "")}
+            onClick={() => { changeTeam(index); setPerspective("leader"); setSection("equipo"); }}>
+            <span className={styles.groupType}>{group.department}</span><strong>{lead.name}</strong>
+            <span>{group.name} · 10 personas</span><div className={styles.progress}><i style={{width: String(teamAverage) + "%"}}/></div>
+            <small>{teamAverage}% avance del equipo <ChevronRight size={15}/></small>
+          </button>;
+        })}
+      </div>
+      <div className={styles.card}><h3>Cómo se conectan las áreas</h3>
+        <p>Dirección general → departamentos → Team Leaders → colaboradores → expedientes → competencias → decisiones y evidencias. Cada tarjeta permite profundizar hasta el historial de una persona.</p>
+        <div className={styles.pillRow}>{DEMO_DEPARTMENTS.map(area => <span key={area} className={styles.pill}>{area}</span>)}</div>
+      </div>
+    </div>}
+
+    {section === "equipo" && current && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>{perspective === "employee" ? "Mi desarrollo profesional" : perspective === "admin" ? "Directorio empresarial" : "Personas de " + activeTeam.name}</h2>
+        <p>Selecciona una persona para abrir su expediente conectado al período, competencias y decisiones.</p></div></div>
+      <div className={styles.peopleLayout}>
+        {perspective !== "employee" && <div className={styles.directory} aria-label="Colaboradores del escenario">
+          {visiblePeople.map(person => <button type="button" key={person.id} onClick={() => setSelectedId(person.id)}
+            className={styles.personButton + (current.id === person.id ? " " + styles.personSelected : "")}>
+            <span className={styles.initials}>{initials(person.name)}</span><span><strong>{person.name}</strong><small>{person.position} · {person.department}</small></span>
+            <b>{progressAt(person, month)}%</b></button>)}
+        </div>}
+        <article className={styles.profile}>
+          <div className={styles.profileTop}><span className={styles.bigAvatar}>{initials(current.name)}</span>
+            <div><span className={styles.kicker}>EXPEDIENTE SINTÉTICO</span><h3>{current.name}</h3>
+              <p>{current.position} · {current.department}</p></div></div>
+          <div className={styles.profileKpis}>
+            <div><strong>{progressAt(current, month)}%</strong><span>Avance académico</span></div>
+            <div><strong>{mean(competencies.map((_, index) => skillAt(current, index, month)))}%</strong><span>Competencias</span></div>
+            <div><strong>{1 + current.seed % 4}</strong><span>Certificaciones ficticias</span></div>
+          </div>
+          <h4>Competencias por posición · mes {month + 1}</h4>
+          {competencies.map((name, index) => <div className={styles.skillRow} key={name}>
+            <div><span>{name}</span><strong>{skillAt(current, index, month)}% / 85%</strong></div>
+            <div className={styles.progress}><i style={{width:String(skillAt(current,index,month))+"%"}}/></div>
+          </div>)}
+          <div className={styles.card}><h4>Pasaporte y evidencias del ejemplo</h4>
+            <ul className={styles.actionList}>{demoEvidence(current,month,commands).map(item=><li key={item.label}>
+              <CheckCircle2 size={15}/><span><strong>{item.label}</strong><small>{item.value}</small></span>
+            </li>)}</ul>
+          </div>
+          <div className={styles.profileActions}>
+            <Button variant="secondary" className={styles.outline} onClick={() => setSection("decisiones")}><GitBranch size={15}/> Ver árbol de decisiones</Button>
+            <Button variant="secondary" className={styles.outline} onClick={() => setSection("evolucion")}><Activity size={15}/> Ver evolución</Button>
+            {perspective !== "employee" && <Button onClick={() => setSection("acciones")}><BookOpen size={15}/> Plan de desarrollo</Button>}
+          </div>
+          <p className={styles.footnote}>Los porcentajes y evidencias son ficticios y no predicen desempeño laboral. En la plataforma real, los expedientes dependen de permisos y consentimiento.</p>
+        </article>
+      </div>
+    </div>}
+
+    {section === "competencias" && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>Inteligencia de competencias</h2><p>Mapa de calor conectado al equipo y al mes seleccionados. Los valores representan práctica ficticia.</p></div></div>
+      <div className={styles.split}>
+        <div className={styles.card}><h3>Mapa de calor por persona</h3>
+          <div className={styles.heatScroll}><table className={styles.heatTable}>
+            <thead><tr><th scope="col">Colaborador</th>{competencies.map(name => <th scope="col" key={name}>{name}</th>)}</tr></thead>
+            <tbody>{visiblePeople.map(person => <tr key={person.id}><th scope="row"><Button variant="secondary" onClick={() => { setSelectedId(person.id); setSection("equipo"); }}>{person.name}</Button></th>
+              {competencies.map((name, index) => { const value = skillAt(person,index,month); return <td key={name}>
+                <span className={styles.heatCell} style={{backgroundColor: value >= 80 ? "#217e65" : value >= 65 ? "#b28231" : "#a64d36"}} aria-label={name + ": " + value + " por ciento"}>{value}</span>
+              </td>; })}</tr>)}</tbody>
+          </table></div>
+          <p className={styles.footnote}>Verde ≥80, ámbar 65–79, terracota menor de 65. Son intensidades de muestra, no clasificaciones de personas.</p>
+        </div>
+        <div className={styles.card}><h3>Cobertura y brechas</h3>
+          {skills.map(item => <div className={styles.skillRow} key={item.name}><div><span>{item.name}</span><strong>{item.score}%</strong></div>
+            <div className={styles.progress}><i style={{width:String(item.score)+"%"}}/></div></div>)}
+          <div className={styles.summary}><strong>{missing.length} competencias prioritarias</strong><p>La cobertura baja indica dónde convendría investigar evidencias y preparar prácticas, no una decisión automática sobre personal.</p></div>
+          {perspective !== "employee" && <Button onClick={() => setSection("acciones")}>Preparar acciones <ArrowRight size={16}/></Button>}
+        </div>
+      </div>
+    </div>}
+
+    {section === "decisiones" && <ClientDemoPrismaAtlas
+      commands={commands} onCommands={setCommands} month={month} personName={current?.name??"Mariana Vega"}/>}
+
+    {section === "evolucion" && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>24 meses de evolución</h2><p>Mueve el control superior para observar cómo cambian métricas, expedientes y mapas de calor de forma consistente.</p></div><span className={styles.tag}>Mes {month + 1} / 24</span></div>
+      <div className={styles.card}><h3>Historia de formación y habilidades</h3>
+        <div className={styles.monthChart} aria-label="Gráfico de 24 meses con progreso y competencias simuladas" role="img">
+          {monthlySeries.map(item => <button key={item.month} type="button" aria-label={"Ir al mes "+item.month} aria-current={month+1===item.month?"true":undefined}
+            onClick={()=>setMonth(item.month-1)} className={styles.monthColumn}>
+            <div className={styles.monthBars}><span style={{height:String(item.progress)+"%"}} title={"Formación "+item.progress+"%"}/><i style={{height:String(item.skill)+"%"}} title={"Competencias "+item.skill+"%"}/></div>
+            <small>M{item.month}</small></button>)}
+        </div>
+        <div className={styles.legend}><span><b className={styles.legendProgress}/> Formación</span><span><b className={styles.legendSkill}/> Competencias</span></div>
+      </div>
+      <div className={styles.split}><div className={styles.card}><h3>Foto del período</h3><p>Mes {month+1}: promedio de formación {progress}% y competencias {skillMean}%. El organigrama mantiene 120 perfiles ficticios y 12 líderes.</p>
+        <Button variant="secondary" className={styles.outline} onClick={()=>setSection("competencias")}>Abrir mapa de calor <ArrowRight size={15}/></Button></div>
+        <div className={styles.card}><h3>Trayectoria y evidencia</h3><p>Los datos cambian a lo largo del tiempo para demostrar seguimiento longitudinal, sin afirmar causalidad real ni resultados comerciales comprobados.</p>
+          <Button variant="secondary" className={styles.outline} onClick={()=>setSection("equipo")}>Examinar expediente <ArrowRight size={15}/></Button></div></div>
+    </div>}
+
+    {section === "estrategia" && perspective !== "employee" && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>Estrategia y comité de talento</h2>
+        <p>Explora cobertura de habilidades, sucesión, movilidad interna y necesidades de desarrollo. Todo es ficticio y sujeto a juicio humano.</p></div></div>
+      <div className={styles.split}>
+        <div className={styles.card}><h3>Matriz 3 × 3 de aprendizaje</h3>
+          <p>Ejes: progreso formativo horizontal y práctica de competencias vertical. No mide desempeño ni potencial laboral.</p>
+          <div className={styles.matrixGrid} aria-label="Matriz orientativa de formación y competencias">
+            {[2,1,0].flatMap(row => [0,1,2].map(col => {
+              const count = visiblePeople.filter(person => {
+                const x = progressAt(person, month) < 60 ? 0 : progressAt(person, month) < 80 ? 1 : 2;
+                const yScore = mean(competencies.map((_,skillIndex)=>skillAt(person,skillIndex,month)));
+                const y = yScore < 60 ? 0 : yScore < 80 ? 1 : 2;
+                return x === col && y === row;
+              }).length;
+              return <div key={String(row)+"-"+String(col)} className={styles.matrixCell}>
+                <strong>{count}</strong><small>{["Baja","Media","Alta"][row]} práctica · {["Inicial","Medio","Avanzado"][col]} avance</small>
+              </div>;
+            }))}
+          </div>
+          <p className={styles.footnote}>No se generan recomendaciones automáticas de promoción o despido con esta matriz.</p>
+        </div>
+        <div className={styles.card}><h3>Movilidad y sucesión interna</h3>
+          <p>Perfiles ficticios que el comité podría revisar con evidencia y entrevistas para una futura transición de posición.</p>
+          <ul className={styles.strategyList}>{[...visiblePeople].filter(person=>!person.isLeader)
+            .sort((a,b)=>mean(competencies.map((_,i)=>skillAt(b,i,month)))-mean(competencies.map((_,i)=>skillAt(a,i,month))))
+            .slice(0,3).map(person=><li key={person.id}>
+            <span className={styles.initials}>{initials(person.name)}</span><span><strong>{person.name}</strong><small>{person.position} · {mean(competencies.map((_,i)=>skillAt(person,i,month)))}% práctica ficticia</small></span>
+            <Button variant="secondary" aria-label={"Examinar "+person.name} onClick={()=>{setSelectedId(person.id);setSection("equipo");}}><ChevronRight size={16}/></Button>
+          </li>)}</ul>
+          <p className={styles.footnote}>La lista es una muestra ordenada por ejercicios sintéticos; no equivale a idoneidad, recomendación laboral ni decisión de selección.</p>
+        </div>
+      </div>
+      <div className={styles.split}>
+        <div className={styles.card}><h3>Simular inversión en formación</h3>
+          <p>Escenario aritmético de 450 MXN por hora de formación. Es un supuesto didáctico, no precio de Garciloga ni predicción de retorno.</p>
+          <Slider id="enterprise-investment" label="Horas de formación" minValue={8} maxValue={40} step={4} value={trainingHours} onChange={setTrainingHours} />
+          <div className={styles.reportGrid}><div><strong>{(trainingHours*450).toLocaleString("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0})}</strong><span>Presupuesto supuesto</span></div>
+            <div><strong>{trainingHours}</strong><span>Horas planificadas</span></div></div>
+          <p className={styles.footnote}>Los avances futuros solo podrían evaluarse con evidencias posteriores, no extrapolando este presupuesto.</p>
+        </div>
+        <div className={styles.card}><h3>Nara · recomendaciones ilustrativas</h3>
+          <ul className={styles.adviceList}>
+            <li><Sparkles size={15}/><span>{missing.length ? "Investigar "+missing[0].name.toLowerCase()+" y revisar evidencias antes de crear una ruta." : "Conservar el seguimiento mensual de competencias."}</span></li>
+            <li><Target size={15}/><span>Preparar planes de cobertura para funciones que dependan de pocos colaboradores.</span></li>
+            <li><UsersRound size={15}/><span>Revisar capacidad y acompañamiento en reuniones 1:1 con los 12 líderes.</span></li>
+          </ul>
+          <p className={styles.footnote}>Sugerencias deterministas de la demo; no es una conversación con Nara ni una evaluación automatizada de personas.</p>
+          <Button onClick={()=>setSection("acciones")}>Convertir en plan simulado <ArrowRight size={16}/></Button>
+        </div>
+      </div>
+    </div>}
+
+    {section === "acciones" && perspective !== "employee" && current && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>Centro de acciones del Team Leader</h2><p>Asigna actividades, documenta reuniones 1:1 y prepara planes sin enviar correos ni modificar producción.</p></div></div>
+      <div className={styles.split}><div className={styles.card}>
+        <h3>Nueva acción simulada</h3><label className={styles.fieldLabel} htmlFor="enterprise-person">Colaborador</label>
+        <select id="enterprise-person" value={current.id} onChange={event=>setSelectedId(event.target.value)}>{visiblePeople.map(person=><option key={person.id} value={person.id}>{person.name}</option>)}</select>
+        <label className={styles.fieldLabel} htmlFor="enterprise-action">Tipo</label>
+        <select id="enterprise-action" value={actionKind} onChange={event=>setActionKind(event.target.value)}>
+          <option value="Ruta de formación">Ruta de formación</option><option value="Reunión 1:1">Reunión 1:1</option><option value="Evaluación práctica">Evaluación práctica</option><option value="Mentoría">Mentoría</option>
+        </select>
+        <label className={styles.fieldLabel} htmlFor="enterprise-skill">Competencia objetivo</label>
+        <select id="enterprise-skill" value={skill} onChange={event=>setSkill(event.target.value)}>{competencies.map(name=><option key={name} value={name}>{name}</option>)}</select>
+        <Button onClick={assign}><CheckCircle2 size={16}/> Registrar solo en esta demo</Button>
+      </div><div className={styles.card}><h3>Bitácora temporal</h3>
+        {assignments.length===0?<p>Sin acciones registradas. Prueba una asignación para observar cómo se documentaría el seguimiento.</p>:
+          <ul className={styles.actionList}>{assignments.map((item,index)=><li key={index}><CalendarDays size={16}/><span><strong>{item.kind}</strong><small>{people.find(person=>person.id===item.personId)?.name} · {item.skill}</small></span></li>)}</ul>}
+        <p className={styles.footnote}>Las acciones se almacenan únicamente en la memoria de este navegador y desaparecen al reiniciar o cerrar la demo.</p>
+      </div></div>
+    </div>}
+
+    {section === "reporte" && perspective !== "employee" && <div className={styles.stack}>
+      <div className={styles.heading}><div><h2>Informe ejecutivo del escenario</h2><p>Resumen explicable de métricas y opciones de seguimiento; nunca se presenta como evidencia de desempeño real.</p></div></div>
+      <div className={styles.card}><div className={styles.reportTitle}><div><span className={styles.kicker}>PRISMA · INFORME ILUSTRATIVO</span>
+        <h3>{perspective === "admin" ? "Organización completa" : activeTeam.name}</h3><p>Período simulado: mes {month+1} · Personas: {visiblePeople.length}</p></div><Layers size={31}/></div>
+        <div className={styles.reportGrid}><div><strong>{progress}%</strong><span>Formación</span></div><div><strong>{skillMean}%</strong><span>Competencias</span></div>
+          <div><strong>{missing.length}</strong><span>Brechas prioritarias</span></div><div><strong>{assignments.length}</strong><span>Acciones simuladas</span></div></div>
+        <h4>Lectura sugerida</h4>
+        <p>{missing.length>0 ? "Se recomienda revisar evidencia de "+missing.map(item=>item.name.toLowerCase()).join(", ")+" antes de decidir una ruta de desarrollo." : "El escenario muestra cobertura suficiente en todas las competencias ilustrativas; conviene mantener seguimiento de evidencia."}</p>
+        <p>{commands.length ? "Árbol Detroid explorado: "+commands.length+" elecciones, "+decisionImpact.triggered+" consecuencias diferidas activadas y "+decisionImpact.pending+" pendientes. Situación: "+decisionState.node+".": "Todavía no se ha explorado una rama del árbol de decisiones."}
+        <p>Misión seleccionada: {DEMO_MISSIONS[missionIndex].title}. Formación simulada en este navegador: {assignments.length} asignaciones.</p>
+        <p>Consecuencias de PRISMA · escenario interactivo: confianza {causalImpact.confianza}, capacidad {causalImpact.capacidad}, riesgo {causalImpact.riesgo}. Red empresarial de 84 nodos, período vinculado por bimestres a los 24 meses del expediente. Señales ficticias de decisiones, no rendimiento laboral.</p></p>
+        <div className={styles.reportActions}><Button variant="secondary" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar consecuencias</Button>
+          <Button onClick={()=>setSection("acciones")}>Preparar seguimiento <ArrowRight size={16}/></Button></div>
+      </div>
+    </div>}
+    <p className={styles.disclaimer}>Garciloga · PRISMA 2.0. Los 120 perfiles, 24 meses de progreso, decisiones, recomendaciones y efectos mostrados son sintéticos. Una experiencia visual no habilita permisos de una organización real.</p>
+  </section></LocalizedClient>;
+}

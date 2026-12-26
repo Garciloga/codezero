@@ -1,17 +1,25 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
 
   const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error) return Response.json({ error: 'SIGNOUT_UNAVAILABLE' }, {
+    status: 503, headers: { 'Cache-Control': 'private, no-store', 'Retry-After': '5' },
+  });
 
-  return NextResponse.redirect(
+  const response = NextResponse.redirect(
     new URL("/login", process.env.NEXT_PUBLIC_APP_URL ?? req.url),
     303
   );
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
+
+export const POST=observeOperation("session",handlePOST,true);

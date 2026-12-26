@@ -1,0 +1,1092 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-17",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Completion of technical/source review for the 13 previously uninspected P0 security/privacy abstentions. No security certification or operations proof.",
+  "sourceQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+  "total": 13,
+  "originalP0SecurityTotal": 19,
+  "previouslyInspectedSecurityIds": [
+    902,
+    903,
+    905,
+    906,
+    916,
+    918
+  ],
+  "sourceFilesInspected": 12,
+  "sourceAnchors": 139,
+  "byClassification": {
+    "LIMITED_OR_DISTINCT_FLOW": 7,
+    "NOT_CONFIRMED": 3,
+    "DOCUMENTED_PATH": 3
+  },
+  "proposedFaqIds": [
+    908,
+    915,
+    917,
+    920
+  ],
+  "manualAndEnvironmentQaRequired": true,
+  "nodeSuiteStatus": "NOT_RUN",
+  "publicGuideVerified": 0,
+  "independentlyCertified": 0,
+  "rows": [
+    {
+      "id": 901,
+      "question": "¿Cómo protege Garciloga la información de mi empresa?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "The public policy describes session checks, server authorization and organizational scopes; document backend scopes reads by org and actor. Not proof of comprehensive RLS or multi-tenant penetration testing.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 81,
+          "exactExcerpt": "<h2>Marco de seguridad y privacidad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 82,
+          "exactExcerpt": "<p>Trabajamos en la adopción progresiva de controles tomando como referencia ISO/IEC 27001:2022 para la gestión de seguridad de la información, ISO/IEC 27002:2022 para controles de seguridad e ISO/IEC 27701:2025 para la gestión de privacidad. Esto describe nuestro marco de trabajo; Garciloga no anuncia una certificación ISO ni una auditoría indepen"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 84,
+          "exactExcerpt": "<p>Aplicamos sesiones verificadas, permisos en servidor y restricciones por organización y jerarquía para el avance de equipos. Un supervisor consulta a sus reportes directos; un gerente, a su rama; Dueño y Administrador, a la organización. El organigrama puede mostrar nombre, puesto y relaciones de otros miembros, sin sus resultados de aprendizaje"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 105,
+          "exactExcerpt": "<h2>Conservación y seguridad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 111,
+          "exactExcerpt": "Aplicamos controles técnicos como autenticación, permisos, restricciones de acceso"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 112,
+          "exactExcerpt": "y separación entre operaciones públicas y administrativas."
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 37,
+          "exactExcerpt": "export async function documentsActor(req: Request | null, org: unknown, opts: {mutating: boolean; rate?: [string, number]}): Promise<{error: Response} | DocActor> {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 40,
+          "exactExcerpt": "const ctx = await companyContext(org);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 49,
+          "exactExcerpt": "const {data: me} = await admin.from(\"organization_memberships\").select(\"display_name\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 50,
+          "exactExcerpt": ".eq(\"organization_id\", org).eq(\"user_id\", ctx.user.id).eq(\"active\", true).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 58,
+          "exactExcerpt": "const {data: t, error} = await actor.admin.from(\"organization_memberships\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 59,
+          "exactExcerpt": ".select(\"user_id,display_name,reports_to,active\").eq(\"organization_id\", actor.org).eq(\"user_id\", targetUserId).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 63,
+          "exactExcerpt": "const scope = scopeOf(policyActor, target);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 64,
+          "exactExcerpt": "if (!canOpenArchive(scope)) return null;"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 904,
+      "question": "¿Se cifran los datos durante su transmisión?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "A forwarded-proto header and general security-policy text do not establish TLS version, network egress encryption, end-to-end transport security or actual deployment config.",
+      "sourceEvidence": [
+        {
+          "path": "lib/security.ts",
+          "blobSha": "8fe2cea077260d4cf77e253db53513fbf6c20573",
+          "line": 1,
+          "exactExcerpt": "export function isTrustedBrowserRequest(req: Request) {"
+        },
+        {
+          "path": "lib/security.ts",
+          "blobSha": "8fe2cea077260d4cf77e253db53513fbf6c20573",
+          "line": 18,
+          "exactExcerpt": "const forwardedProto = req.headers.get(\"x-forwarded-proto\") ?? \"https\";"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 105,
+          "exactExcerpt": "<h2>Conservación y seguridad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 111,
+          "exactExcerpt": "Aplicamos controles técnicos como autenticación, permisos, restricciones de acceso"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 112,
+          "exactExcerpt": "y separación entre operaciones públicas y administrativas."
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 908,
+      "question": "¿Puedo conocer cuánto tiempo se conserva un documento?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Privacy notice says retention varies by category and full deletion inventory is being verified. Generic archive has a source-code comment about one-year policy, not evidence of enforced retention.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 105,
+          "exactExcerpt": "<h2>Conservación y seguridad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 107,
+          "exactExcerpt": "Las categorías de datos tienen distintos plazos de conservación según su finalidad,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 108,
+          "exactExcerpt": "la relación contractual y las obligaciones legales aplicables. Se está verificando"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 109,
+          "exactExcerpt": "el inventario y la ejecución efectiva de borrado, anonimización y retención para"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 110,
+          "exactExcerpt": "documentos empresariales, expedientes de personas y registros de reclutamiento."
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 416,
+          "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 426,
+          "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
+        }
+      ],
+      "guideDraftInPr": true,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 909,
+      "question": "¿Qué ocurre con la información al cerrar una cuenta?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Privacy requests do not instantly delete information, and individual files are soft-deleted; entire-account lifecycle and downstream purges require review.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 107,
+          "exactExcerpt": "Las categorías de datos tienen distintos plazos de conservación según su finalidad,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 108,
+          "exactExcerpt": "la relación contractual y las obligaciones legales aplicables. Se está verificando"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 109,
+          "exactExcerpt": "el inventario y la ejecución efectiva de borrado, anonimización y retención para"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 110,
+          "exactExcerpt": "documentos empresariales, expedientes de personas y registros de reclutamiento."
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 127,
+          "exactExcerpt": "<p>Si ya tienes una cuenta, también puedes <PublicLink href=\"/privacy-requests\">registrar tu solicitud de privacidad</PublicLink> y consultar el seguimiento en tus tickets. Ese registro no elimina datos automáticamente ni sustituye la validación de identidad y conservación aplicable.</p>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 27,
+          "exactExcerpt": "<p>La solicitud se registrará como un caso privado de soporte asociado a tu cuenta."
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 28,
+          "exactExcerpt": "No borra datos automáticamente ni modifica tu suscripción. Revisaremos tu identidad,"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 29,
+          "exactExcerpt": "el origen de los datos y las obligaciones de conservación antes de resolverla.</p>"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 416,
+          "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 426,
+          "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 427,
+          "exactExcerpt": ".eq(\"organization_id\", a.actor.org).eq(\"owner_user_id\", a.target.userId).eq(\"id\", f.row.id).is(\"deleted_at\", null);"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 910,
+      "question": "¿Existe un registro auditable de cambios sensibles?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Some modules log organization changes, contract changes and per-member access changes. This does not establish a complete, immutable, centralized audit for all sensitive actions.",
+      "sourceEvidence": [
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 163,
+          "exactExcerpt": "const audit ="
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 171,
+          "exactExcerpt": ".from(\"organization_audit_log\")"
+        },
+        {
+          "path": "app/teams/[organizationId]/[section]/page.tsx",
+          "blobSha": "75a29e74b80d7979dfd67195435f359fdbea8e26",
+          "line": 187,
+          "exactExcerpt": ".eq(\"organization_id\", org)"
+        },
+        {
+          "path": "app/api/hr/employee-contracts/route.ts",
+          "blobSha": "5280a8763f1ac8b19d0faed7103bcc65fc27a86e",
+          "line": 70,
+          "exactExcerpt": "const {error:auditError}=await admin.from(\"hr_employee_contract_activity\")"
+        },
+        {
+          "path": "app/api/hr/employee-contracts/route.ts",
+          "blobSha": "5280a8763f1ac8b19d0faed7103bcc65fc27a86e",
+          "line": 71,
+          "exactExcerpt": ".insert({organization_id:org,contract_id:created.id,actor_id:session.user.id,action:\"CREATED\","
+        },
+        {
+          "path": "app/api/hr/employee-contracts/route.ts",
+          "blobSha": "5280a8763f1ac8b19d0faed7103bcc65fc27a86e",
+          "line": 72,
+          "exactExcerpt": "detail:{started_on:input.startDate,ended_on:input.endDate,job_title:input.jobTitle}});"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 29,
+          "exactExcerpt": "db.from(\"organization_member_permission_audit\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 30,
+          "exactExcerpt": ".select(\"target_user_id,actor_user_id,module,previous_view,previous_edit,new_view,new_edit,changed_at\")"
+        },
+        {
+          "path": "app/api/company/module-permissions/route.ts",
+          "blobSha": "7506356222f71fa27629cd6b6e26e84754dcf36f",
+          "line": 31,
+          "exactExcerpt": ".eq(\"organization_id\",org).order(\"changed_at\",{ascending:false}).limit(20)"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 911,
+      "question": "¿Cómo se revoca el acceso de un empleado que ya no trabaja aquí?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Active membership is checked for company context. 'Revoke' action in this route revokes an invitation, not an accepted employee's login; account offboarding/removal procedure not established.",
+      "sourceEvidence": [
+        {
+          "path": "lib/company-server.ts",
+          "blobSha": "43f5db283b12a460bdd1de2cbc73a23ba82ceb54",
+          "line": 5,
+          "exactExcerpt": "export async function companyContext(org:string){"
+        },
+        {
+          "path": "lib/company-server.ts",
+          "blobSha": "43f5db283b12a460bdd1de2cbc73a23ba82ceb54",
+          "line": 8,
+          "exactExcerpt": "const {data:membership,error}=await session.supabase.from('organization_memberships').select('role,can_brand').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();"
+        },
+        {
+          "path": "lib/company-server.ts",
+          "blobSha": "43f5db283b12a460bdd1de2cbc73a23ba82ceb54",
+          "line": 9,
+          "exactExcerpt": "const {data:company,error:companyError}=await session.supabase.from('organizations').select('id,name,logo_version,cover_version').eq('id',org).eq('active',true).maybeSingle();"
+        },
+        {
+          "path": "lib/company-server.ts",
+          "blobSha": "43f5db283b12a460bdd1de2cbc73a23ba82ceb54",
+          "line": 10,
+          "exactExcerpt": "if(error||companyError||!membership||!company)return null;"
+        },
+        {
+          "path": "app/api/company/manage/route.ts",
+          "blobSha": "8adeaf35a280182d189ff59083eaa8b718354d5a",
+          "line": 38,
+          "exactExcerpt": "if(!isUuid(org))return new Response(null,{status:400});"
+        },
+        {
+          "path": "app/api/company/manage/route.ts",
+          "blobSha": "8adeaf35a280182d189ff59083eaa8b718354d5a",
+          "line": 39,
+          "exactExcerpt": "if(!['invite','retry_invite'].includes(action)&&!await companyContext(org))return new Response(null,{status:403});"
+        },
+        {
+          "path": "app/api/company/manage/route.ts",
+          "blobSha": "8adeaf35a280182d189ff59083eaa8b718354d5a",
+          "line": 56,
+          "exactExcerpt": "if(action==='team')result=await admin.rpc('configure_company_team',{p_org:org,p_actor:session.user.id,p_team:nullable('team_id'),p_name:String(form.get('name')??'').trim(),p_user:nullable('user_id'),p_member:form.get('member')==='1',p_view:form.get('can_view')==='1',p_invite:form.get('can_invite')==='1'});"
+        },
+        {
+          "path": "app/api/company/manage/route.ts",
+          "blobSha": "8adeaf35a280182d189ff59083eaa8b718354d5a",
+          "line": 57,
+          "exactExcerpt": "else if(action==='revoke')result=await admin.rpc('revoke_company_invitation',{p_org:org,p_actor:session.user.id,p_invite:nullable('invitation_id')});"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 912,
+      "question": "¿Puedo limitar la descarga de información confidencial?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "File read has per-actor visibility restrictions and signed downloads; once the user is authorized no separate download-disabled privilege was demonstrated.",
+      "sourceEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 52,
+          "exactExcerpt": "export function canSeeFile(scope: Scope, actor: Actor, file: FileFacts): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 53,
+          "exactExcerpt": "if (isManagement(scope)) return true;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 54,
+          "exactExcerpt": "if (scope === \"SELF\") return file.visibility === \"EMPLOYEE_VISIBLE\" || file.uploadedBy === actor.userId;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 317,
+          "exactExcerpt": "export async function loadFile(a: Access, fileId: unknown) {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 320,
+          "exactExcerpt": ".eq(\"owner_user_id\", a.target.userId).eq(\"id\", fileId).is(\"deleted_at\", null).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 324,
+          "exactExcerpt": "if (!canSeeFile(a.scope, a.policyActor, facts)) return null;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 328,
+          "exactExcerpt": "/** URL firmada de vida corta (60 s) con la descarga registrada en bitácora. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 329,
+          "exactExcerpt": "export async function signedDownload(a: Access, fileId: unknown): Promise<{url: string} | Failure> {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 330,
+          "exactExcerpt": "const f = await loadFile(a, fileId);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 332,
+          "exactExcerpt": "const {data, error} = await a.actor.admin.storage.from(BUCKET).createSignedUrl(f.row.object_path, SIGNED_DOWNLOAD_SECONDS, {download: f.row.filename});"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 334,
+          "exactExcerpt": "await logActivity(a, \"DOWNLOADED\", {fileId: f.row.id});"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 913,
+      "question": "¿Quién puede autorizar el acceso de un tercero a los datos?",
+      "originalLane": "observed_nonresponsive_citation_needs_source_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "The public privacy notice describes providers but does not define a feature to authorize per-third-party access grants or approvers; distinguish processing agreements from per-user sharing.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 87,
+          "exactExcerpt": "<h2>Proveedores</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 89,
+          "exactExcerpt": "Garciloga utiliza proveedores tecnológicos para operar la plataforma. Entre ellos se"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 90,
+          "exactExcerpt": "encuentran Vercel para hosting y despliegue, Supabase para base de datos y autenticación,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 91,
+          "exactExcerpt": "y Stripe para procesamiento y administración de pagos. Resend podrá utilizarse para correo"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 92,
+          "exactExcerpt": "transaccional cuando el servicio de dominio y SMTP quede habilitado. El proveedor de IA"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 93,
+          "exactExcerpt": "solo tratará consultas cuando el Tutor IA sea habilitado. Estos proveedores procesan"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 94,
+          "exactExcerpt": "información conforme a la función técnica que prestan y a sus propias obligaciones de"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 98,
+          "exactExcerpt": "<h2>Transferencias y procesamiento técnico</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 100,
+          "exactExcerpt": "Algunos proveedores pueden procesar información en infraestructura ubicada fuera de"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 101,
+          "exactExcerpt": "México. Garciloga procura limitar los datos compartidos a lo necesario para prestar cada"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 102,
+          "exactExcerpt": "servicio y mantener controles de acceso adecuados."
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 914,
+      "question": "¿Cómo se gestionan los respaldos y la recuperación ante fallos?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Privacy text says recovery measures require ongoing review, but no verified backup schedule, restore drills, RPO/RTO or recovery runbook for the actual target environment was examined.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 81,
+          "exactExcerpt": "<h2>Marco de seguridad y privacidad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 85,
+          "exactExcerpt": "<p>Puedes solicitar revisión del tratamiento o ejercer los derechos aplicables mediante el contacto de privacidad. Revisaremos la identidad y la solicitud, sin pedir tu contraseña. Los controles, incidencias y medidas de recuperación deben revisarse de forma continua.</p>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 105,
+          "exactExcerpt": "<h2>Conservación y seguridad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 107,
+          "exactExcerpt": "Las categorías de datos tienen distintos plazos de conservación según su finalidad,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 108,
+          "exactExcerpt": "la relación contractual y las obligaciones legales aplicables. Se está verificando"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 109,
+          "exactExcerpt": "el inventario y la ejecución efectiva de borrado, anonimización y retención para"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 110,
+          "exactExcerpt": "documentos empresariales, expedientes de personas y registros de reclutamiento."
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 29,
+          "exactExcerpt": "<article className=\"card\"><h3>Acceso limitado</h3><p>Las funciones reales deben validar organización, roles y permisos, no solamente ocultar botones. La disponibilidad final requiere pruebas de seguridad por entorno.</p></article>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 37,
+          "exactExcerpt": "<p>Los derechos, responsabilidades y plazos aplicables se especifican en los documentos oficiales. No afirmamos certificaciones técnicas externas sin pruebas independientes.</p>"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 915,
+      "question": "¿Qué hago si sospecho de una filtración de información?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Privacy contact channel and authenticated privacy/support ticket pathway are published in code; no independently verified incident response SLA or emergency security hotline.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 28,
+          "exactExcerpt": "Correo de contacto y privacidad: <a href=\"mailto:codescerooficial@gmail.com\">codescerooficial@gmail.com</a><br />"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 85,
+          "exactExcerpt": "<p>Puedes solicitar revisión del tratamiento o ejercer los derechos aplicables mediante el contacto de privacidad. Revisaremos la identidad y la solicitud, sin pedir tu contraseña. Los controles, incidencias y medidas de recuperación deben revisarse de forma continua.</p>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 115,
+          "exactExcerpt": "<h2>Derechos de las personas usuarias</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 123,
+          "exactExcerpt": "la respuesta con ella. Para estas solicitudes puedes escribir a"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 124,
+          "exactExcerpt": "{\" \"}<a href=\"mailto:codescerooficial@gmail.com\">codescerooficial@gmail.com</a>."
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 127,
+          "exactExcerpt": "<p>Si ya tienes una cuenta, también puedes <PublicLink href=\"/privacy-requests\">registrar tu solicitud de privacidad</PublicLink> y consultar el seguimiento en tus tickets. Ese registro no elimina datos automáticamente ni sustituye la validación de identidad y conservación aplicable.</p>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 17,
+          "exactExcerpt": "<div><span className=\"pill\">PRIVACIDAD</span><h1>Mis solicitudes de privacidad</h1>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 18,
+          "exactExcerpt": "<p className=\"muted\">Solicita acceso, rectificación, cancelación u oposición al tratamiento de tus datos personales.</p></div>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 22,
+          "exactExcerpt": "Por tu seguridad no admitimos archivos ni fotografías en las solicitudes de privacidad."
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 26,
+          "exactExcerpt": "<h2>Crear una solicitud</h2>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 27,
+          "exactExcerpt": "<p>La solicitud se registrará como un caso privado de soporte asociado a tu cuenta."
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 30,
+          "exactExcerpt": "<form action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\""
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 33,
+          "exactExcerpt": "<input type=\"hidden\" name=\"category\" value=\"privacidad\"/>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 47,
+          "exactExcerpt": "<Button type=\"submit\">Enviar solicitud de privacidad</Button>"
+        },
+        {
+          "path": "app/privacy-requests/page.tsx",
+          "blobSha": "96a351f30547fd166d65b13f02f48e4bac95d498",
+          "line": 52,
+          "exactExcerpt": "<p>Consulta el estado y las respuestas desde <Link href=\"/help/tickets\">Mis casos de soporte</Link>."
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "line": 15,
+          "exactExcerpt": "\"cuenta\",\"aprendizaje\",\"facturacion\",\"tutor_ia\",\"certificado\",\"privacidad\",\"tecnico\",\"otro\","
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "line": 19,
+          "exactExcerpt": "if (!isTrustedBrowserRequest(req)) {"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "line": 27,
+          "exactExcerpt": "const rate = await consumeRateLimit(`support-ticket:${user.id}`, 5, 3600);"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "line": 50,
+          "exactExcerpt": "// Privacy/ARCO cases must never ingest screenshots or identifying documents in"
+        },
+        {
+          "path": "app/api/support/tickets/route.ts",
+          "blobSha": "bc54d534dd58b36db01b0fb396af0eaae8952c4e",
+          "line": 52,
+          "exactExcerpt": "if (category === \"privacidad\" && hasEvidence) {"
+        }
+      ],
+      "guideDraftInPr": true,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 917,
+      "question": "¿Puedo consultar dónde se alojan los datos de mi organización?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "The notice lists Vercel and Supabase and warns that some infrastructure may be outside Mexico; does not provide precise region or per-tenant residency.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 87,
+          "exactExcerpt": "<h2>Proveedores</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 89,
+          "exactExcerpt": "Garciloga utiliza proveedores tecnológicos para operar la plataforma. Entre ellos se"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 90,
+          "exactExcerpt": "encuentran Vercel para hosting y despliegue, Supabase para base de datos y autenticación,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 98,
+          "exactExcerpt": "<h2>Transferencias y procesamiento técnico</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 100,
+          "exactExcerpt": "Algunos proveedores pueden procesar información en infraestructura ubicada fuera de"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 101,
+          "exactExcerpt": "México. Garciloga procura limitar los datos compartidos a lo necesario para prestar cada"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 102,
+          "exactExcerpt": "servicio y mantener controles de acceso adecuados."
+        }
+      ],
+      "guideDraftInPr": true,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 919,
+      "question": "¿Cómo se protege un archivo médico o de identificación personal?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "The privacy notice recognizes sick-leave health evidence as sensitive and requires specific controls; archive server checks access but that is not a full medical-data module audit.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 53,
+          "exactExcerpt": "<h2>Información laboral, de asistencia y reclutamiento</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 55,
+          "exactExcerpt": "Cuando la organización tenga habilitados módulos correspondientes, podrían tratarse"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 56,
+          "exactExcerpt": "registros de entrada y salida, tiempo y ausencias, organigramas, historial laboral,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 57,
+          "exactExcerpt": "perfiles profesionales, currículums, vacantes, postulaciones y expedientes del personal."
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 58,
+          "exactExcerpt": "Los justificantes de incapacidad pueden incluir información especialmente delicada;"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 59,
+          "exactExcerpt": "su acceso, finalidad, conservación y tratamiento requieren controles específicos."
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 60,
+          "exactExcerpt": "La empresa que aporta los datos debe informar al personal y postulantes conforme"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 64,
+          "exactExcerpt": "El acceso a estas categorías se limita a los módulos contratados y permisos autorizados."
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 65,
+          "exactExcerpt": "Antes de habilitar tratamientos nuevos o sensibles se deben verificar sus bases jurídicas,"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 66,
+          "exactExcerpt": "avisos, retención y medidas técnicas; este aviso no los autoriza automáticamente."
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 37,
+          "exactExcerpt": "export async function documentsActor(req: Request | null, org: unknown, opts: {mutating: boolean; rate?: [string, number]}): Promise<{error: Response} | DocActor> {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 40,
+          "exactExcerpt": "const ctx = await companyContext(org);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 49,
+          "exactExcerpt": "const {data: me} = await admin.from(\"organization_memberships\").select(\"display_name\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 50,
+          "exactExcerpt": ".eq(\"organization_id\", org).eq(\"user_id\", ctx.user.id).eq(\"active\", true).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 58,
+          "exactExcerpt": "const {data: t, error} = await actor.admin.from(\"organization_memberships\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 59,
+          "exactExcerpt": ".select(\"user_id,display_name,reports_to,active\").eq(\"organization_id\", actor.org).eq(\"user_id\", targetUserId).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 64,
+          "exactExcerpt": "if (!canOpenArchive(scope)) return null;"
+        }
+      ],
+      "guideDraftInPr": false,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 920,
+      "question": "¿Qué información ofrece Garciloga para evaluar sus prácticas de seguridad?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Public Trust and Privacy pages disclose scope and ISO-reference limitations; no ISO certification or independently completed system-wide audit is claimed.",
+      "sourceEvidence": [
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 25,
+          "exactExcerpt": "<div className=\"public-actions\"><PublicLink className=\"btn accent\" href=\"/privacy\">Aviso de privacidad</PublicLink>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 29,
+          "exactExcerpt": "<article className=\"card\"><h3>Acceso limitado</h3><p>Las funciones reales deben validar organización, roles y permisos, no solamente ocultar botones. La disponibilidad final requiere pruebas de seguridad por entorno.</p></article>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 36,
+          "exactExcerpt": "<section className=\"gds-block card\"><h2>Documentos y atención</h2>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 37,
+          "exactExcerpt": "<p>Los derechos, responsabilidades y plazos aplicables se especifican en los documentos oficiales. No afirmamos certificaciones técnicas externas sin pruebas independientes.</p>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 39,
+          "exactExcerpt": "<PublicLink className=\"btn secondary\" href=\"/privacy\">Privacidad</PublicLink>"
+        },
+        {
+          "path": "app/(public)/confianza/page.tsx",
+          "blobSha": "f86329ee2d1e23895293a1eb9746c1e4bcb68861",
+          "line": 42,
+          "exactExcerpt": "<PublicLink className=\"btn secondary\" href=\"/contact\">Contacto</PublicLink>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 81,
+          "exactExcerpt": "<h2>Marco de seguridad y privacidad</h2>"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 82,
+          "exactExcerpt": "<p>Trabajamos en la adopción progresiva de controles tomando como referencia ISO/IEC 27001:2022 para la gestión de seguridad de la información, ISO/IEC 27002:2022 para controles de seguridad e ISO/IEC 27701:2025 para la gestión de privacidad. Esto describe nuestro marco de trabajo; Garciloga no anuncia una certificación ISO ni una auditoría indepen"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 83,
+          "exactExcerpt": "<p>Consideramos los principios y obligaciones del Reglamento General de Protección de Datos de la Unión Europea (GDPR/RGPD), cuando resulte aplicable por su ámbito territorial y el tratamiento realizado: finalidad y base jurídica, minimización, transparencia, conservación limitada, seguridad y atención de derechos. La aplicabilidad, los acuerdos co"
+        },
+        {
+          "path": "app/(public)/privacy/page.tsx",
+          "blobSha": "4a88488c47e33d877f181ce1d3bb5e0a08b36b0a",
+          "line": 84,
+          "exactExcerpt": "<p>Aplicamos sesiones verificadas, permisos en servidor y restricciones por organización y jerarquía para el avance de equipos. Un supervisor consulta a sus reportes directos; un gerente, a su rama; Dueño y Administrador, a la organización. El organigrama puede mostrar nombre, puesto y relaciones de otros miembros, sin sus resultados de aprendizaje"
+        }
+      ],
+      "guideDraftInPr": true,
+      "guidePublishedVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "nara-v66-frozen-initiative",
+  "schema": 1,
+  "origin": "assistant_authored_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 100
+      },
+      "replies": [],
+      "status": "awaiting_hypothesis",
+      "proposal": "review_missing_premise"
+    },
+    {
+      "id": "a2",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 100
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": false
+        }
+      ],
+      "status": "no_unresolved_effects",
+      "proposal": "review_conditional_result"
+    },
+    {
+      "id": "a3",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed",
+          "entryWithoutValidatedPresence"
+        ],
+        "budget": 100,
+        "maxRounds": 3,
+        "ttlMs": 100
+      },
+      "replies": [],
+      "status": "protected_unknowns_hold",
+      "proposal": "review_protected_limit"
+    },
+    {
+      "id": "a4",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 11,
+        "maxRounds": 3,
+        "ttlMs": 100
+      },
+      "replies": [],
+      "status": "budget_hold",
+      "proposal": "review_budget_limit"
+    },
+    {
+      "id": "a5",
+      "config": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "budget": 100,
+        "maxRounds": 1,
+        "ttlMs": 100
+      },
+      "replies": [
+        {
+          "key": "connectionFailed",
+          "value": true
+        }
+      ],
+      "status": "round_limit",
+      "proposal": "review_round_limit"
+    },
+    {
+      "id": "a6",
+      "config": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": false
+        },
+        "protectedKeys": [],
+        "budget": 3,
+        "maxRounds": 3,
+        "ttlMs": 100
+      },
+      "replies": [],
+      "status": "no_unresolved_effects",
+      "proposal": "review_conditional_result"
+    }
+  ],
+  "productionApproved": false
+}

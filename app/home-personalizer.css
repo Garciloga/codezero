@@ -1,0 +1,55 @@
+/* UX-04: local-only layout preferences for the existing Enfoque home. */
+html[data-design="vivo"] .gx-personalized-home{width:100%;min-width:0}
+html[data-design="vivo"] .gx-personalize-toolbar{
+  display:flex;justify-content:flex-end;align-items:center;
+  margin:0 0 clamp(14px,2vw,20px);min-width:0
+}
+html[data-design="vivo"] .gx-personalize-settings{position:relative;z-index:4;max-width:100%;color:var(--vivo-text)}
+html[data-design="vivo"] .gx-personalize-settings>summary{
+  list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:9px 16px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));
+  border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);
+  font-weight:650;font-size:.84rem;cursor:pointer;
+}
+.gx-personalize-settings>summary::-webkit-details-marker{display:none}
+.gx-personalize-settings>summary::before{content:"⚙";color:var(--vivo-primary);font-size:1.1rem}
+html[data-design="vivo"] .gx-personalize-settings[open]>summary{background:var(--vivo-soft)}
+html[data-design="vivo"] .gx-personalize-options{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;
+  width:min(315px,calc(100vw - 32px));padding:18px;
+  border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));
+  border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);
+  box-shadow:0 18px 52px rgba(0,0,0,.17);
+}
+html[data-design="vivo"] .gx-personalize-options fieldset{padding:0;border:0;margin:0;display:grid;gap:10px}
+html[data-design="vivo"] .gx-personalize-options legend{font-size:.88rem;font-weight:750;margin-bottom:10px}
+html[data-design="vivo"] .gx-personalize-options label{
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 4px;cursor:pointer;
+  font-weight:550;font-size:.9rem
+}
+html[data-design="vivo"] .gx-personalize-options input[type="checkbox"]{
+  width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--vivo-primary)
+}
+html[data-design="vivo"] .gx-personalize-options button{
+  min-height:44px;padding:8px 14px;border-radius:12px;
+  background:var(--vivo-soft);color:var(--vivo-text);
+  border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));
+  font:inherit;font-weight:650;cursor:pointer
+}
+html[data-design="vivo"] .gx-personalize-options p{margin:10px 0 0;color:var(--vivo-muted);font-size:.75rem;line-height:1.5}
+html[data-design="vivo"] .gx-personalized-home[data-home-progress="false"] .gx-progress,
+html[data-design="vivo"] .gx-personalized-home[data-home-quick-links="false"] .gx-destinations,
+html[data-design="vivo"] .gx-personalized-home[data-home-details="false"] .gx-details{display:none}
+html[data-design="vivo"] .gx-personalized-home[data-home-compact="true"] .gx-home{gap:16px}
+html[data-design="vivo"] .gx-personalized-home[data-home-compact="true"] .gx-home-layout{gap:12px}
+html[data-design="vivo"] .gx-personalized-home[data-home-compact="true"] .gx-mission{padding:clamp(18px,2.5vw,26px);gap:12px;border-radius:12px}
+html[data-design="vivo"] .gx-personalized-home[data-home-compact="true"] .gx-panel{padding:clamp(16px,2.5vw,22px);gap:14px;border-radius:12px}
+html[data-design="vivo"] .gx-personalized-home[data-home-compact="true"] .gx-destinations>a{padding:14px;gap:12px;border-radius:12px}
+html[data-design="vivo"] .gx-personalize-settings :is(summary,button,input):focus-visible{
+  outline:3px solid var(--vivo-primary);outline-offset:3px
+}
+@media(max-width:500px){
+  html[data-design="vivo"] .gx-personalize-toolbar{margin-bottom:12px}
+  html[data-design="vivo"] .gx-personalize-options{width:min(300px,calc(100vw - 24px))}
+}
+@media print{.gx-personalize-toolbar{display:none!important}}

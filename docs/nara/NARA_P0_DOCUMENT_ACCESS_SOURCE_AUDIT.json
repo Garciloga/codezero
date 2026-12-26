@@ -1,0 +1,1045 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-17",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Safe technical triage of 18 document-access P0 abstentions. No product, tenant, legal or independent certification.",
+  "sourceQueue": "docs/nara/NARA_ABSTENTION_REVIEW_QUEUE.json",
+  "total": 18,
+  "sourceFilesInspected": 7,
+  "sourceAnchors": 119,
+  "byClassification": {
+    "DOCUMENTED_PATH": 5,
+    "LIMITED_OR_DISTINCT_FLOW": 9,
+    "NOT_CONFIRMED": 4
+  },
+  "draftFaqIds": [
+    243,
+    245
+  ],
+  "testStatus": "NOT_RUN",
+  "livePublishedGuidesVerified": 0,
+  "independentlyCertified": 0,
+  "rows": [
+    {
+      "id": 242,
+      "question": "¿Qué tipos de documentos se pueden guardar en Garciloga?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "The generic archive accepts PDF,DOCX,XLSX,JPEG,PNG,HEIC; the HR contract archive has distinct stricter rules.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 86,
+          "exactExcerpt": "pdf: { mime: \"application/pdf\", ext: [\"pdf\"] },"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 87,
+          "exactExcerpt": "docx: { mime: \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", ext: [\"docx\"] },"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 88,
+          "exactExcerpt": "xlsx: { mime: \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\", ext: [\"xlsx\"] },"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 89,
+          "exactExcerpt": "jpeg: { mime: \"image/jpeg\", ext: [\"jpg\", \"jpeg\"] },"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 90,
+          "exactExcerpt": "png: { mime: \"image/png\", ext: [\"png\"] },"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 91,
+          "exactExcerpt": "heic: { mime: \"image/heic\", ext: [\"heic\", \"heif\"] },"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 22,
+          "exactExcerpt": "const ACCEPT = \".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif\";"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 192,
+          "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 194,
+          "exactExcerpt": "<span className={s.muted}>PDF, Word, Excel, JPG, PNG o HEIC · hasta {fmtSize(can.maxUploadBytes)}</span>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 243,
+      "question": "¿Cuál es el tamaño máximo permitido por archivo?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Generic archive upload is capped at 10 MB for employees and 50 MB for management by uploader role; not universal file limits.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 20,
+          "exactExcerpt": "export const EMPLOYEE_MAX_BYTES = 10 * MB;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 21,
+          "exactExcerpt": "export const MANAGEMENT_MAX_BYTES = 50 * MB;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 79,
+          "exactExcerpt": "export function maxUploadBytes(role: MemberRole): number {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 80,
+          "exactExcerpt": "return uploaderRole(role) === \"EMPLOYEE\" ? EMPLOYEE_MAX_BYTES : MANAGEMENT_MAX_BYTES;"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 194,
+          "exactExcerpt": "<span className={s.muted}>PDF, Word, Excel, JPG, PNG o HEIC · hasta {fmtSize(can.maxUploadBytes)}</span>"
+        }
+      ],
+      "guideDraftedInPr": true,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 244,
+      "question": "¿Puedo cargar un PDF o una fotografía desde Android?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Browser file input accepts PDF and image types, but native Android file picking and end-to-end upload were not verified.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 22,
+          "exactExcerpt": "const ACCEPT = \".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.heic,.heif\";"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 192,
+          "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 193,
+          "exactExcerpt": "<label htmlFor=\"doc-upload\" className={s.uploadBtn} aria-disabled={busy}><Upload size={18}/> {busy ? \"Subiendo…\" : \"Subir documentos\"}</label>"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 238,
+          "exactExcerpt": "export async function prepareUpload(a: Access, input: {filename: unknown; size: unknown; folderId?: unknown; visibility?: unknown; note?: unknown}): Promise<"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 244,
+          "exactExcerpt": "if (!declaredMime || !ALLOWED_MIME_TYPES.includes(declaredMime)) return fail(\"UNSUPPORTED_FILE\", 415);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 248,
+          "exactExcerpt": "if (size > cap) return fail(\"FILE_TOO_LARGE\", 413);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 245,
+      "question": "¿Cómo se organizan documentos por empleado?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "Documents are organized per employee archive, with management access scoped to same organization and direct reports for managers.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "line": 13,
+          "exactExcerpt": "/** Archiveros del equipo: admin ve toda la empresa; team leader solo su equipo directo. */"
+        },
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "line": 27,
+          "exactExcerpt": "<h1>Archiveros del equipo</h1>"
+        },
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "line": 28,
+          "exactExcerpt": "<p className={s.lead}>{ctx.isAdmin ? \"Toda la empresa.\" : \"Tu equipo directo.\"} Abre el archivero de una persona para subir documentos, crear carpetas y elegir qué ve ella.</p>"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 437,
+          "exactExcerpt": "/** Personas cuyo archivero puede abrir el actor: admin = toda la empresa activa; team leader = equipo directo. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 439,
+          "exactExcerpt": "const isAdmin = actor.role === \"owner\" || actor.role === \"admin\", isLeader = actor.role === \"manager\" || actor.role === \"supervisor\";"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 441,
+          "exactExcerpt": "let q = actor.admin.from(\"organization_memberships\").select(\"user_id,display_name,role\").eq(\"organization_id\", actor.org).eq(\"active\", true).neq(\"user_id\", actor.userId);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 442,
+          "exactExcerpt": "if (!isAdmin) q = q.eq(\"reports_to\", actor.userId);"
+        }
+      ],
+      "guideDraftedInPr": true,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 246,
+      "question": "¿Puedo crear categorías para contratos, identificaciones y constancias?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "There are folders and suggested names; independent document-category taxonomy editor was not proven.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 160,
+          "exactExcerpt": "export const SUGGESTED_FOLDERS = [\"Personales\", \"Contratos y laboral\", \"Nómina\", \"Incapacidades y permisos\", \"Capacitación\"] as const;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 181,
+          "exactExcerpt": "export async function createFolder(a: Access, input: {name: unknown; parentId?: unknown}): Promise<{id: string} | Failure> {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 184,
+          "exactExcerpt": "if (!name) return fail(\"INVALID_NAME\", 422);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 191,
+          "exactExcerpt": "organization_id: a.actor.org, owner_user_id: a.target.userId, parent_id: parent.id, name, created_by: a.actor.userId,"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 248,
+      "question": "¿Cómo comparto un archivo únicamente con mi responsable?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Only EMPLOYEE_VISIBLE / MANAGEMENT_ONLY visibility is modeled; a per-file share to one named manager is not established.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 14,
+          "exactExcerpt": "export type Visibility = \"EMPLOYEE_VISIBLE\" | \"MANAGEMENT_ONLY\";"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 52,
+          "exactExcerpt": "export function canSeeFile(scope: Scope, actor: Actor, file: FileFacts): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 53,
+          "exactExcerpt": "if (isManagement(scope)) return true;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 54,
+          "exactExcerpt": "if (scope === \"SELF\") return file.visibility === \"EMPLOYEE_VISIBLE\" || file.uploadedBy === actor.userId;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 73,
+          "exactExcerpt": "export function initialVisibility(scope: Scope, requested?: Visibility | null): Visibility {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 75,
+          "exactExcerpt": "return requested === \"EMPLOYEE_VISIBLE\" ? \"EMPLOYEE_VISIBLE\" : \"MANAGEMENT_ONLY\";"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 249,
+      "question": "¿Puedo reemplazar un archivo sin perder su historial?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "New uploads create unique objects and DB rows, but version-controlled replacement preserving prior file history was not established.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 254,
+          "exactExcerpt": "const id = randomUUID();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 255,
+          "exactExcerpt": "const path = objectPathFor(a.actor.org, a.target.userId, id);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 303,
+          "exactExcerpt": "const {data: file, error} = await a.actor.admin.from(\"emp_doc_files\").insert({"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 304,
+          "exactExcerpt": "id: p.id, organization_id: a.actor.org, owner_user_id: a.target.userId, folder_id: folder.id, object_path: p.object_path,"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 305,
+          "exactExcerpt": "filename: p.filename, mime_type: ALLOWED[kind].mime, byte_size: bytes.length, sha256: sha, uploaded_by: a.actor.userId,"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 250,
+      "question": "¿Cómo descargo un comprobante que subí anteriormente?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "A user can download an accessible file; signed URLs expire after 60s and download requests are audited, subject to actor/visibility.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 173,
+          "exactExcerpt": "<a className={s.fileName} href={\"/api/v1/documents/\" + f.id + \"?organizationId=\" + encodeURIComponent(org) + \"&userId=\" + encodeURIComponent(owner.userId)}>{f.filename}</a>"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 181,
+          "exactExcerpt": "<a className={s.iconBtn} aria-label={\"Descargar \" + f.filename} href={\"/api/v1/documents/\" + f.id + \"?organizationId=\" + encodeURIComponent(org) + \"&userId=\" + encodeURIComponent(owner.userId)}><Download size={16}/></a>"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 328,
+          "exactExcerpt": "/** URL firmada de vida corta (60 s) con la descarga registrada en bitácora. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 329,
+          "exactExcerpt": "export async function signedDownload(a: Access, fileId: unknown): Promise<{url: string} | Failure> {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 330,
+          "exactExcerpt": "const f = await loadFile(a, fileId);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 331,
+          "exactExcerpt": "if (!f) return fail(\"NOT_FOUND\", 404);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 332,
+          "exactExcerpt": "const {data, error} = await a.actor.admin.storage.from(BUCKET).createSignedUrl(f.row.object_path, SIGNED_DOWNLOAD_SECONDS, {download: f.row.filename});"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 333,
+          "exactExcerpt": "if (error || !data?.signedUrl) return fail(\"DOCUMENT_UNAVAILABLE\", 503);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 334,
+          "exactExcerpt": "await logActivity(a, \"DOWNLOADED\", {fileId: f.row.id});"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 251,
+      "question": "¿Puedo marcar documentos como pendientes de revisión?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Signature requests have statuses; there is no demonstrated generic document-approval pending-review toggle.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 16,
+          "exactExcerpt": "export type SignatureKind = \"ACKNOWLEDGE\" | \"SIGN\";"
+        },
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 17,
+          "exactExcerpt": "export type SignatureStatus = \"PENDING\" | \"COMPLETED\" | \"CANCELLED\" | \"DECLINED\";"
+        },
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 31,
+          "exactExcerpt": "export function canRequestSignature(scope: Scope, actorUserId: string, ownerUserId: string): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 40,
+          "exactExcerpt": "return scope !== \"NONE\" && actorUserId === signerUserId;"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "line": 18,
+          "exactExcerpt": "SIGNATURE_REQUESTED: \"Pidió un acuse o una firma\", SIGNATURE_CANCELLED: \"Canceló una solicitud de firma\", SIGNATURE_DECLINED: \"Rechazó un acuse o una firma\", SIGNED: \"Firmó un documento\", ACKNOWLEDGED: \"Confirmó recibo de un documento\","
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 252,
+      "question": "¿Cómo sé si un archivo fue rechazado y por qué?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Generic archive UI displays signature completion/cancellation and the signer declining with a reason; generic file rejection with reviewer reason was not established.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 16,
+          "exactExcerpt": "export type SignatureKind = \"ACKNOWLEDGE\" | \"SIGN\";"
+        },
+        {
+          "path": "lib/employee-documents/signatures-policy.ts",
+          "blobSha": "1874b842b1adb9e7953313cad08194bf3c17e821",
+          "line": 17,
+          "exactExcerpt": "export type SignatureStatus = \"PENDING\" | \"COMPLETED\" | \"CANCELLED\" | \"DECLINED\";"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 13,
+          "exactExcerpt": "FILE_TOO_LARGE: \"El archivo supera el tamaño permitido para tu rol.\", UNSUPPORTED_FILE: \"Solo se aceptan PDF, Word, Excel, JPG, PNG o HEIC.\","
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 14,
+          "exactExcerpt": "EMPTY_FILE: \"El archivo está vacío.\", FORBIDDEN: \"No tienes permiso para esta acción.\", NOT_FOUND: \"No encontramos ese elemento.\","
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 253,
+      "question": "¿Es posible solicitar documentos faltantes a varios empleados?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "NOT_CONFIRMED",
+      "finding": "Document batch endpoint changes visibility for up to 100 docs of ONE employee, not bulk document requests to many employees.",
+      "codeEvidence": [
+        {
+          "path": "app/api/v1/documents/batch/route.ts",
+          "blobSha": "967975450f87838fbbd6ef29f1700a4bef354e0a",
+          "line": 6,
+          "exactExcerpt": "* POST /api/v1/documents/batch — publica u oculta hasta 100 documentos de UNA persona."
+        },
+        {
+          "path": "app/api/v1/documents/batch/route.ts",
+          "blobSha": "967975450f87838fbbd6ef29f1700a4bef354e0a",
+          "line": 7,
+          "exactExcerpt": "* {organizationId, userId, fileIds:[…], visibility:\"EMPLOYEE_VISIBLE\"|\"MANAGEMENT_ONLY\"}"
+        },
+        {
+          "path": "app/api/v1/documents/batch/route.ts",
+          "blobSha": "967975450f87838fbbd6ef29f1700a4bef354e0a",
+          "line": 12,
+          "exactExcerpt": "const a = await routeAccess(req, body.organizationId, body.userId, {mutating: true, rate: [\"emp-docs-batch\", 60]});"
+        },
+        {
+          "path": "app/api/v1/documents/batch/route.ts",
+          "blobSha": "967975450f87838fbbd6ef29f1700a4bef354e0a",
+          "line": 14,
+          "exactExcerpt": "const r = await setVisibilityBatch(a, body.fileIds, body.visibility);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 395,
+          "exactExcerpt": "/** Publicar u ocultar varios documentos de la MISMA persona. Hasta 100 por llamada. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 399,
+          "exactExcerpt": "if (!Array.isArray(fileIds) || fileIds.length < 1 || fileIds.length > 100 || !fileIds.every(isUuid)) return fail(\"INVALID_SELECTION\", 422);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 401,
+          "exactExcerpt": "const {data, error} = await a.actor.admin.from(\"emp_doc_files\").select(\"id,visibility\").eq(\"organization_id\", a.actor.org)"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 402,
+          "exactExcerpt": ".eq(\"owner_user_id\", a.target.userId).in(\"id\", ids).is(\"deleted_at\", null);"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 254,
+      "question": "¿Puedo configurar fechas de vencimiento de documentos?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "File record includes expires_on and team summary reads it, but an edit control for expiration date was not found in the archive edit payload.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 72,
+          "exactExcerpt": "expires_on: string | null; created_at: string;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 82,
+          "exactExcerpt": "const FILE_COLUMNS = \"id,folder_id,filename,mime_type,byte_size,uploaded_by,uploaded_by_role,visibility,locked,note,expires_on,created_at\";"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 447,
+          "exactExcerpt": "const {data: files, error: filesError} = await actor.admin.from(\"emp_doc_files\").select(\"owner_user_id,visibility,expires_on\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 451,
+          "exactExcerpt": "const soon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 457,
+          "exactExcerpt": "if (f.expires_on && String(f.expires_on) <= soon) s.expiring++;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 338,
+          "exactExcerpt": "export type FilePatch = {visibility?: unknown; locked?: unknown; folderId?: unknown; filename?: unknown; note?: unknown};"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 255,
+      "question": "¿Cómo recibo alertas de identificaciones próximas a vencer?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Team archive computes expiring counts, but automated notification for ID document expiration was not verified.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 447,
+          "exactExcerpt": "const {data: files, error: filesError} = await actor.admin.from(\"emp_doc_files\").select(\"owner_user_id,visibility,expires_on\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 451,
+          "exactExcerpt": "const soon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 452,
+          "exactExcerpt": "const stats = new Map<string, {total: number; managementOnly: number; expiring: number}>();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 457,
+          "exactExcerpt": "if (f.expires_on && String(f.expires_on) <= soon) s.expiring++;"
+        },
+        {
+          "path": "app/documentos/equipo/page.tsx",
+          "blobSha": "6ac222e8c7f24b6b44d138f9f1a235f48ffcab9d",
+          "line": 48,
+          "exactExcerpt": "{p.managementOnly > 0 && <span className={s.pillHidden}>{p.managementOnly} solo gestión</span>}"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 256,
+      "question": "¿Qué hago si una carga se interrumpe a mitad del proceso?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "UI displays upload errors; pending upload has expiry and requires completion. No automatic resume guarantee after interruption.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 60,
+          "exactExcerpt": "const prep = await call(\"/api/v1/documents/upload\", \"POST\", {action: \"prepare\", filename: file.name, size: file.size, folderId: current,"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 62,
+          "exactExcerpt": "if (!prep.ok) { setStatus({kind: \"error\", text: file.name + \": \" + say(prep.data.error)}); continue; }"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 63,
+          "exactExcerpt": "const put = await fetch(prep.data.signedUrl, {method: \"PUT\", headers: {\"Content-Type\": prep.data.contentType, \"x-upsert\": \"false\"}, body: file});"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 64,
+          "exactExcerpt": "if (!put.ok) { setStatus({kind: \"error\", text: file.name + \": no pudimos subir el archivo.\"}); continue; }"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 65,
+          "exactExcerpt": "const fin = await call(\"/api/v1/documents/upload\", \"POST\", {action: \"complete\", pendingId: prep.data.pendingId});"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 66,
+          "exactExcerpt": "if (!fin.ok) { setStatus({kind: \"error\", text: file.name + \": \" + say(fin.data.error)}); continue; }"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 237,
+          "exactExcerpt": "/** Paso 1: valida y emite una URL firmada de subida (un solo uso) + registro pendiente de 30 minutos. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 281,
+          "exactExcerpt": "// Solo quien preparó la subida puede completarla, y solo para el archivero para el que se preparó."
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 287,
+          "exactExcerpt": "if (Date.parse(String(p.expires_at)) < Date.now()) { await discard(); return fail(\"UPLOAD_EXPIRED\", 410); }"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 257,
+      "question": "¿Puedo borrar un documento que cargué por error?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "DOCUMENTED_PATH",
+      "finding": "A user can delete own unlocked uploaded files, except files with signatures; operation is a soft delete, with management rules.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 67,
+          "exactExcerpt": "export function canDeleteFile(scope: Scope, actor: Actor, file: FileFacts): boolean {"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 68,
+          "exactExcerpt": "if (isManagement(scope)) return true;"
+        },
+        {
+          "path": "lib/employee-documents/policy.ts",
+          "blobSha": "85cd13f20294833652ac9e7513f1b00d8348e511",
+          "line": 69,
+          "exactExcerpt": "return scope === \"SELF\" && file.uploadedBy === actor.userId && !file.locked;"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 416,
+          "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 418,
+          "exactExcerpt": "const f = await loadFile(a, fileId);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 420,
+          "exactExcerpt": "if (!canDeleteFile(a.scope, a.policyActor, f.facts)) return fail(f.facts.locked ? \"DOCUMENT_LOCKED\" : \"FORBIDDEN\", 403);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 421,
+          "exactExcerpt": "// Un documento con solicitud de firma (pendiente o resuelta) es evidencia: no se elimina, ni siquiera por gestión."
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 422,
+          "exactExcerpt": "const {count, error: sigError} = await a.actor.admin.from(\"emp_doc_signature_requests\").select(\"id\", {count: \"exact\", head: true})"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 423,
+          "exactExcerpt": ".eq(\"organization_id\", a.actor.org).eq(\"file_id\", f.row.id).in(\"status\", [\"PENDING\", \"COMPLETED\", \"DECLINED\"]);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 425,
+          "exactExcerpt": "if ((count ?? 0) > 0) return fail(\"DOCUMENT_HAS_SIGNATURES\", 409);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 426,
+          "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 429,
+          "exactExcerpt": "await logActivity(a, \"DELETED\", {fileId: f.row.id}, {filename: f.row.filename});"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 258,
+      "question": "¿Se pueden subir archivos en lote para todo un departamento?",
+      "originalLane": "possible_existing_guide_needs_semantic_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "The UI accepts multiple file selection in one personal archive; no department-wide mass upload operation was established.",
+      "codeEvidence": [
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 55,
+          "exactExcerpt": "const upload = (list: FileList | null) => run(async () => {"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 58,
+          "exactExcerpt": "for (const file of Array.from(list)) {"
+        },
+        {
+          "path": "app/documentos/archive-client.tsx",
+          "blobSha": "c53514481be510a108bc78634401a20be78d8626",
+          "line": 192,
+          "exactExcerpt": "<input ref={input} id=\"doc-upload\" type=\"file\" multiple accept={ACCEPT} className={s.srOnly} onChange={e => upload(e.target.files)} disabled={busy}/>"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 255,
+          "exactExcerpt": "const path = objectPathFor(a.actor.org, a.target.userId, id);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 304,
+          "exactExcerpt": "id: p.id, organization_id: a.actor.org, owner_user_id: a.target.userId, folder_id: folder.id, object_path: p.object_path,"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 259,
+      "question": "¿Existe un registro de quién abrió o descargó un documento?",
+      "originalLane": "observed_nonresponsive_citation_needs_source_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Logs include DOWNLOADED events, but no proof of every OPEN/view event. Download request logging alone is not evidence of actual file reading.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 139,
+          "exactExcerpt": "export type ActionName = \"UPLOADED\" | \"DOWNLOADED\" | \"VISIBILITY_CHANGED\" | \"LOCKED\" | \"UNLOCKED\" | \"MOVED\" | \"RENAMED\" | \"DELETED\" | \"FOLDER_CREATED\" | \"FOLDER_RENAMED\" | \"FOLDER_ARCHIVED\""
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 141,
+          "exactExcerpt": "export async function logActivity(a: Access, action: ActionName, ids: {fileId?: string; folderId?: string}, detail: Record<string, unknown> = {}) {"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 143,
+          "exactExcerpt": "organization_id: a.actor.org, owner_user_id: a.target.userId, actor_id: a.actor.userId, actor_role: a.actor.role,"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 328,
+          "exactExcerpt": "/** URL firmada de vida corta (60 s) con la descarga registrada en bitácora. */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 334,
+          "exactExcerpt": "await logActivity(a, \"DOWNLOADED\", {fileId: f.row.id});"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "line": 15,
+          "exactExcerpt": "UPLOADED: \"Subió un documento\", DOWNLOADED: \"Descargó un documento\", VISIBILITY_CHANGED: \"Cambió la visibilidad\", LOCKED: \"Bloqueó un documento\","
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "line": 55,
+          "exactExcerpt": ": <ul className={s.log}>{activity.map(a => <li key={a.id}>"
+        },
+        {
+          "path": "app/documentos/persona/[userId]/page.tsx",
+          "blobSha": "cbb544128b314d87d17f428e459a9aeae65f0fdc",
+          "line": 57,
+          "exactExcerpt": "<small><span translate=\"no\">{a.actorName}</span> · {new Date(a.created_at).toLocaleString(LANGUAGE_TAGS[locale], {dateStyle: \"medium\", timeStyle: \"short\", timeZone: \"America/Mexico_City\"})}</small>"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    },
+    {
+      "id": 260,
+      "question": "¿Cómo se protegen los documentos después de que un empleado se da de baja?",
+      "originalLane": "no_matching_public_guide_needs_product_audit",
+      "codeClassification": "LIMITED_OR_DISTINCT_FLOW",
+      "finding": "Access requires active org membership and archive excludes soft-deleted files; data lifecycle after employee separation needs explicit retention/ACL verification.",
+      "codeEvidence": [
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 40,
+          "exactExcerpt": "const ctx = await companyContext(org);"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 49,
+          "exactExcerpt": "const {data: me} = await admin.from(\"organization_memberships\").select(\"display_name\")"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 50,
+          "exactExcerpt": ".eq(\"organization_id\", org).eq(\"user_id\", ctx.user.id).eq(\"active\", true).maybeSingle();"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 109,
+          "exactExcerpt": "actor.admin.from(\"emp_doc_files\").select(FILE_COLUMNS).eq(\"organization_id\", actor.org)"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 416,
+          "exactExcerpt": "/** Borrado lógico. El objeto físico se conserva según la política de retención (1 año tras la baja de la cuenta). */"
+        },
+        {
+          "path": "lib/employee-documents/server.ts",
+          "blobSha": "d96a765b9d812df70f30ee1b8efae6f91a8ef872",
+          "line": 426,
+          "exactExcerpt": "const {error} = await a.actor.admin.from(\"emp_doc_files\").update({deleted_at: new Date().toISOString(), deleted_by: a.actor.userId})"
+        }
+      ],
+      "guideDraftedInPr": false,
+      "publishedGuideVerified": false,
+      "authenticatedFlowVerified": false,
+      "tenantIsolationVerified": false,
+      "independentHumanReviewed": false,
+      "independentReviewers": [],
+      "decision": null,
+      "certified": false
+    }
+  ]
+}

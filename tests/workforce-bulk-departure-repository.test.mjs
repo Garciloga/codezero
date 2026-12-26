@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {commitAtomicBulkDeparture} from '../lib/workforce/bulk-departure-repository.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const request={organizationId:id(1),actorId:id(2),requestId:id(3),expectedUsed:860,rows:[{target_id:id(4),reason:'left_company',expected_activated_at:null}]};
+const receipt={status:'COMPLETED',request_id:id(3),used_before:860,used_after:859,rows:[{target_id:id(4),status:'APPLIED'}]};
+const db=data=>({rpc:async(name,params)=>{assert.equal(name,'company_execute_bulk_departures');assert.equal(params.p_request,id(3));assert.equal(params.p_rows[0].target_id,id(4));return {data,error:null};}});
+test('committed receipt confirms actual usage',async()=>assert.equal((await commitAtomicBulkDeparture(db(receipt),request)).usedAfter,859));
+test('invalid, duplicate, own or unversioned targets never execute',async()=>{let calls=0;const x={rpc:async()=>{calls++;}};for(const rows of [[request.rows[0],request.rows[0]],[{...request.rows[0],target_id:id(2)}],[{target_id:id(4),reason:'left_company'}]])assert.equal((await commitAtomicBulkDeparture(x,{...request,rows})).status,'REJECTED');assert.equal(calls,0);});
+test('known SQL rejection is distinct from ambiguous error',async()=>{const x=error=>({rpc:async()=>({error})});assert.equal((await commitAtomicBulkDeparture(x({code:'P0001',message:'SEAT_USAGE_CHANGED'}),request)).status,'REJECTED');assert.deepEqual(await commitAtomicBulkDeparture(x({code:'P0001',message:'ATTENDANCE_SESSION_OPEN'}),request),{status:'REJECTED',reason:'ATTENDANCE_SESSION_OPEN'});assert.equal((await commitAtomicBulkDeparture(x({code:'57014',message:'timeout'}),request)).status,'UNKNOWN');});
+test('unexpected receipt cannot certify completion',async()=>{for(const data of [{...receipt,request_id:id(9)},{...receipt,rows:[]},{...receipt,used_before:859}])assert.equal((await commitAtomicBulkDeparture(db(data),request)).status,'UNKNOWN');});
+test('transport failure requires reconciliation',async()=>assert.equal((await commitAtomicBulkDeparture({rpc:async()=>{throw Error('network');}},request)).reason,'RECONCILE_REQUEST_ID'));

@@ -1,0 +1,89 @@
+{
+  "asOf": "2026-11-03T11:29:53.265197+00:00",
+  "applicationSha": "9d373ffc5fd2cecab564b8a474a7da5be467d7c9",
+  "coreSha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+  "certified": false,
+  "executed": [
+    {
+      "command": "npm run test:talent:live",
+      "status": "PASS",
+      "tests": 9,
+      "artifact": "reports/talent-live/live-tests.log",
+      "scope": "synthetic SDK signatures, consent/authority/paid receipts and quotas on disposable SQL fixtures, complete local schema rollback"
+    },
+    {
+      "command": "node scripts/talent-integration-12-checks.mjs",
+      "status": "PASS",
+      "suites": 28,
+      "artifact": "reports/talent-live/regressions/results.json",
+      "scope": "integrated module regression fixtures, not hosted E2E"
+    },
+    {
+      "command": "npm run test:talent:finance",
+      "status": "PASS",
+      "artifact": "reports/talent-live/finance-tests.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "artifact": "reports/talent-live/typecheck.log"
+    },
+    {
+      "command": "next build --webpack (TALENT_ENABLED=0, QA placeholder public key, heap 4096 MB, 2 CPUs)",
+      "status": "PASS",
+      "artifact": "reports/talent-live/build.log",
+      "scope": "complete optimized build; final source includes anonymous pricing fix, final types checked by Next"
+    },
+    {
+      "command": "npm run test:talent:integration:e2e",
+      "status": "PASS",
+      "tests": 9,
+      "skipped": 0,
+      "artifact": "reports/talent-live/next-disabled.json",
+      "scope": "actual optimized Next local handlers with global OFF; no hosted Auth/Stripe"
+    },
+    {
+      "command": "local optimized anonymous GET plans / POST checkout",
+      "status": "PASS",
+      "artifact": "reports/talent-live/public-http.json"
+    },
+    {
+      "command": "Supabase QA apply_migration + privileges readback",
+      "status": "PASS",
+      "project": "lfbviwinvgcydgcpfezp",
+      "scope": "hosted SQL/schema verification; no authenticated browser E2E or seeded member/flag rows"
+    },
+    {
+      "command": "Stripe live products/prices readback",
+      "status": "PASS",
+      "prices": 12,
+      "artifact": "reports/talent-live/resources.json"
+    },
+    {
+      "command": "Supabase production schema adoption",
+      "status": "BLOCKED",
+      "scope": "automatic approval rejected twice; no schema applied"
+    },
+    {
+      "command": "Stripe Tax live readiness",
+      "status": "BLOCKED",
+      "scope": "head_office missing; no active tax registrations; no calculation verified"
+    }
+  ],
+  "hostedE2E": "BLOCKED",
+  "newRealCharges": 0,
+  "productionFlagsChanged": false,
+  "productionDeployed": false,
+  "limits": [
+    "Live catalog and portal exist; runtime code remains in PR 475, no final activation.",
+    "Fiscal registrations are merchant decisions; no automatic legal registration or manual IVA applied.",
+    "Initial core test receipt predates only the anonymous pricing fix; final complete build uses applicationSha.",
+    "Invoices for manual Talent projects/headhunting remain TEST and are blocked from the live subscription mode."
+  ],
+  "taxThresholdMonitoring": {
+    "computed_at": null,
+    "locations": [],
+    "unattributed_locations": [],
+    "note": "No computation timestamp or jurisdiction results returned; no tax obligation inferred."
+  }
+}

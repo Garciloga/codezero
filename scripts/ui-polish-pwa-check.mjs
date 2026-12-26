@@ -1,0 +1,45 @@
+import {chromium,expect} from "@playwright/test";
+import fs from "node:fs/promises";
+const base="http://127.0.0.1:3295";
+await fs.mkdir("reports/ui-polish-v2/after",{recursive:true});
+const browser=await chromium.launch();
+const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:"light"});
+const page=await context.newPage();
+await page.goto(base+"/offline",{waitUntil:"networkidle"});
+const manifest=await (await page.request.get(base+"/manifest.webmanifest")).json();
+expect(manifest.background_color.toUpperCase()).toBe("#FFFEFB");
+expect(manifest.icons.some(i=>i.purpose?.includes("maskable"))).toBe(true);
+for(const icon of manifest.icons)expect((await page.request.get(base+icon.src)).ok()).toBe(true);
+const startup=await page.locator('link[rel="apple-touch-startup-image"]').evaluateAll(els=>els.map(el=>el.getAttribute("href")));
+expect(startup).toHaveLength(5);
+for(const path of startup)expect((await page.request.get(base+path)).ok()).toBe(true);
+await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+await page.reload({waitUntil:"networkidle"});
+const cachedPaths=await page.evaluate(async()=>{
+ const urls=[];for(const name of await caches.keys())for(const request of await (await caches.open(name)).keys())urls.push(new URL(request.url).pathname);
+ return urls;
+});
+expect(cachedPaths.every(p=>p==="/offline"||p.startsWith("/_next/static/")||["/icon-192.png","/icon-512.png","/icon-maskable-512.png"].includes(p))).toBe(true);
+await context.setOffline(true);
+await page.goto(base+"/pricing");
+await expect(page.getByRole("heading",{name:"Sin conexión",exact:true})).toBeVisible();
+await page.screenshot({path:"reports/ui-polish-v2/after/chromium-offline-fallback-390.jpg",type:"jpeg",quality:75,fullPage:true});
+await context.setOffline(false);
+await page.getByRole("link",{name:"Reintentar",exact:true}).click();
+await expect(page).toHaveURL(/\/login(?:\?|$)/);
+await context.close();
+const locales=[];
+for(const [locale,tag]of [["en","en"],["pt","pt-BR"],["fr","fr"]]){
+ const c=await browser.newContext({viewport:{width:390,height:844}});
+ await c.addCookies([{name:"codezero_locale",value:locale,url:base}]);
+ const p=await c.newPage();await p.goto(base+"/offline");
+ await expect(p.locator("html")).toHaveAttribute("lang",tag);
+ await expect(p.locator(".ds-state")).not.toContainText("No hay conexión a internet.");
+ await expect(p.locator("h1")).not.toHaveText("Sin conexión");
+ locales.push({locale,heading:await p.locator("h1").innerText()});await c.close();
+}
+await browser.close();
+const result={icons:manifest.icons.length,startupImages:startup.length,cachePaths:cachedPaths,offlineFallback:true,retryToLogin:true,locales};
+await fs.writeFile("reports/ui-polish-v2/after/pwa-check.json",JSON.stringify(result,null,2));
+console.log(JSON.stringify(result));

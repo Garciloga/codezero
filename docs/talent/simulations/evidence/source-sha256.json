@@ -1,0 +1,23 @@
+{
+  "baseCommit": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+  "sources": {
+    ".github/workflows/talent-simulations-qa.yml": "c007d5bb24830b88be053c436006915f2a6bf95b638239c4313d3136585a2294",
+    "app/api/talent/simulations/route.ts": "65cff5d63787fbace9343bb5a752943a178bdc5e61b0d161446c7778bf58b8e1",
+    "app/talent/simulaciones/page.tsx": "ecac5719f666eddd907c79a2d48b2bd23e08ba191d29190174b3dccd6cba5d30",
+    "app/talent/simulaciones/studio.module.css": "f94bbdcc1cfe3e6785424af8b39fc57b98d81a4117bc7e9044ba056a49b7553e",
+    "app/talent/simulaciones/studio.tsx": "9c741da4bc9eb41ecaf5e2a09de180a7dd6af944d7b0d70237e6982128e26b8b",
+    "lib/talent/simulations/adapter.ts": "994acc26e59151da454fa89b55c62d0da09e2b6d04a43789b3029dd8c33c5234",
+    "lib/talent/simulations/catalog.ts": "83b0785f92b8a51688212c79fae9aae4ac8820173ed85c570ceb51fd073de12d",
+    "lib/talent/simulations/evidence.ts": "4ff0166c81288cf98aef548a8a66fd0d15c32acb188fc95929d44206ef2bf4c9",
+    "lib/talent/simulations/rubric.ts": "b12d3908aa0beaf0fd4b8f9660a5ae555f9ccf1d6d66900df6e861f80d9162d0",
+    "lib/talent/simulations/server.ts": "8baf62153538d31807b87116964d8b48f54d59a49c265058bb3de3b4cbe7abcd",
+    "lib/talent/simulations/session.ts": "e137788419f5d81f846b9c3a06a8bc075d3d126e8cba588aa32d189edd2d4b50",
+    "package.json": "24d116ce396828ebd6c1491c4c30588bc408f7dbf9b903ab4c71c3639369977e",
+    "scripts/talent-simulations-browser.mjs": "dbb98dd0cd3c79e21159f681724f27b112eb5f90cb93fc9580409973a94fe6ea",
+    "tests/fixtures/talent-simulation-paths.v1.json": "4f65ec3e4432aa1c360e09b4601b615410ce485559b369b59a01902d1a8ad6b7",
+    "tests/helpers/talent-simulation-db-double.mjs": "04d71e38732a9a2899394f0598aaf11a0b5bf48f5e0989f88c84c6a6d3b5b330",
+    "tests/helpers/talent-simulation-postgres.mjs": "f3423e2b9533a45775eb0dadca9a2850a319ed6ae6789098690a4788ce50e6a9",
+    "tests/talent-simulations-http.test.mjs": "57399698ce39e4af03521bde7da40f8e5f808b9bb85713441a062ea55b2d4a31",
+    "tests/talent-simulations.test.mjs": "9ec84dd67d750ca7b3fcacc25c61ca184cb4b633605c167c70d8a6e9f89df3e8"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "scope": "Synthetic Auth, organizational REST and directory scopes; separate local SQL checks; no remote RLS or physical devices",
+  "results": [
+    {
+      "name": "authorized hierarchy, real edges, keyboard, filters and no writes at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "authorized hierarchy, real edges, keyboard, filters and no writes at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "authorized hierarchy, real edges, keyboard, filters and no writes at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "authorized hierarchy, real edges, keyboard, filters and no writes at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "authorized hierarchy, real edges, keyboard, filters and no writes at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "owner/admin, manager and supervisor receive distinct projected scopes and detail permissions",
+      "status": "PASS"
+    },
+    {
+      "name": "employee cannot enter Command and another organization remains isolated",
+      "status": "PASS"
+    },
+    {
+      "name": "period submits existing GET filter and unavailable evidence is never shown as measured zero",
+      "status": "PASS"
+    }
+  ]
+}

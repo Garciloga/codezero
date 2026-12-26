@@ -1,0 +1,20 @@
+{
+  "id": "nara-v26-executed-diagnostic",
+  "schema": 1,
+  "method": "Executed V26 against actual repository V21, V22, V23 and V25 functions, historical V9/V11/V12 artifacts, synthetic snapshots and a V24 contract adapter calling the actual decision and causal functions. Initial overbroad string assertion failed because causal unknowns name other conditions; corrected assertion checks actual forwarded assumption values. Final checks passed. Full V24 initialization and Node suite not executed.",
+  "diagnostics": {
+    "passed": 27,
+    "total": 27
+  },
+  "goals": 7,
+  "contextKeys": 14,
+  "example": {
+    "available": 5,
+    "retrieved": 1,
+    "excluded": 4,
+    "relatedGoals": 2
+  },
+  "productionApproved": false,
+  "liveVerified": false,
+  "subjectiveConsciousness": "not_demonstrated"
+}

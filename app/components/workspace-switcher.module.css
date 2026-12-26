@@ -1,0 +1,99 @@
+/* Barra Dinámica · glass real: leave the underlying sidebar visible. */
+.wrapper{
+ --glass-ink:var(--vivo-sidebar-text,#fff);
+ position:relative;isolation:isolate;overflow:hidden;
+ display:grid;gap:.58rem;min-width:0;max-width:100%;
+ margin:.55rem .12rem .9rem;padding:.68rem;
+ border:1px solid color-mix(in srgb,var(--glass-ink) 29%,transparent);
+ border-radius:16px;
+ background:linear-gradient(135deg,color-mix(in srgb,#f6fff9 11%,transparent),color-mix(in srgb,#0cc895 5%,transparent) 64%,color-mix(in srgb,#f5fff9 7%,transparent));
+ color:var(--glass-ink);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent),0 10px 28px -18px #00190e48;
+ backdrop-filter:blur(16px) saturate(130%);
+ -webkit-backdrop-filter:blur(16px) saturate(130%);
+}
+.wrapper::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(120deg,transparent 45%,color-mix(in srgb,#9bf2d2 9%,transparent) 69%,transparent 86%);
+}
+.heading{display:flex;align-items:center;gap:.7rem;min-width:0}
+.headingIcon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;color:var(--glass-ink);
+ border:1px solid color-mix(in srgb,var(--glass-ink) 20%,transparent);
+ background:color-mix(in srgb,var(--glass-ink) 9%,transparent)}
+.headingCopy{display:grid;gap:.15rem;min-width:0}
+.heading strong{display:block;font-weight:750;font-size:.88rem;line-height:1.3;color:var(--glass-ink)}
+.heading small{display:block;font-size:.74rem;line-height:1.42;color:color-mix(in srgb,var(--glass-ink) 86%,transparent)}
+ .options{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:.28rem;padding:.22rem;min-width:0;
+ border-radius:12px;border:1px solid color-mix(in srgb,var(--glass-ink) 17%,transparent);
+ background:color-mix(in srgb,var(--glass-ink) 5%,transparent)}
+/* Higher specificity than legacy nav anchors, including the Android menu. */
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option{
+ box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:.5rem;
+ min-width:0;width:100%;min-height:48px;margin:0;padding:.54rem .56rem;text-align:left;
+ border-radius:12px;border:1px solid transparent;
+ background:transparent;color:var(--glass-ink);
+ text-decoration:none;font-size:.81rem;font-weight:630;line-height:1.3;letter-spacing:-.01em;
+ transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.option svg{flex:0 0 19px;width:19px;height:19px;color:inherit;display:block}
+.optionLabel{min-width:0;flex:1 1 auto;overflow-wrap:break-word;word-break:normal;hyphens:none;white-space:normal;line-height:1.35;text-wrap:pretty}
+.optionLabelFull{display:inline}
+.optionLabelCompact{display:none}
+.selectedMark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;
+ background:color-mix(in srgb,#82ffd0 88%,transparent);color:#053b2d;font-size:.7rem;font-weight:800;line-height:1}
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option[data-active="true"]{
+ border-color:color-mix(in srgb,#9dfbce 63%,transparent);
+ background:linear-gradient(115deg,color-mix(in srgb,#23c796 39%,transparent),color-mix(in srgb,#15a67f 19%,transparent));
+ box-shadow:inset 0 1px 0 #ffffff29,0 0 20px #18df9c20;
+ font-weight:750;
+}
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option:hover{
+ background:color-mix(in srgb,#2bcd9a 20%,transparent);
+ border-color:color-mix(in srgb,#9dfbce 46%,transparent);
+}
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option:focus-visible{
+ outline:3px solid var(--g-focus);outline-offset:2px;
+}
+.organizations{border-top:1px solid color-mix(in srgb,var(--glass-ink) 22%,transparent);padding-top:.6rem}
+.organizations summary{cursor:pointer;font-size:.78rem;font-weight:650;line-height:1.45;color:var(--glass-ink)}
+.organizationList{display:grid;gap:.35rem;margin-top:.55rem}
+.organizationList a{display:block;font-size:.8rem;line-height:1.4;padding:.6rem .65rem;min-height:44px;
+ text-decoration:none;border-radius:11px;color:var(--glass-ink);
+ background:color-mix(in srgb,var(--glass-ink) 8%,transparent)}
+.organizationList a:focus-visible,.organizations summary:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
+@media(max-width:900px){
+ .wrapper{margin:.5rem 0 .95rem;padding:.8rem}
+ .heading strong{font-size:.89rem}
+ .options{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){
+ .wrapper{padding:.65rem;gap:.55rem}
+ :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option{gap:.5rem;padding:.6rem .65rem;font-size:.78rem}
+ .option svg{width:18px;height:18px;flex-basis:18px}
+ .selectedMark{display:none}
+}
+@media(min-width:901px){
+ :global(.vivo-shell[data-menu-density="expanded"]) .selectedMark{display:none}
+ :global(.vivo-shell[data-menu-density="expanded"]) .optionLabelFull{display:none}
+ :global(.vivo-shell[data-menu-density="expanded"]) .optionLabelCompact{display:inline}
+ :global(.vivo-shell[data-menu-density="compact"]) .wrapper{padding:.3rem;margin:.25rem 0;gap:.3rem;border-radius:12px}
+ :global(.vivo-shell[data-menu-density="compact"]) .heading{display:none}
+ :global(.vivo-shell[data-menu-density="compact"]) .options{grid-template-columns:1fr;padding:0;gap:.25rem;background:transparent;border:0}
+ :global(html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation nav) .options .option{
+  min-height:44px;padding:8px 0;border-radius:9px;
+ }
+ :global(.vivo-shell[data-menu-density="compact"]) .organizations{display:none}
+ :global(.vivo-shell[data-menu-density="compact"]) .selectedMark{display:none}
+ :global(.vivo-shell[data-menu-density="compact"]) .optionLabel{display:none}
+ :global(html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation nav) .options .option{justify-content:center;padding-inline:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option{transition:none}
+}
+@media(forced-colors:active){
+ .wrapper,.options{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .heading strong,.heading small,.organizations summary,.organizationList a{color:CanvasText}
+ :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option{color:CanvasText}
+ :global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .options .option[data-active="true"]{background:Highlight;color:HighlightText;border-color:Highlight;box-shadow:none}
+ .selectedMark{background:HighlightText;color:Highlight}
+}

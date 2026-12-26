@@ -1,0 +1,92 @@
+{
+  "recordedAt": "2026-10-28T11:28:07.417340+00:00",
+  "baseZoneRevision": "21c7352529a437cd63371b9f0e2998c404e99c91",
+  "codeRevision": "7c03d0eb679198a25dd1bf63503ab60b945fab83",
+  "testHarnessRevision": "3a66889db965ab8c045b5502b682940351cf6bf7",
+  "branch": "fix/zona-prisma-localization-20261028",
+  "targetBranch": "planning/zona-de-abordaje-20261026",
+  "pullRequest": 267,
+  "runtimeTrees": {
+    "app": "c75aab121b8626b684ef89c5e6d0d43759f1b9a0",
+    "lib": "02bf63cd7ad89f9db7a866e07920bc7f4889525b",
+    "scripts": "7f813ea60090e68d31ea83b461d39bd4ade25b29",
+    "supabase": "36caada00ad1757fcd1d910cabc2e5764d8dd13a",
+    "mobile": "37594f29c3bd614c723f2429cac2847780862dcc",
+    "package.json": "ee80f16edf512e7b3ddb2dc5b028b681c2f65ab0",
+    "package-lock.json": "b203d0158e4deefdefaeea83f1d48db36b18e8fd"
+  },
+  "results": {
+    "suite": {
+      "status": "PASS",
+      "exitCode": 0,
+      "executedRevision": "7c03d0eb679198a25dd1bf63503ab60b945fab83",
+      "file": "zona-prisma-localization-evidence-20261028/suite.txt",
+      "sha256": "e32a813612fb513700cf315c69236236c6066d09885792d8e34cd31b62281c7b",
+      "passed": 3696,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regressions": {
+      "status": "PASS",
+      "exitCode": 0,
+      "executedRevision": "3a66889db965ab8c045b5502b682940351cf6bf7",
+      "file": "zona-prisma-localization-evidence-20261028/regressions.txt",
+      "sha256": "90d9c6f9e7a07fb1b49298db08c8a95412295f46b73ce5d3c4b05dbafd507f85",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Artifact-independent test harness; tests-only difference from full-suite revision."
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "executedRevision": "7c03d0eb679198a25dd1bf63503ab60b945fab83",
+      "file": "zona-prisma-localization-evidence-20261028/typecheck.txt",
+      "sha256": "02713fdf9ccbf4bc7a4669645ed3fe957a91c246eb297a68ed382f92e5d36358"
+    },
+    "build": {
+      "status": "PASS",
+      "exitCode": 0,
+      "executedRevision": "7c03d0eb679198a25dd1bf63503ab60b945fab83",
+      "file": "zona-prisma-localization-evidence-20261028/build.txt",
+      "sha256": "c5c028c0888ddf1d0b392817adbb1c4da31ff9205a8d00ad06a2842ec0f6141b",
+      "staticPages": 224
+    },
+    "audit": {
+      "status": "PASS",
+      "exitCode": 0,
+      "executedRevision": "3a66889db965ab8c045b5502b682940351cf6bf7",
+      "file": "zona-prisma-localization-evidence-20261028/audit.txt",
+      "sha256": "fee905f0bffd127868a7170a1233f1a25c30dba34429e7cef99d93820d1bc85d",
+      "checkedOccurrences": 15992,
+      "missingActive": 0,
+      "warnings": 0,
+      "unreleasedPendingOccurrences": 5970,
+      "completeDraftScenarioPacks": 23,
+      "completeDraftLocalePacks": 69,
+      "humanLinguisticApproval": false
+    }
+  },
+  "newTranslations": {
+    "perLocale": 216,
+    "locales": [
+      "en",
+      "pt",
+      "fr"
+    ]
+  },
+  "exceptionsFileUnchanged": true,
+  "zeroMissingTestUnchanged": true,
+  "approvedNewChapterRubrics": 0,
+  "pending": [
+    "Unreleased editorial proposals retain 5970 untranslated occurrences outside the app graph",
+    "Human linguistic/editorial approval of draft narrative packs and rubrics",
+    "Course translations ZA-01 and real DB/Auth/Storage recovery ZA-03",
+    "Authenticated E2E, formal security/native certification and physical devices",
+    "Approved non-debug signed APK and official store publication"
+  ],
+  "deployed": false,
+  "remoteMigrationsApplied": false,
+  "productionApproved": false,
+  "closure": "A documentation-only commit adds this evidence; the final Zone head is recorded in PR #267."
+}

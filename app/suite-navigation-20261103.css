@@ -1,0 +1,186 @@
+/* Garciloga · compact public mega menu + intelligent private sidebar
+   Keeps a single public header and the existing authenticated shell intact. */
+html[data-design="vivo"] .public-site .public-header {z-index:95}
+html[data-design="vivo"] .public-site .public-header .suite-public-desktop-nav {
+  flex:0 1 auto; min-width:0; gap:clamp(8px,1.1vw,22px);
+  align-items:center; justify-content:center; flex-wrap:nowrap;
+}
+html[data-design="vivo"] .public-site .public-header .suite-public-desktop-nav > a {
+  display:inline-flex; align-items:center; min-height:44px;
+  padding:8px 11px; border-radius:12px; font-size:.9rem;
+  font-weight:650; white-space:nowrap;
+}
+html[data-design="vivo"] .public-site .suite-mega {
+  position:relative; flex:none; min-width:0;
+}
+html[data-design="vivo"] .public-site .suite-mega > summary {
+  list-style:none; display:flex; align-items:center; gap:9px;
+  min-height:46px; padding:9px 15px; cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
+  border-radius:12px; background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
+  color:var(--vivo-text); font-size:.9rem; font-weight:750;
+  white-space:nowrap; transition:background-color .17s ease,border-color .17s ease;
+}
+html[data-design="vivo"] .public-site .suite-mega > summary::marker,
+html[data-design="vivo"] .public-site .suite-mega > summary::-webkit-details-marker {display:none;content:none}
+html[data-design="vivo"] .public-site .suite-mega > summary:hover,
+html[data-design="vivo"] .public-site .suite-mega[open] > summary {
+  background:color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-surface));
+  border-color:var(--vivo-primary);
+}
+html[data-design="vivo"] .public-site .suite-mega > summary:focus-visible {
+  outline:3px solid var(--vivo-primary);outline-offset:3px;
+}
+html[data-design="vivo"] .public-site .suite-mega-chevron {display:inline-flex;transform:rotate(90deg);transition:transform .17s ease}
+html[data-design="vivo"] .public-site .suite-mega[open] .suite-mega-chevron {transform:rotate(-90deg)}
+html[data-design="vivo"] .public-site .suite-mega-panel {
+  position:absolute; top:calc(100% + 13px); left:50%;
+  transform:translateX(-50%); z-index:150; width:min(710px,calc(100vw - 40px));
+  max-height:min(76dvh,720px);overflow-y:auto;overscroll-behavior:contain;
+  padding:22px; border-radius:12px;
+  background:var(--vivo-surface); color:var(--vivo-text);
+  border:1px solid color-mix(in srgb,var(--vivo-text) 15%,transparent);
+  box-shadow:0 24px 58px -20px rgba(2,44,32,.36),0 4px 16px -10px rgba(2,44,32,.2);
+  white-space:normal; isolation:isolate;
+}
+html[data-design="vivo"] .public-site .suite-mega-eyebrow {
+  margin:0 0 5px;max-width:none;font-size:.7rem;font-weight:850;
+  letter-spacing:.11em;color:var(--vivo-primary);
+}
+html[data-design="vivo"] .public-site .suite-mega-intro {
+  max-width:58ch;margin:0 0 16px;
+  color:var(--vivo-muted);font-size:.9rem;line-height:1.55;
+}
+html[data-design="vivo"] .public-site .suite-mega-cards {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+html[data-design="vivo"] .public-site .suite-mega .suite-mega-card {
+  display:flex;align-items:center;gap:12px;min-width:0;min-height:90px;
+  padding:13px;border-radius:12px;
+  background:color-mix(in srgb,var(--vivo-primary) 5%,var(--vivo-surface));
+  border:1px solid color-mix(in srgb,var(--vivo-text) 10%,transparent);
+  text-decoration:none;white-space:normal;
+}
+html[data-design="vivo"] .public-site .suite-mega-card:hover,
+html[data-design="vivo"] .public-site .suite-mega-card:focus-visible {
+  background:color-mix(in srgb,var(--vivo-primary) 12%,var(--vivo-surface));
+  border-color:var(--vivo-primary);color:var(--vivo-text);
+  outline-offset:2px;
+}
+html[data-design="vivo"] .public-site .suite-mega-card-icon {
+  display:grid;place-items:center;flex:none;width:42px;height:42px;
+  border-radius:12px;color:var(--vivo-primary);
+  background:color-mix(in srgb,var(--vivo-primary) 14%,var(--vivo-surface));
+}
+html[data-design="vivo"] .public-site .suite-mega-card > span:nth-child(2) {flex:1;min-width:0}
+html[data-design="vivo"] .public-site .suite-mega-card strong,
+html[data-design="vivo"] .public-site .suite-mega-card small {display:block;overflow-wrap:anywhere}
+html[data-design="vivo"] .public-site .suite-mega-card strong {font-size:.93rem;line-height:1.3;color:var(--vivo-text)}
+html[data-design="vivo"] .public-site .suite-mega-card small {
+  font-size:.77rem;line-height:1.45;margin-top:3px;color:var(--vivo-muted)
+}
+html[data-design="vivo"] .public-site .suite-mega-card > svg:last-child {flex:none;color:var(--vivo-muted)}
+html[data-design="vivo"] .public-site .suite-mega-section-heading {
+  margin:18px 0 8px;font-size:.77rem;letter-spacing:.05em;font-weight:800;color:var(--vivo-text)
+}
+html[data-design="vivo"] .public-site .suite-mega-links {
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+html[data-design="vivo"] .public-site .suite-mega-links a {
+  min-height:40px;display:inline-flex;align-items:center;
+  padding:6px 12px;border-radius:10px;font-size:.81rem;
+  border:1px solid color-mix(in srgb,var(--vivo-text) 12%,transparent);
+  color:var(--vivo-text);font-weight:600;
+}
+html[data-design="vivo"] .public-site .suite-mega-links a:is(:hover,:focus-visible,[aria-current="page"]) {
+  background:color-mix(in srgb,var(--vivo-primary) 11%,var(--vivo-surface));
+  color:var(--vivo-text);
+}
+
+/* The root public hero no longer pushes navigation to a second row. */
+@media (min-width:1200px) {
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout {
+    display:flex;flex-wrap:nowrap;align-items:center;
+    justify-content:space-between;gap:clamp(12px,1.5vw,24px);
+    max-width:1540px;width:100%;padding:10px clamp(20px,3vw,40px);
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .public-brand {
+    flex:0 0 auto;width:auto;max-width:clamp(150px,13vw,210px);margin:0;
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .suite-public-desktop-nav {
+    display:flex;flex:1 1 auto;min-width:0;order:0;margin:0;padding:0;
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > :is(.public-auth,.language-selector) {
+    flex:0 0 auto;order:0;min-width:0;margin:0;
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .public-mobile-menu {display:none}
+}
+
+/* Medium screens use the approved 3-line menu, never a cropped second row. */
+@media (min-width:768px) and (max-width:1199px) {
+  html[data-design="vivo"] .public-site .public-header .public-header-inner.public-header-layout {
+    display:flex;flex-wrap:nowrap;align-items:center;gap:12px;
+    justify-content:space-between;padding:10px 22px;
+  }
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .suite-public-desktop-nav {display:none!important}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .public-brand {flex:1 1 auto;min-width:0;margin:0}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > :is(.public-auth,.language-selector) {flex:0 0 auto;order:0;margin:0}
+  html[data-design="vivo"] .public-site .public-header .public-header-inner > .public-mobile-menu--premium {
+    display:block!important;flex:0 0 auto;order:0;position:relative;margin:0;width:48px;
+  }
+}
+@media (max-width:767px){
+  html[data-design="vivo"] .public-site .public-header .suite-public-desktop-nav {display:none!important}
+}
+
+/* Private shell: one subtle explorer underneath permissioned modules. */
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore {
+  margin:10px 0 0;min-width:0;
+  border-top:1px solid color-mix(in srgb,var(--vivo-sidebar-text,#fff) 17%,transparent);
+  padding-top:10px;
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary {
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;
+  min-height:44px;padding:10px 12px;border-radius:12px;
+  color:var(--vivo-sidebar-text,#fff);
+  font-size:.84rem;font-weight:700;line-height:1.3;
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary::-webkit-details-marker {display:none}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary::marker {content:none}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary > svg:first-child {
+  flex:none;color:var(--vivo-sidebar-muted);width:20px;height:20px;
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary > span:nth-child(2) {min-width:0;flex:1}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-chevron {
+  flex:none;display:inline-flex;transform:rotate(90deg);
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore[open] .vivo-suite-explore-chevron {transform:rotate(-90deg)}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary:is(:hover,:focus-visible),
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore[open] > summary {
+  background:color-mix(in srgb,var(--vivo-sidebar-card) 80%,var(--vivo-sidebar));
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links {
+  padding:5px 0 5px 24px;display:grid;gap:2px;min-width:0;
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a {
+  display:flex;min-height:38px;padding:9px 12px;align-items:center;
+  color:var(--vivo-sidebar-muted);border-radius:10px;
+  font-size:.79rem;overflow-wrap:anywhere;
+}
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a:hover,
+html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a:focus-visible {
+  background:var(--vivo-sidebar-card);color:var(--vivo-sidebar-text,#fff);
+}
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-suite-explore > summary {
+    width:48px;height:48px;margin-inline:auto;padding:0;justify-content:center;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-suite-explore > summary > span,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-suite-explore-links {
+    display:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site .suite-mega > summary,
+  html[data-design="vivo"] .public-site .suite-mega-chevron {transition:none}
+}

@@ -1,17 +1,25 @@
-import NotificationPreferences from '../components/notification-preferences';
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import ProfilePhotoSettings from "../components/profile-photo-settings";
-import AppearanceSettings from "../components/appearance-settings";
+import PresenceReport from "../components/presence-report";
+import SignOutButton from "../components/signout-button";
+import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
+import {platformInternalOrganizationForOwner} from "../../lib/platform-internal-server";
+import {readCompanyMobileExperience} from "../../lib/company-mobile-experience";
+import CompanyMobileModeSetting from "../components/enterprise/company-mobile-mode-setting";
+import "../design-system/tokens.css";
+import "../design-system/app-components.css";
+import { Button } from "../ui";
 
-type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string }> };
+type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string; mobile?: string; mobile_org?: string }> };
 
 export default async function ProfilePage({ searchParams }: PageProps) {
-  const { updated, avisos } = await searchParams;
+  const { updated, avisos, correo, presencia, mobile, mobile_org } = await searchParams;
+  const presenceDays=[7,30,90].includes(Number(presencia))?Number(presencia):30;
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
   if (!user) redirect("/login");
@@ -22,6 +30,8 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     .eq("id", user.id)
     .single();
 
+  const internalOrganization=profile?.role==="owner"?await platformInternalOrganizationForOwner(user.id):null;
+
   const { data: certificate } = await supabase
     .from("certificates")
     .select("id,title,issued_at")
@@ -30,34 +40,47 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     .maybeSingle();
 
   const cloudAppearance = workspaceEnabled();
-  const hasOrganization = Boolean((await accountNavigation())?.organization);
-  const appearance = cloudAppearance
-    ? (await supabase.from("user_preferences").select("mode,accent,colors").eq("user_id",user.id).maybeSingle()).data : null;
+  const account = await accountNavigation();
+  const hasOrganization = Boolean(account?.organization);
+  const companyAdminChoices=(account?.organizations??[]).filter(org=>["owner","admin"].includes(org.role));
+  const mobileProfiles=await Promise.all(companyAdminChoices.map(async org=>({
+    id:org.organization_id,name:org.name??'Empresa',mode:await readCompanyMobileExperience(supabase,org.organization_id)
+  })));
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap profile-page gds-app" data-hz-clean>
+      <header className="gx-heading gds-app-heading-row">
         <div>
-          <span className="pill">PERFIL</span>
+          <p className="gx-eyebrow">PERFIL</p>
           <h1>Mi cuenta</h1>
-          <p className="muted">Consulta tu cuenta y estado de aprendizaje.</p>
+          <p>Consulta tu cuenta y estado de aprendizaje.</p>
         </div>
-        <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
-      </div>
+        <Link prefetch={false} className="btn secondary" data-hz-desktop href="/dashboard">Volver a Mi Garciloga</Link>
+      </header>
 
-      {updated === "1" && (
-        <div className="card" style={{marginBottom:18}}>
-          <b>Perfil actualizado.</b>
+      {!!account?.organizations?.length && <section className="card" aria-label="Mis contratos laborales">
+        <h2>Mis contratos laborales</h2>
+        <p>Consulta las condiciones y documentos que tu organización haya puesto en tu expediente.</p>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          {account.organizations.map(org=><Link key={org.organization_id} prefetch={false} className="btn secondary"
+             href={`/teams/${org.organization_id}/person/${user.id}/contracts`}>
+            Contratos · <span translate="no">{org.name}</span>
+          </Link>)}
         </div>
+      </section>}
+      {updated === "1" && (
+        <p className="gds-callout" role="status">
+          <b>Perfil actualizado.</b>
+        </p>
       )}
       {updated === "invalid" && (
-        <div className="card" style={{marginBottom:18}}>
+        <p className="gds-callout" role="status">
           <b>Escribe un nombre de entre 2 y 100 caracteres.</b>
-        </div>
+        </p>
       )}
       {updated === "error" && (
-        <div className="card" style={{marginBottom:18}}>
+        <p className="gds-callout" role="status">
           <b>No pudimos actualizar tu perfil en este momento.</b>
-        </div>
+        </p>
       )}
 
       <div className="grid grid2">
@@ -80,39 +103,45 @@ export default async function ProfilePage({ searchParams }: PageProps) {
               placeholder="Tu nombre"
               style={{padding:10,borderRadius:10,border:"1px solid #d8dee8"}}
             />
-            <button className="btn secondary" type="submit">Guardar nombre</button>
+            <Button variant="secondary" type="submit">Guardar nombre</Button>
           </form>
         </section>
 
         <section className="card">
           <h2>Suscripción</h2>
+          {internalOrganization?
+            <><p><strong>Organización interna Enterprise · Sin cargo ni límite comercial de empleados.</strong></p>
+             <p><Link prefetch={false} className="btn" href={'/teams/'+internalOrganization.id}>Administrar mi organización Garciloga</Link></p>
+             <p><Link prefetch={false} className="btn secondary" href={'/teams/'+internalOrganization.id+'/settings'}>Configurar equipos y permisos</Link></p>
+             <p>Tu cuenta propietaria tiene cuotas internas de ejercicios, exámenes, proyectos y consultas de IA sin límite comercial.</p></>:
+            <p><Link prefetch={false} className="btn" href="/organizations/free">Crear o administrar mi organización gratis · 5 empleados</Link></p>}
           {profile?.role !== 'owner' && <p><Link prefetch={false} className="btn secondary" href="/teams/seats">Contratar o administrar seats · mínimo 5 usuarios</Link></p>}
           <p><b>Plan:</b> <span translate="no" style={{textTransform:"capitalize"}}>{profile?.plan_name}</span></p>
           <p><b>Estado de cuenta:</b> {profile?.status}</p>
           {profile?.plan_name !== "free" && (
-            <p><b>Estado de facturación:</b> {profile?.billing_status ?? "pendiente"}</p>
+            <p><b>{internalOrganization?'Organización interna':'Estado de facturación'}:</b> {internalOrganization?'Sin cargo · Acceso Enterprise':profile?.billing_status ?? "pendiente"}</p>
           )}
           {profile?.stripe_cancel_at_period_end && (
             <p className="muted">Cancelación programada al finalizar el periodo vigente.</p>
           )}
 
-          {profile?.plan_name && profile.plan_name !== "free" && profile.stripe_customer_id ? (
+          {!internalOrganization&&profile?.plan_name && profile.plan_name !== "free" && profile.stripe_customer_id ? (
             <form action="/api/stripe/portal" method="post" style={{ marginTop: 20 }}>
-              <button className="btn secondary" type="submit">
+              <Button variant="secondary" type="submit">
                 Administrar suscripción
-              </button>
+              </Button>
             </form>
-          ) : profile?.plan_name && profile.plan_name !== "free" ? (
+          ) : !internalOrganization&&profile?.plan_name && profile.plan_name !== "free" ? (
             <p className="muted" style={{ marginTop: 20 }}>
               Este acceso fue asignado sin una suscripción de Stripe. Para cambios de plan, contacta soporte.
             </p>
-          ) : (
+           ) : !internalOrganization ? (
             <div style={{ marginTop: 20 }}>
               <Link prefetch={false} className="btn secondary" href="/pricing">
                 Ver planes
               </Link>
             </div>
-          )}
+          ) : null}
 
           {certificate && (
             <div style={{ marginTop: 20 }}>
@@ -124,27 +153,40 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         </section>
       </div>
 
-      <AppearanceSettings userId={user.id} initialPreference={appearance} syncEnabled={cloudAppearance} />
+      {workspaceEnabled()&&<><nav aria-label="Periodo de tiempo de uso" style={{display:'flex',gap:10,marginTop:18}}>{[7,30,90].map(d=><Link key={d} prefetch={false} href={'/profile?presencia='+d} className="btn secondary" aria-current={d===presenceDays?'page':undefined}>{d} días</Link>)}</nav><PresenceReport actorId={user.id} days={presenceDays}/></>}
+      {mobileProfiles.length>0&&<div id="preferencias-moviles" style={{marginTop:18}}>
+        <h2>Experiencia móvil para mis empresas</h2>
+        <p>Como propietario o administrador puedes elegir qué experiencia móvil ven los empleados de cada organización. Las otras empresas y las cuentas personales conservan sus preferencias.</p>
+        {mobileProfiles.map(org=><CompanyMobileModeSetting key={org.id} organizationId={org.id} companyName={org.name} current={org.mode} returnTo="profile" status={mobile_org===org.id?mobile:undefined}/>)}
+      </div>}
+      <section className="card" id="preferencias" style={{marginTop:18}}>
+        <h2>Preferencias y configuraciones</h2>
+        <p>Tu apariencia, colores, notificaciones, correos y las configuraciones empresariales ahora están reunidas en <strong>Ajustes</strong>.</p>
+        <Link className="btn" href="/ajustes">Abrir Ajustes</Link>
+      </section>
       {hasOrganization && <p><Link prefetch={false} className="btn secondary" href="/teams">Mis equipos y organigrama</Link></p>}
       <div className="card" style={{marginTop:18}}>
         <h2>Privacidad y soporte</h2>
         <p className="muted">
           Puedes descargar una copia de tus datos de cuenta y aprendizaje. Para correcciones,
-          eliminación u otras solicitudes relacionadas con tus datos, escribe a
+          eliminación u otras solicitudes relacionadas con tus datos, utiliza
+          el formulario de privacidad o escribe a
           {" "}<a href="mailto:codescerooficial@gmail.com">codescerooficial@gmail.com</a>.
         </p>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          <Link prefetch={false} className="btn" href="/privacy-requests">Solicitar acceso o eliminación de datos</Link>
           <Link prefetch={false} className="btn secondary" href="/help">Centro de ayuda</Link>
           <Link prefetch={false} className="btn secondary" href="/help/tickets">Mis tickets</Link>
           <Link prefetch={false} className="btn secondary" href="/portfolio">Mi portafolio público</Link>
           <a className="btn secondary" href="/api/profile/export">Descargar mis datos</a>
         </div>
+        <SignOutButton placement="profile"/>
       </div>
-    {cloudAppearance&&<>
-      {avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
-      {avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.</p>}
-      <NotificationPreferences userId={user.id}/>
-    </>}
+      <section className="card" style={{marginTop:18}} aria-labelledby="profile-social-heading">
+        <h2 id="profile-social-heading">Garciloga en redes sociales</h2>
+        <p className="muted">Síguenos para conocer novedades y contenido profesional.</p>
+        <GarcilogaSocialLinks />
+      </section>
     </main></LocalizedContent>
   );
 }

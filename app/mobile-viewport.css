@@ -1,0 +1,32 @@
+/* Shared browser/WebView geometry. CSS env owns modern safe areas; older
+ * WebViews already offset native bars and use env(...,0px)=0. Keyboard state
+ * must retain priority over orientation-specific dock padding. */
+@media(max-width:900px){
+ html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ html[data-design="vivo"] .vivo-content main.wrap{padding-left:max(clamp(10px,3.5vw,16px),env(safe-area-inset-left,0px));padding-right:max(clamp(10px,3.5vw,16px),env(safe-area-inset-right,0px))}
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open]>nav{max-height:max(0px,min(580px,68dvh,calc(var(--gx-visible-height,100dvh) - 160px - env(safe-area-inset-bottom,0px))));overscroll-behavior:contain}
+ html[data-design="vivo"] :is(input,textarea,select){font-size:max(16px,1em)}
+ :is(input,textarea,select,[contenteditable="true"]){scroll-margin-block:80px}
+ html[data-mobile-keyboard="true"]{scroll-padding-bottom:16px}
+ html[data-mobile-keyboard="true"] .garciloga-mobile-tabs,html[data-mobile-keyboard="true"] .gx-support-trigger{display:none!important}
+ html[data-design="vivo"][data-mobile-keyboard="true"] .vivo-shell{padding-bottom:0}
+ /* The keyboard owns the visible viewport: constrain the opened menu to the room above IME. */
+ /* The former 112px floor could extend under the IME in short landscape windows.
+    Never allocate more menu height than the actual unobscured viewport permits. */
+ html[data-design="vivo"][data-mobile-keyboard="true"] .vivo-shell .vivo-mobile-navigation[open]>nav{max-height:max(0px,min(580px,68dvh,calc(var(--gx-visible-height,100dvh) - 116px - env(safe-area-inset-bottom,0px))))}
+ html[data-mobile-keyboard="true"] body:has(.gx-support){padding-bottom:0}
+ .gx-support-panel{max-height:calc(var(--gx-visible-height,100dvh) - var(--support-dock-height,0px) - 40px)}
+}
+@media(max-width:900px) and (max-height:500px){
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar{padding-block:4px}
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar{padding-top:calc(4px + env(safe-area-inset-top,0px))}
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{min-height:44px;gap:1px;padding-block:2px}
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg{width:18px;height:18px}
+}
+
+/* Landscape: the compact dock needs less reserved space; the WebView continues to own
+   physical system-bar insets on older engines, CSS env() on modern engines. */
+@media (max-width:900px) and (max-height:500px) {
+ html[data-design="vivo"] .vivo-shell {padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+}

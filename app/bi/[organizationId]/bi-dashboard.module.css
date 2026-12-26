@@ -1,0 +1,129 @@
+.root{padding-block:28px 52px}.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;font-weight:800;text-transform:uppercase}
+.warning{border:2px solid currentColor;border-radius:12px;padding:14px 18px;margin:18px 0}
+.filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;border:1px solid #85858566;border-radius:12px;margin-block:20px}
+.root label{display:grid;gap:6px;font-weight:600}
+.root input,.root select{background:transparent;border:1px solid var(--g-border-strong);border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
+.root option{color:var(--vivo-text);background:var(--vivo-surface)}
+.action{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;background:transparent;cursor:pointer;font:inherit}
+.action:hover,.action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{border:1px solid #8886;border-radius:12px;padding:16px;min-height:142px}
+.value{font-size:clamp(1.3rem,3vw,2rem);display:block;overflow-wrap:anywhere;margin-block:10px}
+.source{font-size:.7rem;font-weight:800;letter-spacing:.06em}
+.panel{border:1px solid #8886;border-radius:12px;padding:18px;margin-block:20px}
+.chart{width:100%;max-height:260px;height:auto}
+.scroller{overflow:auto;max-block-size:65dvh;overscroll-behavior-inline:contain;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface);scrollbar-color:var(--vivo-muted) var(--vivo-soft)}
+.scroller table{width:100%;border-collapse:collapse}
+.scroller th,.scroller td{padding:12px 16px;border-bottom:1px solid var(--ds-line-color);text-align:left;font-variant-numeric:tabular-nums;line-height:1.5}
+.scroller thead th{position:sticky;top:0;z-index:1;background:var(--vivo-soft);font-size:var(--ds-font-14);font-weight:600}
+.scroller td{text-align:right}
+.scroller tbody tr:nth-child(even){background:color-mix(in srgb,var(--vivo-soft) 25%,var(--vivo-surface))}
+.scroller tbody tr:is(:hover,:focus-within){background:var(--vivo-soft)}
+.scroller:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
+.root section{margin-block:18px}
+.root summary{cursor:pointer;font-weight:700}
+@media(max-width:500px){.filters label{width:100%}.root input,.root select{max-width:100%;width:100%}.tile{min-height:unset}}
+.seriesDetail{margin-top:18px;padding:12px 0}
+.scroller caption{text-align:left;font-size:.9rem;padding:10px 0;color:inherit}
+.scroller td,.scroller th{white-space:nowrap}
+.scroller tr:focus-within{outline:2px solid currentColor}
+@media(prefers-reduced-motion:reduce){.root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.tile,.panel{background:var(--vivo-surface);border-color:var(--ds-line-color);border-radius:var(--ds-radius-md);box-shadow:var(--ds-elevation-1)}
+.value{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.chart{color:var(--vivo-positive)}
+.chart text{fill:var(--vivo-muted)}
+
+.cellLabel,.mobileFilters{display:none}
+.filterSheet{width:min(600px,100%);max-height:90dvh;overflow:auto;color:var(--vivo-text);background:var(--vivo-surface);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg);padding:20px}
+.filterSheet::backdrop{background:#001d17a8}
+.filterSheet header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:600px){
+ .desktopFilters{display:none}.mobileFilters{display:inline-flex;min-height:44px;align-items:center}
+ .filterSheet{inset:auto 0 0;margin:0;max-width:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+ .filterSheet .filters{margin:12px 0;padding:0;border:0}.filterSheet label,.filterSheet input,.filterSheet select{width:100%;max-width:none;min-height:44px}
+ .filterSheet button[type=submit]{position:sticky;bottom:0;background:var(--ds-coral-400);color:var(--ds-green-950);min-height:48px;width:100%}
+ .scroller{max-block-size:none;overflow:visible;border:0;background:transparent}
+ .scroller table,.scroller tbody{display:block;width:100%}.scroller thead{display:none}
+ .scroller tbody tr{display:grid;margin-block:12px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface)}
+ .scroller tbody th,.scroller tbody td{display:flex;gap:16px;justify-content:space-between;white-space:normal;text-align:right;overflow-wrap:anywhere;padding:8px 0;position:static}
+ .scroller tbody th{font-weight:700;text-align:left;border-bottom:2px solid var(--ds-line-color)}
+ .cellLabel{display:block;text-align:left;font-weight:600}.scroller caption{display:block}
+}
+
+.chartScroll{max-width:100%;overflow:auto;padding:6px}
+.chartScroll .chart{min-width:760px;max-height:none}
+.chart [role=button]{cursor:pointer}.chart [role=button]:focus-visible{outline:3px solid var(--ds-focus)}
+.chartDialog{width:min(1000px,calc(100% - 32px));max-height:95dvh;overflow:auto;padding:20px;background:var(--vivo-surface);color:var(--vivo-text);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg)}
+.chartDialog::backdrop{background:#001d17a8}.chartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.chartDialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+
+
+/* Visual 2.2 — business intelligence: premium data surfaces, same chart semantics. */
+.root{width:100%;max-width:none;min-width:0}
+.filters,.tile,.panel{
+  border-color:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 15%,var(--user-surface,var(--vivo-surface,#fff)));
+  border-radius:12px;
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 14%,transparent),
+    0 17px 38px -30px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 27%,transparent)
+}
+.tiles{gap:clamp(14px,1.3vw,23px)}
+.tile{padding:clamp(17px,1.5vw,26px)}
+.panel{padding:clamp(17px,1.55vw,28px)}
+.root :is(input,select){border-radius:12px;min-height:46px;max-width:100%}
+.root :is(input,select):focus-visible,.action:focus-visible{
+ outline:3px solid var(--user-accent,var(--vivo-primary,#09634d));outline-offset:2px
+}
+.action{border-radius:11px;min-height:44px;line-height:1.45}
+.scroller{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media(max-width:700px){
+ .root{padding-block:16px 76px}
+ .filters,.panel{padding:16px;border-radius:12px}
+ .tiles{grid-template-columns:minmax(0,1fr)}
+ .root :is(input,select){font-size:16px;min-height:48px}
+ .scroller{-webkit-overflow-scrolling:touch}
+}
+@media(forced-colors:active){.filters,.tile,.panel{box-shadow:none;border-color:CanvasText}}
+/* Garciloga Vision 3.0 · module-specific finish / app/bi/[organizationId]/bi-dashboard.module.css
+   Visual only; preserve roles, graph geometry, statuses and real data. */
+.root{
+ --v3m-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3m-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));
+ --v3m-depth:0 0 0 1px var(--v3m-line),0 18px 39px -29px color-mix(in srgb,var(--v3m-ink) 29%,transparent);
+ min-width:0;
+}
+.root :is(.tile,.panel,.filters){border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:var(--v3m-depth);min-width:0}
+.root :is(.top) :is(h1,h2,h3){
+ font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+ letter-spacing:-.029em;line-height:1.2;text-wrap:balance;
+}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+.root :is(.scroller){max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media screen and (min-width:1100px){.root{width:100%;max-width:none;margin-inline:0; }}
+@media screen and (max-width:700px){
+ .root{min-width:0}
+ .root :is(.tile,.panel,.filters){border-radius:12px}
+ .root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea){font-size:16px;max-width:100%}
+ .root :is(.scroller){-webkit-overflow-scrolling:touch}
+}
+@media (prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media (forced-colors:active){.root :is(.tile,.panel,.filters){box-shadow:none;border:1px solid CanvasText}}
+
+/* Rediseño móvil A (nov 2026): BI con indicadores en dos columnas, tarjetas suaves y filtros en hoja. */
+@media (max-width:900px),((pointer:coarse) and (hover:none) and (max-width:1250px)){
+  .root{padding:20px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+  .eyebrow{color:var(--g-primary-text);letter-spacing:.06em;font-weight:700}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{min-height:0;padding:14px}
+  .root :is(.tile,.panel,.filters){border:0;border-radius:12px;box-shadow:0 1px 2px rgba(0,54,41,.06),0 4px 16px rgba(0,54,41,.05)}
+  .value{font-size:1.5rem}
+  .action{border-radius:999px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+  .root :is(input,select){font-size:16px;max-width:100%;width:100%}
+  .filterSheet{border-radius:24px 24px 0 0}
+}
+@media (prefers-reduced-motion:reduce){.root *{scroll-behavior:auto}}
+@media (forced-colors:active){.tile,.panel{border:1px solid CanvasText}}

@@ -1,0 +1,94 @@
+{
+  "recordedAt": "2026-10-28T11:00:11.042550+00:00",
+  "mergeCommit": "f037996effbb31cc44df8ef4f41b194d87f5321c",
+  "targetBefore": "e8a4ea9ce4c33937b008f9014a50effd29be1b7d",
+  "candidate": "fcee3fb3d4632135eb1d19f41f9cf029a4b90b6f",
+  "parents": [
+    "e8a4ea9ce4c33937b008f9014a50effd29be1b7d",
+    "fcee3fb3d4632135eb1d19f41f9cf029a4b90b6f"
+  ],
+  "targetBranch": "planning/zona-de-abordaje-20261026",
+  "pullRequest": 267,
+  "candidatePullRequest": 280,
+  "conflictsResolved": 8,
+  "runtimeTrees": {
+    "app": "37d4382ecaf72c6cb34bd5501261b53deb6a0cda",
+    "lib": "6fde39963fca953b48775ce054d665a3f3039b59",
+    "mobile": "37594f29c3bd614c723f2429cac2847780862dcc",
+    "supabase": "36caada00ad1757fcd1d910cabc2e5764d8dd13a",
+    "scripts": "bccb6de082ff05db79c291354d20070bc4ef2938",
+    "package.json": "ee80f16edf512e7b3ddb2dc5b028b681c2f65ab0",
+    "package-lock.json": "b203d0158e4deefdefaeea83f1d48db36b18e8fd"
+  },
+  "checks": {
+    "combined-suite": {
+      "status": "FAIL",
+      "exitCode": 1,
+      "file": "zona-p0-merge-evidence-20261028/combined-suite.txt",
+      "sha256": "da48f12850520826f29338348486292e35502a50e3e5bebc76e34bd1b953b5a2",
+      "passed": 3687,
+      "failed": 2,
+      "skipped": 0,
+      "provenance": "initial combined merge worktree before final classification fix; retained without relabelling"
+    },
+    "post-fix-regressions": {
+      "status": "PASS",
+      "exitCode": 0,
+      "file": "zona-p0-merge-evidence-20261028/post-fix-regressions.txt",
+      "sha256": "334391c7b5f977b9fb9f9f1e6cb93af9141f848ed7e174781c23a6bdec3406f2",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "codeRevision": "f037996effbb31cc44df8ef4f41b194d87f5321c",
+      "scope": "data classification, APK preservation/quarantine, mobile download gates and native widget contracts"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "file": "zona-p0-merge-evidence-20261028/typecheck.txt",
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125",
+      "codeRevision": "f037996effbb31cc44df8ef4f41b194d87f5321c"
+    },
+    "build": {
+      "status": "PASS",
+      "exitCode": 0,
+      "file": "zona-p0-merge-evidence-20261028/build.txt",
+      "sha256": "fa36b10f6d2efebc3cfca641dab1439cb17dddb03e81b56e8a36d2b6184aa6a5",
+      "codeRevision": "f037996effbb31cc44df8ef4f41b194d87f5321c",
+      "staticPages": 224
+    },
+    "sql": {
+      "status": "PASS",
+      "exitCode": 0,
+      "file": "zona-p0-merge-evidence-20261028/sql.txt",
+      "sha256": "82ecaac56d525a2647b5995f522f0ced505f28fff7b4a347003abc0428b69cb7",
+      "codeRevision": "f037996effbb31cc44df8ef4f41b194d87f5321c",
+      "passed": 37,
+      "engine": "local PGlite, no remote SQL"
+    },
+    "translations": {
+      "status": "FAIL",
+      "exitCode": 1,
+      "file": "zona-p0-merge-evidence-20261028/translations.json",
+      "sha256": "f5abff9e3e2ca2957b6bc8aa28d9a5171ab5feb55ebdaceb015a811a5cd92fda",
+      "codeRevision": "f037996effbb31cc44df8ef4f41b194d87f5321c",
+      "checked": 15995,
+      "missingOccurrences": 11559,
+      "warnings": 0
+    }
+  },
+  "knownPending": [
+    "localization audit FAIL; no exceptions or fake translations added",
+    "course translations ZA-01",
+    "real DB/Auth/Storage recovery ZA-03",
+    "editorial/rubric approval and new chapter publication",
+    "formal multi-tenant security, authenticated E2E, physical Android/native verification",
+    "approved non-debug signed APK and official stores"
+  ],
+  "integralQaPassed": false,
+  "productionApproved": false,
+  "deployed": false,
+  "remoteMigrationsApplied": false,
+  "mainOrDetroidMerged": false,
+  "closure": "The following documentation-only commit contains this report; remote head is recorded in PR #267."
+}

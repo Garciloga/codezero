@@ -1,0 +1,57 @@
+.page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding-block: 32px 48px;
+  color: var(--gui-ink);
+}
+.page > * { min-width: 0; margin-block: 0; }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.heading > :first-child { max-width: 76ch; min-width: 0; }
+.heading h1 { margin: 0; font-family: var(--gui-font-display); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions :global(.gui-btn) { max-width: 100%; height: auto; min-height: var(--gui-touch); padding-block: 10px; white-space: normal; text-align: center; }
+.notice { padding: 18px 20px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-card); background: var(--gui-warning-soft); }
+.notice :is(b, p) { margin: 0; }
+.notice p { margin-top: 6px; line-height: 1.6; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.metrics > :global(.card) { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 22px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.metrics :global(.stat) { min-width: 0; margin: 0; font-family: var(--gui-font-display); font-size: clamp(1.35rem, 2vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; }
+.metrics small { color: var(--gui-muted); line-height: 1.5; }
+.mainGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.panel { display: grid; align-content: start; gap: 16px; min-width: 0; margin: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.panel h2 { margin: 0; font-family: var(--gui-font-display); }
+.panel p { margin: 0; line-height: 1.6; }
+.panel :global(.stat) { overflow-wrap: anywhere; }
+.panel > :global(.gui-btn) { justify-self: start; }
+.stageGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stageCard { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.stageCard :global(.stat) { margin: 0; font-size: 1.6rem; }
+.stageCard :global(.gui-btn) { justify-self: start; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 580px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--gui-line-soft); vertical-align: top; }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; font-weight: 700; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.tableScroll td:first-child { font-weight: 600; }
+.page :is(a, .tableScroll):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 1000px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mainGrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .page { gap: 16px; } .metrics, .stageGrid { grid-template-columns: minmax(0, 1fr); } .panel, .metrics > :global(.card) { padding: 16px; } .heading .actions, .heading .actions :global(.gui-btn), .panel > :global(.gui-btn) { width: 100%; } }
+
+/* Mobile HR option 2 · classic phones only. */
+@media screen and (max-width:767px) and (forced-colors:none){
+ :global(html[data-mobile-experience="classic"]) .page{gap:12px;min-width:0}
+ :global(html[data-mobile-experience="classic"]) .heading{gap:10px}
+ :global(html[data-mobile-experience="classic"]) .heading h1{font-size:clamp(1.4rem,6vw,1.85rem)}
+ :global(html[data-mobile-experience="classic"]) .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :global(html[data-mobile-experience="classic"]) .metrics > :global(.card){padding:10px;gap:6px}
+ :global(html[data-mobile-experience="classic"]) .mainGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ :global(html[data-mobile-experience="classic"]) .panel{padding:12px;gap:10px;border-radius:14px}
+ :global(html[data-mobile-experience="classic"]) .stageGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+ :global(html[data-mobile-experience="classic"]) .stageCard{padding:10px}
+ :global(html[data-mobile-experience="classic"]) .tableScroll{max-width:100%;min-width:0;overflow-x:auto}
+}
+
+/* Emerald Premium 2.0 · Panel del propietario */
+:global(html[data-design="vivo"]:not([data-custom-palette="true"])) .panel{border-radius:22px;border:1px solid var(--ep2-line);background:var(--ep2-surface);box-shadow:var(--ep2-shadow-2)}
+:global(html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"])) .panel{background:linear-gradient(160deg,rgba(19,60,51,.72),rgba(10,36,31,.72));border-color:var(--ep2-edge)}

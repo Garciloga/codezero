@@ -19,3 +19,15 @@ test('accessibility and custom brand palette are preserved',()=>{
  assert.match(stylesheet,/var\(--vivo-surface\)/);
  assert.doesNotMatch(stylesheet, /white-space:nowrap;[^}]*notification-popover/s);
 });
+
+test('enterprise card sizing cannot shrink the desktop notice overlay to its trigger',()=>{
+ const scope='html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {';
+ const declarations=stylesheet.split(scope)[1]?.split('}')[0]??'';
+ assert.match(declarations,/width:min\(360px,calc\(100vw - 32px\)\) !important/);
+ assert.match(declarations,/max-width:calc\(100vw - 32px\) !important/);
+ assert.match(declarations,/max-inline-size:calc\(100vw - 32px\) !important/);
+ assert.match(declarations,/background:var\(--vivo-surface\) !important/);
+ const narrow=stylesheet.split(scope)[2]?.split('}')[0]??'';
+ assert.match(narrow,/max-width:calc\(100vw - 24px\) !important/);
+ assert.match(narrow,/max-inline-size:calc\(100vw - 24px\) !important/);
+});

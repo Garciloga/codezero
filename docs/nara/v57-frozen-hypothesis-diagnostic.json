@@ -1,0 +1,251 @@
+{
+  "id": "nara-v57-frozen-hypothesis-diagnostic",
+  "schema": 1,
+  "origin": "assistant_authored_from_known_rules_before_execution",
+  "cases": [
+    {
+      "id": "a1",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {
+          "licenseAvailable": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a2",
+      "request": {
+        "effects": [
+          "bulk_import_blocked",
+          "rehire_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a3",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 2
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 2
+    },
+    {
+      "id": "a4",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": true,
+          "connectionFailed": false
+        },
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a5",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": true,
+          "connectionFailed": false
+        },
+        "protectedKeys": [
+          "connectionFailed"
+        ],
+        "maxChanges": 2
+      },
+      "status": "protected_premise_hold",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a6",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [
+          "connectionFailed"
+        ],
+        "maxChanges": 2
+      },
+      "status": "protected_premise_hold",
+      "requiredChanges": 2
+    },
+    {
+      "id": "a7",
+      "request": {
+        "effects": [
+          "hr_review_pending"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "change_limit_exceeded",
+      "requiredChanges": 2
+    },
+    {
+      "id": "a8",
+      "request": {
+        "effects": [
+          "attendance_review_required",
+          "hr_review_pending"
+        ],
+        "assumptions": {
+          "entryWithoutValidatedPresence": true,
+          "connectionFailed": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 0
+      },
+      "status": "already_conditionally_supported",
+      "requiredChanges": 0
+    },
+    {
+      "id": "a9",
+      "request": {
+        "effects": [
+          "bulk_offboarding_rejected_without_partial_changes"
+        ],
+        "assumptions": {
+          "bulkOffboarding": true,
+          "openShift": false
+        },
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a10",
+      "request": {
+        "effects": [
+          "employee_self_switch_to_classic_blocked"
+        ],
+        "assumptions": {
+          "employeeRole": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a11",
+      "request": {
+        "effects": [
+          "actual_clock_in_out_still_required",
+          "receipt_control_documented"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 2
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 2
+    },
+    {
+      "id": "a12",
+      "request": {
+        "effects": [
+          "request_hr_attendance_reconciliation",
+          "center_presence_prerequisite_missing"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 3
+      },
+      "status": "change_limit_exceeded",
+      "requiredChanges": 4
+    },
+    {
+      "id": "a13",
+      "request": {
+        "effects": [
+          "approval_config_applies_to_new_requests_only"
+        ],
+        "assumptions": {
+          "overtimeApprovalConfigChanged": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 0
+      },
+      "status": "already_conditionally_supported",
+      "requiredChanges": 0
+    },
+    {
+      "id": "a14",
+      "request": {
+        "effects": [
+          "center_presence_prerequisite_missing"
+        ],
+        "assumptions": {
+          "requireCenterPresence": true,
+          "centerPresenceShieldActive": true
+        },
+        "protectedKeys": [
+          "centerPresenceShieldActive"
+        ],
+        "maxChanges": 1
+      },
+      "status": "protected_premise_hold",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a15",
+      "request": {
+        "effects": [
+          "bulk_import_blocked"
+        ],
+        "assumptions": {},
+        "protectedKeys": [],
+        "maxChanges": 0
+      },
+      "status": "change_limit_exceeded",
+      "requiredChanges": 1
+    },
+    {
+      "id": "a16",
+      "request": {
+        "effects": [
+          "provisional_entry",
+          "hr_review_pending",
+          "attendance_review_required"
+        ],
+        "assumptions": {
+          "connectionFailed": true
+        },
+        "protectedKeys": [],
+        "maxChanges": 1
+      },
+      "status": "hypothetical_candidate",
+      "requiredChanges": 1
+    }
+  ],
+  "productionApproved": false
+}

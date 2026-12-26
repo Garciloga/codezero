@@ -1,0 +1,12 @@
+/* Immersive uses existing enterprise surfaces; no continuous rendering or GPU canvas. */
+.gx-simulator{min-width:0}.gx-simulation-brief,.gx-simulation-history,.gx-simulation-journey,.gx-simulation-receipt{min-width:0;overflow-wrap:anywhere}
+.gx-simulation-brief article{padding-block:12px;border-bottom:1px solid var(--ds-line-color)}
+.gx-simulation-journey{margin-block:20px}.gx-simulation-path{list-style:none;padding:0;display:grid;gap:12px}
+.gx-simulation-path li{position:relative;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);padding:16px;background:var(--vivo-surface);min-width:0}
+.gx-simulation-path li>span{display:inline-grid;place-items:center;min-width:32px;min-height:32px;border-radius:50%;border:1px solid var(--ds-line-color)}
+.gx-simulation-path li[data-status="current"]{outline:2px solid var(--ds-focus);outline-offset:2px}.gx-simulation-path li[data-status="done"]>span{background:var(--vivo-text);color:var(--vivo-surface)}
+.gx-simulation-path.is-spatial{padding:12px 20px;perspective:1000px}.gx-simulation-path.is-spatial li{box-shadow:var(--ds-elevation-2)}.gx-simulation-path.is-spatial li:nth-child(even){margin-inline-start:12px}
+.gx-simulation-receipt{padding:14px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);margin-block:16px}
+.gx-simulation-history ol{padding-inline-start:24px}.gx-simulation-history li{padding-block:10px}.gx-simulation-journey button{min-width:44px;min-height:44px}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce),(forced-colors:active){.gx-simulation-path.is-spatial li{transform:none;box-shadow:none}}
+@media(max-width:500px){.gx-simulation-path.is-spatial{padding:10px}.gx-simulation-path.is-spatial li:nth-child(even){margin-inline-start:4px}}

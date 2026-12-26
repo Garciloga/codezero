@@ -1,0 +1,77 @@
+[
+  {
+    "branch": "main",
+    "sha": "0f99ac02f44683f386f011ec92c0a5c0e815c876",
+    "behindAheadDetroid": "328\t13"
+  },
+  {
+    "branch": "detroid",
+    "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+    "behindAheadDetroid": "0\t0"
+  },
+  {
+    "branch": "feat/detroid-chat-01-motor",
+    "sha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+    "behindAheadDetroid": "305\t90"
+  },
+  {
+    "branch": "feat/detroid-chat-02-capitulos",
+    "sha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+    "behindAheadDetroid": "305\t167"
+  },
+  {
+    "branch": "feat/detroid-chat-03-competencias",
+    "sha": "c23ede2f39b5ae9da5e0742d9c2559e4ad956e17",
+    "behindAheadDetroid": "128\t0"
+  },
+  {
+    "branch": "feat/detroid-chat-04-corporativo",
+    "sha": "7f48119515a045c5703dd7015d44505b78d8536f",
+    "behindAheadDetroid": "200\t0"
+  },
+  {
+    "branch": "feat/detroid-chat-05-experiencia",
+    "sha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+    "behindAheadDetroid": "305\t145"
+  },
+  {
+    "branch": "feat/detroid-chat-06-integracion",
+    "sha": "f5a1d52f5770cb5efd4fe141fbad088095fa08db",
+    "behindAheadDetroid": "0\t362"
+  },
+  {
+    "branch": "feat/detroid-chat-06-reconciled-dba",
+    "sha": "5e97ef646777f7ee7d1fe31edd5e7b2034ca9e5f",
+    "behindAheadDetroid": "0\t84"
+  },
+  {
+    "branch": "feat/detroid-dba-concurrency-migrations",
+    "sha": "2a6e4e4347cdff9b354aa33e2994caa2154fa508",
+    "behindAheadDetroid": "0\t74"
+  },
+  {
+    "branch": "feat/detroid-integracion-03-04",
+    "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+    "behindAheadDetroid": "0\t0"
+  },
+  {
+    "branch": "feat/detroid-p0-integracion-gates-20261027",
+    "sha": "aeea0caad983c925bdcbba995ce0bd9b18791d2c",
+    "behindAheadDetroid": "305\t4"
+  },
+  {
+    "branch": "feat/p0-commercial-experience-20261027",
+    "sha": "cf351bd5c73e4c95f75110245bbd83af2ae166cd",
+    "behindAheadDetroid": "328\t245"
+  },
+  {
+    "branch": "claude/detroid-narrative-architecture-pehjzy",
+    "sha": "d5c09473723f27d9889c90e226635be87e880a3f",
+    "behindAheadDetroid": "305\t190"
+  },
+  {
+    "branch": "planning/zona-de-abordaje-20261026",
+    "sha": "fbf6fb247b5d26c77e53945d6ef01b7221d2c770",
+    "behindAheadDetroid": "328\t9"
+  }
+]

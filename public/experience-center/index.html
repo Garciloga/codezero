@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b35">
+<meta name="description" content="Explora Garciloga Experience Center: demostraciones interactivas con información ficticia, sin registro ni conexión a producción.">
+<title>Garciloga · Experience Center (demostración)</title>
+<style>
+:root{--ink:#102b35;--muted:#5c7078;--mint:#bbf0dc;--teal:#1a927d;--coral:#df8e75;--cream:#f7f8f4;--line:#dae5e1;--shadow:0 14px 40px rgba(20,44,51,.07)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}a{color:inherit}.shell{max-width:1100px;margin:0 auto;padding:0 22px 48px}.top{padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:20px;font-weight:830;letter-spacing:-.6px}.brand i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#20b79c;margin-right:8px;transform:rotate(-15deg)}.kicker{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.15em;color:#367b6d}.tag{padding:7px 12px;border:1px solid #c5d8d3;border-radius:100px;font-size:11px;font-weight:750;white-space:nowrap;background:white}.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 12%,#337b74 0,transparent 35%),linear-gradient(120deg,#112a37,#173a42);color:#fff;border-radius:28px;display:grid;grid-template-columns:1.2fr .8fr;gap:15px;min-height:310px;padding:38px}.hero .kicker{color:#a5e5d2}.hero h1{font-size:clamp(34px,5.5vw,62px);letter-spacing:-.055em;line-height:1.04;margin:12px 0 18px;max-width:590px}.hero p{max-width:470px;color:#bed8d7;font-size:15px;margin:0 0 20px}.hero-art{align-self:center;max-width:410px;width:100%}.hero-art svg{width:100%;height:auto}.tools{display:flex;flex-wrap:wrap;gap:8px}.btn{background:var(--ink);border:1px solid var(--ink);color:#fff;border-radius:12px;padding:12px 17px;font-size:13px;font-weight:740;min-height:43px;transition:transform .12s ease,filter .12s}.btn:hover{filter:brightness(1.14)}.btn:active{transform:scale(.98)}.btn.alt{background:white;color:var(--ink);border-color:var(--line)}.btn.mint{background:var(--mint);border-color:var(--mint);color:var(--ink)}.btn.ghost{background:transparent;border-color:#587977;color:#eafff9}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}.tab{border:1px solid var(--line);background:#fff;color:#52676d;border-radius:13px;min-height:57px;font-size:12px;font-weight:730;padding:8px}.tab[aria-selected=true]{background:#153e41;border-color:#153e41;color:#fff}.panel{display:none;animation:appear .2s ease}.panel.active{display:block}@keyframes appear{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}.section-top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 17px}.section-top h2{font-size:clamp(23px,3.6vw,35px);letter-spacing:-.045em;line-height:1.1;margin:4px 0}.section-top p{color:var(--muted);max-width:610px;margin:8px 0 0;font-size:13px}.pill{background:#e1f3eb;color:#16634f;border-radius:30px;padding:7px 12px;font-size:11px;font-weight:720;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(265px,.9fr);gap:15px;align-items:start}.card{background:white;border:1px solid #e4ebe6;border-radius:19px;padding:23px;box-shadow:var(--shadow)}.card h3{font-size:17px;letter-spacing:-.03em;margin:0 0 10px}.card p{font-size:13px;color:var(--muted);margin:5px 0 14px}.card small{color:var(--muted);display:block;font-size:11px}.card+.card{margin-top:14px}.muted{color:var(--muted)}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.metric{background:#f2f8f5;border-radius:13px;padding:16px 13px;min-width:0}.metric strong{font-size:27px;display:block;letter-spacing:-.05em}.metric span{display:block;color:#60786f;font-size:11px}.field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#445f65}.field input,.field select{background:#fff;border:1px solid #cbdbd6;border-radius:10px;padding:11px;max-width:100%;min-width:0;color:var(--ink);font-size:14px}.field input:focus,.field select:focus,button:focus-visible{outline:2px solid #1eab91;outline-offset:2px}.form-row{display:flex;gap:8px;align-items:end;margin-top:15px}.form-row .field{flex:1}.vstack{display:flex;flex-direction:column;gap:11px}.hstack{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.people{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:245px;overflow:auto}.person{border:1px solid #e7eeeb;border-radius:12px;padding:10px;display:flex;align-items:center;gap:9px}.avatar{width:31px;height:31px;border-radius:9px;background:#d9ede4;display:grid;place-items:center;flex:none;font-size:11px;font-weight:800}.person .details{flex:1;min-width:0;font-size:12px}.person .details b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person .details span{font-size:10px;color:#657c7e}.status{font-size:10px;background:#e5f5ef;color:#23715e;border-radius:30px;padding:4px 7px}.status.off{background:#f9e9e3;color:#a66152}.note{padding:12px 14px;background:#ecf6f3;border-left:3px solid #3baf93;border-radius:7px;color:#305c54;font-size:12px}.range{width:100%;accent-color:#16977e;cursor:pointer}.simfields{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.number{font-size:38px;font-weight:850;letter-spacing:-.06em}.comparison{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.compare{border-radius:15px;padding:17px;background:#f2f6f3}.compare.next{background:#d9f2e8}.compare span{color:#5a726c;font-size:11px}.compare strong{display:block;font-size:25px;letter-spacing:-.035em;margin-top:4px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.step{min-height:110px;background:#eff5f2;border-radius:14px;padding:12px 9px;border:1px solid transparent;text-align:left}.step.active{background:#143940;color:#fff;border-color:#143940}.step .step-num{display:grid;place-items:center;border-radius:50%;height:23px;width:23px;background:#bcead7;color:#164d43;font-size:11px;font-weight:800;margin-bottom:12px}.step strong{font-size:12px}.step span{display:block;font-size:10px;margin-top:5px;opacity:.75}.timeline{margin-top:15px;background:#f6faf8;border-radius:15px;padding:20px}.timeline h3{margin:0 0 7px}.timeline p{margin:0}.lead{display:grid;grid-template-columns:1fr 1fr;gap:16px}.benefits{display:flex;flex-direction:column;gap:10px;margin:16px 0}.benefit{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600}.benefit .tick{display:grid;place-items:center;background:#d6f0e4;color:#11674e;border-radius:50%;height:24px;width:24px;flex:none}.footer{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid #dbe5df;margin-top:42px;padding-top:18px;font-size:12px;color:#667b76}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0e3233;color:white;padding:12px 18px;border-radius:12px;box-shadow:0 7px 25px #15352b44;max-width:90vw;z-index:10;font-size:13px}.hide{display:none!important}.watermark{font-size:10px;color:#84978f;letter-spacing:.05em;text-transform:uppercase;font-weight:800}.warning{color:#975a40;font-weight:700}.hero-block{border-radius:15px;background:#e2f5ec;padding:19px}.hero-block strong{font-size:23px;letter-spacing:-.03em;display:block;margin:7px 0}.role-switch{display:flex;gap:5px;flex-wrap:wrap}.choice{padding:8px 11px;border-radius:30px;border:1px solid #ccdcd5;background:white;color:#315a57;font-size:12px;font-weight:650}.choice.active{background:#1b766a;border-color:#1b766a;color:white}@media(max-width:760px){.shell{padding:0 13px 34px}.hero{padding:27px 21px;grid-template-columns:1fr;min-height:0;border-radius:22px}.hero-art{display:none}.hero h1{font-size:39px}.tabs{gap:5px}.tab{font-size:10px;padding:9px 3px;min-height:52px}.layout,.lead{grid-template-columns:1fr}.card{padding:18px}.section-top{align-items:start}.section-top h2{font-size:28px}.mini-grid{gap:6px}.metric{padding:13px 9px}.metric strong{font-size:22px}.metric span{font-size:10px}.steps{gap:5px}.step{padding:10px 7px;min-height:108px}.step strong{font-size:11px}.footer{flex-direction:column;align-items:flex-start}.form-row{flex-wrap:wrap}.form-row .field{min-width:140px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+/* PR666: accessible controls, narrow layouts and the Garciloga executive palette. */
+:root{color-scheme:light;--ec-bg:#f6f5f0;--ec-surface:#fffefb;--ec-text:#142b24;--ec-muted:#52665d;--ec-soft:#dcebe4;--ec-line:#c4d4ca;--ec-focus:#bf481f}
+body{background:var(--ec-bg);color:var(--ec-text);font-size:16px}
+.card{background:var(--ec-surface);border-color:var(--ec-line);box-shadow:0 4px 20px #073a2d08}
+.hero{background:linear-gradient(120deg,#073a2d,#142b24)}
+button,input,select{font:inherit}
+button,.choice,.tab,.step,.btn{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ec-focus);outline-offset:4px}
+.field input,.field select{min-height:44px;max-width:100%;color:var(--ec-text);background:var(--ec-surface);border-color:var(--ec-muted)}
+.card p,.section-top p,.metric span,.compare span,.person .details span,.footer,small{font-size:.875rem;color:var(--ec-muted);line-height:1.6}
+.person{gap:12px;flex-wrap:wrap}.person .details{min-width:0}.person .details strong{white-space:normal;overflow-wrap:anywhere}
+.metric span,.step span,.tab,.choice,.watermark{font-size:.8125rem}
+.tab{padding:14px 12px;line-height:1.4}.tab[aria-selected="true"]{background:#073a2d;color:#fff}
+.step{padding:16px 12px}.step strong{font-size:.875rem}.step span{opacity:1}
+.metric,.compare,.timeline{background:var(--ec-soft)}
+.note{font-size:.875rem;line-height:1.6}
+.status{font-size:.75rem}.watermark{color:var(--ec-muted)}
+.hero p{color:#dcebe4}.top{flex-wrap:wrap;gap:12px}.brand{flex-wrap:wrap;font-size:1.2rem}
+input#csv-upload.hide{display:block!important;position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label:has(>input#csv-upload:focus-visible){outline:3px solid var(--ec-focus);outline-offset:4px}
+.panel,.layout>*{min-width:0}h1,h2,h3,p,.btn{overflow-wrap:anywhere}.btn{white-space:normal}
+@media(max-width:760px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tab{font-size:.875rem;padding:12px}.hero h1{font-size:clamp(2rem,8vw,2.75rem)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.metric span{font-size:.8125rem}.form-row .field{min-width:0;flex-basis:100%}.form-row .btn{width:100%}.role-switch .choice{flex:1 1 110px}.mini-grid{grid-template-columns:1fr}.metric{display:flex;align-items:center;gap:16px}.metric strong{font-size:1.6rem}.simfields,.comparison{grid-template-columns:1fr}.tag{white-space:normal}}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--ec-bg:#0b1512;--ec-surface:#15231e;--ec-text:#eef6f2;--ec-muted:#bcd0c7;--ec-soft:#24382f;--ec-line:#3b5146;--ec-focus:#ffb199}
+ .card,.person,.tab,.choice{background:var(--ec-surface);color:var(--ec-text);border-color:var(--ec-line)}
+ .metric strong,.compare strong,.section-top h2,.card h3{color:var(--ec-text)}
+ .note,.hero-block,.compare.next{background:var(--ec-soft);color:var(--ec-text)}
+ .hero-block p{color:var(--ec-muted)!important}.hero-block .kicker{color:#73d5bf}
+ .choice.active,.step.active{background:#073a2d;color:#eef6f2;border-color:#73d5bf}
+ .step{background:var(--ec-soft);color:var(--ec-text)}.btn.alt{background:var(--ec-soft);color:var(--ec-text);border-color:var(--ec-line)}
+ .status{background:#24382f;color:#a5e4cd}.status.off{background:#4d302a;color:#ffd4c3}.footer{border-color:var(--ec-line)}
+}
+@media(forced-colors:active){.tab[aria-selected="true"],.choice.active,.step.active{outline:2px solid Highlight}.field :is(input,select){border:1px solid ButtonText}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><i></i>Garciloga<span style="font-weight:400;color:#829692"> / Experience</span></div><span class="tag">DEMO · Datos ficticios</span></header>
+<section class="hero">
+ <div><div class="kicker">Garciloga Experience Center</div><h1>Todo tu equipo.<br>Una mejor forma de avanzar.</h1><p>Explora cuatro experiencias que muestran cómo una organización podría aprender, administrar personas, evaluar procesos y crecer con Garciloga.</p><div class="tools"><button class="btn mint" data-go="360">Explorar la demo</button><button class="btn ghost" id="share">Compartir enlace</button><a class="btn ghost" href="/recorrido/index.html" style="display:inline-flex;align-items:center;text-decoration:none">Recorrer 6 módulos →</a></div></div>
+ <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 340 270"><rect x="25" y="22" width="282" height="223" rx="22" fill="#d8eee7" opacity=".10" stroke="#95d7c7"/><rect x="47" y="46" width="238" height="41" rx="10" fill="#d5f7e6" opacity=".92"/><circle cx="69" cy="66" r="11" fill="#1a8a79"/><rect x="91" y="60" width="99" height="7" rx="3" fill="#4f978b"/><rect x="47" y="103" width="109" height="99" rx="13" fill="#dbf4ea"/><rect x="168" y="103" width="117" height="47" rx="13" fill="#dcf7e7" opacity=".85"/><rect x="168" y="163" width="117" height="39" rx="13" fill="#93d9c2" opacity=".8"/><circle cx="101" cy="142" r="21" fill="#1a987c" opacity=".18"/><path d="M88 146l12-12 8 8 14-17" fill="none" stroke="#188a75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M77 178h50" stroke="#77b9a8" stroke-width="6" stroke-linecap="round"/><rect x="68" y="215" width="147" height="6" rx="3" fill="#8cbcae" opacity=".55"/></svg></div>
+</section>
+<nav class="tabs" role="tablist" aria-label="Experiencias disponibles">
+ <button class="tab" data-tab="360" role="tab" aria-controls="exp-360" aria-selected="true">01 · Garciloga 360°</button><button class="tab" data-tab="sim" role="tab" aria-controls="exp-sim" aria-selected="false">02 · Simulador</button><button class="tab" data-tab="control" role="tab" aria-controls="exp-control" aria-selected="false">03 · Centro de mando</button><button class="tab" data-tab="commercial" role="tab" aria-controls="exp-commercial" aria-selected="false">04 · Comercial</button>
+</nav>
+<main>
+<section id="exp-360" class="panel active" role="tabpanel">
+ <div class="section-top"><div><div class="kicker">01 / Operación de ejemplo</div><h2>Garciloga 360°</h2><p>Cambia de rol, crea colaboradores de prueba, importa un CSV y simula invitaciones o bajas. Nada se guarda en servidores ni se envía por correo.</p></div><span class="pill">Simulación local</span></div>
+ <div class="layout">
+  <article class="card"><div class="hstack" style="justify-content:space-between"><h3>Mi equipo ficticio</h3><div class="role-switch" aria-label="Seleccionar perfil"><button class="choice active" data-role="admin">Administrador</button><button class="choice" data-role="leader">Líder</button><button class="choice" data-role="employee">Colaborador</button></div></div>
+   <div class="mini-grid"><div class="metric"><strong id="people-active">7</strong><span>Activos</span></div><div class="metric"><strong id="people-pending">0</strong><span>Sin invitar</span></div><div class="metric"><strong id="people-off">0</strong><span>Bajas</span></div></div>
+   <div class="people" id="people-list" aria-live="polite"></div>
+   <div class="form-row"><label class="field"><span>Nombre del colaborador</span><input type="text" id="new-person" placeholder="Ej. Ana Pérez" maxlength="60" autocomplete="off"></label><button class="btn" id="add-person">Agregar</button></div>
+   <div class="hstack" style="margin-top:12px"><button class="btn alt" id="invites">Enviar invitaciones simuladas</button><label class="btn alt" style="cursor:pointer">Importar CSV <input id="csv-upload" type="file" accept=".csv,text/csv" class="hide"></label></div>
+   <small style="margin-top:9px">Para probar importación: CSV con columna «nombre». Excel .xlsx requiere integración posterior; no se procesa aquí.</small>
+  </article>
+  <aside class="vstack">
+   <div class="card"><h3>Gestionar una baja</h3><p>Elige un colaborador y motivo; su licencia queda reservada hasta la renovación, según el escenario de diseño.</p><label class="field"><span>Colaborador activo</span><select id="terminate-person"></select></label><label class="field" style="margin-top:10px"><span>Motivo</span><select id="exit-reason"><option>Renuncia voluntaria</option><option>Despido</option><option>Fin de contrato</option><option>Jubilación</option><option>Fallecimiento</option><option>Otra baja</option></select></label><button class="btn" style="margin-top:13px;width:100%" id="terminate">Simular baja</button></div>
+   <div class="note" id="role-info" role="status">Administrador: puede gestionar la plantilla, invitaciones y bajas de demostración.</div>
+   <div class="card"><h3>Política de simulación</h3><p>Los movimientos se actualizan solo en esta pantalla. Recargar la página restablece los datos. Los cambios no afectan la facturación real ni el entorno QA.</p></div>
+  </aside>
+ </div>
+</section>
+<section id="exp-sim" class="panel" role="tabpanel">
+ <div class="section-top"><div><div class="kicker">02 / Escenarios de facturación</div><h2>Simulador de licencias</h2><p>Ajusta tamaño de equipo, bajas y precio hipotético. Compara el ciclo en curso con la siguiente renovación.</p></div><span class="pill">Importes ilustrativos</span></div>
+ <div class="layout">
+  <article class="card"><h3>Configura tu escenario</h3><div class="simfields">
+   <label class="field">Plantilla inicial <strong id="count-total">7</strong><input type="range" class="range" id="size" min="1" max="250" value="7"></label>
+   <label class="field">Bajas durante el ciclo <strong id="count-exits">2</strong><input type="range" class="range" id="exits" min="0" max="7" value="2"></label>
+   <label class="field">Altas al renovar <strong id="count-hires">0</strong><input type="range" class="range" id="hires" min="0" max="100" value="0"></label>
+   <label class="field">Precio base mensual (MXN, editable)<input type="number" id="price" min="0" max="100000" value="299" step="1"></label>
+  </div><p style="margin-top:16px">IVA ilustrativo: 16 %. Las altas se incorporan en la próxima renovación únicamente en este ejemplo. No representa una cotización ni reglas de prorrateo aprobadas.</p>
+  <div class="mini-grid"><div class="metric"><strong id="sim-active">5</strong><span>Personas activas</span></div><div class="metric"><strong id="sim-billed">7</strong><span>Licencias ciclo actual</span></div><div class="metric"><strong id="sim-renew">5</strong><span>Licencias al renovar</span></div></div>
+  </article>
+  <aside class="vstack"><div class="card"><h3>Comparación mensual</h3><div class="comparison"><div class="compare"><span>Ciclo en curso · total</span><strong id="invoice-now">$0</strong><small id="base-now"></small></div><div class="compare next"><span>Tras renovar · total</span><strong id="invoice-next">$0</strong><small id="base-next"></small></div></div><div class="note" style="margin-top:14px" id="sim-note" aria-live="polite"></div></div><div class="card"><h3>Regla que puedes explicar</h3><p>Una baja desactiva el acceso de ejemplo, pero libera la licencia al renovar. El próximo ciclo usa el número actualizado de colaboradores, sin perpetuar el cobro de personas dadas de baja.</p></div></aside>
+ </div>
+</section>
+<section id="exp-control" class="panel" role="tabpanel">
+ <div class="section-top"><div><div class="kicker">03 / Proceso de calidad</div><h2>Centro de mando del fundador</h2><p>Conoce el flujo de preparación de una versión sin confundir borradores, QA, aprobación y producción.</p></div><span class="pill">Flujo ilustrativo</span></div>
+ <div class="card"><h3>Del desarrollo al lanzamiento</h3><div class="steps" role="group" aria-label="Etapas del despliegue">
+  <button class="step active" data-stage="0"><span class="step-num">1</span><strong>Desarrollo</strong><span>Rama aislada</span></button>
+  <button class="step" data-stage="1"><span class="step-num">2</span><strong>QA</strong><span>Pruebas y seguridad</span></button>
+  <button class="step" data-stage="2"><span class="step-num">3</span><strong>Abordaje</strong><span>Revisión autorizada</span></button>
+  <button class="step" data-stage="3"><span class="step-num">4</span><strong>Producción</strong><span>Solo tras aprobación</span></button>
+ </div><div class="timeline" aria-live="polite"><div class="kicker" id="stage-meta">Paso 1 de 4</div><h3 id="stage-name">Desarrollo aislado</h3><p id="stage-description">Las funcionalidades nacen en ramas independientes. Los borradores no cuentan como producto listo ni alteran producción.</p></div></div>
+ <div class="mini-grid"><div class="metric"><strong>GitHub</strong><span>Revisión de código</span></div><div class="metric"><strong>Supabase QA</strong><span>Datos de prueba aislados</span></div><div class="metric"><strong>Vercel</strong><span>Previews verificables</span></div></div>
+ <p class="note">Esta pantalla no consulta tus cuentas ni presenta estados reales de despliegue. Los estados efectivos deben leerse desde GitHub, Vercel, Supabase y la Zona de abordaje.</p>
+</section>
+<section id="exp-commercial" class="panel" role="tabpanel">
+ <div class="section-top"><div><div class="kicker">04 / Recorrido comercial</div><h2>Descubre Garciloga</h2><p>Selecciona un tipo de organización para explorar beneficios posibles y preparar una conversación comercial.</p></div><span class="pill">Sin registro</span></div>
+ <div class="lead">
+  <div class="card"><h3>¿Cómo es tu organización?</h3><div class="role-switch" style="margin:15px 0"><button class="choice active" data-segment="small">Equipo pequeño</button><button class="choice" data-segment="medium">Empresa mediana</button><button class="choice" data-segment="large">Organización grande</button></div><div class="hero-block"><div class="kicker">Para tu equipo</div><strong id="segment-headline">Ordena el crecimiento desde el inicio.</strong><p id="segment-description" style="color:#38635b">Centraliza el seguimiento de personas, fortalece habilidades por puesto y explora una operación más clara.</p></div><div class="benefits" id="segment-benefits"></div></div>
+  <div class="card"><h3>Conoce la propuesta</h3><p>Recorre capacidades conceptuales que hemos diseñado para Garciloga. Su disponibilidad comercial debe verificarse antes de contratar.</p><div class="benefits"><div class="benefit"><span class="tick">✓</span>Formación enfocada en roles profesionales</div><div class="benefit"><span class="tick">✓</span>Gestión guiada de colaboradores</div><div class="benefit"><span class="tick">✓</span>CRM y seguimiento de equipos</div><div class="benefit"><span class="tick">✓</span>Finanzas y licencias transparentes</div></div><button id="copy-summary" class="btn" style="width:100%">Copiar resumen para compartir</button><small style="margin-top:12px">Este recorrido no ofrece contrataciones, pagos, pruebas gratuitas ni altas reales.</small></div>
+ </div>
+</section>
+</main>
+<footer class="footer"><span>© Garciloga · Prototipo informativo independiente · Sin datos personales ni conexiones a producción.</span><span class="watermark">Demostración visual · Datos de ejemplo</span></footer>
+</div>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var notify=function(s){var t=$("toast");t.textContent=s;t.classList.remove("hide");clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(function(){t.classList.add("hide");},3400);};
+var active="360";var role="admin";
+var tabIds=["360","sim","control","commercial"];
+function openTab(id,updateUrl){
+if(tabIds.indexOf(id)<0)return;
+active=id;
+document.querySelectorAll(".panel").forEach(function(el){el.classList.toggle("active",el.id==="exp-"+id);});
+document.querySelectorAll("[data-tab]").forEach(function(el){var selected=el.getAttribute("data-tab")===id;el.setAttribute("aria-selected",selected?"true":"false");el.setAttribute("tabindex",selected?"0":"-1");});
+if(updateUrl&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+}
+var tabs=Array.from(document.querySelectorAll("[data-tab]"));
+tabs.forEach(function(el){
+el.addEventListener("click",function(){openTab(el.getAttribute("data-tab"),true);});
+el.addEventListener("keydown",function(e){
+var index=tabs.indexOf(el),direction=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+if(e.key==="Home"||e.key==="End"){var edge=tabs[e.key==="Home"?0:tabs.length-1];openTab(edge.getAttribute("data-tab"),true);edge.focus();e.preventDefault();return;}
+if(!direction)return;
+var next=tabs[(index+direction+tabs.length)%tabs.length];
+openTab(next.getAttribute("data-tab"),true);next.focus();e.preventDefault();
+});
+});
+window.addEventListener("hashchange",function(){if(tabIds.indexOf(location.hash.slice(1))>=0)openTab(location.hash.slice(1),false);});
+document.querySelectorAll("[data-go]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-go"),true);document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});});
+function copyText(s){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s).then(function(){notify("Copiado al portapapeles.");},function(){notify("Copia el enlace desde la barra de direcciones.");});}notify("Puedes copiar el enlace desde la barra de direcciones.");return Promise.resolve();}
+$("share").addEventListener("click",function(){if(navigator.share&&/^https?:/.test(location.protocol)){navigator.share({title:"Garciloga Experience Center",url:location.href,text:"Explora una demostración interactiva de Garciloga con datos ficticios."}).catch(function(){});}else{copyText(location.href);}});
+var employees=["María Torres","Daniel Ruiz","Lucía Hernández","Sofía Castillo","Andrés Mora","Valeria León","Pablo Reyes"].map(function(name,i){return {id:i+1,name:name,state:"Activo",reason:""};});
+var nextId=8;
+function initials(name){return name.trim().split(/\s+/).slice(0,2).map(function(p){return p[0].toUpperCase();}).join("");}
+function renderPeople(){
+var activeList=employees.filter(function(p){return p.state!=="Baja";});
+$("people-active").textContent=activeList.length;$("people-pending").textContent=employees.filter(function(p){return p.state==="Pendiente";}).length;$("people-off").textContent=employees.filter(function(p){return p.state==="Baja";}).length;
+$("people-list").innerHTML=employees.map(function(p){return '<div class="person"><span class="avatar">'+esc(initials(p.name))+'</span><span class="details"><b>'+esc(p.name)+'</b><span>'+esc(p.state==="Baja"?p.reason:p.state)+'</span></span><span class="status'+(p.state==="Baja"?' off':'')+'">'+esc(p.state)+'</span></div>';}).join("");
+var actives=employees.filter(function(p){return p.state!=="Baja";});
+$("terminate-person").innerHTML=actives.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("");
+var admin=role==="admin",leader=role==="leader";$("add-person").disabled=!(admin||leader);$("new-person").disabled=!(admin||leader);$("csv-upload").disabled=!admin;$("invites").disabled=!(admin||leader);$("terminate").disabled=!admin;$("terminate-person").disabled=!admin;$("exit-reason").disabled=!admin;
+$("role-info").textContent=admin?"Administrador: puede agregar, invitar, importar CSV y simular bajas.":leader?"Líder: puede agregar e invitar personas. Las bajas e importaciones están reservadas al administrador.":"Colaborador: consulta su equipo de demostración, sin permisos de administración.";
+}
+document.querySelectorAll("[data-role]").forEach(function(el){el.addEventListener("click",function(){role=el.dataset.role;document.querySelectorAll("[data-role]").forEach(function(b){b.classList.toggle("active",b===el);});renderPeople();});});
+function addName(value){var name=String(value||"").trim().replace(/\s+/g," ");if(name.length<2||name.length>60){return false;}employees.push({id:nextId++,name:name,state:"Pendiente",reason:""});return true;}
+$("add-person").addEventListener("click",function(){if(!addName($("new-person").value)){notify("Introduce un nombre de 2 a 60 caracteres.");return;}$("new-person").value="";renderPeople();notify("Colaborador agregado solo a esta demostración.");});
+$("new-person").addEventListener("keydown",function(e){if(e.key==="Enter"){$("add-person").click();}});
+$("invites").addEventListener("click",function(){var n=0;employees.forEach(function(p){if(p.state==="Pendiente"){p.state="Invitado (demo)";n++;}});renderPeople();notify(n?n+" invitación(es) simuladas. No se envió ningún correo.":"No hay invitaciones pendientes.");});
+$("terminate").addEventListener("click",function(){var id=Number($("terminate-person").value),p=employees.find(function(x){return x.id===id;});if(!p){return;}p.state="Baja";p.reason=$("exit-reason").value;renderPeople();notify("Baja simulada. Licencia reservada hasta renovación.");});
+$("csv-upload").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;if(f.size>250000){notify("CSV demasiado grande; máximo 250 KB.");return;}var fr=new FileReader();fr.onload=function(){var lines=String(fr.result||"").split(/\r?\n/).filter(Boolean);if(lines.length&&/^nombre\s*(,|;|$)/i.test(lines[0].trim())){lines.shift();}var added=0;lines.slice(0,100).forEach(function(line){var value=line.split(/[;,]/)[0].replace(/^"|"$/g,"");if(addName(value))added++;});renderPeople();notify(added+" filas CSV cargadas solo para la demo.");};fr.readAsText(f,"utf-8");e.target.value="";});
+function money(n){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(n);}
+function simulate(){var total=Number($("size").value),ex=Number($("exits").value),hi=Number($("hires").value),unit=Math.max(0,Math.min(100000,Number($("price").value)||0));$("exits").max=total;if(ex>total){ex=total;$("exits").value=String(ex);}var activeCount=total-ex,renew=activeCount+hi;
+$("count-total").textContent=total;$("count-exits").textContent=ex;$("count-hires").textContent=hi;$("sim-active").textContent=activeCount;$("sim-billed").textContent=total;$("sim-renew").textContent=renew;
+$("invoice-now").textContent=money(total*unit*1.16);$("invoice-next").textContent=money(renew*unit*1.16);
+$("base-now").textContent="Base "+money(total*unit)+" + IVA "+money(total*unit*.16);$("base-next").textContent="Base "+money(renew*unit)+" + IVA "+money(renew*unit*.16);
+$("sim-note").textContent="Diferencia ilustrativa al renovar: "+money((total-renew)*unit*1.16)+" por mes"+(renew>total?" de aumento.":" de reducción.")+" IVA incluido.";
+}
+["size","exits","hires","price"].forEach(function(id){$(id).addEventListener("input",simulate);});
+var stages=[["Desarrollo aislado","Las funcionalidades nacen en ramas independientes. Los borradores no cuentan como producto listo ni alteran producción."],["Validación QA","Se prueban flujos, seguridad y comportamiento de la experiencia en entornos de prueba. Una prueba pendiente no es una aprobación."],["Zona de abordaje","Solo los cambios revisados y técnicamente autorizados pueden prepararse para el siguiente despliegue. Un PR en borrador no equivale a aprobación."],["Despliegue autorizado","Un cambio pasa a producción únicamente tras cumplir las puertas de seguridad, calidad y autorización. Esta demo no realiza ninguna publicación."]];
+document.querySelectorAll("[data-stage]").forEach(function(el){el.addEventListener("click",function(){var i=Number(el.dataset.stage);document.querySelectorAll("[data-stage]").forEach(function(x){x.classList.toggle("active",x===el);});$("stage-meta").textContent="Paso "+(i+1)+" de 4";$("stage-name").textContent=stages[i][0];$("stage-description").textContent=stages[i][1];});});
+var segments={small:["Ordena el crecimiento desde el inicio.","Centraliza el seguimiento de personas, fortalece habilidades por puesto y explora una operación más clara.",["Incorporación guiada","Visibilidad del equipo","Aprendizaje por puesto"]],medium:["Coordina equipos con más claridad.","Explora el manejo de altas, invitaciones y bajas, más rutas de aprendizaje y seguimiento operativo.",["Roles y permisos","Gestión de licencias","Seguimiento de habilidades"]],large:["Diseña una operación escalable.","Visualiza la coordinación de equipos, procesos multiempresa y necesidades de gobierno y seguimiento.",["Procesos y trazabilidad","Gobierno por roles","Integración progresiva"]]};
+var segment="small";
+function renderSegment(){var s=segments[segment];$("segment-headline").textContent=s[0];$("segment-description").textContent=s[1];$("segment-benefits").innerHTML=s[2].map(function(x){return '<div class="benefit"><span class="tick">✓</span>'+esc(x)+'</div>';}).join("");}
+document.querySelectorAll("[data-segment]").forEach(function(el){el.addEventListener("click",function(){segment=el.dataset.segment;document.querySelectorAll("[data-segment]").forEach(function(x){x.classList.toggle("active",x===el);});renderSegment();});});
+$("copy-summary").addEventListener("click",function(){var s=segments[segment];copyText("Garciloga · Demostración conceptual\n"+s[0]+"\n"+s[1]+"\n• "+s[2].join("\n• ")+"\nNota: funcionalidad y disponibilidad sujetas a validación. Más información: "+location.href);});
+renderPeople();simulate();renderSegment();
+openTab(tabIds.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"360",false);
+})();
+</script>
+</body>
+</html>

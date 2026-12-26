@@ -1,0 +1,35 @@
+.page { display: grid; gap: 20px; min-width: 0; padding-block: 32px 48px; color: var(--gui-ink); }
+.page > * { min-width: 0; margin-block: 0; }
+.header, .panel { min-width: 0; padding: 24px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); box-shadow: var(--gui-shadow-1); }
+.header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 18px; }
+.header :global(.gx-heading) { display: grid; gap: 8px; max-width: 80ch; }
+.header :is(h1, p), .header :global(.gx-heading) :is(h1, p) { margin: 0; }
+.header h1, .panel h2 { font-family: var(--gui-font-display); font-weight: 500; }
+.header p, .panel p { line-height: 1.6; }
+.panel { display: grid; align-content: start; gap: 16px; }
+.panel h2, .panel p, .panel ul { margin-block: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.actions :global(.gui-btn), .panel :global(.gui-btn) { height: auto; min-height: var(--gui-touch); white-space: normal; text-align: center; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metrics :global(.gds-kpi) { min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.metrics :global(.gds-kpi-value) { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.list { display: grid; gap: 10px; padding-inline-start: 22px; line-height: 1.5; }
+.list li { padding-block: 6px; }
+.list form { display: inline-flex; margin-inline-start: 10px; vertical-align: middle; }
+.details { padding: 14px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.details summary { min-height: var(--gui-touch); cursor: pointer; font-weight: 700; }
+.form, .seatPanel, .checkoutForm { display: grid; gap: 14px; }
+.form label, .seatPanel label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.form label:has(input[type=checkbox]) { display: flex; align-items: start; gap: 10px; line-height: 1.5; }
+.form :is(input:not([type=checkbox]), select), .seatPanel select, .checkoutForm input[type=number] { width: 100%; min-width: 0; min-height: var(--gui-control-h); padding: 10px 12px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); font: inherit; font-size: 16px; }
+.form input[type=checkbox], .offer input[type=checkbox] { flex: none; width: 18px; height: 18px; }
+.seatPanel { max-width: 760px; }
+.seatPanel :global(.gui-btn) { min-height: var(--gui-touch); }
+.checkoutForm { max-width: 850px; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); line-height: 1.5; }
+.offer input[type=number] { flex: 0 1 130px; }
+.offer:has(a) { align-items: flex-start; }
+.empty { padding: 18px; border: 1px dashed var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); color: var(--gui-muted); }
+.page :is(a, button, input, select, summary):focus-visible, .seatPanel :is(button, select):focus-visible, .checkoutForm :is(button, input):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .page { gap: 16px; } .header, .panel { padding: 18px; } .metrics { grid-template-columns: minmax(0, 1fr); } .actions :global(.gui-btn), .checkoutForm :global(.gui-btn), .seatPanel :global(.gui-btn) { width: 100%; } }

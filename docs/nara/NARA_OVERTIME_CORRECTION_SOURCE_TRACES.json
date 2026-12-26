@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Overtime/attendance correction code-only traces without QA or certification.",
+  "totalCases": 4,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 292,
+      "question": "¿Quién puede aprobar una corrección de asistencia?",
+      "sourceGuideUrl": "https://garciloga.com/guias/corregir-asistencia",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "La corrección notifica envío a supervisor y la vista de equipo muestra revisión condicionada por roles. Sin prueba del flujo real o de la intervención de RH.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/correction-form.tsx",
+          "blobSha": "e454a8116c7b7d00f58aa9485e0a041af3f972f8",
+          "matchedLine": 30,
+          "needle": "setMsg({ ok: true, text: t(\"Solicitud enviada a tu supervisor. Te quedan {x} este mes.\", { x: r.data.remainingThisMonth }) });",
+          "sourceExcerpt": "setMsg({ ok: true, text: t(\"Solicitud enviada a tu supervisor. Te quedan {x} este mes.\", { x: r.data.remainingThisMonth }) });"
+        },
+        {
+          "path": "app/asistencia/correction-form.tsx",
+          "blobSha": "e454a8116c7b7d00f58aa9485e0a041af3f972f8",
+          "matchedLine": 41,
+          "needle": "<Button type=\"submit\" loading={busy} loadingText={t(\"Enviando…\")}>{t(\"Solicitar corrección\")}</Button>",
+          "sourceExcerpt": "<Button type=\"submit\" loading={busy} loadingText={t(\"Enviando…\")}>{t(\"Solicitar corrección\")}</Button>"
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 270,
+          "needle": "<section className={s.panel} aria-labelledby=\"correcciones\">",
+          "sourceExcerpt": "<section className={s.panel} aria-labelledby=\"correcciones\">"
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 271,
+          "needle": "<h2 id=\"correcciones\">{tr(\"Correcciones solicitadas\")} ({correctionError ? \"—\" : correctionCount ?? \"—\"})</h2>",
+          "sourceExcerpt": "<h2 id=\"correcciones\">{tr(\"Correcciones solicitadas\")} ({correctionError ? \"—\" : correctionCount ?? \"—\"})</h2>"
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 275,
+          "needle": "{!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>{!ctx.canE",
+          "sourceExcerpt": "{!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>{!ctx.canEditTimeTracking?tr(\"Solo consulta\"):tr(\"Tu propia solicitud: la revisa otro supervisor.\")}</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 382,
+      "question": "¿Dónde revisa el responsable una solicitud de horas extra?",
+      "sourceGuideUrl": "https://garciloga.com/guias/solicitar-horas-extra",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Vista de equipo consulta RPC de bandeja y muestra solicitudes a aprobadores por etapa. No se probaron permisos/alertas en cuenta real.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 40,
+          "needle": "const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPl",
+          "sourceExcerpt": "const [{data:overtimeInbox,error:overtimeInboxError},overtimeMetrics,branches,departments,rotationPlans,teams,supervisors,dailyMetrics]=await Promise.all(["
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 41,
+          "needle": "admin.rpc(\"tt_overtime_inbox\",{t:org,a:ctx.userId,max_rows:150}),",
+          "sourceExcerpt": "admin.rpc(\"tt_overtime_inbox\",{t:org,a:ctx.userId,max_rows:150}),"
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 219,
+          "needle": "<div id=\"overtime-review\">{overtimeInboxError?<section className={s.panel}><h2>{tr(\"Inbox de horas extra\")}</h2><p role=\"alert\">{tr(\"No fue posible cargar las solicitudes pendientes.\")}</p></section>:",
+          "sourceExcerpt": "<div id=\"overtime-review\">{overtimeInboxError?<section className={s.panel}><h2>{tr(\"Inbox de horas extra\")}</h2><p role=\"alert\">{tr(\"No fue posible cargar las solicitudes pendientes.\")}</p></section>:"
+        },
+        {
+          "path": "app/asistencia/equipo/page.tsx",
+          "blobSha": "381e1478e91d822c13d4ecdc4e9525b1ab81eda5",
+          "matchedLine": 220,
+          "needle": "<OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInb",
+          "sourceExcerpt": "<OvertimeInbox organizationId={org} items={Array.isArray(overtimeInbox)?overtimeInbox as OvertimeInboxItem[]:[]} canEdit={!!ctx.canEditTimeTracking}/>}</div>"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 40,
+          "needle": "<h2 id=\"ot-inbox\">{t(\"Inbox · Solicitudes de tiempo extra\")} ({items.length})</h2>",
+          "sourceExcerpt": "<h2 id=\"ot-inbox\">{t(\"Inbox · Solicitudes de tiempo extra\")} ({items.length})</h2>"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 41,
+          "needle": "<p className={s.muted}>{t(\"Solo puedes resolver etapas asignadas a ti. El segundo y tercer aprobador reciben la solicitud después de la autorización anterior.\")}</p>",
+          "sourceExcerpt": "<p className={s.muted}>{t(\"Solo puedes resolver etapas asignadas a ti. El segundo y tercer aprobador reciben la solicitud después de la autorización anterior.\")}</p>"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 46,
+          "needle": "{canEdit?<span className={s.row}><Button onClick={()=>decide(i.id,\"APPROVE\")} disabled={busy===i.id}",
+          "sourceExcerpt": "{canEdit?<span className={s.row}><Button onClick={()=>decide(i.id,\"APPROVE\")} disabled={busy===i.id}>{t(\"Aprobar\")}</Button>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 385,
+      "question": "¿Quién aprueba o rechaza una solicitud de tiempo extra?",
+      "sourceGuideUrl": "https://garciloga.com/guias/solicitar-horas-extra",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "El inbox contempla aprobación/rechazo y una cadena secuencial. El backend y ACL no se han comprobado con usuarios reales.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 32,
+          "needle": "const result=await postJson(\"/api/v1/overtime/requests/\"+id+\"/decision\",{",
+          "sourceExcerpt": "const result=await postJson(\"/api/v1/overtime/requests/\"+id+\"/decision\",{"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 41,
+          "needle": "<p className={s.muted}>{t(\"Solo puedes resolver etapas asignadas a ti. El segundo y tercer aprobador reciben la solicitud después de la autorización anterior.\")}</p>",
+          "sourceExcerpt": "<p className={s.muted}>{t(\"Solo puedes resolver etapas asignadas a ti. El segundo y tercer aprobador reciben la solicitud después de la autorización anterior.\")}</p>"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 46,
+          "needle": "{canEdit?<span className={s.row}><Button onClick={()=>decide(i.id,\"APPROVE\")} disabled={busy===i.id}",
+          "sourceExcerpt": "{canEdit?<span className={s.row}><Button onClick={()=>decide(i.id,\"APPROVE\")} disabled={busy===i.id}>{t(\"Aprobar\")}</Button>"
+        },
+        {
+          "path": "app/asistencia/equipo/overtime-inbox.tsx",
+          "blobSha": "f235f5bdb7f6453ca633140e2d6714393a9917ce",
+          "matchedLine": 47,
+          "needle": "<Button variant=\"secondary\" onClick={()=>decide(i.id,\"REJECT\")} disabled={busy===i.id}>{t(\"Rechazar\")}</Button></span>:<span className={s.muted}>{t(\"Solo consulta\")}</span>}",
+          "sourceExcerpt": "<Button variant=\"secondary\" onClick={()=>decide(i.id,\"REJECT\")} disabled={busy===i.id}>{t(\"Rechazar\")}</Button></span>:<span className={s.muted}>{t(\"Solo consulta\")}</span>}"
+        },
+        {
+          "path": "app/asistencia/configuracion/overtime-approval-settings.tsx",
+          "blobSha": "68bb22115bb3325e492c90d9a79544766cdd8e8e",
+          "matchedLine": 25,
+          "needle": "<p className={s.muted}>La aprobación es secuencial. Solo pasa al nivel siguiente cuando el anterior ",
+          "sourceExcerpt": "<p className={s.muted}>La aprobación es secuencial. Solo pasa al nivel siguiente cuando el anterior la aprueba. Un rechazo termina el flujo.</p>"
+        },
+        {
+          "path": "app/asistencia/configuracion/overtime-approval-settings.tsx",
+          "blobSha": "68bb22115bb3325e492c90d9a79544766cdd8e8e",
+          "matchedLine": 80,
+          "needle": "<StageRow label=\"Solicitudes de tiempo extra\" stages={ot} setStages={setOt} members={members} />",
+          "sourceExcerpt": "<StageRow label=\"Solicitudes de tiempo extra\" stages={ot} setStages={setOt} members={members} />"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 395,
+      "question": "¿Dónde veo el histórico de horas extra autorizadas?",
+      "sourceGuideUrl": "https://garciloga.com/guias/solicitar-horas-extra",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Existe historial de solicitudes y de horas extra del periodo. No confundir aprobado con realmente trabajado o pagado; faltan pruebas funcionales.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 62,
+          "needle": "<h3>{t(\"Mis solicitudes\")}</h3>",
+          "sourceExcerpt": "<h3>{t(\"Mis solicitudes\")}</h3>"
+        },
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 64,
+          "needle": "<ul className={s.list}>{requests.map(r=><li key={r.id}><span><strong>{r.work_date_local}</strong> · ",
+          "sourceExcerpt": "<ul className={s.list}>{requests.map(r=><li key={r.id}><span><strong>{r.work_date_local}</strong> · {(r.requested_minutes/60).toFixed(2)} h <span className={s.muted}>· {r.reason}</span></span>"
+        },
+        {
+          "path": "app/asistencia/overtime-request.tsx",
+          "blobSha": "acf0dedd72d137c42c7a2b86e137549da3c6e9b8",
+          "matchedLine": 65,
+          "needle": "<span className={s.badge}>{({PENDING:t(\"En revisión\"),APPROVED:t(\"Aprobada\"),REJECTED:t(\"Rechazada\")} as Record<string,string>)[r.status]??r.status}</span></li>)}</ul>}",
+          "sourceExcerpt": "<span className={s.badge}>{({PENDING:t(\"En revisión\"),APPROVED:t(\"Aprobada\"),REJECTED:t(\"Rechazada\")} as Record<string,string>)[r.status]??r.status}</span></li>)}</ul>}"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 51,
+          "needle": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>",
+          "sourceExcerpt": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 52,
+          "needle": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>",
+          "sourceExcerpt": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

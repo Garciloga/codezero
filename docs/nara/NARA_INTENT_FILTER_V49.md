@@ -1,0 +1,9 @@
+# V49 — clasificación de intención y ambigüedad
+
+Filtro léxico y reglas deterministas previo a la revisión documental V48, preservando las comprobaciones de alcance existentes. Distingue candidato documental, retención y necesidad de aclaración; no produce una pregunta de aclaración conversacional todavía, no decide permisos ni emite respuestas. El vocabulario proviene de las guías y no constituye una prueba de significado. No integrado en producción.
+
+Se congelaron 24 preguntas positivas y 18 negativas antes de puntuar. Cero coincidencias normalizadas contra banco de 1000, FAQ y V48; no se verificó contra todos los conjuntos anteriores ni aislamiento semántico. Preguntas y reglas redactadas por el asistente: conjunto pequeño no independiente, posible sesgo de formulación. En la prueba, 24/24 positivas admitidas para revisión; 14 negativas retenidas y cuatro marcadas para aclaración, cero negativas admitidas. Los 23 casos positivos con sugerencias se conservaron; ocho negativos tenían sugerencias V48, ninguno las mantuvo con V49. No demuestra exactitud factual ni seguridad general. Las reglas pueden bloquear solicitudes legítimas o dejar pasar variantes no contempladas.
+
+10/10 comprobaciones técnicas ejecutadas con módulos reales transformados de ESM en aislado JavaScript. La suite nativa está preparada, no ejecutada. Acumulado histórico 693 comprobaciones; no es una tasa de exactitud. La cobertura conocida de respuestas V43 permanece 102/1000 candidatas no certificadas. Sin entrenamiento, cambios de pesos ni despliegue. Conciencia subjetiva no demostrada.
+
+Reproducir: `node --test tests/nara-intent-filter-v49.test.mjs`. V50: revisar variantes adversariales y preguntas legítimas menos explícitas, diseñar aclaraciones mínimas con respuesta estructurada y evaluar no regresión; usar conjuntos nuevos y revisión independiente antes de cualquier promoción.

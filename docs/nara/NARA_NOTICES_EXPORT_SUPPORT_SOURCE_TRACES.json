@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-16",
+  "repo": "Garciloga/codezero",
+  "branch": "nara/banco-1000-preguntas-20261116",
+  "purpose": "Notifications, attendance CSV, support UI source only; not independent certification.",
+  "totalCases": 3,
+  "independentlyCertified": 0,
+  "ciNodeSuiteRun": false,
+  "liveSiteVerified": false,
+  "traces": [
+    {
+      "id": 825,
+      "question": "¿Cómo marco un aviso como leído?",
+      "sourceGuideUrl": "https://garciloga.com/guias/notificaciones-y-avisos",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Avisos ofrece marcar uno o todos leídos, API cruza IDs con notificaciones del usuario antes de actualizar marca. Falta prueba de escritura real y RLS.",
+      "codeEvidence": [
+        {
+          "path": "app/notifications/page.tsx",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 26,
+          "needle": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>",
+          "sourceExcerpt": "return <LocalizedContent><main className=\"wrap gx-page gds-app\" data-hz-clean><header className=\"gx-heading\"><p className=\"gx-eyebrow\">CENTRO DE AVISOS</p><h1>Tareas y avisos</h1><p>Actividad de los últimos 90 días dentro de tu alcance.</p></header>"
+        },
+        {
+          "path": "app/notifications/page.tsx",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 29,
+          "needle": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"acti",
+          "sourceExcerpt": "<form action=\"/api/notifications\" method=\"post\"><Button variant=\"secondary\" type=\"submit\" name=\"action\" value=\"read_all\" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</Button></form></div>"
+        },
+        {
+          "path": "app/notifications/page.tsx",
+          "blobSha": "7ddaf9f6ca515b286ddfeac0f28524ccc0a30e28",
+          "matchedLine": 30,
+          "needle": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" ",
+          "sourceExcerpt": "<div className=\"ox21-notice-groups\">{noticeGroups.map(group=><section className=\"ox21-notice-group\" key={group.title} aria-label={group.title}><h2>{group.title} · {group.items.length}</h2>{group.items.map(n=><article className=\"card ox21-notice-card\" key={n.id}><header><span className=\"pill\">{label(NOTICE_TYPES[n.type])} · {label(n.read?'Leído':'Si"
+        },
+        {
+          "path": "app/api/notifications/route.ts",
+          "blobSha": "499acf0712c8dd14de1dd6c2d2b9cb0745760c45",
+          "matchedLine": 36,
+          "needle": "if(action!=='read'&&action!=='read_all')return new Response(null,{status:400,headers});",
+          "sourceExcerpt": "if(action!=='read'&&action!=='read_all')return new Response(null,{status:400,headers});"
+        },
+        {
+          "path": "app/api/notifications/route.ts",
+          "blobSha": "499acf0712c8dd14de1dd6c2d2b9cb0745760c45",
+          "matchedLine": 41,
+          "needle": "const ids=action==='read_all'?d.notices.filter(n=>!n.read).map(n=>n.id):[String(form.get('id'))];",
+          "sourceExcerpt": "const ids=action==='read_all'?d.notices.filter(n=>!n.read).map(n=>n.id):[String(form.get('id'))];"
+        },
+        {
+          "path": "app/api/notifications/route.ts",
+          "blobSha": "499acf0712c8dd14de1dd6c2d2b9cb0745760c45",
+          "matchedLine": 42,
+          "needle": "if(ids.some(id=>!d.notices.some(n=>n.id===id)))return new Response(null,{status:400,headers});",
+          "sourceExcerpt": "if(ids.some(id=>!d.notices.some(n=>n.id===id)))return new Response(null,{status:400,headers});"
+        },
+        {
+          "path": "app/api/notifications/route.ts",
+          "blobSha": "499acf0712c8dd14de1dd6c2d2b9cb0745760c45",
+          "matchedLine": 45,
+          "needle": "({error}=await createAdminSupabase().from('notice_read_states').upsert(",
+          "sourceExcerpt": "({error}=await createAdminSupabase().from('notice_read_states').upsert("
+        },
+        {
+          "path": "app/api/notifications/route.ts",
+          "blobSha": "499acf0712c8dd14de1dd6c2d2b9cb0745760c45",
+          "matchedLine": 46,
+          "needle": "ids.map(event_key=>({user_id:d.session.user.id,event_key,read_at:new Date().toISOString()})),",
+          "sourceExcerpt": "ids.map(event_key=>({user_id:d.session.user.id,event_key,read_at:new Date().toISOString()})),"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 887,
+      "question": "¿Puedo exportar los registros de asistencia a CSV?",
+      "sourceGuideUrl": "https://garciloga.com/guias/asistencia-del-equipo",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "La vista de asistencia expone descarga CSV por rango y empleado autorizado. No es prueba de contenido exportado ni implica servicio de nómina.",
+      "codeEvidence": [
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 41,
+          "needle": "const result=rangeRequested&&!range?null:await loadAttendanceHistory(actor,targetId,effective,timeZo",
+          "sourceExcerpt": "const result=rangeRequested&&!range?null:await loadAttendanceHistory(actor,targetId,effective,timeZone);"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 42,
+          "needle": "if(result?.status===\"forbidden\")notFound();",
+          "sourceExcerpt": "if(result?.status===\"forbidden\")notFound();"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 45,
+          "needle": "const csvHref=\"/api/v1/timecards/history/export?organizationId=\"+encodeURIComponent(org)+\"&employeeI",
+          "sourceExcerpt": "const csvHref=\"/api/v1/timecards/history/export?organizationId=\"+encodeURIComponent(org)+\"&employeeId=\"+encodeURIComponent(targetId)+"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 51,
+          "needle": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>",
+          "sourceExcerpt": "<h1>{viewingOther&&result?.status===\"ok\"?t(\"Historial de {x}\",{x:result.employee.displayName}):t(\"Historial de asistencia\")}</h1>"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 52,
+          "needle": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>",
+          "sourceExcerpt": "<p className={s.lead}>{t(\"Hoja de tiempo del periodo: turnos, marcas reales, horas previstas vs. trabajadas, horas extra, ausencias, anomalías y correcciones. Solo lectura. Nada se estima antes del ingreso ni después de la baja.\")}</p>"
+        },
+        {
+          "path": "app/asistencia/historial/page.tsx",
+          "blobSha": "e08f4c2410eeb42e1cdb52df519cfde7a847ce8d",
+          "matchedLine": 65,
+          "needle": "<a className={s.btnGhost} href={csvHref} download>{t(\"Exportar CSV\")}</a>",
+          "sourceExcerpt": "<a className={s.btnGhost} href={csvHref} download>{t(\"Exportar CSV\")}</a>"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    },
+    {
+      "id": 961,
+      "question": "¿Cómo contacto al equipo de soporte de Garciloga?",
+      "sourceGuideUrl": "https://garciloga.com/guias/contactar-soporte",
+      "staticSourceOnly": true,
+      "staticSourceInterpretation": "Centro de ayuda permite crear caso o abrir ticket. No se verificó ticket guardado ni respuesta real.",
+      "codeEvidence": [
+        {
+          "path": "app/help/page.tsx",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
+          "matchedLine": 105,
+          "needle": "<PublicLink className={naraStyles.channel} href={ticketHref}>",
+          "sourceExcerpt": "<PublicLink className={naraStyles.channel} href={ticketHref}>"
+        },
+        {
+          "path": "app/help/page.tsx",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
+          "matchedLine": 107,
+          "needle": "<span className={naraStyles.copy}><strong>Abrir ticket</strong><span>Para problemas con tu cuenta o ",
+          "sourceExcerpt": "<span className={naraStyles.copy}><strong>Abrir ticket</strong><span>Para problemas con tu cuenta o pagos</span></span>"
+        },
+        {
+          "path": "app/help/page.tsx",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
+          "matchedLine": 114,
+          "needle": "<p className=\"gx-eyebrow\">GARCILOGA SUPPORT</p><h1>Centro de ayuda</h1>",
+          "sourceExcerpt": "<p className=\"gx-eyebrow\">GARCILOGA SUPPORT</p><h1>Centro de ayuda</h1>"
+        },
+        {
+          "path": "app/help/page.tsx",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
+          "matchedLine": 115,
+          "needle": "<p className=\"muted\">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir ",
+          "sourceExcerpt": "<p className=\"muted\">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir un ticket.</p>"
+        },
+        {
+          "path": "app/help/page.tsx",
+          "blobSha": "beb075cef335bf6f6c15c797d7a359300479e144",
+          "matchedLine": 210,
+          "needle": "<PublicLink className=\"btn\" href={\"/help/tickets\"+(query ? \"?q=\"+encodeURIComponent(query) : \"\")}>Ab",
+          "sourceExcerpt": "<PublicLink className=\"btn\" href={\"/help/tickets\"+(query ? \"?q=\"+encodeURIComponent(query) : \"\")}>Abrir ticket</PublicLink>"
+        },
+        {
+          "path": "app/help/tickets/page.tsx",
+          "blobSha": "6d9e13589fa9ba585e0425dbdd10befb40cae036",
+          "matchedLine": 32,
+          "needle": "<h1>Mis casos de soporte</h1>",
+          "sourceExcerpt": "<h1>Mis casos de soporte</h1>"
+        },
+        {
+          "path": "app/help/tickets/page.tsx",
+          "blobSha": "6d9e13589fa9ba585e0425dbdd10befb40cae036",
+          "matchedLine": 47,
+          "needle": "<form className=\"gds-stack-form\" action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form",
+          "sourceExcerpt": "<form className=\"gds-stack-form\" action=\"/api/support/tickets\" method=\"post\" encType=\"multipart/form-data\" style={{display:\"grid\",gap:12,maxWidth:780}}>"
+        },
+        {
+          "path": "app/help/tickets/page.tsx",
+          "blobSha": "6d9e13589fa9ba585e0425dbdd10befb40cae036",
+          "matchedLine": 51,
+          "needle": "<NaraTicketFields userId={user.id} modules={SUPPORT_MODULES} />",
+          "sourceExcerpt": "<NaraTicketFields userId={user.id} modules={SUPPORT_MODULES} />"
+        }
+      ],
+      "actualUiFeatureVerified": false,
+      "tenantPermissionValidated": false,
+      "authenticatedBrowserTestRun": false,
+      "liveGuidePublished": false,
+      "independentHumanReviewed": false,
+      "certified": false
+    }
+  ]
+}

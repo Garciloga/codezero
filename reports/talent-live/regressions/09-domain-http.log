@@ -1,0 +1,23 @@
+✔ escenario completo 1: duplicar clientes, desarrollar y comparar costos sin sumar personas ficticias (6.576033ms)
+✔ escenario completo 2: pérdida de colaborador clave y automatización explícita (0.52456ms)
+✔ escenario completo 3: promoción y reorganización conservan plantilla y muestran backfill (9.034145ms)
+✔ consistencia: rechaza sobreasignación, doble consumo, horizonte insuficiente y capacidades inválidas (1.371455ms)
+✔ aislamiento: rechaza otra organización y otro cliente incluso en memoria (0.693164ms)
+✔ matching sin evidencia no penaliza, costos desconocidos no se inventan (0.39183ms)
+✔ observados: conversión usa intersección de cohortes, cero no es desconocido, monedas separadas (0.619282ms)
+✔ benchmark autorizado: mediana anual con procedencia, costos y fuentes; sin mezclar cohortes (44.768882ms)
+✔ flujo HTTP real: consultar → simular → guardar → recuperar → exportar con auditoría (236.186095ms)
+✔ HTTP niega cruces, CSRF, campos sensibles, datos sin autorización y carga excesiva (5.380372ms)
+✔ HTTP deniega exportar historial corrupto o con versión desconocida y no filtra errores SQL (6.857918ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 347.291703
+(node:24391) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/intelligence/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

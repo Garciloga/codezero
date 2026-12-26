@@ -1,0 +1,437 @@
+/*
+ * Garciloga UI · sistema de componentes (fase 0 y 1 del rediseño, 26 nov 2026).
+ * Referencias aprobadas: «Botones y campos rellenables» y «Barras con vidrio esmerilado».
+ *
+ * Reglas de esta hoja:
+ * - Todo color, radio, espacio y movimiento sale de los tokens --gui-* de este archivo.
+ * - Salvo el aislamiento explícito del foco frente a estilos globales, no se usa la bandera de importancia. Las hojas antiguas estilizan input/select/button con selectores
+ *   muy específicos; los controles de esta hoja suben su especificidad con :not(#\#),
+ *   que nunca coincide con nada y solo suma peso, para ganar sin pelear.
+ * - Cada componente define todos sus estados: encima, foco, presionado, cargando,
+ *   deshabilitado, error y éxito.
+ */
+:root {
+  --gui-bg: #F2F7F4;
+  --gui-surface: #FFFEFB;
+  --gui-surface-muted: #EEF2F0;
+  --gui-ink: #0F1F1A;
+  --gui-muted: #556860;
+  --gui-placeholder: #556860; /* Readable on both light field surfaces. */
+  --gui-line: #C9D6CF;
+  --gui-line-strong: #9DB2A8;
+  --gui-line-soft: #DCE4E0;
+  --gui-primary: #073A2D;
+  --gui-primary-hover: #0B4A39;
+  --gui-primary-press: #052A20;
+  --gui-primary-soft: #E3F0EA;
+  --gui-selected: #E6F2EC;
+  --gui-mint: #81F3BD;
+  --gui-focus: #52DCA2;
+  --gui-coral: #FF8A5B;
+  --gui-success: #09634D;
+  --gui-on-success: #FFFEFB;
+  --gui-on-danger: #FFFEFB;
+  --gui-danger-hover: #8D231D;
+  --gui-warning: #8A5A14;
+  --gui-warning-soft: #FBF1DE;
+  --gui-danger: #A52B24;
+  --gui-danger-soft: #FDF5F4;
+  --gui-on-primary: #FFFEFB;
+  --gui-glass-light: rgba(255, 254, 251, .72);
+  --gui-glass-light-scrolled: rgba(255, 254, 251, .86);
+  --gui-glass-light-solid: rgba(255, 254, 251, .96);
+  --gui-glass-dark: rgba(11, 44, 36, .70);
+  --gui-glass-dark-scrolled: rgba(11, 44, 36, .84);
+  --gui-glass-dark-solid: rgba(11, 44, 36, .96);
+  --gui-glass-line: rgba(15, 31, 26, .08);
+  --gui-glass-line-dark: rgba(255, 254, 251, .08);
+  --gui-glass-blur: blur(20px) saturate(140%);
+  --gui-ondark-surface: #FFFEFB;
+  --gui-ondark-surface-hover: #E9F1ED;
+  --gui-ondark-ink: #0F1F1A;
+  --gui-ondark-text: #E6EFEA;
+  --gui-glass-dark-solid: #0B2C24;
+  --gui-scrim: rgba(15, 31, 26, .42);
+  --gui-shadow-1: 0 1px 2px rgba(15, 31, 26, .06);
+  --gui-shadow-2: 0 18px 36px -20px rgba(15, 31, 26, .35);
+  --gui-shadow-3: 0 20px 40px -20px rgba(0, 0, 0, .5);
+  --gui-radius-control: 10px;
+  --gui-radius-card: 16px;
+  --gui-radius-panel: 22px;
+  --gui-radius-pill: 999px;
+  --gui-control-h: 48px;
+  --gui-control-h-compact: 44px;
+  --gui-touch: 44px;
+  --gui-ease: cubic-bezier(.16, 1, .3, 1);
+  --gui-fast: 150ms;
+  --gui-base: 200ms;
+  --gui-font: "Figtree", var(--font-ui, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gui-font-display: "Bricolage Grotesque", var(--font-ui, Inter), system-ui, sans-serif;
+  --gui-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+html[data-appearance="dark"] {
+  --gui-bg: #0B1512;
+  --gui-surface: #12211C;
+  --gui-surface-muted: #1A2C26;
+  --gui-ink: #EDF7F2;
+  --gui-muted: #A9C3B8;
+  --gui-placeholder: #86A096;
+  --gui-line: #2E4A41;
+  --gui-line-strong: #4C6B60;
+  --gui-line-soft: #24392F;
+  --gui-primary: #81F3BD;
+  --gui-primary-hover: #9CF7CC;
+  --gui-primary-press: #6BE3AA;
+  --gui-primary-soft: #1A3A31;
+  --gui-selected: #1D3A31;
+  --gui-on-primary: #05201A;
+  --gui-success: #81F3BD;
+  --gui-on-success: #05201A;
+  --gui-warning: #F3C978;
+  --gui-warning-soft: #382A17;
+  --gui-danger: #FF8F86;
+  --gui-on-danger: #2A1716;
+  --gui-danger-hover: #FFAAA3;
+  --gui-danger-soft: #2A1716;
+  --gui-glass-light: rgba(18, 33, 28, .72);
+  --gui-glass-light-scrolled: rgba(18, 33, 28, .86);
+  --gui-glass-light-solid: rgba(18, 33, 28, .96);
+  --gui-glass-line: rgba(255, 254, 251, .08);
+}
+
+/* ---------- Button ---------- */
+.gui-btn:not(#\#) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; min-height: var(--gui-touch); height: 44px; margin: 0; padding: 0 20px;
+  border: 1px solid transparent; border-radius: var(--gui-radius-control);
+  font: 600 15px/1 var(--gui-font); letter-spacing: 0; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease), color var(--gui-fast) var(--gui-ease), transform var(--gui-fast) var(--gui-ease), box-shadow var(--gui-fast) var(--gui-ease);
+}
+.gui-btn:not(#\#) svg { width: 18px; height: 18px; flex: none; }
+.gui-btn:not(#\#):focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-btn:not(#\#):active:not([aria-disabled="true"]):not(:disabled) { transform: translateY(1px); }
+.gui-btn:not(#\#):disabled, .gui-btn:not(#\#)[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+.gui-btn--primary:not(#\#) { background: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-btn--primary:not(#\#):hover:not(:disabled):not([aria-disabled="true"]) { background: var(--gui-primary-hover); color: var(--gui-on-primary); }
+.gui-btn--primary:not(#\#):active:not(:disabled) { background: var(--gui-primary-press); }
+/* Secondary follows the text color of its surface: ink on light pages, light text on dark panels. */
+.gui-btn--secondary:not(#\#) { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 26%, transparent); }
+.gui-btn--secondary:not(#\#):hover:not(:disabled) { border-color: color-mix(in srgb, currentColor 52%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); }
+.gui-btn--soft:not(#\#) { background: var(--gui-primary-soft); color: var(--gui-primary); }
+.gui-btn--soft:not(#\#):hover:not(:disabled) { background: color-mix(in srgb, var(--gui-primary-soft) 80%, var(--gui-primary)); color: var(--gui-primary); }
+.gui-btn--ghost:not(#\#) { background: transparent; color: var(--gui-primary); padding: 0 12px; }
+.gui-btn--ghost:not(#\#):hover:not(:disabled) { background: var(--gui-primary-soft); color: var(--gui-primary); }
+.gui-btn--danger:not(#\#) { background: var(--gui-danger); color: var(--gui-on-danger); }
+.gui-btn--danger:not(#\#):hover:not(:disabled) { background: var(--gui-danger-hover); color: var(--gui-on-danger); }
+.gui-btn--on-dark:not(#\#) { background: var(--gui-ondark-surface); color: var(--gui-ondark-ink); }
+.gui-btn--on-dark:not(#\#):hover:not(:disabled) { background: var(--gui-ondark-surface-hover); color: var(--gui-ondark-ink); }
+.gui-btn--on-dark-ghost:not(#\#) { background: transparent; color: var(--gui-ondark-text); border-color: rgba(230, 239, 234, .28); }
+.gui-btn--on-dark-ghost:not(#\#):hover:not(:disabled) { background: rgba(255, 254, 251, .08); color: var(--gui-ondark-surface); }
+.gui-btn--sm:not(#\#) { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 9px; }
+.gui-btn--lg:not(#\#) { height: 52px; padding: 0 26px; font-size: 16px; border-radius: 12px; }
+.gui-btn--block:not(#\#) { width: 100%; }
+.gui-btn--success:not(#\#) { background: var(--gui-success); color: var(--gui-on-success); }
+.gui-btn[data-loading="true"]:not(#\#) { cursor: progress; opacity: 1; }
+.gui-spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; animation: gui-spin .8s linear infinite; }
+@keyframes gui-spin { to { transform: rotate(360deg); } }
+.gui-btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gui-btn-group--end { justify-content: flex-end; }
+
+/* ---------- Field anatomy ---------- */
+.gui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; font-family: var(--gui-font); color: inherit; }
+.gui-label:not(#\#) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; font: 600 14px/1.3 var(--gui-font); color: inherit; }
+.gui-label-note { font-weight: 500; font-size: 13px; color: color-mix(in srgb, currentColor 82%, transparent); }
+.gui-required { color: var(--gui-danger); margin-left: 2px; }
+.gui-box { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: var(--gui-control-h); padding: 0 14px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); background: var(--gui-surface); color: var(--gui-ink); transition: border-color var(--gui-fast) var(--gui-ease), box-shadow var(--gui-fast) var(--gui-ease), background-color var(--gui-fast) var(--gui-ease); }
+.gui-box:hover { border-color: var(--gui-line-strong); }
+/* The visible box owns the entire field focus indicator, never the nested input.
+ * Override the legacy important global outline only at this component boundary. */
+.gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]):not([data-disabled]) {
+  --gui-box-ring: var(--gui-primary);
+  border-color: var(--gui-box-ring);
+  outline: none !important;
+  box-shadow: inset 0 0 0 1px var(--gui-box-ring) !important;
+}
+.gui-field[data-invalid] .gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]),
+.gui-box[data-invalid]:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]) {
+  --gui-box-ring: var(--gui-danger);
+}
+.gui-box > .gui-input:not(#\#) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+@media (forced-colors: active) {
+  .gui-box:not(#\#):is(:focus-within, [data-focus-within], [data-focused], [data-open]):not([data-disabled]) {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px;
+    box-shadow: none !important;
+  }
+}
+.gui-field[data-invalid] .gui-box, .gui-box[data-invalid] { border-color: var(--gui-danger); box-shadow: inset 0 0 0 1px var(--gui-danger); background: var(--gui-danger-soft); }
+.gui-field[data-disabled] .gui-box, .gui-box[data-disabled] { background: var(--gui-surface-muted); border-color: var(--gui-line-soft); color: var(--gui-muted); box-shadow: none; cursor: not-allowed; }
+.gui-box svg { width: 18px; height: 18px; flex: none; color: var(--gui-muted); }
+.gui-box--compact { min-height: var(--gui-control-h-compact); }
+.gui-input:not(#\#) { flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: calc(var(--gui-control-h) - 2px); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: inherit; font: 400 16px/1.4 var(--gui-font); -webkit-appearance: none; appearance: none; }
+.gui-input:not(#\#)::placeholder { color: var(--gui-placeholder); opacity: 1; }
+.gui-input:not(#\#):focus, .gui-input:not(#\#):focus-visible { outline: none; box-shadow: none; border: 0; }
+.gui-input:not(#\#):disabled { cursor: not-allowed; color: var(--gui-muted); -webkit-text-fill-color: var(--gui-muted); }
+.gui-textarea:not(#\#) { min-height: 104px; padding: 12px 0; resize: none; line-height: 1.5; field-sizing: content; }
+.gui-box--area { align-items: stretch; }
+.gui-prefix { padding-right: 10px; border-right: 1px solid var(--gui-line-soft); color: var(--gui-muted); font-weight: 600; white-space: nowrap; }
+.gui-end { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--gui-muted); }
+.gui-icon-btn:not(#\#) { display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; margin: 0 -6px 0 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gui-muted); cursor: pointer; }
+.gui-icon-btn:not(#\#) svg { width: 16px; height: 16px; }
+.gui-icon-btn:not(#\#):hover { background: var(--gui-surface-muted); color: var(--gui-ink); }
+.gui-icon-btn:not(#\#):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 1px; }
+.gui-kbd { font: 500 11.5px var(--gui-font-mono); padding: 2px 6px; border-radius: 6px; background: var(--gui-surface-muted); color: var(--gui-muted); }
+.gui-hint { margin: 0; font: 400 13px/1.45 var(--gui-font); color: color-mix(in srgb, currentColor 82%, transparent); }
+.gui-error { display: flex; gap: 6px; align-items: flex-start; margin: 0; font: 600 13px/1.45 var(--gui-font); color: var(--gui-danger); }
+.gui-error svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.gui-counter { font: 500 13px var(--gui-font); color: var(--gui-muted); }
+.gui-counter[data-over="true"] { color: var(--gui-danger); }
+.gui-rules { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font: 600 13px var(--gui-font); color: var(--gui-muted); }
+.gui-rules li[data-met="true"] { color: var(--gui-success); }
+
+/* ---------- Select, ComboBox, popovers and bottom sheets ---------- */
+.gui-trigger:not(#\#) { width: 100%; justify-content: flex-start; text-align: left; cursor: pointer; font: 400 16px/1.4 var(--gui-font); }
+.gui-trigger-value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gui-trigger-value[data-placeholder] { color: var(--gui-placeholder); }
+.gui-popover { box-sizing: border-box; min-width: var(--trigger-width, 220px); max-width: calc(100vw - 24px); border: 1px solid var(--gui-line-soft); border-radius: 12px; background: var(--gui-surface); box-shadow: var(--gui-shadow-2); padding: 6px; outline: none; overflow: auto; font-family: var(--gui-font); color: var(--gui-ink); }
+.gui-popover[data-entering] { animation: gui-pop var(--gui-base) var(--gui-ease); }
+.gui-scrim { position: fixed; inset: 0; z-index: 100000; background: var(--gui-scrim); }
+.gui-scrim[data-entering] { animation: gui-fade var(--gui-base) var(--gui-ease); }
+@keyframes gui-fade { from { opacity: 0; } }
+.gui-popover--sheet { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%; max-height: 78vh; max-height: 78dvh; z-index: 100000;  border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); border-bottom: 0; box-shadow: 0 0 0 100vmax var(--gui-scrim), 0 -24px 48px -24px rgba(15, 31, 26, .45); overflow: auto; }
+.gui-sheet-anchor[data-entering] .gui-popover--sheet, .gui-popover--sheet[data-entering] { animation: gui-sheet var(--gui-base) var(--gui-ease); }
+.gui-sheet-anchor:not(#\#) { width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; overflow: visible; outline: none; }
+.gui-sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--gui-line); margin: 0 auto 12px; }
+@keyframes gui-pop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes gui-sheet { from { transform: translateY(24px); opacity: .6; } }
+.gui-listbox { outline: none; display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; }
+.gui-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; font: 400 15px/1.3 var(--gui-font); color: var(--gui-ink); cursor: pointer; outline: none; }
+.gui-option[data-focused], .gui-option[data-hovered] { background: var(--gui-surface-muted); }
+.gui-option[data-selected] { background: var(--gui-selected); color: var(--gui-primary); font-weight: 600; }
+.gui-option[data-disabled] { color: var(--gui-placeholder); cursor: not-allowed; }
+.gui-option[data-focus-visible] { box-shadow: inset 0 0 0 2px var(--gui-focus); }
+.gui-option-desc { font-size: 12.5px; font-weight: 500; color: var(--gui-muted); }
+.gui-option svg { width: 16px; height: 16px; color: var(--gui-primary); }
+.gui-empty { padding: 12px; font: 400 14px var(--gui-font); color: var(--gui-muted); }
+.gui-multi { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100%; }
+.gui-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gui-chip:not(#\#) { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-height: 30px; padding: 0 6px 0 12px; border: 0; border-radius: var(--gui-radius-pill); background: var(--gui-primary-soft); color: var(--gui-primary); font: 600 13.5px var(--gui-font); }
+.gui-chip button:not(#\#) { display: grid; place-items: center; width: 22px; height: 22px; min-height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.gui-chip button:not(#\#):hover { background: color-mix(in srgb, var(--gui-primary) 14%, transparent); }
+.gui-chip button:not(#\#):focus-visible { outline: 2px solid var(--gui-focus); }
+
+/* ---------- Calendar ---------- */
+.gui-dateinput { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; font: 400 16px var(--gui-font); }
+.gui-segment { padding: 2px 1px; border-radius: 4px; outline: none; font-variant-numeric: tabular-nums; }
+.gui-segment[data-placeholder] { color: var(--gui-placeholder); }
+.gui-segment[data-type="literal"] { padding: 0; color: var(--gui-muted); white-space: pre; }
+.gui-segment[data-focused] { background: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-listbox:not(#\#) { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+.gui-popover--sheet .gui-listbox:not(#\#) { max-height: none; }
+.gui-popover--sheet .gui-calendar:not(#\#) { width: 100%; padding: 4px 2px; }
+.gui-popover--sheet .gui-calendar table { width: 100%; }
+.gui-popover .gui-dialog:not(#\#) { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; max-width: none; outline: none; }
+.gui-option:not(#\#), .gui-cell:not(#\#) { outline: none; }
+.gui-option[data-focus-visible]:not(#\#), .gui-cell[data-focus-visible]:not(#\#) { box-shadow: inset 0 0 0 2px var(--gui-focus); }
+.gui-dialog { outline: none; }
+.gui-dateinput--part { flex: 0 0 auto; }
+.gui-range-dash { color: var(--gui-muted); }
+.gui-calendar { width: 296px; max-width: 100%; padding: 8px; font-family: var(--gui-font); }
+.gui-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.gui-cal-heading:not(#\#) { margin: 0; font: 600 15px var(--gui-font); color: var(--gui-ink); }
+.gui-cal-heading::first-letter { text-transform: uppercase; }
+.gui-cal-nav:not(#\#) { display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 1px solid var(--gui-line-soft); border-radius: 8px; background: var(--gui-surface); color: var(--gui-muted); cursor: pointer; }
+.gui-cal-nav:not(#\#):hover { color: var(--gui-ink); border-color: var(--gui-line-strong); }
+.gui-cal-nav:not(#\#):focus-visible { outline: 2px solid var(--gui-focus); }
+.gui-cal-grid { width: 100%; border-collapse: collapse; }
+.gui-cal-grid th { padding: 4px 0; font: 600 11.5px var(--gui-font); color: var(--gui-placeholder); text-transform: uppercase; }
+.gui-cal-grid td { padding: 1px 0; text-align: center; }
+.gui-cell { display: grid; place-items: center; width: 38px; height: 36px; margin: 0 auto; border-radius: 8px; font: 400 14px var(--gui-font); color: var(--gui-ink); cursor: pointer; outline: none; }
+.gui-cell[data-outside-month] { color: color-mix(in srgb, var(--gui-muted) 50%, transparent); }
+.gui-cell[data-hovered] { background: var(--gui-surface-muted); }
+.gui-cell[data-today] { box-shadow: inset 0 0 0 1.5px var(--gui-focus); }
+.gui-cell[data-selected] { background: var(--gui-selected); border-radius: 0; width: 100%; }
+.gui-cell[data-selection-start], .gui-cell[data-selection-end], .gui-calendar--single .gui-cell[data-selected] { background: var(--gui-primary); color: var(--gui-on-primary); font-weight: 600; border-radius: 8px; width: 38px; }
+.gui-cell[data-disabled] { color: var(--gui-placeholder); cursor: default; }
+.gui-cell[data-unavailable] { color: var(--gui-placeholder); text-decoration: line-through; cursor: not-allowed; }
+.gui-cell[data-focus-visible] { box-shadow: 0 0 0 2px var(--gui-focus); }
+
+/* ---------- File drop ---------- */
+.gui-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px; border: 1.5px dashed var(--gui-line-strong); border-radius: 14px; background: color-mix(in srgb, var(--gui-primary-soft) 40%, var(--gui-surface)); text-align: center; font-family: var(--gui-font); color: var(--gui-ink); outline: none; transition: border-color var(--gui-fast) var(--gui-ease), background-color var(--gui-fast) var(--gui-ease); }
+.gui-drop[data-drop-target], .gui-drop:hover { border-color: var(--gui-primary); background: var(--gui-primary-soft); }
+.gui-drop[data-focus-visible] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gui-focus) 45%, transparent); }
+.gui-drop-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--gui-primary-soft); color: var(--gui-primary); }
+.gui-drop-title:not(#\#) { padding: 0; margin: 0; border: 0; background: none; font: 600 15px var(--gui-font); color: var(--gui-ink); cursor: pointer; min-height: 0; }
+.gui-files { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.gui-file { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--gui-line-soft); border-radius: 12px; background: var(--gui-surface); }
+.gui-file-type { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; background: #FFE9DF; color: #A63F19; font: 600 10.5px var(--gui-font-mono); }
+.gui-file-body { flex: 1 1 auto; min-width: 0; }
+.gui-file-name { display: flex; justify-content: space-between; gap: 8px; font: 600 14px var(--gui-font); }
+.gui-file-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gui-progress { height: 6px; margin-top: 6px; border-radius: 3px; background: color-mix(in srgb, var(--gui-line-soft) 70%, var(--gui-surface)); overflow: hidden; }
+.gui-progress > span { display: block; height: 100%; border-radius: 3px; background: var(--gui-success); transition: width var(--gui-base) var(--gui-ease); }
+
+/* ---------- Checkbox, radio, switch, segmented ---------- */
+.gui-check, .gui-radio, .gui-switch { display: flex; align-items: center; gap: 12px; min-height: var(--gui-touch); font: 400 15px/1.35 var(--gui-font); color: inherit; cursor: pointer; outline: none; }
+.gui-check[data-disabled], .gui-radio[data-disabled], .gui-switch[data-disabled] { opacity: .5; cursor: not-allowed; }
+/* Module sheets often style every <label> (grid, centered text): the choice anatomy always wins. */
+.gui-check:not(#\#), .gui-radio:not(#\#), .gui-switch:not(#\#) { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; width: auto; margin: 0; padding: 0; font-weight: 400; }
+.gui-check:not(#\#) > span:last-child, .gui-radio:not(#\#) > span:last-child { min-width: 0; }
+.gui-check-box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 1.5px solid var(--gui-line-strong); border-radius: 6px; background: var(--gui-surface); color: var(--gui-on-primary); transition: background-color var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease); }
+.gui-check-box svg { width: 14px; height: 14px; opacity: 0; transform: scale(.6); transition: opacity var(--gui-fast) var(--gui-ease), transform var(--gui-fast) var(--gui-ease); }
+.gui-check[data-hovered] .gui-check-box { border-color: var(--gui-primary); }
+.gui-check[data-selected] .gui-check-box, .gui-check[data-indeterminate] .gui-check-box { background: var(--gui-primary); border-color: var(--gui-primary); }
+.gui-check[data-selected] .gui-check-box svg, .gui-check[data-indeterminate] .gui-check-box svg { opacity: 1; transform: none; }
+.gui-check[data-focus-visible] .gui-check-box, .gui-radio[data-focus-visible] .gui-radio-dot, .gui-switch[data-focus-visible] .gui-switch-track { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-check[data-invalid] .gui-check-box { border-color: var(--gui-danger); }
+.gui-radio-group { display: flex; flex-direction: column; gap: 2px; }
+/* Rich options (title + description): the dot lines up with the first line, not the middle. */
+.gui-radio:not(#\#):has(small) { align-items: flex-start; padding-block: 6px; }
+.gui-radio:has(small) .gui-radio-dot { margin-top: 1px; }
+.gui-radio-group--row { flex-direction: row; flex-wrap: wrap; gap: 4px 20px; }
+.gui-radio-dot { width: 20px; height: 20px; flex: none; box-sizing: border-box; border: 1.5px solid var(--gui-line-strong); border-radius: 50%; background: var(--gui-surface); transition: border-width var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease); }
+.gui-radio[data-hovered] .gui-radio-dot { border-color: var(--gui-primary); }
+.gui-radio[data-selected] .gui-radio-dot { border: 6px solid var(--gui-primary); }
+.gui-switch { justify-content: space-between; }
+.gui-switch-track { width: 42px; height: 24px; flex: none; box-sizing: border-box; padding: 3px; border-radius: var(--gui-radius-pill); background: var(--gui-line); transition: background-color var(--gui-base) var(--gui-ease); }
+.gui-switch-thumb { display: block; width: 18px; height: 18px; border-radius: 50%; background: #FFFEFB; box-shadow: 0 1px 2px rgba(15, 31, 26, .25); transition: transform var(--gui-base) var(--gui-ease); }
+.gui-switch[data-selected] .gui-switch-track { background: var(--gui-success); }
+.gui-switch[data-selected] .gui-switch-thumb { transform: translateX(18px); background: var(--gui-on-success); }
+.gui-segmented { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--gui-line-soft) 70%, var(--gui-bg)); }
+.gui-segment-btn:not(#\#) { display: grid; place-items: center; height: 36px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; color: var(--gui-muted); font: 600 14px var(--gui-font); cursor: pointer; outline: none; }
+.gui-segment-btn[data-selected]:not(#\#) { background: var(--gui-surface); color: var(--gui-ink); box-shadow: 0 1px 3px rgba(15, 31, 26, .14); }
+.gui-segment-btn[data-focus-visible]:not(#\#) { box-shadow: 0 0 0 2px var(--gui-focus); }
+
+/* ---------- Glass bars ---------- */
+.gui-glass { background: var(--gui-glass-light); -webkit-backdrop-filter: var(--gui-glass-blur); backdrop-filter: var(--gui-glass-blur); border-bottom: 1px solid var(--gui-glass-line); }
+.gui-glass[data-scrolled="true"] { background: var(--gui-glass-light-scrolled); box-shadow: 0 8px 24px -18px rgba(15, 31, 26, .45); }
+.gui-glass--dark { background: var(--gui-glass-dark); border-color: var(--gui-glass-line-dark); color: #FFFEFB; }
+.gui-glass--dark[data-scrolled="true"] { background: var(--gui-glass-dark-scrolled); }
+.gui-glass--top-line { border-bottom: 0; border-top: 1px solid var(--gui-glass-line); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gui-glass { background: var(--gui-glass-light-solid); }
+  .gui-glass--dark { background: var(--gui-glass-dark-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gui-glass { background: var(--gui-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .gui-glass--dark { background: var(--gui-glass-dark-solid); }
+}
+.gui-bar { display: flex; align-items: center; gap: 16px; box-sizing: border-box; min-height: 64px; padding: 0 24px; font-family: var(--gui-font); color: var(--gui-ink); }
+.gui-bar--sticky { position: sticky; top: 0; z-index: 40; }
+.gui-bar-title:not(#\#) { margin: 0; font: 500 20px var(--gui-font-display); letter-spacing: -.01em; color: inherit; }
+.gui-action-bar { display: flex; gap: 8px; box-sizing: border-box; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); font-family: var(--gui-font); }
+.gui-action-bar--fixed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; }
+.gui-action-bar .gui-btn { flex: 1 1 0; }
+html[data-mobile-keyboard="open"] .gui-action-bar--fixed { display: none; }
+.gui-selection-bar { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 46; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border: 1px solid rgba(255, 254, 251, .1); border-radius: 16px; box-shadow: var(--gui-shadow-3); transform: translateX(-50%); font: 600 14px var(--gui-font); max-width: calc(100vw - 24px); }
+.gui-selection-bar--inline { position: static; transform: none; display: inline-flex; }
+.gui-tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-sizing: border-box; min-height: 64px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); font-family: var(--gui-font); }
+.gui-tab:not(#\#) { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--gui-touch); color: var(--gui-muted); font: 600 11px var(--gui-font); text-decoration: none; }
+.gui-tab-icon { display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--gui-radius-pill); }
+.gui-tab-icon svg { width: 21px; height: 21px; }
+.gui-tab[aria-current="page"]:not(#\#) { color: var(--gui-primary); }
+.gui-tab[aria-current="page"]:not(#\#) .gui-tab-icon { background: var(--gui-primary-soft); }
+.gui-tab:not(#\#):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: -2px; border-radius: 10px; }
+.gui-badge { position: absolute; top: 2px; left: calc(50% + 6px); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 2px solid var(--gui-surface); border-radius: 9px; background: var(--gui-coral); color: #1E120C; font: 700 10.5px var(--gui-font); }
+.gui-meter { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--gui-line-soft) 70%, var(--gui-surface)); overflow: hidden; }
+.gui-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--gui-success); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gui-btn, .gui-box, .gui-switch-thumb, .gui-switch-track, .gui-check-box, .gui-check-box svg, .gui-radio-dot, .gui-progress > span { transition: none; }
+  .gui-spin { animation-duration: 2.4s; }
+  .gui-popover[data-entering], .gui-popover--sheet[data-entering] { animation: none; }
+}
+@media (forced-colors: active) {
+  .gui-box, .gui-btn, .gui-check-box, .gui-radio-dot, .gui-switch-track { border: 1px solid CanvasText; }
+}
+
+/* ---------- Form layout: one column, consistent rhythm, the action aligned to the start ---------- */
+.gui-form:not(#\#) { display: grid; gap: 16px; align-content: start; }
+.gui-form:not(#\#) > .gui-btn { justify-self: start; }
+@media (max-width: 640px) { .gui-form:not(#\#) > .gui-btn { justify-self: stretch; } }
+
+/* FileDrop form mode: the real file field stays in the form (for posting and native required) but out of sight. */
+.gui-file-field:not(#\#) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0; pointer-events: none; }
+
+/* Slider (fase 3): value always visible, 44 px touch area, brand fill. */
+.gui-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gui-slider-value { font: 600 15px/1.2 var(--gui-font); color: inherit; font-variant-numeric: tabular-nums; }
+.gui-slider-track { position: relative; height: var(--gui-touch); width: 100%; cursor: pointer; }
+.gui-slider-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-line); }
+.gui-slider-fill { position: absolute; left: 0; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px; background: var(--gui-primary); pointer-events: none; }
+.gui-slider-thumb { position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: var(--gui-surface); border: 2px solid var(--gui-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+.gui-slider-thumb[data-dragging] { border-width: 3px; }
+.gui-slider-thumb[data-focus-visible] { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-slider[data-disabled] { opacity: .5; }
+.gui-slider[data-disabled] .gui-slider-track { cursor: not-allowed; }
+
+/* RadioGroup variants (fase 3). Cards: a whole card is the target; Scale: short values in one row (1–5). */
+.gui-radio-group--cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.gui-radio-group--cards .gui-radio:not(#\#) { align-items: flex-start; padding: 16px; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-card); background: var(--gui-surface); transition: border-color var(--gui-fast) var(--gui-ease), background var(--gui-fast) var(--gui-ease); }
+.gui-radio-group--cards .gui-radio[data-hovered]:not(#\#) { border-color: var(--gui-line-strong); }
+.gui-radio-group--cards .gui-radio[data-selected]:not(#\#) { border-color: var(--gui-primary); background: var(--gui-primary-soft); box-shadow: inset 0 0 0 1px var(--gui-primary); }
+.gui-radio-group--cards .gui-radio-dot { margin-top: 1px; }
+.gui-radio-card { display: grid; gap: 4px; }
+.gui-radio-card small { color: color-mix(in srgb, currentColor 82%, transparent); font-size: 13px; line-height: 1.4; }
+.gui-radio-card strong { font-weight: 600; }
+.gui-radio-group--scale { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.gui-radio-group--scale .gui-radio:not(#\#) { justify-content: center; min-width: var(--gui-touch); padding: 0 14px; border: 1px solid var(--gui-line-strong); border-radius: var(--gui-radius-pill); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gui-radio-group--scale .gui-radio-dot { display: none; }
+.gui-radio-group--scale .gui-radio[data-selected]:not(#\#) { background: var(--gui-primary); border-color: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-radio-group--scale .gui-radio[data-focus-visible]:not(#\#) { box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+
+/* Buttons never spill out of a narrow card: long labels wrap inside, the 44 px minimum stays. */
+.gui-btn:not(#\#) { max-width: 100%; min-width: fit-content; }
+.gui-btn:not(#\#):not(.gui-btn--icon) { white-space: normal; height: auto; padding-block: 10px; line-height: 1.2; text-align: center; }
+
+/* Chip (fase 3): on/off pill. Selected = filled with the primary colour; 44 px touch target via min-height. */
+.gui-chip:not(#\#) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: var(--gui-radius-pill); border: 1px solid var(--gui-line-strong); background: var(--gui-surface); color: var(--gui-ink, inherit); font: 600 14px/1.2 var(--gui-font); cursor: pointer; transition: background var(--gui-fast) var(--gui-ease), border-color var(--gui-fast) var(--gui-ease), color var(--gui-fast) var(--gui-ease); }
+.gui-chip[data-hovered]:not(#\#) { border-color: var(--gui-primary); }
+.gui-chip[data-selected]:not(#\#) { background: var(--gui-primary); border-color: var(--gui-primary); color: var(--gui-on-primary); }
+.gui-chip[data-focus-visible]:not(#\#) { outline: none; box-shadow: 0 0 0 3px var(--gui-surface), 0 0 0 5px var(--gui-focus); }
+.gui-chip[data-disabled]:not(#\#) { opacity: .5; cursor: not-allowed; }
+@media (pointer: coarse) { .gui-chip:not(#\#) { min-height: var(--gui-touch); } }
+
+
+/* Field anatomy is independent of legacy form-label layout rules.
+ * A label INSIDE a vertical field must never inherit a row flex-basis
+ * intended for an old direct child of a horizontal form.
+ * Apply on all screen sizes, for every React Aria field including public forms.
+ */
+html[data-design] body .gui-field > .gui-label:not(#\#) {
+  flex: 0 0 auto !important;
+  min-block-size: 0 !important;
+  block-size: auto !important;
+  max-inline-size: 100%;
+  align-self: stretch;
+  overflow-wrap: break-word;
+}
+html[data-design] body .gui-field > :is(.gui-box, .gui-hint, .gui-error, .gui-rules) {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+html[data-design] body .gui-field {
+  align-content: start;
+  min-block-size: 0;
+}
+@media screen and (max-width: 700px) {
+  html[data-design] body .gui-field > .gui-label:not(#\#) {
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: .875rem;
+    line-height: 1.35;
+  }
+  html[data-design] body .gui-field > .gui-box {
+    padding-inline: 12px;
+  }
+  html[data-design] body .gui-field > .gui-box > .gui-input:not(.gui-textarea):not(#\#) {
+    min-inline-size: 0;
+    font-size: 16px;
+  }
+}

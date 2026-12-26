@@ -1,0 +1,45 @@
+(node:10742) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/dashboard-widget-labels.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 1012856,
+    prisma: 203907,
+    analytics: 20908,
+    common: 14176,
+    public: 174616,
+    focus: 158340,
+    learning: 199637,
+    teams: 210090,
+    internal: 164710,
+    admin: 154656,
+    help: 118426
+  },
+  pt: {
+    before: 1125991,
+    prisma: 218633,
+    analytics: 22053,
+    common: 14872,
+    public: 188954,
+    focus: 171694,
+    learning: 216717,
+    teams: 226919,
+    internal: 171368,
+    admin: 169423,
+    help: 130398
+  },
+  fr: {
+    before: 1103105,
+    prisma: 219078,
+    analytics: 22990,
+    common: 15519,
+    public: 188666,
+    focus: 169793,
+    learning: 215822,
+    teams: 228176,
+    internal: 176966,
+    admin: 167078,
+    help: 126977
+  }
+}

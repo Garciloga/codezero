@@ -1,0 +1,12 @@
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createPreview} from './lib/nara-orchestrator-v12.mjs';
+import {createEditorialPreview,evaluateReview} from './lib/nara-editorial-v13.mjs';
+const root=new URL('../docs/nara/',import.meta.url),read=p=>readFileSync(new URL(p,root)),load=p=>JSON.parse(read(p));
+const bytes=read('answers-v11-candidate.json'),candidateSha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const inputs={a:JSON.parse(bytes),graph:load('semantic-v8-candidate.json'),neural:load('neural-intents-v7-candidate.json'),learning:load('learning-v10-candidate.json'),manifest:load('v12-index-comparison.json'),candidateSha};
+const aliases=load('v13-editorial-paraphrases.json'),bank=load('customer-questions-1000.json'),prior=load('orchestrator-v12-evaluation.json');
+const result=evaluateReview(createPreview(inputs),createEditorialPreview(inputs,aliases,bank),bank,prior,aliases);
+const dir=new URL('../.cache/',import.meta.url);mkdirSync(dir,{recursive:true});
+writeFileSync(new URL('nara-editorial-v13.json',dir),JSON.stringify(result,null,2)+'\n',{mode:0o600});
+console.log(JSON.stringify({...result,rows:undefined},null,2));

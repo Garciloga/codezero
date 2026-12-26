@@ -1,0 +1,52 @@
+/*
+ * Garciloga Executive · 22 oct 2026. Final color layer for the web (and the Android WebView).
+ * Values come from mobile/shared/executive-tokens.json; tests/executive-web.test.mjs keeps them in sync.
+ * A user-custom palette always wins, as before.
+ */
+html[data-design="vivo"]:not([data-custom-palette="true"]) {
+  --vivo-theme-bg: #F6F5F0;
+  --vivo-theme-surface: #FFFEFB;
+  --vivo-theme-text: #142B24;
+  --vivo-theme-muted: #52665D;
+  --vivo-theme-sidebar: #073A2D;
+  --vivo-theme-sidebar-card: #0F4A3A;
+  --vivo-theme-sidebar-muted: #C7DDD4;
+  --vivo-theme-soft: #EEEDE7;
+  --vivo-theme-positive: #09634D;
+  --gx-line: #DCE4DD;
+  --vivo-border: #DCE4DD;
+  --exec-canvas-end: #EEEDE7;
+  --exec-on-action: #FFFFFF;
+}
+html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"]) {
+  --vivo-theme-bg: #0B1512;
+  --vivo-theme-surface: #15231E;
+  --vivo-theme-text: #EEF6F2;
+  --vivo-theme-muted: #BCD0C7;
+  --vivo-theme-sidebar: #0B1512;
+  --vivo-theme-sidebar-card: #15231E;
+  --vivo-theme-sidebar-muted: #BCD0C7;
+  --vivo-theme-soft: #12211C;
+  --vivo-theme-positive: #73D5BF;
+  --gx-line: #32483D;
+  --vivo-border: #32483D;
+  --exec-canvas-end: #12211C;
+  --exec-on-action: #0E2A22;
+}
+/* Ivory canvas with a subtle vertical fade; cards are clean with thin borders. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) body {
+  background: linear-gradient(180deg, var(--vivo-theme-bg) 0%, var(--exec-canvas-end) 100%) fixed;
+}
+/* Card surface/border/elevation rules migrated to the Unified/Orbit X layers.
+   Keep this file focused on theme tokens, button accent and focus compatibility. */
+html[data-design="vivo"] .vivo-sidebar { background: var(--vivo-sidebar); }
+html[data-design="vivo"] .vivo-content h1,
+html[data-design="vivo"] .vivo-content h2 { letter-spacing: -0.01em; color: var(--vivo-text); }
+/* Dark hero cards keep their own light heading color. */
+html[data-design="vivo"] .vivo-content .gx-mission :is(h1,h2,h3) { color: #f2faf5; }
+html[data-design="vivo"]:not([data-custom-palette="true"]) :is(.vivo-content,.public-site) .btn:not(.secondary,.ghost,.destructive) { background: var(--ds-coral-400); color: var(--ds-on-coral); }
+html[data-design="vivo"][data-accent]:not([data-accent="green"]):not([data-custom-palette="true"]) :is(.vivo-content,.public-site) .btn:not(.secondary,.ghost,.destructive) {background:var(--user-accent);color:var(--user-accent-foreground)}
+html[data-design="vivo"] :focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

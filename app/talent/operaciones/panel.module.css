@@ -1,0 +1,59 @@
+.panel{max-width:1200px;margin:auto;padding:20px;overflow-wrap:anywhere}
+.nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.section{border:1px solid var(--g-border-strong);border-radius:12px;padding:18px;margin:20px 0;min-width:0}
+.panel label{display:flex;flex-direction:column;gap:6px;margin:12px 0;min-width:0}
+.panel input,.panel select,.panel textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid var(--g-border-strong);border-radius:6px}
+.panel textarea{min-height:100px;resize:vertical}
+.panel button,.nav a{min-height:44px;padding:10px 14px;white-space:normal;font:inherit;cursor:pointer}
+.panel :focus-visible{outline:3px solid #1577d2;outline-offset:3px}
+.panel button:disabled{cursor:wait;opacity:.6}
+.panel ul{padding-left:22px}.panel li{margin-bottom:12px}
+@media(max-width:480px){.panel{padding:12px}.section{padding:12px}.actions>*{flex:1 1 140px}}
+
+
+/* Visual 2.2 — Talent Operations uses the available workspace width. */
+.panel{
+  width:100%;max-width:none;margin-inline:0;
+  padding:clamp(16px,2vw,34px);
+  --talent22-line:color-mix(in srgb,var(--user-text,var(--vivo-text,#172921)) 16%,var(--user-surface,var(--vivo-surface,#fff)));
+  --talent22-ink:var(--user-text,var(--vivo-text,#172921));
+  --talent22-accent:var(--user-accent,var(--vivo-primary,#09634d));
+}
+.section{
+  border-color:var(--talent22-line);
+  border-radius:12px;
+  padding:clamp(17px,1.7vw,29px);
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--talent22-ink) 14%,transparent),
+    0 18px 40px -30px color-mix(in srgb,var(--talent22-ink) 27%,transparent)
+}
+.grid{gap:clamp(14px,1.35vw,24px)}
+.panel :is(input,select,textarea){
+  min-height:48px;
+  padding:11px 14px;
+  border-radius:12px;
+  border-color:var(--talent22-line);
+  background:var(--user-surface,var(--vivo-surface,#fff));
+  color:var(--talent22-ink)
+}
+.panel :is(input,select,textarea):focus-visible,
+.panel :is(button,.nav a):focus-visible{
+  outline:3px solid var(--talent22-accent);
+  outline-offset:3px
+}
+.panel button,.nav a{border-radius:12px;min-height:44px}
+@media(max-width:700px){
+ .panel{padding:15px 12px 72px}
+ .section{padding:17px 15px;border-radius:12px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .panel :is(input,select,textarea){font-size:16px}
+}
+@media(forced-colors:active){.section{border-color:CanvasText;box-shadow:none}}
+/* Garciloga Vision 3.0 · platform-wide / app/talent/operaciones/panel.module.css */
+.panel{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
+.panel :is(.section){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.panel :is(.section) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.panel :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+@media(max-width:700px){.panel :is(.section){border-radius:12px}.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.panel :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.panel :is(.section){border:1px solid CanvasText;box-shadow:none}}

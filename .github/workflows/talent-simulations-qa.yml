@@ -1,0 +1,37 @@
+name: Talent simulations isolated QA
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/talent/simulations/**'
+      - 'app/talent/simulaciones/**'
+      - 'app/api/talent/simulations/**'
+      - 'tests/talent-simulations*'
+      - 'tests/helpers/talent-simulation*'
+      - 'tests/fixtures/talent-simulation*'
+      - 'scripts/talent-simulations-browser.mjs'
+      - '.github/workflows/talent-simulations-qa.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run test:talent:simulations
+      - run: npm run test:talent
+      - run: npm run test:talent:db
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:talent:simulations:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-simulations-${{ github.sha }}
+          path: docs/talent/simulations/evidence/

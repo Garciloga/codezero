@@ -1,0 +1,15 @@
+{
+  "artifact": "mobile/artifacts/quarantine/garciloga-1.2.0.apk",
+  "sha256": "04a93ff636f8d2baed2d36214f1fe6a27fcc151f217734541676c652ac812d22",
+  "sizeBytes": 2569108,
+  "manifest": {
+    "versionName": "1.2.0",
+    "minSdkVersion": 26,
+    "targetSdkVersion": 35,
+    "debuggable": 4294967295
+  },
+  "debuggable": true,
+  "distributionAllowed": false,
+  "signatureVerification": "NOT_RUN",
+  "reason": "DEBUG_ARTIFACT_QUARANTINED"
+}

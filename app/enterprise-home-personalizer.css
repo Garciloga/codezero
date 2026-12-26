@@ -1,0 +1,54 @@
+/* UX-04 enterprise: safe, per-view layout preferences. Critical summaries never hidden. */
+html[data-design="vivo"] .gx-enterprise-layout{width:100%;min-width:0;display:contents}
+html[data-design="vivo"] .gx-enterprise-layout-toolbar{
+  display:flex;justify-content:flex-end;align-items:center;width:100%;min-width:0;margin-bottom:16px;
+}
+html[data-design="vivo"] .gx-enterprise-layout-settings{position:relative;z-index:5;color:var(--vivo-text);max-width:100%}
+html[data-design="vivo"] .gx-enterprise-layout-settings > summary{
+  min-height:44px;display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border:1px solid var(--vivo-border,var(--vivo-soft));
+  background:var(--vivo-surface);color:var(--vivo-text);border-radius:12px;
+  font-weight:650;cursor:pointer;list-style:none;
+}
+.gx-enterprise-layout-settings > summary::-webkit-details-marker{display:none}
+.gx-enterprise-layout-settings > summary::before{content:"⚙";color:var(--vivo-primary)}
+html[data-design="vivo"] .gx-enterprise-layout-menu{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:10;
+  width:min(340px,calc(100vw - 30px));max-width:100%;padding:18px;
+  background:var(--vivo-surface);border:1px solid var(--vivo-border,var(--vivo-soft));
+  border-radius:12px;box-shadow:0 18px 52px rgba(0,0,0,.18);
+}
+html[data-design="vivo"] .gx-enterprise-layout-menu fieldset{padding:0;border:0;margin:0;display:grid;gap:6px}
+html[data-design="vivo"] .gx-enterprise-layout-menu legend{margin-bottom:9px;font-weight:700}
+html[data-design="vivo"] .gx-enterprise-layout-menu label{
+  display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;
+  color:var(--vivo-text);font-size:.88rem;cursor:pointer;
+}
+html[data-design="vivo"] .gx-enterprise-layout-menu input[type=checkbox]{
+  flex:0 0 20px;width:20px;height:20px;margin:0;min-height:20px;accent-color:var(--vivo-primary)
+}
+html[data-design="vivo"] .gx-enterprise-layout-menu button{
+  min-height:44px;margin-top:10px;padding:10px 14px;
+  background:var(--vivo-soft);color:var(--vivo-text);font:inherit;
+  border:1px solid var(--vivo-border,var(--vivo-soft));border-radius:12px;cursor:pointer;
+}
+html[data-design="vivo"] .gx-enterprise-layout-menu p{color:var(--vivo-muted);font-size:.78rem;line-height:1.5;margin:12px 0 0}
+html[data-design="vivo"] .gx-enterprise-layout-settings :is(summary,input,button):focus-visible{
+  outline:3px solid var(--vivo-primary);outline-offset:3px;
+}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-heatmap="false"] .gx-enterprise-heatmap,
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-coaching="false"] .gx-enterprise-coaching,
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-role-progress="false"] .gx-enterprise-role-progress,
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-quick-links="false"] .gx-enterprise-quick-links,
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-impact="false"] .gx-enterprise-impact{display:none}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-card{padding:clamp(14px,2vw,20px);gap:12px;border-radius:12px}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-kpi{padding:14px;border-radius:12px}
+html[data-design="vivo"] .gx-enterprise-layout[data-ux-compact="true"] .inicio-row{gap:12px}
+@media(max-width:600px){
+  html[data-design="vivo"] .gx-enterprise-layout-toolbar{margin-bottom:12px}
+  html[data-design="vivo"] .gx-enterprise-layout-menu{max-width:calc(100vw - 26px)}
+}
+@media print{.gx-enterprise-layout-toolbar{display:none!important}}
+/* B3.3 · Acento de la academia privada; validado en servidor para contraste 4.5:1 con texto blanco. */
+.company-academy .btn:not(.secondary){background:var(--company-accent,var(--accent,#248365));border-color:var(--company-accent,var(--accent,#248365));color:#fff}
+.company-academy h2{border-left:4px solid var(--company-accent,transparent);padding-left:8px}

@@ -1,0 +1,45 @@
+.reportPage {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding-block: 32px 48px;
+  color: var(--gui-ink);
+}
+.reportPage > * { min-width: 0; margin-block: 0; }
+.reportPage > :global(.gx-heading) h1 { font-family: var(--gui-font-display); font-weight: 500; }
+.reportPage > p { max-width: 78ch; line-height: 1.6; }
+.back { justify-self: start; }
+.card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--gui-line);
+  border-radius: var(--gui-radius-card);
+  background: var(--gui-surface);
+  box-shadow: var(--gui-shadow-1);
+}
+.card h2 { margin: 0; font-family: var(--gui-font-display); font-weight: 500; }
+.card h3 { margin: 0; }
+.card p { margin: 0; line-height: 1.6; }
+.card ul { display: grid; gap: 8px; margin: 0; padding-inline-start: 24px; line-height: 1.6; }
+.phaseGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.phase { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.metrics > :global(.card) { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--gui-line-soft); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); box-shadow: none; }
+.metrics :global(.gds-kpi-value) { margin: 0; font-family: var(--gui-font-display); font-size: clamp(1.5rem, 3vw, 2.2rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tableScroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--gui-line); border-radius: var(--gui-radius-control); }
+.tableScroll table { width: 100%; min-width: 690px; border-collapse: collapse; text-align: left; }
+.tableScroll :is(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--gui-line-soft); vertical-align: top; }
+.tableScroll thead th { color: var(--gui-muted); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.tableScroll tbody th { font-weight: 600; }
+.tableScroll tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.tableScroll details summary { min-height: var(--gui-touch); cursor: pointer; }
+.empty { margin: 0; padding: 20px; border: 1px dashed var(--gui-line-strong); border-radius: var(--gui-radius-control); background: var(--gui-surface-muted); color: var(--gui-muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.actions :global(.gui-btn), .reportPage :global(.gds-heading-actions .gui-btn) { max-width: 100%; height: auto; min-height: var(--gui-touch); padding-block: 10px; white-space: normal; text-align: center; }
+.reportPage :is(a, summary, .tableScroll):focus-visible { outline: 2px solid var(--gui-focus); outline-offset: 3px; }
+@media (max-width: 720px) { .phaseGrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .reportPage { gap: 16px; } .card { padding: 16px; } .metrics { grid-template-columns: minmax(0, 1fr); } .actions, .actions :global(.gui-btn), .reportPage :global(.gds-heading-actions .gui-btn) { width: 100%; } }

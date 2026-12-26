@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "scenarios": 3,
+  "widths": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "exportAudits": 1,
+  "consoleErrors": [],
+  "limitations": "Real React + real HTTP handler; repository/auth are fixtures. PostgreSQL is tested separately."
+}

@@ -1,0 +1,20 @@
+PASS catálogo renderizado
+PASS búsqueda real y borrado tras hidratación
+PASS navegación de catálogo al temario
+PASS cuatro viewports sin desplazamiento horizontal
+PASS teclado y foco visibles en catálogo
+PASS contraste estructural y movimiento reducido
+PASS precios sin llamada a la antigua lista de espera
+PASS WCAG axe-core 2.0/2.1/2.2 AA, móvil, luz y oscuridad
+PASS sin errores JavaScript ni fallos de assets propios
+{
+  "sha": "not-supplied",
+  "url": "http://localhost:3295",
+  "browser": "chromium",
+  "axeEnabled": true,
+  "pass": 9,
+  "fail": 0,
+  "ignoredVercelFeedback": 0,
+  "firstPartyAssetFailures": [],
+  "failures": []
+}

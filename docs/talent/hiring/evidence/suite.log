@@ -1,0 +1,37 @@
+
+> codezero-saas@0.1.0 test:talent:07
+> node --experimental-strip-types tests/talent-07/domain.test.mjs && node scripts/talent-07/db-check.mjs && node --experimental-strip-types tests/talent-07/http.mjs
+
+(node:13041) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/talent/hiring/contracts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ offer command validates versions, identity and allowlists conditions (1.507036ms)
+✔ 05 adapter excludes private source fields and requires reviewed version (0.325413ms)
+✔ 06 reference adapter binds tenant, application, author and human review without copying transcript (0.488005ms)
+✔ ES EN PT FR cover exactly the same interface keys (0.829941ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.120066
+PASS schema composes foundation + existing committee, without new evaluation or committee tables
+PASS flags default off, one room per vacancy, explicit access, assigned/unassigned HM and tenant denial
+PASS only existing same-vacancy shortlisted applications can be presented; private evidence excluded
+PASS granular candidate authorization, consent revocation and regrant do not revive old evidence links
+PASS existing committee reused, immutable human decision audit, internal notes excluded, room revocation immediate
+PASS versioned immutable conditions, two-person authorization, revision resets approval, explicit portal publication
+PASS candidate own-offer scope, foreign candidate/tenant denial and response bound to presented conditions
+PASS acceptance retry exactly once, accepted offer cannot be withdrawn, one transactional handoff and no placement/finance writes
+PASS second acceptance blocked, decline, withdrawal and lazy/explicit expiration exercised in PostgreSQL
+PASS RPC restricted to server role, private terms inaccessible directly, revocation also fences reads and idempotent retries
+PASS ambiguous same-timestamp consent is denied by hiring adapter even when foundation UUID ordering selects granted
+PASS 11 DB blocks (PGlite baseline stub; NOT live Auth/RLS or real two-session concurrency)
+(node:13086) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/talent/hiring/contracts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS actual HTTP handler -> service -> PostgreSQL: CSRF, flags, consented projection, private exclusion, assigned HM, tenants, own offers, versioned acceptance/retries and live-session revocation (session/transport doubles).

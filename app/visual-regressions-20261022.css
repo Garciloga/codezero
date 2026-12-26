@@ -1,0 +1,97 @@
+/* Component-owned surface contracts. Imported after Executive/Orbit; selectors
+   outrank their generic heading and !important ghost-link declarations.
+   Deliberately scoped away from enterprise onboarding and billing. */
+html[data-design="vivo"] .vivo-content .platform-hero h1,
+html[data-design="vivo"] .vivo-content .platform-roadmap h2 { color:#fff; }
+html[data-design="vivo"] .inicio-page .platform-hero .inicio-btn {
+  background:#09634d;
+  color:#fff !important;
+  border:1px solid color-mix(in srgb,var(--vivo-primary) 35%,transparent);
+  font-size:.875rem;
+  line-height:1.3;
+  padding:10px 14px;
+  min-height:44px;
+  height:auto;
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+}
+html[data-design="vivo"] .inicio-page .platform-hero .inicio-btn.ghost {
+  background:transparent;
+  color:#fff !important;
+  border-color:color-mix(in srgb,var(--vivo-primary) 35%,transparent);
+}
+html[data-design="vivo"] .vivo-content .profile-page,
+html[data-design="vivo"] .profile-page :is(.grid,.card,fieldset,.profile-photo-settings) {
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .profile-page .nav { flex-wrap:wrap; gap:16px; }
+html[data-design="vivo"] .profile-page :is(p,label) { overflow-wrap:anywhere; }
+html[data-design="vivo"] .profile-page :is(input,select) { min-width:0; max-width:100%; }
+html[data-design="vivo"] .profile-photo-settings label { display:block; margin-block:12px 8px; }
+html[data-design="vivo"] .profile-photo-settings input[type="file"] {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  font-size:.875rem;
+  line-height:1.5;
+}
+html[data-design="vivo"] .profile-photo-settings input::file-selector-button {
+  max-width:100%;
+  min-height:44px;
+  padding:8px 12px;
+  margin-inline:0 8px;
+  white-space:normal;
+}
+html[data-design="vivo"] .profile-photo-settings .appearance-options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+html[data-design="vivo"] .profile-photo-settings .btn {
+  min-width:0;
+  min-height:44px;
+  padding:10px 14px;
+  font-size:.875rem;
+  line-height:1.3;
+  white-space:normal;
+}
+@media(max-width:600px) {
+  html[data-design="vivo"] .inicio-page .platform-hero .inicio-chips {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  html[data-design="vivo"] .inicio-page .platform-hero .inicio-kpis {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  html[data-design="vivo"] .inicio-page .platform-hero .inicio-kpi { padding:12px; }
+  html[data-design="vivo"] .profile-page > .grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:767px) {
+  /* Legacy -16px bleed exceeds the newer 10px phone page gutter. */
+  html[data-design="vivo"] .public-home .public-hero {
+    margin-inline:0;
+    min-width:0;
+    max-width:100%;
+  }
+  /* Enough room for the selected language and native arrow, including Français. */
+  html[data-design="vivo"] .public-site .public-header-inner .language-selector select {
+    width:112px;
+    max-width:100%;
+    font-size:.8125rem;
+    padding-inline:8px 4px;
+  }
+  html[data-design="vivo"] .public-site .public-header-inner .language-selector { max-width:100%; }
+  html[data-design="vivo"] .public-site .public-mobile-menu summary { overflow-wrap:anywhere; }
+}
+@media(max-width:900px) {
+  /* The SVG's percentage width cannot size its shrink-to-fit grid anchor. */
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo {
+    width:100%;
+  }
+}

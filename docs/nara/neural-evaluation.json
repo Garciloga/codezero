@@ -1,0 +1,32 @@
+{
+  "model": "garciloga-neural-ranker-v1",
+  "weightsHash": "fa257cd7ddcd6a294659178539d2140c4da11730ad47519d17253049250a2ca1",
+  "corpusHash": "49bffd21093cc77388992495e3e3536a73a845fd41b9d4112cbf9fe29f67ab33",
+  "liveWebsiteVerified": false,
+  "excludedLiteralOrTrainingQueries": 72,
+  "heldout": {
+    "cases": 73,
+    "baselineCorrect": 73,
+    "initialCorrect": 73,
+    "rawNeuralCorrect": 73,
+    "trainedCorrect": 73,
+    "guardRejected": 1,
+    "regressions": 0
+  },
+  "regression": {
+    "cases": 145,
+    "baselineCorrect": 145,
+    "initialCorrect": 145,
+    "rawNeuralCorrect": 145,
+    "trainedCorrect": 145,
+    "guardRejected": 1,
+    "regressions": 0
+  },
+  "safety": {
+    "cases": 9,
+    "failures": []
+  },
+  "limitation": "Mismos productos y guías; corpus local revisado. No mide calidad de producción ni comprensión general.",
+  "passed": true,
+  "corpusRefreshReason": "Nueva guía simulaciones-compartidas-prisma y compartir en simulador-prisma. Candidato reentrenado y evaluado sin regresiones; productionApproved sigue en false."
+}

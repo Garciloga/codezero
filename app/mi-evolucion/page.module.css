@@ -1,0 +1,73 @@
+.page{--ev-accent:#3ddc97;--ev-deep:#0d3b2e;--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14);display:grid;gap:20px;padding-bottom:calc(32px + env(safe-area-inset-bottom));max-width:960px;overflow-x:clip}
+@media (prefers-color-scheme:dark){.page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}}
+:global(html[data-theme="dark"]) .page{--ev-ink:#e8f1ee;--ev-muted:#9fb3ad;--ev-card:#162024;--ev-line:rgba(61,220,151,.18)}
+:global(html[data-theme="light"]) .page{--ev-ink:#1f2a2e;--ev-muted:#5b6b70;--ev-card:#ffffff;--ev-line:rgba(13,59,46,.14)}
+.hero h1{font-family:var(--fuente-cuerpo);margin:4px 0;color:var(--ev-ink)}
+.hero p{color:var(--ev-muted);margin:0}
+.eyebrow{letter-spacing:.12em;font-size:.75rem;font-weight:700;color:var(--ev-accent)!important}
+.notice{padding:12px 16px;border-radius:12px;border:1px solid #d9534f;color:var(--ev-ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:16px;display:grid;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat strong{font-family:var(--fuente-cuerpo);font-size:1.8rem;color:var(--ev-ink)}
+.stat span{font-size:.85rem;color:var(--ev-muted)}
+.emptyState,.next{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:20px;display:grid;gap:10px;justify-items:start;color:var(--ev-ink)}
+.timeline h2,.next h2{font-family:var(--fuente-cuerpo);font-size:1.15rem;margin:0 0 8px;color:var(--ev-ink)}
+.timeline ol{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--ev-line);display:grid;gap:10px}
+.month{position:relative}
+.dot{position:absolute;left:-26px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--ev-line);border:2px solid var(--ev-card)}
+.month[data-status=progress] .dot{background:var(--ev-accent)}
+.month[data-status=activity] .dot{background:var(--ev-deep)}
+.month details{background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:4px 14px}
+.month summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--ev-ink);flex-wrap:wrap}
+.monthName{font-weight:600;flex:1 1 auto}
+.badge{font-size:.75rem;padding:2px 10px;border-radius:999px;border:1px solid var(--ev-line);color:var(--ev-muted)}
+.month[data-status=progress] .badge{border-color:var(--ev-accent);color:var(--ev-ink)}
+.count{font-family:var(--fuente-cuerpo);font-weight:700;min-width:2ch;text-align:right;color:var(--ev-ink)}
+.muted{color:var(--ev-muted);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0}
+.chips li{font-size:.8rem;padding:3px 10px;border-radius:999px;background:rgba(61,220,151,.12);color:var(--ev-ink)}
+.changes{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:4px;color:var(--ev-ink)}
+.changes li[data-direction=up]::before{content:'▲ ';color:var(--ev-accent)}
+.changes li[data-direction=down]::before{content:'▼ ';color:#c97a2b}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ev-line);background:var(--ev-card);color:var(--ev-ink);text-decoration:none}
+.footnote{font-size:.8rem;color:var(--ev-muted)}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.links a{flex:1 1 100%}}
+@media (prefers-reduced-motion:no-preference){.month details{transition:border-color .2s ease}.month details:hover{border-color:var(--ev-accent)}}
+.shareForm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shareForm select,.shareForm button,.changes button{min-height:44px;border-radius:10px;padding:0 12px}
+
+
+/* Mi Evolución V2: bounded, accessible month-by-month evidence dashboard. */
+.graph{display:grid;gap:16px;min-width:0;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:12px;padding:clamp(17px,2.4vw,26px);color:var(--ev-ink)}
+.graphHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.graphHead h2{font-family:var(--fuente-cuerpo);font-size:clamp(1.15rem,2vw,1.4rem);margin:5px 0 0;color:var(--ev-ink)}
+.graphHead strong{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--ev-ink)}
+.graphHead strong small{font-size:.8rem;color:var(--ev-muted)}
+.graphMonths{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+.graphMonth{display:grid;gap:9px;min-width:0;padding:12px;border:1px solid var(--ev-line);border-radius:12px;background:color-mix(in srgb,var(--ev-ink) 3%,var(--ev-card))}
+.graphMonth strong{font-size:.75rem;line-height:1.3;overflow-wrap:anywhere}
+.graphMonth small{color:var(--ev-muted);font-size:.71rem;line-height:1.4}
+.graphTrack{height:11px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ev-ink) 13%,var(--ev-card))}
+.graphTrack span{height:100%;display:block;background:var(--ev-accent);border-radius:12px;max-width:100%}
+.graphLegend{display:flex;gap:12px 24px;flex-wrap:wrap;font-size:.84rem;color:var(--ev-muted)}
+.graphLegend b{font-variant-numeric:tabular-nums;color:var(--ev-ink)}
+.focusList{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.focusList li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;border:1px solid var(--ev-line);border-radius:12px}
+.focusList strong{font-size:.9rem}.focusList span{font-size:.8rem;color:var(--ev-muted)}
+.focusActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.secondaryLink{color:var(--ev-ink);font-size:.88rem;min-height:44px;display:inline-flex;align-items:center}
+.page :is(a,button,summary):focus-visible{outline:3px solid var(--ev-accent);outline-offset:3px}
+@media(max-width:1000px){.graphMonths{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:660px){.graphMonths{grid-template-columns:repeat(2,minmax(0,1fr))}.focusActions a{width:100%;justify-content:center}.graph{padding:16px}}
+@media(forced-colors:active){.graph,.graphMonth{border:1px solid CanvasText}.graphTrack span{background:Highlight}}
+/* Garciloga Vision 3.0 · platform-wide / app/mi-evolucion/page.module.css
+   Preserve records, semantics, attendance and assistant escalation logic. */
+.page{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
+.page :is(.stat,.month){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.page :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.page :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+
+@media(max-width:700px){.page :is(.stat,.month){border-radius:12px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.page :is(.stat,.month){border:1px solid CanvasText;box-shadow:none}}

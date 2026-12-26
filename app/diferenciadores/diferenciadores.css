@@ -1,0 +1,19 @@
+.d4-page{padding-block:clamp(20px,4vw,48px);min-width:0}
+.d4-heading{max-width:76ch;margin-bottom:24px}
+.d4-heading h1{line-height:1.13;text-wrap:balance}
+.d4-quick{display:flex;flex-wrap:wrap;gap:10px;margin-block:20px 28px}
+.d4-grid,.d4-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:16px;align-items:stretch}
+.d4-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.d4-card .btn{align-self:flex-start;margin-top:auto}
+.d4-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:10px 12px}
+.d4-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:13px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px}
+.d4-metrics strong{font-size:clamp(1.5rem,3vw,2rem);font-variant-numeric:tabular-nums}
+.d4-metrics span{font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+.d4-gaps{display:grid;gap:8px;padding-inline-start:22px}
+.d4-gaps li>span{display:block;font-size:.9rem;opacity:.8}
+.d4-roadmap{margin-block:30px 50px}
+.d4-products .card{min-width:0}
+.d4-products .card h3{margin-block:0 8px}
+.d4-products .card p{overflow-wrap:anywhere}
+@media(max-width:560px){.d4-metrics{grid-template-columns:1fr}.d4-metrics>div{flex-direction:row;align-items:center;gap:14px}.d4-quick .btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.d4-page *{scroll-behavior:auto}}

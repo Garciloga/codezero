@@ -1,0 +1,383 @@
+{
+  "Prisma: seis frentes": [
+    {
+      "task": "Motor/causalidad",
+      "reference": "lib/detroid/engine.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Persistencia/retrospectivas",
+      "reference": "lib/detroid/attempt-service.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Comparación privada",
+      "reference": "lib/detroid/saved-comparison-service.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Fuentes narrativas 24 capítulos",
+      "reference": "lib/detroid/scenarios/index.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Progresión transversal/gates runtime versionados",
+      "reference": "lib/detroid/chapter-runtime.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Manifiesto de publicación, v2 condicional en 23 casos, progresión desde intentos persistidos, API y navegación. v1 intacto; capítulos no aprobados permanecen cerrados."
+    },
+    {
+      "task": "Competencias canónicas",
+      "reference": "lib/detroid/competency-view.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Composición adaptativa completa en Prisma",
+      "reference": "lib/detroid/personal-learning-reader.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Academia personal D/E con catálogo registrado, historial paginado, API/UI y guardas de puesto. Los empleados conservan /positions; no se añade un motor corporativo de recomendaciones ni escrituras automáticas."
+    },
+    {
+      "task": "Gestión corporativa fuente y persistencia",
+      "reference": "lib/detroid/enterprise/management-server.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "API y formularios conectados con servicios y RPC existentes de empresas, editorial, equipo y evaluación; transporte JWT del facilitador y RPC privado ligado al participante."
+    },
+    {
+      "task": "Experiencia personal/corporativa visual",
+      "reference": "app/components/detroid/experience/enterprise-dashboard.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Orquestación y contratos",
+      "reference": "lib/detroid/experience-reader.ts",
+      "developed": true,
+      "integrated": true
+    }
+  ],
+  "Prisma: seguridad/RLS": [
+    {
+      "task": "Autenticación vigente",
+      "reference": "lib/workspace-session.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Política personal viva",
+      "reference": "lib/detroid/personal-entitlement.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Autorización corporativa",
+      "reference": "lib/detroid/enterprise/runtime-server.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "RLS multiempresa preparado",
+      "reference": "supabase/migrations/20261027220000_detroid_laboratory_rls.sql",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Guardas por puesto",
+      "reference": "lib/p0/position-lock-server.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Control completo escrituras corporativas HTTP/UI",
+      "reference": "app/api/detroid/management/route.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Contrato estricto, origen, límite de cuerpo/tasa, actor de sesión, permisos vivos por organización/equipo, CAS, idempotencia y confirmación desconocida sin reemitir otra operación."
+    },
+    {
+      "task": "Evidencia/pasaporte privado",
+      "reference": "lib/detroid/supabase-academic-evidence.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Capturas privadas",
+      "reference": "lib/support-evidence.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Auditoría/revocación fuentes corporativas",
+      "reference": "lib/detroid/enterprise/management.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Servicios y SQL canónicos mantienen auditoría y separación autor/revisor. Revalidación tras esperas; no permisos enviados por cliente. Panel consulta revisiones/auditoría autorizada."
+    },
+    {
+      "task": "Reconciliación de migraciones",
+      "reference": "docs/releases/p0-prisma-mobile-support-20261028/MIGRATIONS.md",
+      "developed": true,
+      "integrated": true
+    }
+  ],
+  "Prisma: evidencia académica": [
+    {
+      "task": "Intentos recuperables",
+      "reference": "lib/detroid/attempt-service.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Decisiones/consecuencias",
+      "reference": "lib/detroid/retrospective.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Progreso capítulo inicial",
+      "reference": "lib/detroid/starter-dashboard.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Rúbrica versionada inicial",
+      "reference": "lib/detroid/evidence-mapping.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Rúbricas/mapeos de otros capítulos",
+      "reference": "lib/detroid/chapter-academics.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "23 definiciones versionadas, hash de escenario/rúbrica, migración inactiva, escritura genérica idempotente y revisión humana en Academia. Aprobación y publicación separadas del desarrollo."
+    },
+    {
+      "task": "Entrega idempotente",
+      "reference": "lib/detroid/academic-evidence.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Revisión humana",
+      "reference": "app/role-training/review/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Historial y autorización",
+      "reference": "lib/detroid/supabase-academic-evidence.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Dashboard auténtico",
+      "reference": "app/detroid/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Composición completa academia/evolución en Prisma",
+      "reference": "app/detroid/academia/page.tsx",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Vista personal de academia, fortalezas/brechas suficientes y seis meses de evolución canónica; sin respuestas ni IDs de evidencia en DTO público."
+    }
+  ],
+  "Prisma: preparación PC/Android": [
+    {
+      "task": "Interfaz PC",
+      "reference": "app/detroid/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Interfaz Android responsive",
+      "reference": "app/components/detroid-player.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Navegación/origen seguro",
+      "reference": "mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Tema claro/oscuro",
+      "reference": "app/components/detroid/experience/experience.module.css",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Formularios",
+      "reference": "app/components/detroid-player.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Persistencia/reanudación",
+      "reference": "lib/detroid/client.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Errores/loading",
+      "reference": "app/detroid/experiencia/error.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Widgets nativos Prisma",
+      "reference": "mobile/ios/Shared/PrismaWidgetRoute.swift",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Launcher fijo Android/iOS opt-in DEBUG; no datos de intentos ni permisos adicionales; release desactivado. Build nativo y dispositivo pendientes, separados del desarrollo."
+    },
+    {
+      "task": "Scripts y matriz de certificación",
+      "reference": "docs/releases/p0-prisma-mobile-support-20261028/MOBILE.md",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Base iOS preservada",
+      "reference": "mobile/ios/Garciloga/BrowserContainer.swift",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "La base SwiftUI/WKWebView preserva origen, autenticación y apertura por widget incluso antes de crear la WebView. Compilación Apple pendiente."
+    }
+  ],
+  "Descargas APK/iOS": [
+    {
+      "task": "Página oficial",
+      "reference": "app/(public)/descargas/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Botón condicionado",
+      "reference": "lib/mobile-downloads.mjs",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Metadata versión/hash",
+      "reference": "lib/android-approved-release.mjs",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Inspección manifiesto/compatibilidad",
+      "reference": "scripts/android-artifact-audit.py",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Bloqueo debug/cuarentena",
+      "reference": "mobile/artifacts/quarantine/garciloga-1.2.0.apk",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Verificación servidor de artefacto",
+      "reference": "lib/verified-mobile-release.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Ruta HTTPS condicionada",
+      "reference": "app/(public)/descargas/android.apk/route.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Play/iOS Próximamente",
+      "reference": "app/(public)/descargas/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Instrucciones y enlaces existentes",
+      "reference": "app/(public)/descargas/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Protocolo de firma/aprobación final",
+      "reference": "docs/releases/p0-prisma-mobile-support-20261028/MOBILE.md",
+      "developed": true,
+      "integrated": true
+    }
+  ],
+  "Soporte y capturas": [
+    {
+      "task": "Identidad y formulario",
+      "reference": "app/help/tickets/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Módulos comunes",
+      "reference": "lib/support-modules.mjs",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Plan histórico preparado",
+      "reference": "supabase/migrations/20261028090238_p0_support_ticket_plan_snapshot.sql",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Plan actual/histórico operador",
+      "reference": "app/admin/support/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Detalle cliente privado",
+      "reference": "app/help/tickets/[id]/page.tsx",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Normalización 2 MiB",
+      "reference": "lib/support-evidence.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Almacenamiento/lectura privada",
+      "reference": "app/api/support/tickets/[id]/evidence/route.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Historial/respuestas/estados",
+      "reference": "app/api/admin/support/tickets/action/route.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "RPC existente/idempotencia",
+      "reference": "app/api/support/tickets/route.ts",
+      "developed": true,
+      "integrated": true
+    },
+    {
+      "task": "Rollback y configuración",
+      "reference": "docs/releases/p0-prisma-mobile-support-20261028/SUPPORT.md",
+      "developed": true,
+      "integrated": true
+    }
+  ]
+}

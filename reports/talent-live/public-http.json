@@ -1,0 +1,10 @@
+{
+  "scope": "real optimized Next, local global OFF, no auth or privileged credentials, no Stripe calls",
+  "anonymousPricing": {
+    "status": 200,
+    "plansVisible": true,
+    "activationPending": true
+  },
+  "anonymousCheckout": 403,
+  "certified": false
+}

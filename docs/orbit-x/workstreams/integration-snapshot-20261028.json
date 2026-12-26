@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-28",
+  "sharedBaseSha": "22ba9176203ed9fb70023a228a993e559875f3e1",
+  "source": "Read-only GitHub PR metadata and pinned compare API; snapshot must be refreshed on every subsequent commit",
+  "branches": {
+    "master": {
+      "pr": 284,
+      "base": "main",
+      "head": "feat/orbit-x-integral-20261028",
+      "sha": "1266564ae74e5a4631c225fb92cedc38342500b3",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 39,
+      "files": [
+        "app/analytics/export/route.ts",
+        "docs/orbit-x/PERSONAL-XLSX-20261028.md",
+        "docs/orbit-x/implementation-progress.json",
+        "docs/orbit-x/qa/ACTIONS-NO-RUNNER-20261028.md",
+        "docs/orbit-x/workstreams/00-master-integration.md",
+        "docs/orbit-x/workstreams/integration-snapshot-20261028.json",
+        "lib/business-intelligence/http-export.mjs",
+        "lib/localization/en-client-extension.json",
+        "lib/localization/fr-client-extension.json",
+        "lib/localization/pt-client-extension.json",
+        "lib/orbit-analytics-view.ts",
+        "lib/orbit-report-server.ts",
+        "lib/orbit-report.ts",
+        "scripts/orbit-x-crossfront-imports.mjs",
+        "scripts/orbit-x-workstream-preflight.mjs",
+        "tests/business-intelligence-http.test.mjs",
+        "tests/orbit-x-crossfront-imports.test.mjs",
+        "tests/orbit-x-personal-report-i18n.test.mjs",
+        "tests/orbit-x-personal-xlsx.test.mjs",
+        "tests/orbit-x-workstream-preflight.test.mjs"
+      ]
+    },
+    "design": {
+      "pr": 285,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f1-design-system",
+      "sha": "7aef9745a2951fa000ecc56421a263f0c95ad79b",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 9,
+      "files": [
+        "app/executive-design-20261022.css",
+        "app/layout.tsx",
+        "app/orbit-x-design-system.css",
+        "docs/orbit-x/workstreams/01-design-system.md",
+        "scripts/orbit-x-contrast-audit.mjs",
+        "scripts/orbit-x-style-audit.mjs",
+        "tests/orbit-x-design-system.test.mjs"
+      ]
+    },
+    "prisma": {
+      "pr": 286,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f2-prisma-experience",
+      "sha": "3b24496adb4a6420222cf1455ff99df57a9b6e11",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 14,
+      "files": [
+        "app/components/detroid/experience/causal-visual.test.mjs",
+        "app/components/detroid/experience/causal-visual.ts",
+        "app/components/detroid/experience/choice-page.test.mjs",
+        "app/components/detroid/experience/choice-page.ts",
+        "app/components/detroid/experience/decision-inspector.module.css",
+        "app/components/detroid/experience/decision-inspector.tsx",
+        "app/components/detroid/experience/decision-stages.tsx",
+        "app/components/detroid/experience/decision-tree-render.test.cjs",
+        "app/components/detroid/experience/decision-tree.module.css",
+        "app/components/detroid/experience/decision-tree.tsx",
+        "app/components/detroid/experience/inspector-copy.ts",
+        "app/components/detroid/experience/minimap-viewport.test.mjs",
+        "app/components/detroid/experience/minimap-viewport.ts",
+        "app/components/detroid/experience/risk-indicator.test.mjs",
+        "app/components/detroid/experience/risk-indicator.ts",
+        "app/components/detroid/experience/tree-copy.ts",
+        "app/components/detroid/experience/tree-zoom.test.mjs",
+        "app/components/detroid/experience/tree-zoom.ts",
+        "docs/orbit-x/workstreams/02-prisma-experience.md"
+      ]
+    },
+    "mobile": {
+      "pr": 287,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f3-mobile-android",
+      "sha": "3c9d24f3918491192709c9551a4b458ac2e61e64",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 41,
+      "files": [
+        "app/components/mobile-tabs.tsx",
+        "app/components/orbit-navigation.module.css",
+        "app/components/orbit-navigation.tsx",
+        "app/components/vivo-shell.tsx",
+        "app/f6-mobile-shell-20261022.css",
+        "app/mobile-nav-breathing-20261022.css",
+        "app/mobile-viewport.css",
+        "docs/orbit-x/workstreams/03-mobile-android.md",
+        "mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt",
+        "scripts/build-orbit-android.sh",
+        "scripts/orbit-x-f3-browser-smoke.mjs",
+        "tests/mobile-toolkit-contract.test.mjs",
+        "tests/orbit-x-f3-gradle-safety.test.mjs",
+        "tests/orbit-x-f3-mobile-contract.test.mjs",
+        "tests/orbit-x-f3-tabs.test.mjs",
+        "tests/orbit-x-f3-viewport.test.mjs"
+      ]
+    }
+  },
+  "filesInConflict": [],
+  "semanticSmokeReviewRequired": [
+    "CSS_CASCADE_REVIEW",
+    "ANALYTICS_NAVIGATION_SMOKE",
+    "PRISMA_MOBILE_INTERACTION"
+  ],
+  "checks": {
+    "fourOpenDraftPRs": true,
+    "allBasedOnSharedSHA": true,
+    "filenameDisjoint": true,
+    "semanticReviewPending": 3
+  },
+  "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY",
+  "limitations": [
+    "This is a frozen SHA snapshot; rerun for any new commit.",
+    "Filename disjointness does not validate dependency or runtime compatibility.",
+    "CI, Security, Release evidence and Android browser/device verification not certified."
+  ]
+}

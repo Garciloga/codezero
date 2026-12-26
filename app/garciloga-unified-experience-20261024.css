@@ -1,0 +1,348 @@
+/*
+ * Garciloga Unified Experience · 2026-10-24
+ * Reference: six desktop surfaces and six mobile surfaces supplied by owner.
+ * Visual only: existing access control, routes, telemetry and source data stay intact.
+ * Theme-aware tokens keep light, dark and user-selected palettes functional.
+ */
+html[data-design="vivo"] {
+  --g26-card-radius: 17px;
+  --g26-card-border: color-mix(in srgb, var(--vivo-text) 11%, var(--vivo-surface));
+  --g26-line: color-mix(in srgb, var(--vivo-text) 12%, transparent);
+  --g26-shadow: 0 8px 28px -23px color-mix(in srgb, var(--vivo-text) 42%, transparent);
+  --g26-mint: #00a87e;
+  --g26-blue: #2774d9;
+  --g26-violet: #7850d4;
+  --g26-amber: #bb7316;
+  --g26-mint-soft: color-mix(in srgb, var(--g26-mint) 14%, var(--vivo-surface));
+  --g26-blue-soft: color-mix(in srgb, var(--g26-blue) 12%, var(--vivo-surface));
+  --g26-violet-soft: color-mix(in srgb, var(--g26-violet) 13%, var(--vivo-surface));
+  --g26-amber-soft: color-mix(in srgb, var(--g26-amber) 13%, var(--vivo-surface));
+}
+
+/* A continuous canvas. Never restore the decorative outer shell margin. */
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell {
+    background:var(--vivo-bg);
+    border-radius:0;
+    box-shadow:none;
+    width:100%;
+    max-width:none;
+    margin:0;
+    min-height:100dvh;
+  }
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    border-radius:0;
+    background:var(--vivo-sidebar);
+    gap:14px;
+    padding:24px 14px;
+  }
+  html[data-design="vivo"] .vivo-shell .vivo-sidebar .vivo-logo {margin-bottom:7px;}
+  html[data-design="vivo"] .vivo-shell .vivo-sidebar .vivo-navigation-group {margin-bottom:6px;}
+  html[data-design="vivo"] .vivo-sidebar nav a {
+    min-height:42px;
+    padding:9px 11px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.35;
+    transition:background-color 140ms ease;
+  }
+  html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] {
+    background:color-mix(in srgb,var(--vivo-primary) 22%,var(--vivo-sidebar));
+    border:1px solid color-mix(in srgb,#fff 13%,transparent);
+    box-shadow:inset 3px 0 0 var(--vivo-primary);
+    color:var(--vivo-sidebar-text,#fff);
+  }
+  html[data-design="vivo"] .vivo-shell:not([data-menu-density="compact"]) {
+    grid-template-columns:clamp(232px,15vw,260px) minmax(0,1fr);
+  }
+  html[data-design="vivo"] .vivo-content > .vivo-toolbar {
+    min-height:66px;
+    padding:12px clamp(18px,2.3vw,36px);
+    border-bottom:1px solid var(--g26-line);
+    background:var(--vivo-surface);
+  }
+  html[data-design="vivo"] .vivo-content main.wrap:not(.public-site) {
+    width:100%;
+    max-width:none;
+    margin-inline:0;
+    padding-inline:clamp(18px,2.2vw,38px);
+  }
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {padding-bottom:12px;}
+}
+html[data-design="vivo"] .vivo-content {
+  background:var(--vivo-bg);
+  color:var(--vivo-text);
+}
+html[data-design="vivo"] .vivo-navigation-group > summary {font-size:.71rem;letter-spacing:.055em;}
+html[data-design="vivo"] .vivo-toolbar select {
+  border-radius:12px;
+  border:1px solid var(--g26-card-border);
+}
+html[data-design="vivo"] .vivo-content :is(h1,h2,h3) {
+  text-wrap:balance;
+}
+html[data-design="vivo"] .vivo-content main.wrap > h1 {
+  font-size:clamp(1.7rem,2.4vw,2.3rem);
+  letter-spacing:-.035em;
+  line-height:1.17;
+  color:var(--vivo-text);
+  margin-block:0 8px;
+}
+html[data-design="vivo"] .vivo-content main.wrap > h1 + p,
+html[data-design="vivo"] .vivo-content main.wrap > .g26-page-lead {
+  max-width:76ch;
+  color:var(--vivo-muted);
+  line-height:1.55;
+}
+
+/* Flat, luminous cards from the desktop references; disable the older bevel
+   without opting out of custom palettes or accessible forced-colors styles. */
+html[data-design="vivo"] .vivo-content :is(.card,.gx-kpi,.inicio-kpi,.gx-panel,.inicio-card,.gx-dashboard-widget,.gx-dashboard-settings,.orbit-panel,.gx-progress,.gx-destinations>a,.gx-executive-links>a,.gx-route-node,.gx-command-person) {
+  background:var(--vivo-surface);
+  color:var(--vivo-text);
+  border:1px solid var(--g26-card-border);
+  border-radius:var(--g26-card-radius);
+  box-shadow:var(--g26-shadow);
+}
+html[data-design="vivo"] .vivo-content :is(.card,.gx-kpi,.inicio-kpi,.gx-panel,.inicio-card,.gx-dashboard-widget,.orbit-panel) {
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero {
+  background:radial-gradient(ellipse at 93% 15%,color-mix(in srgb,var(--vivo-primary) 13%,transparent),transparent 72%),var(--vivo-surface);
+  border:1px solid var(--g26-card-border);
+  border-radius:12px;
+  box-shadow:var(--g26-shadow);
+  min-height:0;
+  padding:clamp(20px,2.2vw,34px);
+  max-width:none;
+}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero h1 {
+  color:var(--vivo-text);
+  font-size:clamp(1.8rem,2.7vw,2.6rem);
+  font-weight:750;
+  letter-spacing:-.045em;
+}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero .gx-hero-lead {color:var(--vivo-muted);}
+html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero .gx-role {
+  background:var(--g26-mint-soft);
+  color:var(--vivo-text);
+  border:1px solid var(--g26-card-border);
+}
+html[data-design="vivo"] .vivo-content .gx-home {
+  gap:clamp(14px,1.7vw,22px);
+}
+html[data-design="vivo"] .vivo-content .gx-home .gx-kpis {gap:12px;}
+html[data-design="vivo"] .vivo-content .gx-kpi {
+  padding:clamp(14px,1.45vw,20px);
+  gap:12px;
+  min-height:112px;
+}
+html[data-design="vivo"] .vivo-content .gx-kpi strong {
+  color:var(--vivo-text);
+  font-size:clamp(1.5rem,1.9vw,2rem);
+  line-height:1.15;
+}
+html[data-design="vivo"] .vivo-content .gx-kpi :is(p,h2) {color:var(--vivo-muted);}
+html[data-design="vivo"] .vivo-content .gx-kpi-icon,
+html[data-design="vivo"] .vivo-content .gx-icon {
+  border:0;
+  border-radius:12px;
+  color:var(--g-primary-text);
+  background:var(--vivo-soft);
+}
+html[data-design="vivo"] .vivo-content .gx-kpi:nth-child(4n+2) .gx-kpi-icon,
+html[data-design="vivo"] .vivo-content .gx-destinations > a:nth-child(4n+2) .gx-icon {color:#155db4;background:#d4e8ff;}
+html[data-design="vivo"] .vivo-content .gx-kpi:nth-child(4n+3) .gx-kpi-icon,
+html[data-design="vivo"] .vivo-content .gx-executive-links > a:nth-child(4n+2) .gx-icon {color:#6435af;background:#e7d9ff;}
+html[data-design="vivo"] .vivo-content .gx-kpi:nth-child(4n+4) .gx-kpi-icon,
+html[data-design="vivo"] .vivo-content .gx-executive-links > a:nth-child(4n+3) .gx-icon {color:#99570c;background:#ffebc8;}
+html[data-design="vivo"] .vivo-content :is(.inicio-kpi,.gx-dashboard-metric) strong {font-variant-numeric:tabular-nums;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi progress,.inicio-bar,.published-course-progress progress,.gx-route-node progress,.gx-command-person progress) {
+  accent-color:var(--vivo-primary);
+}
+html[data-design="vivo"] .vivo-content .gx-home-layout {gap:14px;}
+html[data-design="vivo"] .vivo-content .gx-mission {
+  background:var(--vivo-surface);
+  color:var(--vivo-text);
+  border-color:var(--g26-card-border);
+  padding:clamp(18px,2vw,26px);
+  gap:13px;
+}
+html[data-design="vivo"] .vivo-content .gx-mission:after {display:none;}
+html[data-design="vivo"] .vivo-content .gx-mission :is(h2,p,.gx-eyebrow,.gx-mission-icon) {
+  color:var(--vivo-text);
+}
+html[data-design="vivo"] .vivo-content .gx-mission p:not(.gx-eyebrow) {color:var(--vivo-muted);}
+html[data-design="vivo"] .vivo-content .gx-mission-icon {background:var(--g26-mint-soft);}
+html[data-design="vivo"] .vivo-content .gx-progress {padding:16px 20px;}
+html[data-design="vivo"] .vivo-content .gx-destinations>a,
+html[data-design="vivo"] .vivo-content .gx-executive-links>a {padding:16px;min-height:84px;}
+html[data-design="vivo"] .vivo-content .gx-details {margin-bottom:0;}
+html[data-design="vivo"] .vivo-content .gx-dashboard-widget {
+  padding:14px 18px;
+  margin-block:0;
+}
+html[data-design="vivo"] .vivo-content .gx-dashboard-widget > summary {color:var(--vivo-text);}
+html[data-design="vivo"] .vivo-content .gx-dashboard-widget[open] {border-color:color-mix(in srgb,var(--vivo-primary) 32%,var(--vivo-surface));}
+html[data-design="vivo"] .vivo-content .gx-dashboard-settings {margin:0 0 8px;}
+html[data-design="vivo"] .vivo-content .gx-dashboard-widgets {gap:12px;}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio {max-width:none;padding-bottom:0;}
+html[data-design="vivo"] .vivo-content .inicio-page .inicio-evidence {padding:16px 18px;}
+html[data-design="vivo"] .vivo-content .gx-button,
+html[data-design="vivo"] .vivo-content .btn:not(.secondary) {
+  border-radius:12px;
+  font-weight:700;
+}
+html[data-design="vivo"] .vivo-content .btn.secondary {border-radius:12px;}
+
+/* Courses: the actual catalog remains data-driven, not a hardcoded mock. */
+html[data-design="vivo"] .vivo-content .published-courses {display:block;}
+html[data-design="vivo"] .vivo-content .published-courses-list {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-block:20px 26px;
+}
+html[data-design="vivo"] .vivo-content .published-course-card {
+  padding:0 0 17px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow:hidden;
+}
+html[data-design="vivo"] .vivo-content .garciloga-course-art {
+  display:grid;
+  place-items:center;
+  height:clamp(114px,12vw,164px);
+  background:linear-gradient(130deg,#c9f4e5,#e9faf3);
+  color:#07543f;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+html[data-design="vivo"] .vivo-content .published-course-card:nth-child(3n+2) .garciloga-course-art {
+  background:linear-gradient(130deg,#d7d2fc,#f2eaff);color:#5438a6;
+}
+html[data-design="vivo"] .vivo-content .published-course-card:nth-child(3n+3) .garciloga-course-art {
+  background:linear-gradient(130deg,#cce7ff,#edf7ff);color:#1c60ac;
+}
+html[data-design="vivo"] .vivo-content .garciloga-course-art:before,
+html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
+  content:"";position:absolute;border:2px solid currentColor;opacity:.12;border-radius:12px;
+  width:120px;height:80px;transform:translate(-65px,-20px);
+}
+html[data-design="vivo"] .vivo-content .garciloga-course-art:after {
+  transform:translate(74px,20px);width:92px;height:115px;
+}
+html[data-design="vivo"] .vivo-content .garciloga-course-art svg {
+  position:relative;z-index:1;width:68px;height:68px;
+  filter:drop-shadow(0 8px 13px #00000012);
+}
+html[data-design="vivo"] .vivo-content .published-course-card > :not(.garciloga-course-art) {margin-inline:18px;}
+html[data-design="vivo"] .vivo-content .published-course-card :is(h2,p) {margin-block:0;overflow-wrap:anywhere;}
+html[data-design="vivo"] .vivo-content .published-course-card h2 {font-size:1.12rem;line-height:1.3;}
+html[data-design="vivo"] .vivo-content .published-course-card .published-course-meta {font-size:.83rem;color:var(--vivo-muted);}
+html[data-design="vivo"] .vivo-content .published-course-card .btn {margin-top:auto;text-align:center;}
+html[data-design="vivo"] .vivo-content .published-course-card progress {max-width:100%;}
+
+/* Certificates, competencies and enterprise: one visual grammar, distinct real data. */
+html[data-design="vivo"] .vivo-content .g26-certificates-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:20px;
+}
+html[data-design="vivo"] .vivo-content .g26-certificate-card {margin:0!important;display:grid;align-content:start;gap:12px;padding:22px;}
+html[data-design="vivo"] .vivo-content .g26-certificate-card .g26-certificate-icon {
+  width:54px;height:64px;display:grid;place-items:center;color:#2477d7;
+  background:var(--g26-blue-soft);border:1px solid var(--g26-card-border);border-radius:10px;
+}
+html[data-design="vivo"] .vivo-content .g26-certificate-card .g26-certificate-icon svg {width:32px;height:32px;}
+html[data-design="vivo"] .vivo-content .g26-certificate-card h2 {font-size:1.12rem;margin:0;line-height:1.35;}
+html[data-design="vivo"] .vivo-content .g26-certificate-card p {margin:0;}
+html[data-design="vivo"] .vivo-content .g26-skills-page :is(.card,.gx-universe-viewport,.gx-universe-controls,.gx-route-map) {
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content .g26-skills-page .gx-universe-nodes button {
+  background:var(--vivo-surface);border:1px solid var(--g26-card-border);border-radius:12px;
+}
+html[data-design="vivo"] .vivo-content .g26-team-list {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
+  gap:14px;list-style:none;padding:0;margin:20px 0;
+}
+html[data-design="vivo"] .vivo-content .g26-team-list a {
+  display:flex;align-items:center;gap:13px;min-height:72px;
+  border:1px solid var(--g26-card-border);border-radius:12px;
+  background:var(--vivo-surface);padding:16px;
+  text-decoration:none;font-weight:650;box-shadow:var(--g26-shadow);
+}
+html[data-design="vivo"] .vivo-content .g26-team-list a:before {
+  content:"";width:38px;height:38px;flex:none;border-radius:12px;
+  background:var(--g26-blue-soft);
+  border:1px solid color-mix(in srgb,var(--g26-blue) 20%,transparent);
+}
+
+/* Desktop reference uses calm surfaces. Public marketing shares palette and
+   radii without changing its layout or navigation behavior. */
+html[data-design="vivo"] .public-site :is(.card,.public-feature-card,.public-plan-card) {
+  border-radius:12px;border-color:var(--g26-card-border);
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,summary,input,select,textarea):focus-visible {
+  outline:3px solid var(--g-focus);outline-offset:3px;
+}
+
+/* Tablet: 2-up cards and responsive learning panes. */
+@media (min-width:701px) and (max-width:1180px) {
+  html[data-design="vivo"] .vivo-content .published-courses-list {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:900px) {
+  html[data-design="vivo"] .vivo-content main.wrap {padding-inline:clamp(12px,3.5vw,20px);}
+  html[data-design="vivo"] .vivo-content main.wrap > h1 {font-size:clamp(1.45rem,5.5vw,1.9rem);}
+  html[data-design="vivo"] .vivo-content .gx-home {gap:14px;}
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero {
+    padding:19px 17px;min-height:0;border-radius:12px;
+  }
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero h1 {font-size:clamp(1.6rem,6vw,2rem);}
+  html[data-design="vivo"] .vivo-content .gx-kpi {min-height:100px;padding:13px;}
+  html[data-design="vivo"] .vivo-content .gx-kpi strong {font-size:1.6rem;}
+  html[data-design="vivo"] .vivo-content .gx-home-layout {grid-template-columns:minmax(0,1fr);}
+  html[data-design="vivo"] .vivo-content .gx-destinations {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  html[data-design="vivo"] .vivo-content .gx-destinations > a {padding:12px;gap:8px;min-height:76px;}
+  html[data-design="vivo"] .vivo-content .gx-destinations > a .gx-icon {width:36px;height:36px;}
+  html[data-design="vivo"] .vivo-content .gx-dashboard-widget {padding:12px 14px;}
+  html[data-design="vivo"] .vivo-content .g26-certificates-grid {grid-template-columns:1fr;gap:12px;}
+  html[data-design="vivo"] .vivo-content .published-courses-list {grid-template-columns:1fr;gap:14px;}
+  html[data-design="vivo"] .vivo-content .garciloga-course-art {height:152px;}
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
+    border-top:1px solid var(--g26-card-border);
+    background:var(--vivo-surface);
+    box-shadow:0 -4px 20px -14px color-mix(in srgb,var(--vivo-text) 25%,transparent);
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
+    border-radius:12px;min-width:0;min-height:58px;line-height:1.2;padding-inline:1px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    font-size:clamp(.58rem,2vw,.7rem);line-height:1.15;overflow-wrap:anywhere;text-align:center;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a[aria-current="page"] {
+    background:var(--g26-mint-soft);
+    color:var(--vivo-primary);
+    border:1px solid var(--g26-card-border);
+  }
+}
+@media (max-width:420px) {
+  html[data-design="vivo"] .vivo-content .gx-destinations {grid-template-columns:minmax(0,1fr);}
+  html[data-design="vivo"] .vivo-content .gx-kpi-icon {width:38px;height:38px;}
+  html[data-design="vivo"] .vivo-content .published-course-card > :not(.garciloga-course-art) {margin-inline:14px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] .vivo-sidebar nav a {transition:none;}
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-kpi,.gx-panel,.inicio-card,.gx-dashboard-widget,.published-course-card) {
+    border-color:CanvasText;box-shadow:none;background:Canvas;color:CanvasText;
+  }
+}
+@media print {
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-kpi,.gx-dashboard-widget) {box-shadow:none;}
+  html[data-design="vivo"] .garciloga-course-art {display:none!important;}
+}

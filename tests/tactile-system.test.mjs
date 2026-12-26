@@ -7,11 +7,20 @@ const layer = read('app/tactile-system-20261011.css');
 const globals = read('app/globals.css');
 const depth = read('app/visual-depth-20261011.css');
 
-test('tactile layer is the last sheet globals.css imports', () => {
-  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
-  assert.equal(imports.at(-1), 'tactile-system-20261011.css');
+test('tactile layer retains order before polish, public-only and scoped experience layers',()=>{
+  const imports=[...globals.matchAll(/@import "\.\/([^"]+)";/g)].map(m=>m[1]);
+  const tactile=imports.indexOf('tactile-system-20261011.css');
+  const polish=imports.indexOf('garciloga-pulido-20261021.css');
+  assert.ok(tactile>=0 && polish===tactile+1,'brand polish follows tactile system');
+  const remaining=imports.slice(polish+1);
+  assert.deepEqual(remaining,[
+    'public-marketing-revamp-20261021.css','public-editorial-20261021.css',
+    'public-mobile-spacing-20261021.css','garciloga-experience-p0.css',
+  ],'later imports are public-only styles followed by opt-in P0 experience');
+  const p0=read('app/garciloga-experience-p0.css');
+  assert.match(p0,/:where\(\.gx-home,\.detroid-player,\.mobile-lab-page\)/);
+  assert.doesNotMatch(p0,/(?:^|\n)\s*(?:html|body|:root)\s*\{/);
 });
-
 test('shadows use an ink token that turns black in dark mode instead of the light text colour', () => {
   assert.match(layer, /--tinta-sombra:\s*var\(--vivo-text\)/);
   assert.match(layer, /\[data-appearance="dark"\]\s*\{[^}]*--tinta-sombra:\s*#000/s);
@@ -81,9 +90,9 @@ test('Android follows the system theme and keeps the keyboard clear of fields', 
   assert.match(app, /WindowInsets\.Type\.ime\(\)/);
   assert.match(app, /maxOf\(bars\.bottom, keyboard\)/);
   // Reading one presentation attribute is not a bridge: the page still cannot call Android.
-  assert.match(app, /evaluateJavascript\("document\.documentElement\.getAttribute\('data-appearance'\)"\)/);
+  assert.match(app, /document\.documentElement\.getAttribute\('data-appearance'\)/);
   assert.doesNotMatch(app, /addJavascriptInterface\s*\(/);
-  assert.match(app, /if \(Build\.VERSION\.SDK_INT < 35 \|\| !isTrustedOrigin\(Uri\.parse\(url\)\)\) return/);
+  assert.match(app, /if \(Build\.VERSION\.SDK_INT < 35 \|\|[\s\S]{0,140}!isTrustedOrigin\(Uri\.parse\(url\)\)\) return/);
   // The first page can never stay invisible: a timed fallback reveals it.
   assert.match(app, /browser\.postDelayed\(\{ revealBrowser\(\) \}, 2500\)/);
 });

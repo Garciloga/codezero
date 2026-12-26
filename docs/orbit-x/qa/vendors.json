@@ -1,0 +1,35 @@
+{
+  "scope": "Test-only external sources, not product dependencies. Hashes include the stored trailing newline.",
+  "nextTag": "v16.1.0",
+  "linkedomTag": "v0.18.12",
+  "files": {
+    "react": {
+      "sha256": "8625161599935215aadbbd26763efba14bb4badc72cda29e3de856634e2a050b",
+      "file": "react.cjs"
+    },
+    "dom": {
+      "sha256": "0ab807e3e08dfe61cb1e6e88cc0d069a44e623eee40f89734512b83b0408c75d",
+      "file": "dom.cjs"
+    },
+    "server": {
+      "sha256": "b7a91b222cbbc40673de3e6b86d714db65567ed9d9c99de7ca4a1ccff4f0524d",
+      "file": "server.cjs"
+    },
+    "jsx": {
+      "sha256": "da6e3fe8871e35edadc0b0561cb6a4c0f47f6f2800a7904e87000d435351b83d",
+      "file": "jsx.cjs"
+    },
+    "scheduler": {
+      "sha256": "9914641530ac6df6a1cf4ba0426ec8fbfdcd9c1cfa5308cc6cbb5b88a148eda6",
+      "file": "scheduler.cjs"
+    },
+    "client": {
+      "sha256": "3c151c853335c7e7530e3df2d9e5e51e4a9babd0cd88e311ec21bbdff3e2fae6",
+      "file": "client.cjs"
+    },
+    "linkedom": {
+      "sha256": "38824d3d2933bd753456e7e87558121cfd31c1c08dedcd72ef4be9a75907322c",
+      "file": "linkedom.mjs"
+    }
+  }
+}

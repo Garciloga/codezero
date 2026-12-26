@@ -1,0 +1,36 @@
+/* Gastos y Viajes: complementos de documentos.module.css (página, encabezado, paneles y listas vienen de ahí). */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0}
+.tab{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.92rem;font-weight:700;text-decoration:none;background:var(--paper)}
+.tab[aria-current="page"]{background:var(--vivo-primary,#09634d);border-color:var(--vivo-primary,#09634d);color:#fff}
+.tab:focus-visible,.rowLink:focus-visible,.filters>summary:focus-visible{outline:3px solid color-mix(in srgb,var(--vivo-primary,#09634d) 55%,transparent);outline-offset:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.amount{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.02rem}
+.big{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.15;letter-spacing:-.02em}
+.rowLink{color:inherit;text-decoration:none;display:grid;gap:4px;min-width:0;border-radius:8px}
+.rowLink:hover strong{text-decoration:underline}
+.rowLink strong{overflow-wrap:anywhere}
+.side{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.totals{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.totals li{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.totals dl{margin:0;display:grid;gap:4px}
+.totals dl>div{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+.totals dt{color:var(--muted)}.totals dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:end}
+.facts{margin:0;display:grid;gap:12px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.facts>div{display:grid;gap:2px;min-width:0}
+.facts dt{color:var(--muted);font-size:.82rem}
+.facts dd{margin:0;font-weight:650;overflow-wrap:anywhere;white-space:pre-line}
+.filters>summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center;gap:8px;border-radius:8px}
+.filters>summary::before{content:"▸";font-size:.8em}.filters[open]>summary::before{content:"▾"}
+.filterForm.filterForm{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;padding-block-start:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+/* Clase duplicada a propósito: la capa visual global acomoda todo `form` en fila y desordenaba los campos. */
+.form.form{position:relative;display:grid;gap:16px;align-items:start}
+.pair{display:grid;align-items:start;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.history{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.history li{display:grid;gap:3px;padding-inline-start:14px;border-inline-start:3px solid var(--line)}
+.history p{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.camera{display:none}
+@media (pointer:coarse){.camera{display:block}}
+.flag{margin:0;padding:12px 14px;border-radius:12px;background:#fff1d6;color:#79480f;line-height:1.5}
+.pager{display:flex;gap:10px;justify-content:space-between;align-items:center}
+@media (max-width:720px){.side{justify-content:flex-start}.actions>*{flex:1 1 140px}.tab{flex:1 1 auto;justify-content:center;padding-inline:10px}}

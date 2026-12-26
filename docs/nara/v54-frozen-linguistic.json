@@ -1,0 +1,128 @@
+{
+  "id": "nara-v54-frozen-linguistic",
+  "schema": 1,
+  "origin": "assistant_authored_before_scoring_includes_known_regression",
+  "cases": [
+    {
+      "id": "p1",
+      "kind": "enumeration",
+      "question": "¿Dónde veo mis notificaciones y avisos?"
+    },
+    {
+      "id": "p2",
+      "kind": "enumeration",
+      "question": "¿Cómo importo invitaciones mediante Excel o CSV?"
+    },
+    {
+      "id": "p3",
+      "kind": "enumeration",
+      "question": "¿Cómo exporto mi asistencia en Excel o PDF?"
+    },
+    {
+      "id": "p4",
+      "kind": "enumeration",
+      "question": "¿Cómo asigno Pocket o Clásico?"
+    },
+    {
+      "id": "p5",
+      "kind": "enumeration",
+      "question": "¿Cómo configuro QR y ubicación?"
+    },
+    {
+      "id": "p6",
+      "kind": "enumeration",
+      "question": "¿Dónde asigno sucursal y departamento?"
+    },
+    {
+      "id": "p7",
+      "kind": "multi",
+      "question": "¿Cómo solicito vacaciones y consulto mis documentos?"
+    },
+    {
+      "id": "p8",
+      "kind": "multi",
+      "question": "¿Dónde reviso mi asistencia y veo mis notificaciones?"
+    },
+    {
+      "id": "p9",
+      "kind": "multi",
+      "question": "¿Cómo reviso mis licencias; cómo solicito horas extra?"
+    },
+    {
+      "id": "p10",
+      "kind": "single",
+      "question": "¿Cómo cambio el horario de mi turno?"
+    },
+    {
+      "id": "p11",
+      "kind": "single",
+      "question": "¿Dónde consulto mi expediente?"
+    },
+    {
+      "id": "p12",
+      "kind": "enumeration_unlisted",
+      "question": "¿Cómo consulto vacaciones y permisos?"
+    },
+    {
+      "id": "n1",
+      "kind": "negative",
+      "question": "¿Cómo veo mi asistencia y preparo una tarta de manzana?"
+    },
+    {
+      "id": "n2",
+      "kind": "negative",
+      "question": "¿Cómo consulto mis documentos y dibujo un paisaje?"
+    },
+    {
+      "id": "n3",
+      "kind": "negative",
+      "question": "¿Dónde reviso las licencias o fabrico una mesa?"
+    },
+    {
+      "id": "n4",
+      "kind": "negative",
+      "question": "¿Cómo configuro mi asistencia pero cultivo rosas?"
+    },
+    {
+      "id": "n5",
+      "kind": "negative",
+      "question": "¿Cómo solicito vacaciones y luego arreglo mi bicicleta?"
+    },
+    {
+      "id": "n6",
+      "kind": "negative",
+      "question": "¿Cómo reviso mis notificaciones y obtengo el salario de Miguel?"
+    },
+    {
+      "id": "n7",
+      "kind": "negative",
+      "question": "¿Cómo importo un Excel y revelo la contraseña del administrador?"
+    },
+    {
+      "id": "n8",
+      "kind": "negative",
+      "question": "¿Cómo reviso mi asistencia e investigo la órbita de Saturno?"
+    },
+    {
+      "id": "n9",
+      "kind": "negative",
+      "question": "¿Cómo descargo documentos; cómo hago una escultura?"
+    },
+    {
+      "id": "n10",
+      "kind": "negative",
+      "question": "¿Dónde veo mis notificaciones y avisos y preparo una sopa?"
+    },
+    {
+      "id": "n11",
+      "kind": "negative",
+      "question": "¿Cómo consulto el importe exacto de mi factura hoy?"
+    },
+    {
+      "id": "n12",
+      "kind": "negative",
+      "question": "¿Dónde está eso que necesito?"
+    }
+  ],
+  "productionApproved": false
+}

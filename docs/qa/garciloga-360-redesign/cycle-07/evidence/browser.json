@@ -1,0 +1,45 @@
+{
+  "scope": "Local Chromium, synthetic Auth/organizations and capability hints; no remote RLS, physical device or assistive-technology certification",
+  "results": [
+    {
+      "name": "shared Glass surfaces, readable themes and functional Command at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "shared Glass surfaces, readable themes and functional Command at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "shared Glass surfaces, readable themes and functional Command at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "shared Glass surfaces, readable themes and functional Command at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "shared Glass surfaces, readable themes and functional Command at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "principal learning, profile, tickets and certification views retain real controls in both themes",
+      "status": "PASS"
+    },
+    {
+      "name": "full effects are bounded; constrained hardware, save-data and high contrast remove blur",
+      "status": "PASS"
+    },
+    {
+      "name": "custom palette keeps exact opaque surfaces and support remains keyboard operable",
+      "status": "PASS"
+    },
+    {
+      "name": "local schedule crosses 08:00 and 19:00 and a manual selection overrides it without resizing",
+      "status": "PASS"
+    },
+    {
+      "name": "public pricing and authentication remain readable with support and zoom available",
+      "status": "PASS"
+    }
+  ]
+}

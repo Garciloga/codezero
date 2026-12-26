@@ -1,0 +1,46 @@
+{
+  "url": "https://codezero-nine.vercel.app",
+  "projectId": "prj_98HENNhh3gpkmSIHoultulZIz2Hq",
+  "teamId": "team_PKeGpyEciQp8ytan7ib1AMtJ",
+  "sourceCommit": "55cda736558bda4681d0954337088792d0b56566",
+  "sourceTreeEqualsValidatedZona": true,
+  "pr": 76,
+  "merged": true,
+  "deploymentId": "dpl_4mfdUxktAy1qawhjgojJzM1FFnJ9",
+  "readyState": "READY",
+  "target": "production",
+  "buildDurationMs": 94740,
+  "aliases": [
+    "codezero-nine.vercel.app",
+    "codezero-codezerov1.vercel.app",
+    "codezero-git-main-codezerov1.vercel.app"
+  ],
+  "rollbackDeploymentId": "dpl_3y6aTCeb4SBc3wXU8aCxtDxqS4KT",
+  "productionEnvironmentChanged": false,
+  "productionDatabaseMutated": false,
+  "productionMigrationsApplied": 0,
+  "flagsUnchanged": true,
+  "qaRoles": {
+    "passed": 35,
+    "failed": 0,
+    "rollback": true,
+    "remainingSyntheticOrganizations": 0
+  },
+  "productionBrowser": {
+    "passed": 12,
+    "failed": 0
+  },
+  "runtimeErrorScan": {
+    "deploymentId": "dpl_4mfdUxktAy1qawhjgojJzM1FFnJ9",
+    "window": "15m",
+    "errorOrFatalGroups": 0
+  },
+  "drainsConfigured": 0,
+  "previewHealth": {
+    "status": 503,
+    "scope": "preview QA configuration; not production",
+    "pending": true
+  },
+  "nativeApplicationsPublished": false,
+  "fullAuthenticatedBrowserCertification": false
+}

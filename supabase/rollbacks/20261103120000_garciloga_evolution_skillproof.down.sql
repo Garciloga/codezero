@@ -1,0 +1,11 @@
+drop function if exists public.verify_skillproof_link(bytea);
+drop function if exists public.revoke_skillproof_link(uuid,uuid);
+drop function if exists public.create_skillproof_link(uuid,uuid,bytea,integer);
+drop function if exists public.review_skillproof(uuid,uuid,integer,text,text);
+drop function if exists public.request_skillproof(uuid,uuid,text,uuid[]);
+drop function if exists public.skillproof_may_review(uuid,uuid,uuid);
+drop function if exists public.skillproof_evidence_ok(uuid,uuid,text,uuid[]);
+drop function if exists public.skillproof_member_role(uuid,uuid);
+drop table if exists public.skillproof_links;
+drop table if exists public.skillproof_events;
+drop table if exists public.skillproof_proofs;

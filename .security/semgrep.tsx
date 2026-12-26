@@ -25,3 +25,25 @@ const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 execFile('command', ['argument']);
 // ok: codezero-tls-validation
 const secureOptions = {rejectUnauthorized: true};
+// ok: codezero-no-shell-execution
+const parsed = /^Bearer (\S+)$/.exec(header);
+const expression = /token=(\w+)/;
+// ok: codezero-no-shell-execution
+const matched = expression.exec(text);
+import * as nodeProcess from 'node:child_process';
+// ruleid: codezero-no-shell-execution
+nodeProcess.exec(userInput);
+import childProcessAlias from 'child_process';
+// ruleid: codezero-no-shell-execution
+childProcessAlias.exec(userInput);
+const commonJsProcess = require('node:child_process');
+// ruleid: codezero-no-shell-execution
+commonJsProcess.exec(userInput);
+// ruleid: codezero-no-shell-execution
+commonJsProcess.execSync(userInput);
+import {exec as runShell} from 'node:child_process';
+// ruleid: codezero-no-shell-execution
+runShell(userInput);
+const {exec: runCommonJsShell} = require('child_process');
+// ruleid: codezero-no-shell-execution
+runCommonJsShell(userInput);

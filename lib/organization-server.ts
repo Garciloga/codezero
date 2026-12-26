@@ -19,23 +19,26 @@ export const accountNavigation = cache(async () => {
     data: { user },
   } = await getServerUser();
   if (!user) return null;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id,full_name,plan_name,status,role,avatar_version")
-    .eq("id", user.id)
-    .maybeSingle();
-  const memberships = workspaceEnabled()
-    ? ((
-        await supabase
+  // Profile and memberships only depend on the user, so they share one round trip.
+  const [{ data: profile }, memberships] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id,full_name,plan_name,status,role,avatar_version")
+      .eq("id", user.id)
+      .maybeSingle(),
+    workspaceEnabled()
+      ? supabase
           .from("organization_memberships")
           .select("organization_id,role,display_name,job_title,can_brand")
           .eq("user_id", user.id)
           .eq("active", true)
-      ).data ?? [])
-    : [];
-  const organizations = memberships.length
-    ? ((
-        await supabase
+          .then((result) => result.data ?? [])
+      : [],
+  ]);
+  // Organizations and team grants both depend on memberships, and run together.
+  const [organizations, grants] = memberships.length
+    ? await Promise.all([
+        supabase
           .from("organizations")
           .select("id,name,logo_version,cover_version")
           .eq("active", true)
@@ -43,8 +46,14 @@ export const accountNavigation = cache(async () => {
             "id",
             memberships.map((m) => m.organization_id),
           )
-      ).data ?? [])
-    : [];
+          .then((result) => result.data ?? []),
+        supabase
+          .from("organization_team_grants")
+          .select("organization_id,can_view,can_invite")
+          .eq("user_id", user.id)
+          .then((result) => result.data ?? []),
+      ])
+    : [[], []];
   const choices = memberships
     .map((m) => ({
       ...m,
@@ -53,7 +62,6 @@ export const accountNavigation = cache(async () => {
       cover_version: organizations.find((o) => o.id === m.organization_id)?.cover_version,
     }))
     .filter((m) => m.name);
-  const grants = memberships.length ? (await supabase.from("organization_team_grants").select("organization_id,can_view,can_invite").eq("user_id",user.id)).data ?? [] : [];
   for(const choice of choices){Object.assign(choice,{can_invite:grants.some(g=>g.organization_id===choice.organization_id&&g.can_invite),can_view_teams:grants.some(g=>g.organization_id===choice.organization_id&&g.can_view)});}
   const selected = (await cookies()).get("codezero_organization")?.value;
   return {

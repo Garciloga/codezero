@@ -27,9 +27,10 @@ export function computeEntry(input:Pick<FinanceEntry,'operation_date'|'kind'|'de
   if(!Number.isFinite(net)||net<=0||net>1_000_000_000||Math.abs(Math.round(net*100)-net*100)>1e-6||!(rate===0||rate===0.16)||!['income','expense'].includes(kind)||!['none','professional_general','professional_resico'].includes(ret))throw new Error('INVALID_AMOUNT');
   if(kind==='income'&&(ret!=='none'||input.iva_creditable))throw new Error('INVALID_RETENTION');
   if(ret!=='none'&&kind!=='expense')throw new Error('INVALID_RETENTION');
-  const iva=money(net*rate);
-  const isr=ret==='professional_general'?money(net*0.10):ret==='professional_resico'?money(net*0.0125):0;
-  const ivaHeld=ret!=='none'?money(iva*2/3):0;
+  const base=BigInt(Math.round(net*100));const fraction=(n:number,d:number)=>Number((base*BigInt(n)+BigInt(d)/BigInt(2))/BigInt(d))/100;
+  const iva=rate===0?0:fraction(16,100);
+  const isr=ret==='professional_general'?fraction(10,100):ret==='professional_resico'?fraction(125,10000):0;
+  const ivaHeld=ret!=='none'?Number((BigInt(Math.round(iva*100))*BigInt(2)+BigInt(1))/BigInt(3))/100:0;
   return {...input,iva_amount:iva,withheld_isr:isr,withheld_iva:ivaHeld};
 }
 export function financeSummary(entries:FinanceEntry[]){

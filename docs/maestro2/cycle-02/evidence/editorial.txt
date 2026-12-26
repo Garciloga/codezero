@@ -1,0 +1,20 @@
+(node:8011) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/course-editorial.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ state machine matches the database transition (0.969612ms)
+✔ four eyes: contributors never get approval actions (0.684672ms)
+✔ content is bounded, normalized and round-trips through the form (1.103884ms)
+✔ migration is additive, server-only, versioned and audited (0.182886ms)
+✔ routes check the permission each action needs and roles stay unchanged (0.283878ms)
+✔ editor rejects malformed durations rather than silently changing minutes (0.260593ms)
+✔ editor never drops unheaded text, partially filled modules or unpaired fields (0.15965ms)
+✔ course form round-trip preserves pipe titles and heading-like body lines (0.277177ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.184913

@@ -1,0 +1,100 @@
+/*
+ * Garciloga · visible, calm motion for the authenticated workspace.
+ * Reinforces the brief legacy 140ms effect without shifting document layout.
+ * Transform-only entry and ambient accents, with a complete reduced-motion exit.
+ * No endless movement of text or interactive hit targets.
+ */
+@keyframes g26-stage-arrive {
+  from { transform: translate3d(0, 18px, 0) scale(.99); }
+  to   { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes g26-aurora-drift {
+  0%,100% { transform: translate3d(0, 0, 0) scale(.98); }
+  50%     { transform: translate3d(-16px, 9px, 0) scale(1.02); }
+}
+@keyframes g26-icon-float {
+  0%,100% { transform: translate3d(0, 0, 0); }
+  50%     { transform: translate3d(0, -4px, 0); }
+}
+@keyframes g26-accent-breathe {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vivo-primary) 9%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--vivo-primary) 5%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A staged welcome that is perceptible after loading the actual data. */
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > .gx-heading {
+    animation: g26-stage-arrive 640ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > .gx-kpis {
+    animation: g26-stage-arrive 680ms cubic-bezier(.2,.8,.2,1) 110ms backwards;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > .gx-home-layout {
+    animation: g26-stage-arrive 700ms cubic-bezier(.2,.8,.2,1) 200ms backwards;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > :is(.gx-progress,.gx-destinations,.gx-executive-links,.gx-quiet-links,.gx-details) {
+    animation: g26-stage-arrive 580ms cubic-bezier(.2,.8,.2,1) 260ms backwards;
+  }
+  /* The real dashboard cards have the same stagger on PC and Android. */
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpis > .gx-kpi:nth-child(1) {
+    animation: g26-stage-arrive 640ms cubic-bezier(.2,.8,.2,1) 130ms backwards;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpis > .gx-kpi:nth-child(2) {
+    animation: g26-stage-arrive 660ms cubic-bezier(.2,.8,.2,1) 210ms backwards;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpis > .gx-kpi:nth-child(3) {
+    animation: g26-stage-arrive 680ms cubic-bezier(.2,.8,.2,1) 290ms backwards;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpis > .gx-kpi:nth-child(4) {
+    animation: g26-stage-arrive 700ms cubic-bezier(.2,.8,.2,1) 370ms backwards;
+  }
+
+  /* The approved watermark comes alive quietly at rest: no content flash. */
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before {
+    animation: g26-aurora-drift 7s ease-in-out infinite;
+    transform-origin:center;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-kpi-icon,.gx-mission-icon) svg {
+    animation: g26-icon-float 3.8s ease-in-out infinite;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-kpi:nth-child(2n) .gx-kpi-icon svg {
+    animation-delay:-1.9s;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-role {
+    animation: g26-accent-breathe 5.5s ease-in-out infinite;
+  }
+  /* Make real controls respond visibly; only when hover is actually available. */
+  @media (hover:hover) and (pointer:fine) {
+    html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-kpi,.gx-mission,.gx-panel,.gx-dashboard-widget):hover {
+      box-shadow:var(--g-live-elevation-raised,0 16px 35px -22px #0005);
+    }
+    html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-button,.gx-text-link):hover {
+      transform:translateY(-2px);
+    }
+  }
+
+  /* Animate incoming cards when scrolling, without JS or hidden content. */
+  @supports (animation-timeline: view()) {
+    html[data-design="vivo"] .vivo-content .inicio-page :is(.gx-destinations > a,.gx-executive-links > a) {
+      animation:g26-stage-arrive linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 65%;
+    }
+  }
+}
+
+/* Accessibility: no motion when requested, while keeping all content visible. */
+@media (prefers-reduced-motion: reduce), print {
+  html[data-design="vivo"] .vivo-content .inicio-page :is(
+    .gx-home > .gx-heading,.gx-home > .gx-kpis,.gx-home > .gx-home-layout,
+    .gx-home > .gx-progress,.gx-home > .gx-destinations,
+    .gx-home > .gx-executive-links,.gx-home > .gx-quiet-links,
+    .gx-home > .gx-details,.gx-kpi,.gx-role,.gx-kpi-icon svg,
+    .gx-mission-icon svg,.gx-destinations > a,.gx-executive-links > a
+  ),
+  html[data-design="vivo"] .vivo-content .gx-heading.gx-executive-hero::before {
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
+}

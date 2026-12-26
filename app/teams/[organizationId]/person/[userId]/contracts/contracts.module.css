@@ -1,0 +1,55 @@
+/* GARCILOGA: extensiones para Contratos; mismas superficies, bordes y colores de
+   expediente 360, sin colores propios que rompan modo claro/oscuro. */
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.formGrid label{min-width:0}
+.formGrid input,.formGrid select,.details input,.details textarea{
+  min-height:44px;width:100%;max-width:100%;min-width:0;padding:10px 12px;
+  color:var(--ep-text,var(--text,#16281e));background:var(--ep-surface,var(--surface,#fff));
+  border:1px solid var(--ep-border,rgba(0,0,0,.2));border-radius:11px;
+}
+.formGrid input:read-only{opacity:.75}
+.formGrid input:focus-visible,.details input:focus-visible,.details select:focus-visible,.details textarea:focus-visible{
+  outline:3px solid var(--ep-accent,var(--accent,#168464));outline-offset:2px;
+}
+.details{border-top:1px solid var(--ep-border,rgba(0,0,0,.15));padding-top:13px;margin-top:16px}
+.details summary{cursor:pointer;font-weight:800;color:var(--ep-accent,var(--accent,#168464));padding:8px 0}
+.details form{margin-top:14px;display:grid;gap:15px}
+.details label{display:grid;gap:8px;font-weight:700}
+.cardHeader{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.cardHeader h3{margin:0 0 8px}
+.cardHeader p{margin:3px 0}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--ep-border,rgba(0,0,0,.2));background:var(--ep-soft,var(--surface-soft,#eef5f1));font-size:.79rem;font-weight:800}
+.timeline{display:grid;gap:12px;margin:19px 0}
+.timelineItem{border-left:3px solid var(--ep-accent,var(--accent,#168464));padding:11px 15px;background:color-mix(in srgb,var(--ep-accent) 5%,var(--ep-surface));border-radius:0 11px 11px 0}
+.timelineItem p{margin:4px 0;overflow-wrap:anywhere}
+.muted{font-size:.84rem;opacity:.75}
+.files{padding:17px 0 0;border-top:1px solid var(--ep-border,rgba(0,0,0,.14))}
+.files h3{margin:0 0 10px}
+.files ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.files li{display:flex;gap:9px;align-items:center;flex-wrap:wrap;word-break:break-word}
+.files a{color:var(--ep-accent,var(--accent,#168464));font-weight:750}
+.files small{opacity:.7}
+.audit{display:grid;gap:7px;padding-left:20px}
+.status{border:1px solid var(--ep-border,rgba(0,0,0,.2));border-radius:12px;padding:14px;background:var(--ep-soft,var(--surface-soft,#eef5f1))}
+.metricDate{font-size:clamp(1rem,1.55vw,1.25rem)!important}
+@media(max-width:740px){.formGrid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.details{scroll-behavior:auto}}
+
+.formActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.formActions button{min-height:44px}
+@media(max-width:560px){.formActions button{width:100%}}
+
+/* Resumen de impacto: mantiene colores y superficies configurados de Garciloga. */
+.impactPanel{display:grid;gap:10px;border:1px solid var(--ep-border,rgba(0,0,0,.2));
+  border-radius:12px;padding:16px;background:var(--ep-soft,var(--surface-soft,transparent));
+  min-width:0;overflow-wrap:anywhere}
+.impactPanel h4{margin:0;font-size:1rem;color:var(--ep-text,var(--text,inherit))}
+.impactPanel p{margin:0}
+.impactGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.impactItem{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px;border-radius:9px;border:1px solid var(--ep-border,rgba(0,0,0,.15));
+  background:var(--ep-surface,var(--surface,transparent));min-width:0}
+.impactItem span{min-width:0;font-size:.85rem;overflow-wrap:anywhere}
+.impactItem strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.impactError{font-weight:700;color:var(--ep-danger,var(--danger,#a32e2e))}
+@media(max-width:580px){.impactGrid{grid-template-columns:minmax(0,1fr)}}

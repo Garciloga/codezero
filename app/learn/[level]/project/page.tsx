@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
+import styles from '../assessment.module.css';
+import { Button } from "../../../ui";
 
 type PageProps = {
   params: Promise<{ level: string }>;
@@ -64,46 +66,45 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   const latest = submissions?.[0];
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
-        <div>
-          <span className="pill">PROYECTO · NIVEL {levelNumber}</span>
-          <h1>{project.title}</h1>
+    <LocalizedContent><main className={`wrap ${styles.page}`}>
+      <div className={styles.header}>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">PROYECTO · NIVEL {levelNumber}</p><h1>{project.title}</h1>
           <p className="muted">{project.brief}</p>
         </div>
         <Link className="btn secondary" href={`/learn/${levelNumber}`}>Volver al nivel</Link>
       </div>
 
       {submitted === "1" && (
-        <div className="card" style={{ marginBottom: 20 }}>
+        <div className={styles.notice}>
           <b>Proyecto enviado.</b>
-          <p className="muted" style={{ marginBottom: 0 }}>Tu entrega quedó registrada para revisión.</p>
+          <p className="muted">Tu entrega quedó registrada para revisión.</p>
         </div>
       )}
 
-      <div className="grid grid2">
-        <section className="card">
+      <div className={styles.columns}>
+        <section className={styles.panel}>
           <h2>Requisitos</h2>
-          <ol style={{ lineHeight: 1.8 }}>
+          <ol className={styles.requirements}>
             {(project.requirements ?? []).map((item: string, index: number) => (
               <li key={index}>{item}</li>
             ))}
           </ol>
         </section>
 
-        <section className="card">
+        <section className={styles.panel}>
           <h2>Tu entrega</h2>
           {latest && latest.status !== "needs_revision" ? (
             <>
               <p className="muted">Estado: {latest.status}</p>
-              <p style={{ whiteSpace: "pre-wrap" }}><span translate="no">{latest.submission_text}</span></p>
+              <p className={styles.submission}><span translate="no">{latest.submission_text}</span></p>
               {latest.score != null && <p><b>Puntuación:</b> {latest.score}</p>}
               {latest.feedback && <p><b>Feedback:</b> <span translate="no">{latest.feedback}</span></p>}
             </>
           ) : (
             <>
               {latest?.status === "needs_revision" && (
-                <div style={{ marginBottom: 14 }}>
+                <div className={styles.revision}>
                   <p><b>Se requieren cambios antes de aprobar el proyecto.</b></p>
                   {latest.feedback && <p className="muted"><span translate="no">{latest.feedback}</span></p>}
                 </div>
@@ -119,11 +120,11 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
                 minLength={50}
                 rows={12}
                 placeholder="Describe tu solución, decisiones técnicas, enlaces relevantes y cómo verificaste que funciona."
-                style={{ width: "100%", padding: 14, border: "1px solid #d8dee8", borderRadius: 12, font: "inherit" }}
+                className={styles.textarea}
               />
-              <button className="btn" type="submit" style={{ marginTop: 14 }}>
+              <Button type="submit">
                 {latest?.status === "needs_revision" ? "Reenviar proyecto" : "Enviar proyecto"}
-              </button>
+              </Button>
             </form>
             </>
           )}

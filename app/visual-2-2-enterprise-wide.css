@@ -1,0 +1,331 @@
+/* Garciloga Visual 2.2 · Shared enterprise surfaces
+ * A broad, carefully scoped visual vocabulary across authenticated routes.
+ * No modules, data, permissions, charts, status colors or business flows change.
+ * Deliberately reuse Apariencia theme tokens instead of painting fixed green. */
+html[data-design="vivo"] .vivo-content{
+  --gv22-ink:var(--user-text,var(--vivo-text,#15231e));
+  --gv22-muted:var(--user-muted,var(--vivo-muted,#54675d));
+  --gv22-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --gv22-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --gv22-soft:color-mix(in srgb,var(--gv22-accent) 5%,var(--gv22-paper));
+  --gv22-line:color-mix(in srgb,var(--gv22-ink) 13%,var(--gv22-paper));
+  --gv22-strong-line:color-mix(in srgb,var(--gv22-ink) 23%,var(--gv22-paper));
+  --gv22-elevation:0 1px 2px color-mix(in srgb,var(--gv22-ink) 8%,transparent),
+    0 14px 36px -24px color-mix(in srgb,var(--gv22-ink) 22%,transparent);
+  --gv22-elevation-hover:0 4px 9px -6px color-mix(in srgb,var(--gv22-ink) 16%,transparent),
+    0 22px 48px -28px color-mix(in srgb,var(--gv22-ink) 28%,transparent);
+  --gv22-timing:cubic-bezier(.2,.7,.25,1);
+}
+/* Every ordinary workspace shares the full available canvas, but preserves
+ * its own reading column and its explicit graph/table geometry. */
+html[data-design="vivo"] .vivo-content > .page-motion{
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .vivo-content :is(main.wrap,.admin-workspace,.gx-page,.g26-teams-page,.finops-page){
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .vivo-content main.wrap{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+}
+/* Cards, dossier sections, module navigation panels, talent/academy widgets.
+ * Only border, radius and shadow are unified; no semantic fill is overwritten. */
+html[data-design="vivo"] .vivo-content :is(
+  .card:not(.primary):not(.accent):not(.positive):not(.negative):not(.destructive):not(.alert),
+  .gx-panel,
+  .gx-dashboard-widget,
+  .published-course-card,
+  .training-competency-panel,
+  .mixed-level,
+  .admin-user,
+  .vivo-person
+){
+  border-color:var(--gv22-line);
+  box-shadow:var(--gv22-elevation);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card:not(.primary):not(.accent):not(.positive):not(.negative):not(.destructive):not(.alert),
+  .gx-panel,
+  .gx-dashboard-widget,
+  .published-course-card,
+  .mixed-level
+){
+  border-radius:clamp(16px,1.3vw,21px);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-dashboard-widget,.published-course-card,.mixed-level
+){
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-dashboard-widget,.published-course-card,.mixed-level
+) :is(h2,h3,h4){
+  letter-spacing:-.019em;
+  line-height:1.27;
+  text-wrap:pretty;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-dashboard-widget,.published-course-card
+) :is(p,li,dd){
+  line-height:1.58;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-dashboard-widget
+) :is(.muted,.small-help,small){
+  line-height:1.5;
+}
+/* No visual "scale" trick: use optically consistent rows and measured spacing. */
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-kpis,.gx-kpis,.grid,.grid2,.grid3,.grid4,
+  .inicio-grid3,.suite-card-grid,.admin-shortcuts
+){
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-kpis,.gx-kpis,.grid,.grid2,.grid3,.grid4,.inicio-grid3
+)>*{
+  min-width:0;
+}
+/* Form controls in normal modules — keep checkboxes, radios, sliders, date icons,
+ * location controls and custom rendered switches intact. */
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,
+  .crm-owner-ui,.training-competency-panel,.gx-page
+) form :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select,textarea
+){
+  min-width:0;
+  max-width:100%;
+  min-height:46px;
+  border-radius:12px;
+  border-color:var(--gv22-strong-line);
+  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--gv22-ink) 3%,transparent);
+  transition:border-color 160ms var(--gv22-timing),box-shadow 160ms var(--gv22-timing);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,
+  .crm-owner-ui,.training-competency-panel,.gx-page
+) form :is(input,select,textarea):focus-visible{
+  border-color:var(--gv22-accent);
+  outline:3px solid var(--gv22-accent);
+  outline-offset:2px;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,
+  .crm-owner-ui,.training-competency-panel,.gx-page
+) form :is(input,select,textarea)[aria-invalid="true"]{
+  border-color:var(--vivo-reinforce,#c2410c);
+}
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.admin-workspace,.finops-page) form label{
+  line-height:1.48;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.admin-workspace,.finops-page) :is(fieldset,legend){
+  max-width:100%;
+  min-width:0;
+}
+/* Actions and navigation keep their existing semantic foreground/background. */
+html[data-design="vivo"] .vivo-content :is(
+  a.btn,button.btn,input[type="submit"].btn,.gx-button,.inicio-btn
+){
+  min-height:44px;
+  border-radius:12px;
+  font-weight:690;
+  letter-spacing:-.006em;
+  transition:background-color 180ms var(--gv22-timing),
+    color 180ms var(--gv22-timing),border-color 180ms var(--gv22-timing),
+    box-shadow 180ms var(--gv22-timing);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .mixed-tabs,.gx-tabs,.crm-tabs,.finance-nav
+) :is(a,button){
+  min-height:44px;
+  border-radius:11px;
+  text-underline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content :is(
+  a.btn,button.btn,.gx-button,.inicio-btn
+):focus-visible{
+  outline:3px solid var(--gv22-accent);
+  outline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content :is(
+  a.btn,button.btn,.gx-button,.inicio-btn
+):is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
+  box-shadow:none;
+  transform:none;
+}
+/* Numeric and tabular reports: preserve scroll and any signal/color coding. */
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap
+){
+  max-width:100%;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+  border-radius:12px;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap
+) :is(td,th){
+  line-height:1.52;
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-table-scroll,.usage-table,.crm-table-wrap
+) thead th{
+  font-weight:750;
+  letter-spacing:.01em;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .stat,.gx-number,.gx-kpi-value,.inicio-kpi-value
+){
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.027em;
+}
+/* Desktop rhythm for all dashboard families; do not change overlay placement,
+ * diagram dimensions or user-customised theme schedules. */
+@media screen and (min-width:1050px){
+  html[data-design="vivo"] .vivo-content main.wrap{
+    padding-inline:clamp(22px,1.7vw,38px);
+  }
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{
+    gap:clamp(14px,1.6vw,26px);
+    margin-block-end:clamp(20px,1.8vw,32px);
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .vivo-kpis,.gx-kpis,.inicio-grid3,.admin-shortcuts
+  ){
+    column-gap:clamp(15px,1.35vw,24px);
+    row-gap:clamp(15px,1.4vw,25px);
+  }
+}
+@media screen and (min-width:1050px) and (hover:hover){
+  html[data-design="vivo"] .vivo-content :is(
+    a.card,.published-course-card[href],.gx-panel[href]
+  ):hover{
+    box-shadow:var(--gv22-elevation-hover);
+    border-color:color-mix(in srgb,var(--gv22-accent) 34%,var(--gv22-line));
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .vivo-content :is(
+    a.btn,button.btn,.gx-button,.inicio-btn
+  ){
+    transition:none;
+    transform:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.gx-dashboard-widget,.mixed-level,.published-course-card
+  ){
+    border:1px solid CanvasText;
+    box-shadow:none;
+  }
+}
+/* Garciloga Vision 3.0 · component foundations in the existing visual stylesheet.
+   Reuse user-selected theme tokens; never recolor statuses, PRISMA or brand assets. */
+html[data-design="vivo"] .vivo-content{
+  --g3-ink:var(--user-text,var(--vivo-text,#16231e));
+  --g3-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --g3-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --g3-hairline:color-mix(in srgb,var(--g3-ink) 14%,var(--g3-paper));
+  --g3-frame:0 0 0 1px var(--g3-hairline),
+    0 2px 5px -4px color-mix(in srgb,var(--g3-ink) 22%,transparent),
+    0 18px 40px -29px color-mix(in srgb,var(--g3-ink) 29%,transparent);
+  --g3-hover:0 0 0 1px color-mix(in srgb,var(--g3-accent) 28%,var(--g3-paper)),
+    0 16px 36px -26px color-mix(in srgb,var(--g3-ink) 37%,transparent);
+  --g3-ease:cubic-bezier(.2,.72,.22,1);
+}
+/* Framing by shadow remains visible despite the legacy global .card border:0. */
+html[data-design="vivo"] .vivo-content :is(
+  .card:not(.primary):not(.accent):not(.positive):not(.negative):not(.alert):not(.destructive):not(.board),
+  .gx-panel,.gx-dashboard-widget,.published-course-card
+){
+  border-radius:clamp(17px,1.35vw,22px);
+  box-shadow:var(--g3-frame);
+}
+html[data-design="vivo"] .vivo-content main.wrap>.nav{
+  min-width:0;
+  padding-block-end:clamp(12px,1.2vw,20px);
+  border-block-end:1px solid var(--g3-hairline);
+}
+html[data-design="vivo"] .vivo-content main.wrap>.nav :is(h1,h2),
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-dashboard-widget,.published-course-card
+) :is(h2,h3){
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  font-weight:700;
+  letter-spacing:-.027em;
+  line-height:1.22;
+  text-wrap:balance;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap
+){
+  box-shadow:0 0 0 1px var(--g3-hairline);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .gx-dashboard-widget>summary,.gx-dashboard-settings>summary
+){
+  min-height:48px;
+  padding-block:12px;
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  font-weight:650;
+  cursor:pointer;
+}
+html[data-design="vivo"] .vivo-content :is(
+  a.btn,button.btn,.gx-button,.inicio-btn
+):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]){
+  box-shadow:0 1px 2px color-mix(in srgb,var(--g3-ink) 12%,transparent),
+    0 9px 19px -16px color-mix(in srgb,var(--g3-ink) 32%,transparent);
+  transition:box-shadow 180ms var(--g3-ease),border-color 180ms var(--g3-ease);
+}
+html[data-design="vivo"] .vivo-content :is(
+  a.btn,button.btn,.gx-button,.inicio-btn,
+  .gx-dashboard-widget>summary,.gx-dashboard-settings>summary
+):focus-visible{
+  outline:3px solid var(--g3-accent);
+  outline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,.crm-owner-ui
+) form :is(input,select,textarea)[aria-invalid="true"]{
+  border-color:var(--vivo-reinforce,#b93825);
+}
+@media screen and (min-width:1050px){
+  html[data-design="vivo"] .vivo-content>.vivo-toolbar{
+    border-block-end:1px solid var(--g3-hairline);
+    background-color:color-mix(in srgb,var(--g3-paper) 93%,transparent);
+  }
+  html[data-design="vivo"] .vivo-content main.wrap{padding-inline:clamp(22px,1.7vw,42px)}
+  html[data-design="vivo"] .vivo-content main.wrap>:is(.grid,.grid2,.grid3,.grid4,.vivo-kpis){
+    column-gap:clamp(16px,1.5vw,26px);row-gap:clamp(16px,1.5vw,26px);
+  }
+  html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"]{
+    box-shadow:inset 3px 0 0 var(--vivo-sidebar-text,#fff);
+  }
+}
+@media screen and (min-width:1050px) and (hover:hover) and (pointer:fine){
+  html[data-design="vivo"] .vivo-content :is(
+    a.card,.published-course-card[href],.gx-panel[href]
+  ):hover{box-shadow:var(--g3-hover)}
+  html[data-design="vivo"] .vivo-content :is(a.btn,button.btn,.gx-button,.inicio-btn):not(:disabled):hover{
+    box-shadow:var(--g3-hover);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .vivo-content :is(a.btn,button.btn,.gx-button,.inicio-btn,.gx-dashboard-widget){
+    transition:none;transform:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-dashboard-widget,.published-course-card){
+    border:1px solid CanvasText;box-shadow:none;
+  }
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{border-block-end-color:CanvasText}
+}

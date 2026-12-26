@@ -1,0 +1,132 @@
+{
+  "main": "f180d12e5f82db9bd58bc4ab7e40c28c6e1ca0a2",
+  "detroidBase": "c9f602d36e3e2985e9b7af0c602ffc2cfd1eee9a",
+  "mergeBase": "65540705506a2a143b3fb2779e53dfcddd9c86fd",
+  "mainExclusiveCommits": 8,
+  "detroidExclusiveCommits": 17,
+  "files": [
+    {
+      "path": "lib/competency-matrix.ts",
+      "gitBlob": "7e57ef39b53dde4f8ace2dea13c8d7afc112bf65"
+    },
+    {
+      "path": "lib/role-training-server.ts",
+      "gitBlob": "877c943f1261f982dca12ec565ac28096bd37124"
+    },
+    {
+      "path": "lib/role-training-policy.ts",
+      "gitBlob": "bc543fd7577730a10a7212f76d8d04f5993f5d98"
+    },
+    {
+      "path": "lib/workspace-session.ts",
+      "gitBlob": "7a45674c9a8bab71be760933c7039d5c6c0248c7"
+    },
+    {
+      "path": "lib/workspace-pages.ts",
+      "gitBlob": "e7abc044aa80924257698cec82216511e7299fed"
+    },
+    {
+      "path": "lib/professional-passport.ts",
+      "gitBlob": "f5c132d3fde2ee871d6ea5f237a39b3d0d48e466"
+    },
+    {
+      "path": "lib/development-plan.ts",
+      "gitBlob": "a24f21388547b7317864cfbd8765697a7a3d01af"
+    },
+    {
+      "path": "lib/home-insights.ts",
+      "gitBlob": "1bd22fdc5519ea3f7804ed609f270a3d57204d78"
+    },
+    {
+      "path": "lib/career-guidance.ts",
+      "gitBlob": "6258b2b1c6a4ddd30b156f39409d7a2cf3d597d6"
+    },
+    {
+      "path": "app/competencies/page.tsx",
+      "gitBlob": "edd9265a8e3da8d89208a5d4280480bda1873e9d"
+    },
+    {
+      "path": "app/pasaporte/page.tsx",
+      "gitBlob": "9ff479afdaeddd3442e8c9a5fadfb4d68bf661df"
+    },
+    {
+      "path": "app/api/role-training/review/route.ts",
+      "gitBlob": "88d0854b1e9ee2d161a654ab6ad3b0b068041e43"
+    }
+  ],
+  "mainOnlyFiles": [
+    {
+      "path": "app/api/teams/eco/route.ts",
+      "status": "modified"
+    },
+    {
+      "path": "app/teams/[organizationId]/eco/[module]/page.tsx",
+      "status": "modified"
+    },
+    {
+      "path": "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/RECONCILIATION_20261026.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/RECONCILIATION_20261026.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/qa/academy-360/reconciliation-source-hashes.json",
+      "status": "added"
+    },
+    {
+      "path": "scripts/academy-reconciliation-plan.mjs",
+      "status": "added"
+    },
+    {
+      "path": "scripts/qa/draft-course-editorial-acceptance.sql",
+      "status": "added"
+    },
+    {
+      "path": "scripts/qa/production-academy-e2e.mjs",
+      "status": "added"
+    },
+    {
+      "path": "scripts/qa/production-real-session-check.mjs",
+      "status": "added"
+    },
+    {
+      "path": "scripts/sql/academy-reconciliation-assertions.sql",
+      "status": "added"
+    },
+    {
+      "path": "scripts/sql/course-reconciliation-assertions.sql",
+      "status": "added"
+    },
+    {
+      "path": "supabase/migrations/20261026150001_academy_automation_schedule_disabled.sql",
+      "status": "added"
+    },
+    {
+      "path": "supabase/migrations/20261026150002_academy_live_attendance_partner_revocation_no_email.sql",
+      "status": "added"
+    },
+    {
+      "path": "tests/academy-pulse-installed-schema.test.mjs",
+      "status": "added"
+    }
+  ],
+  "mainMerged": false
+}
