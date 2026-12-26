@@ -32,8 +32,4 @@
 @media (pointer:coarse){.camera{display:block}}
 .flag{margin:0;padding:12px 14px;border-radius:12px;background:#fff1d6;color:#79480f;line-height:1.5}
 .pager{display:flex;gap:10px;justify-content:space-between;align-items:center}
-.tableWrap{overflow-x:auto}
-.tableWrap table{width:100%;border-collapse:collapse;font-size:.92rem}
-.tableWrap :is(th,td){padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
-.tableWrap td{font-variant-numeric:tabular-nums}
 @media (max-width:720px){.side{justify-content:flex-start}.actions>*{flex:1 1 140px}.tab{flex:1 1 auto;justify-content:center;padding-inline:10px}}

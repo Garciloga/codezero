@@ -22,6 +22,8 @@ export const MODULES_COPY={
  'Consultar ausencias y resolver solicitudes.':['View time off and resolve requests.','Consultar ausências e resolver solicitações.','Consulter les absences et traiter les demandes.'],
  'Saldos e historial de ausencias (solo consulta).':['Time off balances and history (view only).','Saldos e histórico de ausências (somente consulta).','Soldes et historique des absences (consultation seule).'],
  'Documentos':['Documents','Documentos','Documents'],
+ 'Viajes':['Trips','Viagens','Voyages'],
+ 'Pide autorización para un viaje de trabajo y guarda su itinerario.':['Request approval for a work trip and save its itinerary.','Peça autorização para uma viagem de trabalho e guarde o itinerário.','Demandez l’autorisation d’un déplacement professionnel et conservez son itinéraire.'],
  'Gastos':['Expenses','Despesas','Dépenses'],
  'Registra gastos de trabajo, toma foto del recibo y envíalos a aprobación.':['Record work expenses, take a photo of the receipt and send them for approval.','Registre despesas de trabalho, fotografe o recibo e envie para aprovação.','Enregistrez vos dépenses professionnelles, photographiez le reçu et envoyez-les pour approbation.'],
  'Tu expediente laboral, documentos publicados y firmas.':['Your work file, published documents and signatures.','Seu prontuário de trabalho, documentos publicados e assinaturas.','Votre dossier de travail, documents publiés et signatures.'],

@@ -29,6 +29,7 @@ export default async function MiTrabajoPage({searchParams}: {searchParams: Promi
     {href: "/documentos/firmas" + q, icon: "approval", title: "Firmas y acuses", text: "Documentos que te piden firmar o confirmar"},
     ...(inventoryAssets ? [{href: "/inventario/mis-activos" + q, icon: "passport", title: "Mis activos", text: "Equipos, accesorios, responsivas e incidencias"}] : []),
     {href: "/gastos" + q, icon: "billing", title: "Mis gastos", text: "Recibos y gastos de trabajo por aprobar"},
+    {href: "/viajes" + q, icon: "map", title: "Mis viajes", text: "Solicitudes, itinerario y presupuesto"},
     {href: "/asistencia/historial" + q, icon: "history", title: "Historial de asistencia", text: "Tus entradas, salidas y horas"},
     ...((ctx.isAdmin || ctx.isLeader) ? [{href: "/documentos/equipo" + q, icon: "team", title: "Archiveros del equipo", text: "Documentos de las personas a tu cargo"}] : []),
   ];

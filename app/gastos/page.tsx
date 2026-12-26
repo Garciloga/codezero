@@ -39,6 +39,7 @@ export default async function GastosPage({searchParams}: {searchParams: Promise<
       <p className={s.lead}>Registra lo que gastaste por trabajo, agrega tus recibos y envíalo a aprobación. Aprobado significa autorizado: aquí no se hacen pagos.</p>
       <div className={s.heroActions}>
         <Link className={s.ghostOnDark} href={"/gastos/nuevo?empresa=" + org}>Nuevo gasto</Link>
+        <Link className={s.ghostOnDark} href={"/viajes?empresa=" + org}>Ir a Viajes</Link>
         {isAdminRole(actor) && <Link className={s.ghostOnDark} href={"/gastos/configuracion?empresa=" + org}>Categorías y recibos</Link>}
       </div>
     </section>

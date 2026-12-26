@@ -182,6 +182,16 @@ export const SPEND_ERROR: Record<string, string> = {
   EXPENSE_CATEGORY_LIMIT: "Llegaste al máximo de 60 categorías.",
   EXPENSE_CATEGORY_LAST: "Deja al menos una categoría activa.",
   EXPENSE_CATEGORY_EXISTS: "Ya existe una categoría con ese nombre.",
+  TRIP_DESTINATION: "Escribe el destino, de 2 a 120 caracteres.",
+  TRIP_PURPOSE: "Escribe el motivo del viaje, de 5 a 500 caracteres.",
+  TRIP_DATES: "Revisa las fechas: el regreso no puede ser antes de la salida ni más de un año después.",
+  TRIP_BUDGET: "Escribe el presupuesto con punto decimal, por ejemplo 12,000.00.",
+  TRIP_PROVIDER: "Escribe el proveedor, de 2 a 120 caracteres.",
+  TRIP_CODE: "La clave admite hasta 60 caracteres.",
+  TRIP_TIMES: "Revisa los horarios y sus zonas: el final no puede ser antes del inicio.",
+  TRIP_COST: "Escribe el costo con punto decimal o déjalo vacío.",
+  TRIP_ITEM_LIMIT: "Cada viaje admite hasta 50 reservaciones.",
+  TRIP_FILE_EXISTS: "Esta reservación ya tiene un archivo. Quítalo antes de subir otro.",
   INVALID_FILENAME: "El nombre del archivo no es válido.",
   UNSUPPORTED_FILE: "El archivo no es un JPG, PNG, HEIC, PDF o XML válido.",
   EMPTY_FILE: "El archivo está vacío.",
@@ -194,11 +204,15 @@ export const SPEND_ERROR: Record<string, string> = {
 const STATUS_CODE: Record<string, number> = {EXPENSE_NOT_FOUND: 404, EXPENSE_SELF_APPROVAL: 403, EXPENSE_STALE: 409, EXPENSE_INVALID_TRANSITION: 409, EXPENSE_NOT_EDITABLE: 409, EXPENSE_CATEGORY_EXISTS: 409, UNAVAILABLE: 503};
 /** Mensaje de la base → código conocido y HTTP. Lo desconocido no se filtra. */
 export function spendFailure(message: string | undefined): {error: string; status: number} {
-  const known = Object.keys(SPEND_ERROR).sort((a, b) => b.length - a.length).find(k => k.startsWith("EXPENSE_") && message?.includes(k));
+  // Viajes comparte los mensajes generales: TRIP_STALE usa el texto de EXPENSE_STALE.
+  const keys = Object.keys(SPEND_ERROR).filter(k => /^(EXPENSE|TRIP)_/.test(k)).sort((a, b) => b.length - a.length);
+  const known = keys.find(k => message?.includes(k)) ?? keys.find(k => message?.replace("TRIP_", "EXPENSE_").includes(k));
   const error = known ?? (message?.includes("expense_categories_name_key") ? "EXPENSE_CATEGORY_EXISTS" : "UNAVAILABLE");
   return {error, status: STATUS_CODE[error] ?? 422};
 }
 export const ACTION_LABEL: Record<string, string> = {
   CREATED: "Creado", UPDATED: "Editado", SUBMITTED: "Enviado a aprobación", RETURNED: "Devuelto", APPROVED: "Aprobado", REJECTED: "Rechazado", CANCELLED: "Cancelado",
   RECEIPT_ADDED: "Recibo agregado", RECEIPT_REMOVED: "Recibo quitado",
+  REAPPROVAL: "Cambió después de aprobarse: regresó a aprobación", ITEM_ADDED: "Reservación agregada", ITEM_UPDATED: "Reservación editada", ITEM_REMOVED: "Reservación quitada",
+  FILE_ADDED: "Archivo agregado", FILE_REMOVED: "Archivo quitado",
 };

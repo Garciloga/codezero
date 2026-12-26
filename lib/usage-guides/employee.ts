@@ -420,5 +420,19 @@ export const employeeGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Seguir un gasto',steps:['Abre «Mis gastos» y elige el gasto.','Revisa su estado: borrador, enviado, devuelto, aprobado, rechazado o cancelado.','Si fue devuelto, lee el motivo, corrígelo y pulsa «Guardar y enviar a aprobación».']}
+  ]},
+ {slug:'viajes-itinerario',audience:'empleado',title:'Cómo pedir un viaje y registrar tu itinerario',
+  summary:'Pide autorización para un viaje, registra el itinerario y liga sus gastos.',
+  keywords:['viaje','viajes','itinerario','reservación','vuelo'],
+  faqs:[
+   {q:'¿Cómo pido autorización para un viaje de trabajo?',a:'Abre «Mis viajes» y pulsa «Nuevo viaje». Escribe destino, motivo, fechas, presupuesto estimado y moneda, y elige «Enviar a aprobación». También puedes guardarlo como borrador.'},
+   {q:'¿Garciloga compra vuelos o reserva hoteles?',a:'No. Las reservaciones las haces tú por fuera. En el itinerario solo registras proveedor, clave, horarios, costo y archivo.'},
+   {q:'¿Cómo registro un vuelo u hotel en el itinerario de mi viaje?',a:'Abre el viaje, pulsa «Registrar reservación» y elige vuelo, hotel, transporte u otro. Cada horario lleva su zona horaria. Después puedes usar «Agregar archivo».'},
+   {q:'¿Qué pasa si cambio un viaje ya aprobado?',a:'Si cambias destino, fechas, presupuesto o moneda, el viaje vuelve a aprobación. Cambiar solo el motivo o el itinerario no lo regresa.'},
+   {q:'¿Cómo ligo gastos a un viaje?',a:'Cuando el viaje esté aprobado, ábrelo y pulsa «Agregar gasto a este viaje». En «Presupuesto y gastos» verás la comparación por moneda.'},
+   {q:'¿Qué pasa si mi viaje se cruza con mis vacaciones?',a:'Verás un aviso si las fechas se cruzan con una ausencia ya aprobada. Garciloga no cambia ni el viaje ni la ausencia; tú decides qué ajustar.'}
+  ],
+  sections:[
+   {heading:'Pedir un viaje',steps:['En «Mis viajes», pulsa «Nuevo viaje» y completa los datos.','Envíalo a aprobación. Mientras no haya decisión puedes cancelarlo.','Si te lo devuelven, lee el motivo, corrígelo y envíalo de nuevo.']}
   ]}
 ];

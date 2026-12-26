@@ -199,5 +199,17 @@ export const leaderGuides:UsageGuide[]=[
   ],
   sections:[
    {heading:'Antes de decidir',steps:['Comprueba que el recibo corresponda al monto y a la fecha.','Aprobar autoriza el gasto; no hace ningún pago.','No puedes decidir sobre tus propios gastos: los revisa otra persona.']}
+  ]},
+ {slug:'aprobar-viajes-equipo',audience:'lider',title:'Cómo aprobar viajes de tu equipo',
+  summary:'Revisa solicitudes de viaje, compara presupuesto y gastos y decide con motivo cuando haga falta.',
+  keywords:['aprobar viaje','rechazar viaje','viajes del equipo','presupuesto de viaje'],
+  faqs:[
+   {q:'¿Cómo apruebo o rechazo un viaje de mi equipo?',a:'Entra a «Viajes por aprobar», abre la solicitud y pulsa «Aprobar», «Devolver» o «Rechazar». Devolver y rechazar exigen un motivo que verá la persona.'},
+   {q:'¿Por qué un viaje que ya aprobé volvió a pedir aprobación?',a:'Porque la persona cambió el destino, las fechas, el presupuesto o la moneda. En «Historial» verás que regresó a aprobación.'},
+   {q:'¿Dónde comparo el presupuesto de un viaje con sus gastos?',a:'Abre el viaje y revisa «Presupuesto y gastos». Cada moneda aparece por separado y solo se compara la moneda del presupuesto.'},
+   {q:'¿Aprobar un viaje compra las reservaciones?',a:'No. Aprobar autoriza el viaje y su presupuesto. No compra, no aparta y no paga nada.'}
+  ],
+  sections:[
+   {heading:'Antes de decidir sobre un viaje',steps:['Revisa fechas, motivo y presupuesto.','Mira si hay un aviso de cruce con una ausencia aprobada.','No puedes decidir sobre tus propios viajes: los revisa otra persona.']}
   ]}
 ];

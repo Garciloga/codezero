@@ -54,7 +54,8 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/inventario' || path.startsWith('/inventario/')) return 'workforce';
   // Archivero de documentos: incluido en todos los planes, vive junto a las personas.
   if (path === '/documentos' || path.startsWith('/documentos/')) return 'people';
-  // Gastos: incluido en todos los planes, como el archivero.
+  // Gastos y viajes: incluidos en todos los planes, como el archivero.
+  if (path === '/viajes' || path.startsWith('/viajes/')) return 'people';
   if (path === '/gastos' || path.startsWith('/gastos/')) return 'people';
   if (path === '/offboarding' || path.startsWith('/offboarding/')) return 'people';
   if (path === '/ajustes' || path === '/profile') return 'account';

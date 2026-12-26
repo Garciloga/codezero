@@ -1411,6 +1411,18 @@
     {
       "question": "¿Cómo hago obligatorio el recibo en los gastos?",
       "guide": "aprobar-gastos-equipo"
+    },
+    {
+      "question": "¿Cómo pido autorización para un viaje de trabajo?",
+      "guide": "viajes-itinerario"
+    },
+    {
+      "question": "¿Cómo ligo gastos a un viaje?",
+      "guide": "viajes-itinerario"
+    },
+    {
+      "question": "¿Cómo apruebo o rechazo un viaje de mi equipo?",
+      "guide": "aprobar-viajes-equipo"
     }
   ],
   "mustAbstain": [
