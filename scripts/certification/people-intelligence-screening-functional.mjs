@@ -36,6 +36,9 @@ export default async function (db) {
   for (const [o, u, r] of mem)
     await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,$4,true)`, [o, u, 'Persona ' + u.slice(-3), r]);
   for (const o of [orgA, orgB, orgC]) await su(`select public.rebuild_organization_access($1)`, [o]);
+  // Screening operator licence (20261121090000): company-wide manual grant for A and B; C has none.
+  for (const o of [orgA, orgB])
+    await su(`insert into public.organization_module_entitlements(organization_id,entitlement_key,seat_limit,valid_until,active,sources) values($1,'screening',0,'infinity',true,array['manual_cert']) on conflict (organization_id,entitlement_key) do update set active=true, valid_until='infinity', sources=array['manual_cert']`, [o]);
   // Org C: performance module not contracted (fail-closed check).
   await su(`update public.organization_module_entitlements set active=false where organization_id=$1 and entitlement_key='performance_reviews'`, [orgC]);
 
@@ -291,39 +294,97 @@ export default async function (db) {
     for (const e of ['time_off', 'time_tracking', 'performance_reviews', 'screening', 'learning', 'academy', 'talent']) assert.ok(ents.includes(e), e);
     assert.deepEqual((await as('authenticated', adminA, `select public.commercial_plan_effective_entitlements('empresa_free') e`))[0].e, []);
   });
-  const claim = (uid, cyc, n) => as('authenticated', uid, `select public.perf_360_claim_included_cycle($1,$2) r`, [cyc, n]).then(r => r[0].r);
-  const newCycle = async (name, mode = '360') => (await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,$2,current_date-1,current_date+10,'open',$3,$4) returning id`, [orgA, name, adminA, mode]))[0].id;
-  await T('360 claims: Growth includes 1/year without charge; no double consumption; beyond allowance not included', async () => {
+  const claim = (uid, cyc, n = null) => as('authenticated', uid, `select public.perf_360_claim_included_cycle($1,$2) r`, [cyc, n]).then(r => r[0].r);
+  const newCycle = async (name, mode = '360', org = orgA, by = adminA) => (await su(`insert into public.perf_review_cycles(organization_id,name,starts_on,ends_on,state,created_by,review_mode) values($1,$2,current_date-1,current_date+10,'open',$3,$4) returning id`, [org, name, by, mode]))[0].id;
+  // Roster: orgA already has adminA, empA, subjA; add 27 real members -> 30 with performance_reviews.
+  const extra = [];
+  for (let i = 0; i < 27; i++) {
+    const u = U(5000 + i); extra.push(u);
+    await su(`insert into auth.users(id,email) values($1,$2)`, [u, `r${i}@test.invalid`]);
+    await su(`insert into public.profiles(id,email,role,status) values($1,$2,'user','active') on conflict (id) do update set status='active'`, [u, `r${i}@test.invalid`]);
+    await su(`insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,$3,'learner',true)`, [orgA, u, 'Roster ' + i]);
+  }
+  await su(`select public.rebuild_organization_access($1)`, [orgA]);
+  const resetClaims = () => su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+  await T('360 roster: evaluated count comes from the real roster, typed numbers are ignored', async () => {
     await su(`update public.organization_contracts set plan_name='growth', seat_limit=50, active=true, valid_until=now()+interval '1 year' where organization_id=$1`, [orgA]);
+    await resetClaims();
+    const r = await claim(adminA, await newCycle('360 roster'), 99);
+    assert.equal(r.included, true); assert.equal(r.evaluated, 30); assert.equal(r.source, 'plan');
+    assert.equal((await su(`select evaluated_count from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]))[0].evaluated_count, 30);
+  });
+  await T('360 roster: inactive members do not count; fewer than 12 is rejected', async () => {
+    await resetClaims();
+    await su(`update public.organization_memberships set active=false where organization_id=$1 and user_id=$2`, [orgA, extra[0]]);
+    assert.equal((await claim(adminA, await newCycle('360 roster-1'))).evaluated, 29);
+    await su(`update public.organization_memberships set active=true where organization_id=$1 and user_id=$2`, [orgA, extra[0]]);
+    await rejects(claim(adminB, await newCycle('360 B', '360', orgB, adminB)), /360_GROUP_MIN_12/);
+  });
+  await T('360 claims: Growth 1/year without charge; no double consumption; beyond allowance not included', async () => {
+    await resetClaims();
     const c1 = await newCycle('360 G1'), c2 = await newCycle('360 G2');
-    const r1 = await claim(adminA, c1, 30); assert.equal(r1.included, true); assert.equal(r1.charge, false); assert.equal(r1.remaining, 0);
-    const again = await claim(adminA, c1, 30); assert.equal(again.reason, 'already_claimed'); assert.equal(again.charge, false);
+    const r1 = await claim(adminA, c1); assert.equal(r1.included, true); assert.equal(r1.charge, false); assert.equal(r1.remaining, 0);
+    const again = await claim(adminA, c1); assert.equal(again.reason, 'already_claimed'); assert.equal(again.charge, false);
     assert.equal((await su(`select count(*)::int n from public.perf_360_included_cycle_claims where cycle_id=$1`, [c1]))[0].n, 1);
-    const r2 = await claim(adminA, c2, 30); assert.equal(r2.included, false); assert.equal(r2.reason, 'yearly_allowance_used');
+    const r2 = await claim(adminA, c2); assert.equal(r2.included, false); assert.equal(r2.reason, 'yearly_allowance_used'); assert.equal(r2.evaluated, 30);
+  });
+  await T('360 credits: only service_role grants; idempotent by reference; reference reuse rejected', async () => {
+    await rejects(as('authenticated', adminA, `select public.perf_360_credit_grant($1,'corporate','manual_owner','ref-cert-1')`, [orgA]), /permission denied/);
+    const g = (await as('service_role', null, `select public.perf_360_credit_grant($1,'business','manual_owner','ref-cert-biz') r`, [orgA]))[0].r;
+    assert.equal(g.duplicate, false);
+    assert.equal((await as('service_role', null, `select public.perf_360_credit_grant($1,'business','manual_owner','ref-cert-biz') r`, [orgA]))[0].r.duplicate, true);
+    await rejects(as('service_role', null, `select public.perf_360_credit_grant($1,'corporate','manual_owner','ref-cert-biz')`, [orgA]), /CREDIT_REFERENCE_REUSED/);
+    await rejects(as('service_role', null, `select public.perf_360_credit_grant($1,'gold','manual_owner','ref-x')`, [orgA]), /CREDIT_BAD_INPUT/);
+  });
+  await T('360 credits: a too-small package is not used; the smallest covering package is consumed once', async () => {
+    const c3 = await newCycle('360 credit');
+    assert.equal((await claim(adminA, c3)).included, false, 'business(21) does not cover roster 30');
+    await as('service_role', null, `select public.perf_360_credit_grant($1,'enterprise','manual_owner','ref-cert-ent')`, [orgA]);
+    await as('service_role', null, `select public.perf_360_credit_grant($1,'corporate','manual_owner','ref-cert-corp')`, [orgA]);
+    const r = await claim(adminA, c3);
+    assert.equal(r.included, true); assert.equal(r.charge, false); assert.equal(r.source, 'purchased_credit'); assert.equal(r.package, 'corporate');
+    assert.equal((await claim(adminA, c3)).reason, 'already_claimed');
+    assert.equal((await su(`select count(*)::int n from public.perf_360_purchased_cycle_credits where organization_id=$1 and consumed_cycle_id is not null`, [orgA]))[0].n, 1);
+    await rejects(su(`update public.perf_360_purchased_cycle_credits set consumed_cycle_id=$1, consumed_at=now() where external_reference='ref-cert-ent'`, [c3]), /unique|duplicate/i);
+  });
+  await T('360 credits: expired credits are ignored; admin A reads own credits, admin B none', async () => {
+    await su(`update public.perf_360_purchased_cycle_credits set expires_at=now()-interval '1 day' where external_reference='ref-cert-ent'`);
+    assert.equal((await claim(adminA, await newCycle('360 expired'))).included, false);
+    assert.ok((await as('authenticated', adminA, `select id from public.perf_360_purchased_cycle_credits`)).length >= 3);
+    assert.equal((await as('authenticated', adminB, `select id from public.perf_360_purchased_cycle_credits`)).length, 0);
+    await su(`delete from public.perf_360_purchased_cycle_credits where organization_id=$1`, [orgA]);
   });
   await T('360 claims: Complete includes 2/year', async () => {
-    await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+    await resetClaims();
     await su(`update public.organization_contracts set plan_name='complete' where organization_id=$1`, [orgA]);
     const a = await newCycle('360 C1'), b = await newCycle('360 C2'), c = await newCycle('360 C3');
-    assert.equal((await claim(adminA, a, 12)).included, true);
-    assert.equal((await claim(adminA, b, 45)).included, true);
-    assert.equal((await claim(adminA, c, 12)).reason, 'yearly_allowance_used');
+    assert.equal((await claim(adminA, a)).included, true);
+    assert.equal((await claim(adminA, b)).included, true);
+    assert.equal((await claim(adminA, c)).reason, 'yearly_allowance_used');
   });
-  await T('360 claims: thresholds, seats, plan, contract, role and tenant are enforced (fail-closed)', async () => {
-    await su(`delete from public.perf_360_included_cycle_claims where organization_id=$1`, [orgA]);
+  await T('360 claims: seats, plan, contract, role and tenant are enforced (fail-closed)', async () => {
+    await resetClaims();
     const cyc = await newCycle('360 T');
-    await rejects(claim(adminA, cyc, 11), /360_GROUP_MIN_12/);
-    assert.equal((await claim(adminA, cyc, 101)).reason, 'over_100_multiple_cycles');
-    assert.equal((await claim(adminA, cyc, 60)).reason, 'evaluated_exceed_licensed_seats');
-    assert.equal((await claim(adminA, await newCycle('90 T', '90'), 20)).reason, 'not_360');
-    await rejects(claim(empA, cyc, 20), /FEEDBACK_FORBIDDEN/);
-    await rejects(claim(adminB, cyc, 20), /FEEDBACK_FORBIDDEN/);
+    await su(`update public.organization_contracts set seat_limit=20 where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, cyc)).reason, 'evaluated_exceed_licensed_seats');
+    await su(`update public.organization_contracts set seat_limit=50 where organization_id=$1`, [orgA]);
+    assert.equal((await claim(adminA, await newCycle('90 T', '90'))).reason, 'not_360');
+    await rejects(claim(empA, cyc), /FEEDBACK_FORBIDDEN/);
+    await rejects(claim(adminB, cyc), /FEEDBACK_FORBIDDEN/);
     await su(`update public.organization_contracts set plan_name='core' where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles');
+    assert.equal((await claim(adminA, cyc)).reason, 'plan_without_included_cycles');
     await su(`update public.organization_contracts set plan_name='growth', active=false where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'no_active_contract');
+    assert.equal((await claim(adminA, cyc)).reason, 'no_active_contract');
     await su(`update public.organization_contracts set plan_name='enterprise', active=true where organization_id=$1`, [orgA]);
-    assert.equal((await claim(adminA, cyc, 20)).reason, 'plan_without_included_cycles', 'legacy plan has no included cycles');
+    assert.equal((await claim(adminA, cyc)).reason, 'plan_without_included_cycles', 'legacy plan has no included cycles');
+  });
+  await T('Screening licence: owner/admin without a screening seat cannot read or operate cases', async () => {
+    await su(`update public.organization_module_entitlements set active=false where organization_id=$1 and entitlement_key='screening'`, [orgB]);
+    await rejects(as('authenticated', adminB, `select public.screening_case_create($1,'Sin Licencia','sl@example.com','Analista')`, [orgB]), /SCREENING_FORBIDDEN/);
+    assert.equal((await as('authenticated', adminB, `select id from public.screening_cases`)).length, 0);
+    await su(`update public.organization_module_entitlements set active=true where organization_id=$1 and entitlement_key='screening'`, [orgB]);
+    const ok = (await as('authenticated', adminB, `select public.screening_case_create($1,'Con Licencia','cl@example.com','Analista') r`, [orgB]))[0].r;
+    assert.ok(ok.caseId);
   });
   await T('360 claims: admin A reads own claims; admin B and employees read none; no direct writes', async () => {
     await su(`update public.organization_contracts set plan_name='growth' where organization_id=$1`, [orgA]);
