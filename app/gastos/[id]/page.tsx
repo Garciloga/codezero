@@ -52,7 +52,7 @@ export default async function GastoPage({params, searchParams}: {params: Promise
       {e.status === "APPROVED" && <p className={s.muted}>Está autorizado. Garciloga no paga ni reembolsa: pregunta a tu empresa por el siguiente paso.</p>}
     </section>
     <ReceiptsPanel org={ctx.organizationId} expenseId={e.id} receipts={d.receipts} editable={d.editable} required={config?.receiptRequired === true}/>
-    {d.editable && (config ? <ExpenseForm org={ctx.organizationId} receiptRequired={config.receiptRequired} trips={trips} existing={{id: e.id, version: e.version, isDraft: e.status === "DRAFT"}}
+    {d.editable && (config ? <ExpenseForm org={ctx.organizationId} receiptRequired={config.receiptRequired} trips={trips.map(x => ({id: x.id, label: x.destination + " · " + day(x.startsOn, tag)}))} existing={{id: e.id, version: e.version, isDraft: e.status === "DRAFT"}}
       categories={config.categories.filter(c => c.active || c.id === e.category_id)}
       initial={{concept: e.concept, categoryId: e.category_id, spentOn: e.spent_on, amount: minorToDecimal(e.amount_minor, e.currency), currency: isCurrency(e.currency) ? e.currency : "MXN", merchant: e.merchant ?? "", note: e.note ?? "", tripId: e.trip_id ?? ""}}/> : <Unavailable title="No pudimos preparar el formulario"/>)}
     <DecisionPanel kind="expense" org={ctx.organizationId} id={e.id} version={e.version} actions={d.actions.filter(a => a !== "submit")}/>

@@ -64,7 +64,7 @@ function ItemEditor({initial, zones, busy, onSave, onCancel}: {initial: ItemForm
   const {t} = useLanguage(), [v, setV] = useState(initial), [key] = useState(() => crypto.randomUUID());
   const set = <K extends keyof ItemForm>(k: K) => (value: ItemForm[K]) => setV(o => ({...o, [k]: value}));
   const [from, to] = TIME_LABEL[v.kind], options = zones.map(z => ({id: z, label: zoneLabel(z)}));
-  return <LocalizedClient><form className={s.sigForm} onSubmit={e => { e.preventDefault(); void onSave(v, key); }}>
+  return <LocalizedClient><form className={s.sigForm + " " + g.form} onSubmit={e => { e.preventDefault(); void onSave(v, key); }}>
     <div className={g.pair}>
       <Select label="Tipo" value={v.kind} onChange={x => set("kind")(x as ItemKind)} options={ITEM_KINDS.map(k => ({id: k, label: t(KIND_LABEL[k])}))}/>
       <TextField label="Proveedor" value={v.provider} onChange={set("provider")} mark="required" minLength={2} maxLength={120}/>

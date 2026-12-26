@@ -32,7 +32,7 @@ export function NoticeLine({notice}: {notice: Notice | null}) {
 
 export function FilePicker({onFiles, disabled, label = "Agregar recibos", multiple = true}: {onFiles: (files: File[]) => void; disabled?: boolean; label?: string; multiple?: boolean}) {
   return <LocalizedClient>
-    <FileDrop label={label} accept={FILE_ACCEPT} maxBytes={MAX_FILE_BYTES} multiple={multiple} onFiles={onFiles} isDisabled={disabled} hint="JPG, PNG, HEIC, PDF o XML, hasta 10 MB cada uno."/>
+    <FileDrop label={label} accept={FILE_ACCEPT} maxBytes={MAX_FILE_BYTES} multiple={multiple} onFiles={onFiles} isDisabled={disabled}/>
     <div className={g.camera}><FileDrop label="Tomar foto" accept={["image/*"]} capture="environment" maxBytes={MAX_FILE_BYTES} onFiles={onFiles} isDisabled={disabled}/></div>
   </LocalizedClient>;
 }

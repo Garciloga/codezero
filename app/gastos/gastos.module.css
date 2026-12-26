@@ -21,10 +21,11 @@
 .facts dd{margin:0;font-weight:650;overflow-wrap:anywhere;white-space:pre-line}
 .filters>summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center;gap:8px;border-radius:8px}
 .filters>summary::before{content:"▸";font-size:.8em}.filters[open]>summary::before{content:"▾"}
-.filterForm{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;padding-block-start:8px}
+.filterForm.filterForm{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;padding-block-start:8px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-.form{display:grid;gap:16px}
-.pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+/* Clase duplicada a propósito: la capa visual global acomoda todo `form` en fila y desordenaba los campos. */
+.form.form{position:relative;display:grid;gap:16px;align-items:start}
+.pair{display:grid;align-items:start;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .history{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .history li{display:grid;gap:3px;padding-inline-start:14px;border-inline-start:3px solid var(--line)}
 .history p{margin:0;overflow-wrap:anywhere;white-space:pre-line}

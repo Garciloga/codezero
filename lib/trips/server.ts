@@ -38,11 +38,11 @@ export async function listTrips(a: DocActor, view: View, f: TripFilters, people:
   return error ? null : {rows: ((data ?? []) as TripRow[]).slice(0, PAGE_SIZE), more: (data ?? []).length > PAGE_SIZE};
 }
 /** Viajes propios aprobados, para ligar gastos. `keep` conserva el que ya tenía el gasto aunque hoy esté en revisión. */
-export async function linkableTrips(a: DocActor, keep: string | null = null): Promise<{id: string; label: string}[]> {
+export async function linkableTrips(a: DocActor, keep: string | null = null): Promise<{id: string; destination: string; startsOn: string}[]> {
   const mine = () => a.admin.from("trips").select("id,destination,starts_on").eq("organization_id", a.org).eq("user_id", a.userId);
   const [open, kept] = await Promise.all([mine().eq("status", "APPROVED").order("starts_on", {ascending: false}).limit(100), keep ? mine().eq("id", keep) : Promise.resolve({data: [], error: null})]);
   const rows = new Map([...(open.data ?? []), ...(kept.data ?? [])].map(t => [String(t.id), t]));
-  return [...rows.values()].map(t => ({id: String(t.id), label: t.destination + " · " + t.starts_on}));
+  return [...rows.values()].map(t => ({id: String(t.id), destination: String(t.destination), startsOn: String(t.starts_on)}));
 }
 
 async function readable(a: DocActor, id: unknown) {
